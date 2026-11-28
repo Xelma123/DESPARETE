@@ -1,6 +1,6 @@
 # B6 · Kontrol iletileri
 
-> Yeni tasarımın (`../18-YENI-TASARIM.md`) altıncı bileşeni. İskelet `18` §1.4; sorun, kanıt, seçenekler ve kararım `18` §2.6 (27 Kasım: Z1, uyarlanır aralık). Bugünkü selamın bedeli `arsiv/teshis/faz5_3_b6_kontrol_bedeli_2026-11-27/kontrol_bedeli.txt`'te (kayıtlardan hesap, yeni koşu yok). Kurallar Babel'den (RFC 8966 [4], `protokol_kaynaklari/rfc8966_babel.txt`) ve Trickle'dan (RFC 6206 [62], `protokol_kaynaklari/faz5_arastirma_2026-10-21/rfc6206_trickle.txt`) uyarlandı; bölüm numaraları kurallarda. Değerler, bayraklar ve gözlemin kullanımı yalnız `00-DIZIN.md`de; burada adlarıyla anılır. Durum: onaylandı (27 Kasım); 28 Kasım'da bağımsız denetimden sonra düzeltildi (kural 7; kural 11 kaldırıldı; `../../arsiv/denetim/DENETIM-TASARIM-KAPANIS-2026-11-28.md`). Önceki tasarımda karşılığı `../arsiv/kural/KK-02` (selam ve ara ilan).
+> Yeni tasarımın (`../18-YENI-TASARIM.md`) altıncı bileşeni. İskelet `18` §1.4; sorun, kanıt, seçenekler ve kararım `18` §2.6 (27 Kasım: Z1, uyarlanır aralık). Bugünkü selamın bedeli `arsiv/teshis/faz5_3_b6_kontrol_bedeli_2026-11-27/kontrol_bedeli.txt`'te (kayıtlardan hesap, yeni koşu yok). Kurallar Babel'den (RFC 8966 [4], `protokol_kaynaklari/rfc8966_babel.txt`) ve Trickle'dan (RFC 6206 [62], `protokol_kaynaklari/faz5_arastirma_2026-10-21/rfc6206_trickle.txt`) uyarlandı; bölüm numaraları kurallarda. Değerler, bayraklar ve gözlemin kullanımı yalnız `00-DIZIN.md`de; burada adlarıyla anılır. Durum: onaylandı (27 Kasım); 28 Kasım'da bağımsız denetimden sonra düzeltildi (kural 7; kural 11 kaldırıldı; `../../arsiv/denetim/DENETIM-TASARIM-KAPANIS-2026-11-28.md`); 29 Kasım'da kodlamada metni netleştirildi (kural 13: "hemen"in gecikmesi; `00-DIZIN.md` "Donmadan sonraki değişiklikler"). Önceki tasarımda karşılığı `../arsiv/kural/KK-02` (selam ve ara ilan).
 >
 > Eksiksizlik listesinin maddeleri (`18`): 1 §1 · 2–4 `18` §2.6 · 5 §2 · 6 §3 · 7 §4 · 8 §5 · 9 §6 · 10 §7 · 11 §8 · 12 §9 · 13 §10 · 14 §11 · 15 §12 · 16 §13 · 17 §14. Ölçülen ve ölçülmeyen §15.
 
@@ -127,7 +127,7 @@ Takılı kalma yok: her plan bir uyandırmayla biter. Kanal kilidi ayrı bir dur
 
 **D · Uyandırma ve sıra**
 
-13. **Uyandırmalar:** simülatörde uyandırma iptal edilemez; her plan bir nesil numarası taşır, eski nesilden gelen uyandırma yok sayılır (önceki tasarım). İki plan tutulur:
+13. **Uyandırmalar:** "hemen" giden selamın (kural 4, 8) ve son tarihin uyandırması en az 1 ms sonradır (en kısa uyandırma 1 ms: simülatörün alt sınırı bir 802.11b yuvasıdır (20 µs), 1 ms onun üstündedir ve önceki iki gerçeklemenin değeridir (`protokoller/desparete5_selam.py`, `protokoller/babel.py`); 29 Kasım, kodlamada netleştirme; `00-DIZIN.md` "Donmadan sonraki değişiklikler"). Simülatörde uyandırma iptal edilemez; her plan bir nesil numarası taşır, eski nesilden gelen uyandırma yok sayılır (önceki tasarım). İki plan tutulur:
     - **selam:** bir sonraki planlı ya da olay selamının anı (kural 5, 8);
     - **son tarih:** B4 kural 4a'nın anı (B4 Ö-5). Ancak selam planından önceyse ve henüz istek gitmediyse kurulur. Her niyetli kancada yeniden değerlendirilir; B4'ün anı değişince (yeni ilan, ardıl değişimi) yeni nesille yeniden kurulur.
 

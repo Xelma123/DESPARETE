@@ -19,9 +19,17 @@ __all__ = ["INF", "Degerler", "Bayraklar", "TAM", "KATMANSIZ", "BITSIZ",
            "GONDERICISIZ", "HARICSIZ", "PROFILLER", "sira_artir",
            "sira_farki", "sira_yeni_mi", "MALIYET_SONSUZ", "MALIYET_TAVAN",
            "maliyet_tamsayi", "maliyet_topla", "aralikta", "kesisim_suresi",
-           "ust_ile_kes"]
+           "ust_ile_kes", "UYANDIRMA_EN_KISA_S"]
 
 INF = math.inf
+
+# "Hemen" ve "en kısa gecikmeli" uyandırma (B6 kural 4, 8, 13; B7 kural 3).
+# Kâğıtlar sayı vermez: simülatörün alt sınırı bir MAC yuvasıdır (`13`
+# §03.5; 802.11b'de 20 µs). 1 ms bu sınırın üstündedir ve önceki iki
+# gerçeklemenin değeridir (`protokoller/desparete5_selam.py`,
+# `protokoller/babel.py`). Kodlamada netleştirme (29 Kasım): `00-DIZIN`
+# "Donmadan sonraki değişiklikler".
+UYANDIRMA_EN_KISA_S = 1e-3
 
 
 # ==========================================================================

@@ -1,6 +1,6 @@
 # B7 · Bekletme ve komut
 
-> Yeni tasarımın (`../18-YENI-TASARIM.md`) yedinci bileşeni. İskelet `18` §1.4; sorun, kanıt, seçenekler ve kararım `18` §2.7 (27 Kasım: H1, kısa bekletme; K1, geri iz). Bugünkü bekletmenin ve komutun sayıları `arsiv/teshis/faz5_3_b7_bekletme_2026-11-27/bekletme_komut.txt`'te (kayıtlardan hesap, yeni koşu yok). Değerler, bayraklar ve gözlemin kullanımı yalnız `00-DIZIN.md`de; burada adlarıyla anılır. Durum: onaylandı (27 Kasım); 28 Kasım'da bağımsız denetimden sonra düzeltildi (kural 3, §8; `../../arsiv/denetim/DENETIM-TASARIM-KAPANIS-2026-11-28.md`). Önceki tasarımda karşılığı `../arsiv/kural/KK-05` (bekletme ve komutun yolu).
+> Yeni tasarımın (`../18-YENI-TASARIM.md`) yedinci bileşeni. İskelet `18` §1.4; sorun, kanıt, seçenekler ve kararım `18` §2.7 (27 Kasım: H1, kısa bekletme; K1, geri iz). Bugünkü bekletmenin ve komutun sayıları `arsiv/teshis/faz5_3_b7_bekletme_2026-11-27/bekletme_komut.txt`'te (kayıtlardan hesap, yeni koşu yok). Değerler, bayraklar ve gözlemin kullanımı yalnız `00-DIZIN.md`de; burada adlarıyla anılır. Durum: onaylandı (27 Kasım); 28 Kasım'da bağımsız denetimden sonra düzeltildi (kural 3, §8; `../../arsiv/denetim/DENETIM-TASARIM-KAPANIS-2026-11-28.md`); 29 Kasım'da kodlamada metni netleştirildi (kural 3'ün en kısa gecikmesi; `00-DIZIN.md` "Donmadan sonraki değişiklikler"). Önceki tasarımda karşılığı `../arsiv/kural/KK-05` (bekletme ve komutun yolu).
 >
 > Eksiksizlik listesinin maddeleri (`18`): 1 §1 · 2–4 `18` §2.7 · 5 §2 · 6 §3 · 7 §4 · 8 §5 · 9 §6 · 10 §7 · 11 §8 · 12 §9 · 13 §10 · 14 §11 · 15 §12 · 16 §13 · 17 §14. Ölçülen ve ölçülmeyen §15.
 
@@ -68,7 +68,7 @@ Bir paketin B7'deki yaşamı:
 
    Sınır atlama başınadır: paket her rölede en çok `TUTMA_EN_COK_S` bekler. Paketin yaşı protokole görünmez ve başlığa değer yazılamaz (K-232). Bu yüzden paket başına toplam bütçe (H4) seçilmedi.
 3. **Yeniden sorma** (uyandırma; simülatör tamponu yalnız uyandırmadan sonra döker, K-135):
-   - **yol gelince hemen:** B4 açlıktan çıktığı kancada ("ardıl değişti", öncesi ardılsız), ya da bekleyen komutun hedefine taze iz doğduğunda, B7 en kısa gecikmeli bir uyandırma döndürür (simülatörün alt sınırı bir yuva, `13` §03.5);
+   - **yol gelince hemen:** B4 açlıktan çıktığı kancada ("ardıl değişti", öncesi ardılsız), ya da bekleyen komutun hedefine taze iz doğduğunda, B7 en kısa gecikmeli bir uyandırma döndürür (simülatörün alt sınırı bir yuva, `13` §03.5; en kısa uyandırma 1 ms: simülatörün alt sınırı bir 802.11b yuvasıdır (20 µs), 1 ms onun üstündedir ve önceki iki gerçeklemenin değeridir (`protokoller/desparete5_selam.py`, `protokoller/babel.py`); 29 Kasım, kodlamada netleştirme; `00-DIZIN.md` "Donmadan sonraki değişiklikler");
    - **aralıkla:** tamponda paket varken her `YENIDEN_SOR_S`'de bir uyandırma kurulur. Süresi dolanlar böylece düşer; komutun izi niyet döndürmeyen bir kancada tazelendiyse en geç bu aralıkta görülür.
    - Plan nesil numaralıdır; eski nesil yok sayılır. Daha erken bir plan varken yenisi kurulmaz; plan dolunca tamponda paket kaldıysa bir sonraki kurulur (bugünkü kodun kuralı, `protokoller/desparete5.py`; 28 Kasım, bağımsız denetim K-6).
    - Simülatör tamponu her uyandırmadan sonra döker (B6'nın selam uyandırması dâhil). Bu yalnız daha sık yeniden sormadır, zararı yok.
