@@ -1,6 +1,6 @@
 # B2 · Karıştırma kanıtı
 
-> Yeni tasarımın (`../18-YENI-TASARIM.md`) ikinci bileşeni. İskelet `18` §1.4; sorun, kanıt, seçenekler ve kararım `18` §2.2 (24 Kasım; kanal kilidi kuralı 25 Kasım). Kuralların ve eşiklerin kaynağı teşhis ölçümüdür: `arsiv/teshis/faz5_3_b2_isaretler_2026-11-24/` (`beklenti.md`, `sonuc.md`, `ek_hesap.txt`; bundan sonra "teşhis"). Değerler, bayraklar ve gözlemin kullanımı yalnız `00-DIZIN.md`de; burada adlarıyla anılır. Durum: onaylandı (25 Kasım); 28 Kasım'da bağımsız denetimden sonra düzeltildi (kural 6, 12; `../../arsiv/denetim/DENETIM-TASARIM-KAPANIS-2026-11-28.md`). Önceki tasarımda karşılığı `../arsiv/kural/KK-03` (orada kendi durumum, bağ kanıtı ve bağın "bitti"si tek kâğıttaydı; bağın durumu artık B3'te).
+> Yeni tasarımın (`../18-YENI-TASARIM.md`) ikinci bileşeni. İskelet `18` §1.4; sorun, kanıt, seçenekler ve kararım `18` §2.2 (24 Kasım; kanal kilidi kuralı 25 Kasım). Kuralların ve eşiklerin kaynağı teşhis ölçümüdür: `arsiv/teshis/faz5_3_b2_isaretler_2026-11-24/` (`beklenti.md`, `sonuc.md`, `ek_hesap.txt`; bundan sonra "teşhis"). Değerler, bayraklar ve gözlemin kullanımı yalnız `00-DIZIN.md`de; burada adlarıyla anılır. Durum: onaylandı (25 Kasım); 28 Kasım'da bağımsız denetimden sonra düzeltildi (kural 6, 12; `../../arsiv/denetim/DENETIM-TASARIM-KAPANIS-2026-11-28.md`); 29 Kasım'da kodlamada metni netleştirildi (kural 8'in bitişi; `00-DIZIN.md` "Donmadan sonraki değişiklikler"). Önceki tasarımda karşılığı `../arsiv/kural/KK-03` (orada kendi durumum, bağ kanıtı ve bağın "bitti"si tek kâğıttaydı; bağın durumu artık B3'te).
 >
 > Eksiksizlik listesinin maddeleri (`18`): 1 §1 · 2–4 `18` §2.2 · 5 §2 · 6 §3 · 7 §4 · 8 §5 · 9 §6 · 10 §7 · 11 §8 · 12 §9 · 13 §10 · 14 §11 · 15 §12 · 16 §13 · 17 §14. Ölçülen kurallardan farklar ve kapsam §15.
 
@@ -99,6 +99,7 @@ Göndericinin kanıtı bir durum değil, zamanlı bir olaydır (kural 12). Ne ka
 8. **Kendi aralıklarım:** durumun "yok" olmadığı her kesintisiz dönem bir aralıktır.
    - **Başlangıç:** girişe yol açan işaretli saniyelerin ilkinin başı; kanal kilidinde girişten 1 s, girişimde `G_GIRIS` s geriye. Sebep: o saniyeler bozulmanın başladığını zaten gösterir; karar onlardan sonra verilir. İki alt durum aynı saniye sonunda girerse erken olan başlangıç alınır.
    - **Bitiş:** durum "yok"a dönünce, son işaretli saniyenin sonu (`G_CIKIS` 1 iken çıkıştan 1 s geriye). Durum sürüyorsa bitiş ∞.
+     Son işaretli saniye, etkin bir alt durumu taşıyan işaretin son saniyesidir: kanal kilidinde kilit işaretli saniye, girişimde girişim alt durumu sürerken girişim işaretli saniye. Girişim alt durumuna girmemiş tek bir girişim işareti aralığı uzatmaz; yukarıdaki "çıkıştan 1 s geriye" ile aynıdır (29 Kasım, kodlamada netleştirme; `00-DIZIN.md` "Donmadan sonraki değişiklikler").
    - Önceki aralıkla çakışan ya da ona bitişik aralık onunla birleşir.
    - Aralıkları B3 okur: hariç aralık (B1 kural 10) ve göndericinin kanıtının geçerliliği (kural 13).
 9. **Bit:** selamın karıştırma biti, durum "yok" değilse 1, "yok"sa 0.

@@ -1,6 +1,6 @@
 # B1 · Komşu ve bağın ölçüsü
 
-> Yeni tasarımın (`../18-YENI-TASARIM.md`) birinci bileşeni. İskelet `18` §1.4; sorun, kanıt, seçenekler ve kararım `18` §2.1 (24 Kasım). Değerler, bayraklar ve gözlemin kullanımı yalnız `00-DIZIN.md`de; burada adlarıyla anılır. Durum: onaylandı (24 Kasım); 28 Kasım'da bütünlük denetiminden (kural 16 kaldırıldı) ve bağımsız denetimden sonra düzeltildi (kural 12, 18; `../../arsiv/denetim/DENETIM-TASARIM-KAPANIS-2026-11-28.md`). Önceki tasarımda karşılığı `../arsiv/kural/KK-01` (orada ölçü ile bağın durumu tek kâğıttaydı; durum artık B3'te).
+> Yeni tasarımın (`../18-YENI-TASARIM.md`) birinci bileşeni. İskelet `18` §1.4; sorun, kanıt, seçenekler ve kararım `18` §2.1 (24 Kasım). Değerler, bayraklar ve gözlemin kullanımı yalnız `00-DIZIN.md`de; burada adlarıyla anılır. Durum: onaylandı (24 Kasım); 28 Kasım'da bütünlük denetiminden (kural 16 kaldırıldı) ve bağımsız denetimden sonra düzeltildi (kural 12, 18; `../../arsiv/denetim/DENETIM-TASARIM-KAPANIS-2026-11-28.md`); 29 Kasım'da kodlamada metni netleştirildi (§3'ün örnek sırası, §13 madde 11; `00-DIZIN.md` "Donmadan sonraki değişiklikler"). Önceki tasarımda karşılığı `../arsiv/kural/KK-01` (orada ölçü ile bağın durumu tek kâğıttaydı; durum artık B3'te).
 >
 > Eksiksizlik listesinin maddeleri (`18`): 1 §1 · 2–4 `18` §2.1 · 5 §2 · 6 §3 · 7 §4 · 8 §5 · 9 §6 · 10 §7 · 11 §8 · 12 §9 · 13 §10 · 14 §11 · 15 §12 · 16 §13 · 17 §14.
 
@@ -40,6 +40,8 @@ Komşu j başına:
 | veri kayıtları: (an, deneme 1–7, onay geldi mi) | boş | kural 8 | kural 9, kayıtla | `VERI_SAKLA` |
 
 Kanca başına: açılan ve silinen komşuların listesi (kural 18); niyetsiz kancalarda birikir, niyetli bir kancanın sonunda boşalır.
+
+**Kodlamada netleştirme (29 Kasım):** selam örnekleri zaman sırasıyla tutulur; "en yeni", "en eski" (kural 6) ve geri almanın "son örnekleri" (kural 4) zamana göredir. İleri sarmanın sıfırları geçmişteki anlarına yerleşir; sonra gelen bir zaman aşımı sıfırı onlardan sonradır. Kâğıt sırayı yazmıyordu; B2 teşhisinin sayımı da zaman sırasıyla tutuyordu (`arsiv/teshis/faz5_3_b2_isaretler_2026-11-24/isaret.py`, `bag_simule`) ve B2'nin selam kaybı ölçüsü o sayımla ölçüldü. Davranış değişmez (`00-DIZIN.md` "Donmadan sonraki değişiklikler").
 
 **Bellek:** komşu tablosu en çok 255 kayıt (selamdaki adres 8 bit, düğüm kimliği < 256; referans dünyada 39 komşu); düğüm başına en çok 255 × (`SELAM_SAKLA` + `VERI_SAKLA`) örnek.
 
@@ -240,7 +242,7 @@ Komşu i ve j; aralıklar örnek (B6'nın kuralına bağlı).
    - kontrol sonucu ve kayıtsız komşunun sonucu yazılmaz.
 9. *Kaldırıldı (kural 16 ile birlikte, 28 Kasım).*
 10. Oran listesi: `ORNEK_EN_AZ`'ın altındaki komşu listelenmez; adrese göre sıralı.
-11. Olaylar: yeni ve silinen komşu yalnız o kancada görünür.
+11. Olaylar: yeni ve silinen komşu niyetsiz kancalarda birikir, niyetli kancanın sonunda boşalır; okuyan her olayı bir kez işler (kural 18). 29 Kasım'da kodlamada netleştirildi: madde, kural 18'in 28 Kasım düzeltmesinden önce yazılmıştı.
 12. Silme: `T_SILME`'de; silinen kaydın örnekleri ve veri kayıtları gider; aynı komşu yeni selamla yeniden açılır.
 13. Kural 20: zaman olayları gözlemden önce işlenir; selam ile zaman aşımı aynı anda geldiğinde net etki yok.
 14. Bellek sınırları aşılmaz.
