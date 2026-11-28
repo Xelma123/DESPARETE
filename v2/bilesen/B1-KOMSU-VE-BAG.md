@@ -1,6 +1,6 @@
 # B1 · Komşu ve bağın ölçüsü
 
-> Yeni tasarımın (`../18-YENI-TASARIM.md`) birinci bileşeni. İskelet `18` §1.4; sorun, kanıt, seçenekler ve kararım `18` §2.1 (24 Kasım). Değerler, bayraklar ve gözlemin kullanımı yalnız `00-DIZIN.md`de; burada adlarıyla anılır. Durum: onaylandı (24 Kasım); 28 Kasım'da bütünlük denetiminden (kural 16 kaldırıldı) ve bağımsız denetimden sonra düzeltildi (kural 12, 18; `../../arsiv/denetim/DENETIM-TASARIM-KAPANIS-2026-11-28.md`). Önceki tasarımda karşılığı `../kural/KK-01` (orada ölçü ile bağın durumu tek kâğıttaydı; durum artık B3'te).
+> Yeni tasarımın (`../18-YENI-TASARIM.md`) birinci bileşeni. İskelet `18` §1.4; sorun, kanıt, seçenekler ve kararım `18` §2.1 (24 Kasım). Değerler, bayraklar ve gözlemin kullanımı yalnız `00-DIZIN.md`de; burada adlarıyla anılır. Durum: onaylandı (24 Kasım); 28 Kasım'da bütünlük denetiminden (kural 16 kaldırıldı) ve bağımsız denetimden sonra düzeltildi (kural 12, 18; `../../arsiv/denetim/DENETIM-TASARIM-KAPANIS-2026-11-28.md`). Önceki tasarımda karşılığı `../arsiv/kural/KK-01` (orada ölçü ile bağın durumu tek kâğıttaydı; durum artık B3'te).
 >
 > Eksiksizlik listesinin maddeleri (`18`): 1 §1 · 2–4 `18` §2.1 · 5 §2 · 6 §3 · 7 §4 · 8 §5 · 9 §6 · 10 §7 · 11 §8 · 12 §9 · 13 §10 · 14 §11 · 15 §12 · 16 §13 · 17 §14.
 

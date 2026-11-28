@@ -148,13 +148,13 @@ PROTOKOLLER = {"aodv": AODV, "olsr": OLSR, "aomdv": AOMDV,
                "jarmrout": JarmRout, "olsrv2": OLSRv2,
                # Üçüncü rakip (K-242 · K-244).
                "babel": Babel,
-               # Faz 5-3 · DESPARETE'nin yeni sürümü (`v2/17`, `v2/kural/`):
+               # Faz 5-3 · DESPARETE'nin ilk tasarımı (`v2/arsiv/17-TASARIM-KARARLARI.md`, `v2/arsiv/kural/`):
                # bütün bayraklar açık · karıştırmaya karşı mekanizmalar kapalı
                # (mekanizma kapısının "hepsi kapalı" kolu, KK-00).
                "desparete5": Desparete5, "desparete5_cekirdek": Desparete5,
                # 18 Kasım'ın çekirdeği (FD ve tur, eski veri tetiği; 19 Kasım):
                # ilk ölçümü ve açlık teşhisinin `cekirdek` kolunu birebir
-               # üretmeli (`v2/kural/KK-00` genel kural 5).
+               # üretmeli (`v2/arsiv/kural/KK-00` genel kural 5).
                "desparete5_eski_cekirdek": Desparete5,
                # 19 Kasım'ın çekirdeği (KK-04 kural 13–14 öncesi; 20 Kasım):
                # yeni çekirdeğin ölçümündeki `cekirdek` kolunu birebir

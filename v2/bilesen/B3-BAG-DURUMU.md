@@ -1,6 +1,6 @@
 # B3 · Bağın durumu
 
-> Yeni tasarımın (`../18-YENI-TASARIM.md`) üçüncü bileşeni. İskelet `18` §1.4; sorun, kanıt, seçenekler ve kararım `18` §2.3 (25 Kasım; çekirdekte yeniden kararım 26 Kasım). Teşhis ölçümü `arsiv/teshis/faz5_3_b3_bag_olculeri_2026-11-25/` (bundan sonra "B3 teşhisi"). Değerler, bayraklar ve gözlemin kullanımı yalnız `00-DIZIN.md`de; burada adlarıyla anılır. Durum: onaylandı (26 Kasım); 28 Kasım'da bağımsız denetimden sonra düzeltildi (kural 7; `../../arsiv/denetim/DENETIM-TASARIM-KAPANIS-2026-11-28.md`). Önceki tasarımda karşılığı `../kural/KK-01` (orada ölçü, eşikli durumlar ve dondurma tek kâğıttaydı).
+> Yeni tasarımın (`../18-YENI-TASARIM.md`) üçüncü bileşeni. İskelet `18` §1.4; sorun, kanıt, seçenekler ve kararım `18` §2.3 (25 Kasım; çekirdekte yeniden kararım 26 Kasım). Teşhis ölçümü `arsiv/teshis/faz5_3_b3_bag_olculeri_2026-11-25/` (bundan sonra "B3 teşhisi"). Değerler, bayraklar ve gözlemin kullanımı yalnız `00-DIZIN.md`de; burada adlarıyla anılır. Durum: onaylandı (26 Kasım); 28 Kasım'da bağımsız denetimden sonra düzeltildi (kural 7; `../../arsiv/denetim/DENETIM-TASARIM-KAPANIS-2026-11-28.md`). Önceki tasarımda karşılığı `../arsiv/kural/KK-01` (orada ölçü, eşikli durumlar ve dondurma tek kâğıttaydı).
 >
 > Eksiksizlik listesinin maddeleri (`18`): 1 §1 · 2–4 `18` §2.3 · 5 §2 · 6 §3 · 7 §4 · 8 §5 · 9 §6 · 10 §7 · 11 §8 · 12 §9 · 13 §10 · 14 §11 · 15 §12 · 16 §13 · 17 §14. Ölçülen ve ölçülmeyen §15.
 

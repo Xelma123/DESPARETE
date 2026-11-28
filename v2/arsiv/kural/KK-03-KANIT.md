@@ -1,5 +1,7 @@
 # KK-03 · Karıştırma kanıtı
 
+> **Arşivde (28 Kasım 2026):** önceki tasarım. Yeni tasarım `v2/18-YENI-TASARIM.md` ve `v2/bilesen/`. Bugünkü kodun (`protokoller/desparete5*.py`) belgesi olarak saklanır; bu dosyadaki bazı göreli bağlantılar eski konumuna (`v2/`, `v2/kural/`) göredir.
+
 > **Önceki tasarım (26 Kasım notu):** bu kâğıt 5-3'ün ilk tasarımının kuralıdır (kararları `17`); bugünkü kodun (`protokoller/desparete5*.py`) ve 18–24 Kasım ölçümlerinin belgesi olarak kalır, yeni tasarım donunca arşive gider. Yeni tasarım `18`de, kuralları `bilesen/`de (K-253).
 
 > Kararlar: T-5 · T-6 · T-8 · T-9 · T-10 (`17`). Değerler ve genel kurallar `KK-00`; eşiklerin başlangıcı teşhis (d)'nin dağılımlarından (`arsiv/teshis/faz5_2_isaretler_2026-11-16/sonuc.md`). Kod: A `protokoller/desparete5_kanit.py` · B `desparete5_bag.py`. Güncel: 19 Kasım 2026 (`17` T-2, T-9: askıda durumu kalktı; vazgeçmelerin selamla birlikte okunması; kalabalıkla yanlış alarm riski not edildi). Önceki: 18 Kasım (`v2/arsiv/kural/KK-03-KANIT-2026-11-18.md`; kodlamayla Y-3 · Y-6 · Y-10).

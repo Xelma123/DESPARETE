@@ -1,7 +1,7 @@
 """
 DESPARETE 5 — karıştırma altındaki taktik İHA sürüsü için tek hedefli
 yönlendirme protokolü. Tasarım kararları `v2/17` (T-1…T-20), kurallar
-`v2/kural/KK-00…KK-05`.
+`v2/arsiv/kural/KK-00…KK-05` (28 Kasım'da arşive taşındı).
 
 Bu dosya parçaları simülatörün kancalarına bağlar; kuralların kendisi saf
 modüllerdedir:

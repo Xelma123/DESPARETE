@@ -1,7 +1,7 @@
 # 04 · GEÇERLİ KARARLAR
 
 > Bugün geçerli kararlar, konu konu. Yazılı değilse verilmemiştir. Bir kararın nasıl ve neden verildiği, kodda geçen `K-xxx` atıfları ve eski dünyanın (1:50) kararları: `kayit/KARAR-GUNLUGU.md`. Kod ile bu belge çelişirse hangisinin yanlış olduğu ölçülerek bulunur.
-> Güncel: 26 Kasım 2026 (son K-253, 24 Kasım'ın yeniden tasarım kararı; DESPARETE'nin güncel tasarımı `18`de, önceki tasarım `17`de); önceki sürümler `arsiv/04-KARARLAR-*.md`.
+> Güncel: 28 Kasım 2026 (son K-253, 24 Kasım'ın yeniden tasarım kararı; yeni tasarımın yedi bileşeni onaylandı ve tasarım dondu, `18`; önceki tasarım `arsiv/17-TASARIM-KARARLARI.md`); önceki sürümler `arsiv/04-KARARLAR-*.md`.
 
 ## 1 · Proje ve kapsam
 
@@ -102,12 +102,16 @@ Donmuş: `AODV-k` (K-249; önceki `AODV-j`) · `OLSRv2-b` (K-239) · `Babel-a` (
   - B1 komşu ve bağın ölçüsü (24 Kasım): selamın ölçüsü ve verinin kendi ölçüsü, ham ve aynı birimde;
   - B2 karıştırma kanıtı (24–25 Kasım): alıcı ve gönderici birlikte; kurallar önceden yazılı teşhis ölçümüyle seçildi, kanal kilidi kuralı sonuçtan sonra karara bağlandı (`06` §10);
   - B3 bağın durumu (25–26 Kasım): maliyet selamdan, eşikle düşürme yok, veri yalnız güvenlik ağı; karıştırılan bağ son çare;
-  - B4 yol (26 Kasım): uygulanabilirlik koşulu, Babel ailesi; olağan bağlar son çaredekilerden önce.
+  - B4 yol (26 Kasım; eki 27 Kasım): uygulanabilirlik koşulu, Babel ailesi; olağan bağlar son çaredekilerden önce; RFC 8966'nın iki SHOULD'u (süre dolmadan istek, tercih edilir uygulanamaz ilanda istek);
+  - B5 iletim kararı (27 Kasım): A, tek yol; kopya, sapma ve kurtarma yok. Kurtarma, büyük ölçümde hedef tutmazsa ilk kaldıraçtır;
+  - B6 kontrol iletileri (27 Kasım): Z1, uyarlanır aralık (0,5 → 2 s, olayda 0,5 s);
+  - B7 bekletme ve komut (27 Kasım): H1, kısa bekletme (yol yokken atlama başına en çok 1 s); K1, geri iz.
 
-  B5 iletim kararı, B6 kontrol iletileri ve B7 bekletme ve komut sırada (`12`).
+  Bütünlük denetimi (`bilesen/01-BUTUNLUK.md`) ve bağımsız denetim (`../arsiv/denetim/DENETIM-TASARIM-KAPANIS-2026-11-28.md`) 28 Kasım'da kapandı.
+- **Donma ve büyük ölçüm** (28 Kasım; `18` Aşama 3 madde 3): yeni tasarım (`18`, `bilesen/`) dondu. Donmadan sonraki değişiklikler `bilesen/00-DIZIN.md`'nin tablosuna yazılır; davranışı değiştirenler onayımla yapılır. Büyük ölçümün beklentisi `../arsiv/teshis/faz5_3_buyuk_olcum_2026-11-28/beklenti.md`: dört hücre (ikiz, birincil, dayanıklılık, cephe hattı); kollar tam sürüm, karıştırma katmanı ve üç alt bayrağı, Babel ve kâhin. Yalnız en önemli parçaların ablasyonu yapılır; genel mekanizmalarınki sonuçtan sonra, gerekirse hedefli.
 - **Özgünlük (K-250 · K-251, 19 Ekim):** DESPARETE özgün bir protokoldür: mevcut bir protokolü alıp üstüne ekleme yaparak yeni protokol diye sunulmaz. Başka protokollerden özellik alınabilir; kaynağı her kâğıdın "Kaynak" bölümünde yazılır. Amacım, protokole çalışma mantığından formüllerine kadar hâkim olmak ve onu kendim üretmek. Faz 5'te yapay zekâ danışman ve öğretmen olarak kullanılır. Faz 5 üç aşamalıdır: (1) mevcut DESPARETE'ye (v0.4.1) tam hâkimiyet · (2) araştırma ve öğrenim · (3) geliştirme (`12` §1.2).
 - **Bugünkü kod** önceki tasarımlardır; yeni tasarım Aşama 4'te yeni modüllerle yazılır:
-  - **5-3'ün ilk tasarımı** (`protokoller/desparete5*.py`): kararları `17` (T-1…T-20), kuralları `kural/KK-00…KK-05`; ölçümleri `12` §1.3.
+  - **5-3'ün ilk tasarımı** (`protokoller/desparete5*.py`): kararları `17` (T-1…T-20), kuralları `arsiv/kural/KK-00…KK-05`; ölçümleri `12` §1.3.
   - **v0.4.1** (`protokoller/desparete.py`): bayrak profili `PROFIL_V02` (yalın) + `SECENEK_V041` (V1 · V5 · V7 · V8 · V10 · V11 komut geri izi); sekiz ablasyon bayrağı; güvenlik değişmezleri bayrakla kapanmaz (K-159…K-172). İlk tasarım taslağı (v0.1, 22 Eylül) bayattır ve arşivdedir: `arsiv/DESPARETE_TASARIM_PAKETI_v0.1_2026-09-22/`. Kod yorumlarındaki `protokol_kaynaklari/DESPARETE_TASARIM_PAKETI/` yolları bu klasörü gösterir.
 - **Komutlar:** DESPARETE yalnız geçide giden yolu kurar; komut telemetrinin geri iziyle taşınır (v0.4.1'de V11, 5-3'ün ilk tasarımında `17` T-20; yeni tasarımda B7'nin sorusu); trafik herkes için aynıdır (K-160, K-172).
 - **v0.4.1'in ölçümleri** (geliştirme tohumları, ana deney değil):
@@ -164,7 +168,6 @@ Donmuş: `AODV-k` (K-249; önceki `AODV-j`) · `OLSRv2-b` (K-239) · `Babel-a` (
 |---|---|---|
 | Yer–hava ortamının duyarlılığı: banliyö (birincil) ↔ açık arazi; açık arazide aynı güç sürüyü karartır, kısmi rejim için güç ya da konum ayarı gerekir (denetim DD-01, K-242) | ölçüm planı, ardından karar | Faz 6 |
 | KR-2 · birincil metrikte komutlar (öneri: birincil telemetri, bütün trafik ikincil) | karar | Faz 6 |
-| DESPARETE'nin donmuş tasarım belgesi: `18` ve `bilesen/` donar; `17`, `kural/` ve v0.1 paketi arşive gider | bütünlük denetimi, bağımsız denetim, donma | Faz 5-3 Aşama 3 |
 | temas kaybı metriğinin tanımı ve T eşiği (otopilot kaynağı, K-230) | kaynak, ardından karar | mühür |
 | pencere üçlüsü (ısınma · ölçüm bitişi · koşu bitişi): koşu uzunluğundan bağımsızlık, birincil hücrede, taban protokollerle. Trafik ölçüm bitişinde durduğu için uzun bekleyişli protokolde son doğumlar boşalan ağda teslim edilir (JarmRout'ta son 5 s'nin PDR'si 0,53 · 0,59; K-239) | ölçüm, ardından karar | Faz 6 |
 | `06` H1.3'ün aldatıcı ↔ sürekli kontrastı referansta (10 W aldatıcı ED'yle ağı susturuyor, K-219) · Rician K ekseninin keşifsel tekrarı (6 · 15 dB) | öneri, ardından karar | Faz 6 |

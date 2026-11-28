@@ -1,6 +1,6 @@
 # B5 · İletim kararı
 
-> Yeni tasarımın (`../18-YENI-TASARIM.md`) beşinci bileşeni. İskelet `18` §1.4; sorun, kanıt, seçenekler ve kararım `18` §2.5 (27 Kasım: A, tek yol). Teşhis ölçümü `arsiv/teshis/faz5_3_b5_iletim_kaybi_2026-11-26/` (`beklenti.md`, `sonuc.md`, `ek_hesap.txt`; bundan sonra "B5 teşhisi"). Değerler, bayraklar ve gözlemin kullanımı yalnız `00-DIZIN.md`de; burada adlarıyla anılır. Durum: onaylandı (27 Kasım); 28 Kasım'da bağımsız denetimden sonra düzeltildi (kural 6; `../../arsiv/denetim/DENETIM-TASARIM-KAPANIS-2026-11-28.md`). Önceki tasarımda karşılıkları `../kural/KK-04` kural 13 (eğimde getirene geri göndermeme) ve `../kural/KK-05` (bekletme ve komutun yolu); orada paket kararı rota kurallarının içindeydi.
+> Yeni tasarımın (`../18-YENI-TASARIM.md`) beşinci bileşeni. İskelet `18` §1.4; sorun, kanıt, seçenekler ve kararım `18` §2.5 (27 Kasım: A, tek yol). Teşhis ölçümü `arsiv/teshis/faz5_3_b5_iletim_kaybi_2026-11-26/` (`beklenti.md`, `sonuc.md`, `ek_hesap.txt`; bundan sonra "B5 teşhisi"). Değerler, bayraklar ve gözlemin kullanımı yalnız `00-DIZIN.md`de; burada adlarıyla anılır. Durum: onaylandı (27 Kasım); 28 Kasım'da bağımsız denetimden sonra düzeltildi (kural 6; `../../arsiv/denetim/DENETIM-TASARIM-KAPANIS-2026-11-28.md`). Önceki tasarımda karşılıkları `../arsiv/kural/KK-04` kural 13 (eğimde getirene geri göndermeme) ve `../arsiv/kural/KK-05` (bekletme ve komutun yolu); orada paket kararı rota kurallarının içindeydi.
 >
 > Eksiksizlik listesinin maddeleri (`18`): 1 §1 · 2–4 `18` §2.5 · 5 §2 · 6 §3 · 7 §4 · 8 §5 · 9 §6 · 10 §7 · 11 §8 · 12 §9 · 13 §10 · 14 §11 · 15 §12 · 16 §13 · 17 §14. Ölçülen ve ölçülmeyen §15.
 
@@ -185,7 +185,7 @@ i'nin komşuları j, k, l; B4'e göre ardıl j (O). Paketler telemetri.
 - **Seçilmeyenler ve kaynakları** (`18` §2.5):
   - kurtarma: DSR'nin "salvaging"i, RFC 4728 [52] §3.4.1, §8.3.6;
   - kopya: JarmRout [51] (her pakete iki yol, K-230); önceki tasarımın son çare çoğaltması (`17` T-14);
-  - paket başına sapma: önceki tasarımda eğimin getirene geri göndermeme kuralı (`../kural/KK-04` kural 13);
+  - paket başına sapma: önceki tasarımda eğimin getirene geri göndermeme kuralı (`../arsiv/kural/KK-04` kural 13);
   - fırsatçı iletim (ExOR, ORW): MAC'te yeni bir iletim türü ister (`protokol_kaynaklari/faz5_3_arastirma_2026-11-19/NOTLAR.md` §3).
 - **Bu tasarımın:** ailelerin bu dünyadaki kazancının ve bedelinin karar anındaki duruma göre ölçülmesi (B5 teşhisi) ve tek yolun kapının ayrımını koruduğu için seçilmesi.
 

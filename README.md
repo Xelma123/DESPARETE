@@ -90,7 +90,7 @@ Tek hedefe (geçide) yönelik bir yönlendirme protokolü: telemetriyi her düğ
 - **Yol (B4):** Babel ailesinin uygulanabilirlik koşuluyla döngüsüz yol; olağan bağlar son çaredekilerden önce.
 - **Sırada:** iletim kararı (B5), kontrol iletileri (B6), bekletme ve komut (B7).
 
-Kodda bugün iki önceki sürüm durur: ilk taslak v0.4.1 (`protokoller/desparete.py`) ve 5-3'ün ilk tasarımı (`protokoller/desparete5*.py`; kararları [`v2/17`](v2/17-TASARIM-KARARLARI.md)). İlk tasarım taslağı (v0.1, 22 Eylül) arşivdedir: [`arsiv/DESPARETE_TASARIM_PAKETI_v0.1_2026-09-22/`](arsiv/DESPARETE_TASARIM_PAKETI_v0.1_2026-09-22).
+Kodda bugün iki önceki sürüm durur: ilk taslak v0.4.1 (`protokoller/desparete.py`) ve 5-3'ün ilk tasarımı (`protokoller/desparete5*.py`; kararları [`v2/arsiv/17`](v2/arsiv/17-TASARIM-KARARLARI.md), 28 Kasım'da arşive taşındı). İlk tasarım taslağı (v0.1, 22 Eylül) arşivdedir: [`arsiv/DESPARETE_TASARIM_PAKETI_v0.1_2026-09-22/`](arsiv/DESPARETE_TASARIM_PAKETI_v0.1_2026-09-22).
 
 ## Yöntem
 

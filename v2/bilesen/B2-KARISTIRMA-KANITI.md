@@ -1,6 +1,6 @@
 # B2 · Karıştırma kanıtı
 
-> Yeni tasarımın (`../18-YENI-TASARIM.md`) ikinci bileşeni. İskelet `18` §1.4; sorun, kanıt, seçenekler ve kararım `18` §2.2 (24 Kasım; kanal kilidi kuralı 25 Kasım). Kuralların ve eşiklerin kaynağı teşhis ölçümüdür: `arsiv/teshis/faz5_3_b2_isaretler_2026-11-24/` (`beklenti.md`, `sonuc.md`, `ek_hesap.txt`; bundan sonra "teşhis"). Değerler, bayraklar ve gözlemin kullanımı yalnız `00-DIZIN.md`de; burada adlarıyla anılır. Durum: onaylandı (25 Kasım); 28 Kasım'da bağımsız denetimden sonra düzeltildi (kural 6, 12; `../../arsiv/denetim/DENETIM-TASARIM-KAPANIS-2026-11-28.md`). Önceki tasarımda karşılığı `../kural/KK-03` (orada kendi durumum, bağ kanıtı ve bağın "bitti"si tek kâğıttaydı; bağın durumu artık B3'te).
+> Yeni tasarımın (`../18-YENI-TASARIM.md`) ikinci bileşeni. İskelet `18` §1.4; sorun, kanıt, seçenekler ve kararım `18` §2.2 (24 Kasım; kanal kilidi kuralı 25 Kasım). Kuralların ve eşiklerin kaynağı teşhis ölçümüdür: `arsiv/teshis/faz5_3_b2_isaretler_2026-11-24/` (`beklenti.md`, `sonuc.md`, `ek_hesap.txt`; bundan sonra "teşhis"). Değerler, bayraklar ve gözlemin kullanımı yalnız `00-DIZIN.md`de; burada adlarıyla anılır. Durum: onaylandı (25 Kasım); 28 Kasım'da bağımsız denetimden sonra düzeltildi (kural 6, 12; `../../arsiv/denetim/DENETIM-TASARIM-KAPANIS-2026-11-28.md`). Önceki tasarımda karşılığı `../arsiv/kural/KK-03` (orada kendi durumum, bağ kanıtı ve bağın "bitti"si tek kâğıttaydı; bağın durumu artık B3'te).
 >
 > Eksiksizlik listesinin maddeleri (`18`): 1 §1 · 2–4 `18` §2.2 · 5 §2 · 6 §3 · 7 §4 · 8 §5 · 9 §6 · 10 §7 · 11 §8 · 12 §9 · 13 §10 · 14 §11 · 15 §12 · 16 §13 · 17 §14. Ölçülen kurallardan farklar ve kapsam §15.
 
@@ -295,7 +295,7 @@ Düzeyler teşhisten: ikizde `c`'nin ortalaması 71,4/s; birincilde G alanında 
 - **Kanal meşguliyetiyle tanıma; elle konan eşiklerin tıkanıklıkta yanılması; komşularla birleştirmenin doğruluğu artırması:** Puñal vd. 2014 [23]. Kanal doluluğu tepkisel karıştırıcıyı görmez [23].
 - **Teslim oranının tıkanıklığı karıştırmadan ayırması ama kötü bağdan ayıramaması:** Xu vd. 2005 [66] ↪ (özet; özgün metin açılmadı). Girişim kuralının çözülen çerçeve düşüşünü selam kaybıyla birlikte araması bu uyarıya karşılıktır.
 - **Karıştırılan düğümün komşularına haber vermesi:** JAM, Wood, Stankovic, Son 2003 ↪ (`protokol_kaynaklari/faz5_3_arastirma_2026-11-19/NOTLAR.md` §4; kaynakçaya girmedi). JAM karıştırılan bölgeyi haritalar; burada yalnız selamda bir bit vardır.
-- **Önceki tasarım** (`../kural/KK-03`): kendi ortalamasına göre düşüş ve selam kaybıyla girişim kuralının biçimi; kanal kilidinin önceliği (Y-3); kendi karıştırılmamda MAC sonucunun bağ kanıtı sayılmaması (kural 8); bayrak kapalıyken alanın kalması.
+- **Önceki tasarım** (`../arsiv/kural/KK-03`): kendi ortalamasına göre düşüş ve selam kaybıyla girişim kuralının biçimi; kanal kilidinin önceliği (Y-3); kendi karıştırılmamda MAC sonucunun bağ kanıtı sayılmaması (kural 8); bayrak kapalıyken alanın kalması.
 - **Bu tasarımın:**
   - eşiklerin 295 kurallık ızgaradan, seçim ve doğrulama yarılarıyla seçilmesi (teşhis);
   - göndericinin kanıtının 27 kural arasından ölçümle seçilmesi (DEN7x3) ve kendi aralığımla geriye dönük ayıklanması;

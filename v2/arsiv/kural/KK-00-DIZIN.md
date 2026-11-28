@@ -1,5 +1,7 @@
 # KK-00 · Kural kâğıtları — dizin, genel kurallar, değerler, bayraklar
 
+> **Arşivde (28 Kasım 2026):** önceki tasarım. Yeni tasarım `v2/18-YENI-TASARIM.md` ve `v2/bilesen/`. Bugünkü kodun (`protokoller/desparete5*.py`) belgesi olarak saklanır; bu dosyadaki bazı göreli bağlantılar eski konumuna (`v2/`, `v2/kural/`) göredir.
+
 > **Önceki tasarım (26 Kasım notu):** bu kâğıt 5-3'ün ilk tasarımının kuralıdır (kararları `17`); bugünkü kodun (`protokoller/desparete5*.py`) ve 18–24 Kasım ölçümlerinin belgesi olarak kalır, yeni tasarım donunca arşive gider. Yeni tasarım `18`de, kuralları `bilesen/`de (K-253).
 
 > Faz 5-3 (`12` §1.2). Kararlar `17`de (T-1…T-20); kural kâğıtları onları kurallara, formüllere ve başlangıç değerlerine çevirir. Kod bu kâğıtlardan yazılır (`protokoller/desparete5*.py`; değerler ve bayraklar `desparete5_bicim.py`); kod yorumları `KK-n` ve `T-n`e atıf verir. Değerler başlangıçtır, geliştirme tohumlarında (1003–1010) A/B ile ayarlanır. Bağımsız denetim: `arsiv/denetim/DENETIM-RAPORU-KURAL-2026-11-17.md` ve kapanışı. Güncel: 20 Kasım 2026 (KK-04 kural 13 geri gönderme yasağı ve kural 14 sınırlı yükselme: iki bayrak, iki değer, tanı). Önceki: 19 Kasım (`v2/arsiv/kural/KK-00-DIZIN-2026-11-19.md`: `17` T-2, T-11, T-12, T-13) · 18 Kasım (`v2/arsiv/kural/KK-00-DIZIN-2026-11-18.md`; kodlamayla Y-4 · Y-6 · Y-9 · Y-11).

@@ -1,6 +1,6 @@
 # B7 · Bekletme ve komut
 
-> Yeni tasarımın (`../18-YENI-TASARIM.md`) yedinci bileşeni. İskelet `18` §1.4; sorun, kanıt, seçenekler ve kararım `18` §2.7 (27 Kasım: H1, kısa bekletme; K1, geri iz). Bugünkü bekletmenin ve komutun sayıları `arsiv/teshis/faz5_3_b7_bekletme_2026-11-27/bekletme_komut.txt`'te (kayıtlardan hesap, yeni koşu yok). Değerler, bayraklar ve gözlemin kullanımı yalnız `00-DIZIN.md`de; burada adlarıyla anılır. Durum: onaylandı (27 Kasım); 28 Kasım'da bağımsız denetimden sonra düzeltildi (kural 3, §8; `../../arsiv/denetim/DENETIM-TASARIM-KAPANIS-2026-11-28.md`). Önceki tasarımda karşılığı `../kural/KK-05` (bekletme ve komutun yolu).
+> Yeni tasarımın (`../18-YENI-TASARIM.md`) yedinci bileşeni. İskelet `18` §1.4; sorun, kanıt, seçenekler ve kararım `18` §2.7 (27 Kasım: H1, kısa bekletme; K1, geri iz). Bugünkü bekletmenin ve komutun sayıları `arsiv/teshis/faz5_3_b7_bekletme_2026-11-27/bekletme_komut.txt`'te (kayıtlardan hesap, yeni koşu yok). Değerler, bayraklar ve gözlemin kullanımı yalnız `00-DIZIN.md`de; burada adlarıyla anılır. Durum: onaylandı (27 Kasım); 28 Kasım'da bağımsız denetimden sonra düzeltildi (kural 3, §8; `../../arsiv/denetim/DENETIM-TASARIM-KAPANIS-2026-11-28.md`). Önceki tasarımda karşılığı `../arsiv/kural/KK-05` (bekletme ve komutun yolu).
 >
 > Eksiksizlik listesinin maddeleri (`18`): 1 §1 · 2–4 `18` §2.7 · 5 §2 · 6 §3 · 7 §4 · 8 §5 · 9 §6 · 10 §7 · 11 §8 · 12 §9 · 13 §10 · 14 §11 · 15 §12 · 16 §13 · 17 §14. Ölçülen ve ölçülmeyen §15.
 
@@ -220,7 +220,7 @@ Düğüm i; yeniden sorma aralığı 0,5 s.
 ## 14 · Kaynak
 
 - **Yol beklerken veriyi tamponda tutmak:** AODV, RFC 3561 §6.3 (SHOULD; ilk giren ilk çıkar). Simülatörün tamponu NS-2'nin `aodv_rqueue`su gibi dolunca en eskiyi atar (`sim2/kosum/dugum.py`).
-- **Bekletmenin süresi ve atlama başına sınır:** önceki tasarım (`17` T-18, `../kural/KK-05`); v0.4.1'de alan başına 6 paket, 6 s.
+- **Bekletmenin süresi ve atlama başına sınır:** önceki tasarım (`17` T-18, `../arsiv/kural/KK-05`); v0.4.1'de alan başına 6 paket, 6 s.
 - **Geri iz:** v0.4.1'in V11'i (K-172; `17` T-20); yalnız daha yeni sırayla güncelleme kodlamada (18 Kasım, G-1).
 - **Bu tasarımın:**
   - izin komşusu son çaredeyken komutun yine gönderilmesi (E1'in komuta uygulanması);

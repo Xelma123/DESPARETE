@@ -1,5 +1,7 @@
 # KK-01 · Bağın durumu ve ölçüsü
 
+> **Arşivde (28 Kasım 2026):** önceki tasarım. Yeni tasarım `v2/18-YENI-TASARIM.md` ve `v2/bilesen/`. Bugünkü kodun (`protokoller/desparete5*.py`) belgesi olarak saklanır; bu dosyadaki bazı göreli bağlantılar eski konumuna (`v2/`, `v2/kural/`) göredir.
+
 > **Önceki tasarım (26 Kasım notu):** bu kâğıt 5-3'ün ilk tasarımının kuralıdır (kararları `17`); bugünkü kodun (`protokoller/desparete5*.py`) ve 18–24 Kasım ölçümlerinin belgesi olarak kalır, yeni tasarım donunca arşive gider. Yeni tasarım `18`de, kuralları `bilesen/`de (K-253).
 
 > Kararlar: T-2 · T-3 · T-7 · T-9 · İlke 2 (`17`). Değerler ve genel kurallar `KK-00`. Kod `protokoller/desparete5_bag.py`. Güncel: 19 Kasım 2026 (yeniden yazıldı: veri tetiği yerine vazgeçme tetiği; askıda durumu ve veri cezası kalktı; `17` T-2). Önceki: 18 Kasım (`v2/arsiv/kural/KK-01-BAG-2026-11-18.md`; kodlamayla Y-2 · Y-4 · Y-6 · Y-7 · Y-8 · Y-12, G-3 · G-4). Kural numaraları korunur; kalkan kurallar yerinde "kalktı" diye durur.

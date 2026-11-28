@@ -1,6 +1,6 @@
 # B6 · Kontrol iletileri
 
-> Yeni tasarımın (`../18-YENI-TASARIM.md`) altıncı bileşeni. İskelet `18` §1.4; sorun, kanıt, seçenekler ve kararım `18` §2.6 (27 Kasım: Z1, uyarlanır aralık). Bugünkü selamın bedeli `arsiv/teshis/faz5_3_b6_kontrol_bedeli_2026-11-27/kontrol_bedeli.txt`'te (kayıtlardan hesap, yeni koşu yok). Kurallar Babel'den (RFC 8966 [4], `protokol_kaynaklari/rfc8966_babel.txt`) ve Trickle'dan (RFC 6206 [62], `protokol_kaynaklari/faz5_arastirma_2026-10-21/rfc6206_trickle.txt`) uyarlandı; bölüm numaraları kurallarda. Değerler, bayraklar ve gözlemin kullanımı yalnız `00-DIZIN.md`de; burada adlarıyla anılır. Durum: onaylandı (27 Kasım); 28 Kasım'da bağımsız denetimden sonra düzeltildi (kural 7; kural 11 kaldırıldı; `../../arsiv/denetim/DENETIM-TASARIM-KAPANIS-2026-11-28.md`). Önceki tasarımda karşılığı `../kural/KK-02` (selam ve ara ilan).
+> Yeni tasarımın (`../18-YENI-TASARIM.md`) altıncı bileşeni. İskelet `18` §1.4; sorun, kanıt, seçenekler ve kararım `18` §2.6 (27 Kasım: Z1, uyarlanır aralık). Bugünkü selamın bedeli `arsiv/teshis/faz5_3_b6_kontrol_bedeli_2026-11-27/kontrol_bedeli.txt`'te (kayıtlardan hesap, yeni koşu yok). Kurallar Babel'den (RFC 8966 [4], `protokol_kaynaklari/rfc8966_babel.txt`) ve Trickle'dan (RFC 6206 [62], `protokol_kaynaklari/faz5_arastirma_2026-10-21/rfc6206_trickle.txt`) uyarlandı; bölüm numaraları kurallarda. Değerler, bayraklar ve gözlemin kullanımı yalnız `00-DIZIN.md`de; burada adlarıyla anılır. Durum: onaylandı (27 Kasım); 28 Kasım'da bağımsız denetimden sonra düzeltildi (kural 7; kural 11 kaldırıldı; `../../arsiv/denetim/DENETIM-TASARIM-KAPANIS-2026-11-28.md`). Önceki tasarımda karşılığı `../arsiv/kural/KK-02` (selam ve ara ilan).
 >
 > Eksiksizlik listesinin maddeleri (`18`): 1 §1 · 2–4 `18` §2.6 · 5 §2 · 6 §3 · 7 §4 · 8 §5 · 9 §6 · 10 §7 · 11 §8 · 12 §9 · 13 §10 · 14 §11 · 15 §12 · 16 §13 · 17 §14. Ölçülen ve ölçülmeyen §15.
 
@@ -283,7 +283,7 @@ Düğüm i'nin selamları. Titreşim yazılmadı (en çok 0,1 · I).
 - **Aralığın ikiye katlanıp olayda en küçüğe inmesi:** Trickle, RFC 6206 [62] §4.2 kural 5–6. Bastırma (kural 3–4) ve aralığın ikinci yarısında rastgele gönderim (kural 2) alınmadı (kural 5).
 - **Tetiklenen güncellemenin kuralları:** RFC 8966 §3.7.2 (geri çekmede SHOULD; maliyeti belirgin değiştirmeyen ardıl değişiminde ve isteği karşılamayan yeni sıra numarasında SHOULD NOT).
 - **Titreşim:** RFC 8966 §3.1 ve Ek B (acil iletiler 0,2 s içinde); ETX'in yoklama titreşimi [36].
-- **Önceki tasarım:** `../kural/KK-02` (`17` T-1, T-16, T-17): zamanlama, ara ilan, selamın anında kurulması. Değerler oradan; kurallar bu kâğıt için yeniden yazıldı. Kilitte selam kurmama da oradandı; 28 Kasım'da kaldırıldı (kural 11).
+- **Önceki tasarım:** `../arsiv/kural/KK-02` (`17` T-1, T-16, T-17): zamanlama, ara ilan, selamın anında kurulması. Değerler oradan; kurallar bu kâğıt için yeniden yazıldı. Kilitte selam kurmama da oradandı; 28 Kasım'da kaldırıldı (kural 11).
 - **Bu tasarımın:**
   - ilanın ve oran listesinin tek selamda, listenin her selamda tam taşınması;
   - olay kümesi: tek başına ardıl değişiminin, isteği karşılamayan tur değişiminin ve komşu durumunun olay sayılmaması;

@@ -1,5 +1,7 @@
 # 17 · TASARIM KARARLARI — DESPARETE'nin yeni sürümü
 
+> **Arşivde (28 Kasım 2026):** önceki tasarım. Yeni tasarım `v2/18-YENI-TASARIM.md` ve `v2/bilesen/`. Bugünkü kodun (`protokoller/desparete5*.py`) belgesi olarak saklanır; bu dosyadaki bazı göreli bağlantılar eski konumuna (`v2/`, `v2/kural/`) göredir.
+
 > **Önceki tasarım (26 Kasım notu):** 24 Kasım'da protokolün baştan yeniden tasarımı başladı (K-253); güncel tasarım `18-YENI-TASARIM.md` ve `bilesen/`. Bu belge 5-2'nin ve 5-3'ün ilk tasarımının kararlarıdır: bugünkü kodun (`protokoller/desparete5*.py`) ve 18–24 Kasım ölçümlerinin belgesi olarak kalır, yeni tasarım donunca arşive gider. Buradaki bir karar yeni tasarımı bağlamaz; yeni tasarım bir parçasını alırsa `18`de yeniden yazılır.
 
 > Faz 5-2'nin çıktısı (`12` §1.2, K-252). Her konuda: ölçülmüş kanıt, kararım ve gerekçesi, ödünç alınan her özelliğin kaynağı. Seçeneklerin ayrıntısı ve kaynak notları `protokol_kaynaklari/faz5_arastirma_2026-10-21/NOTLAR.md`de, ölçümler `arsiv/teshis/faz5_2_*/sonuc.md`de. Köşeli parantezli numaralar `16`nın kaynaklarıdır.

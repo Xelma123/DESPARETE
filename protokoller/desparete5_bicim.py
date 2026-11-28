@@ -1,7 +1,7 @@
 """
 DESPARETE 5 · değerler, bayraklar, ileti biçimleri ve birimler — TEK KAYNAK.
 
-Kural kâğıtları `v2/kural/KK-00`…`KK-05`; tasarım kararları `v2/17` (T-n).
+Kural kâğıtları `v2/arsiv/kural/KK-00`…`KK-05`; tasarım kararları `v2/arsiv/17-TASARIM-KARARLARI.md` (T-n); ikisi de 28 Kasım'da arşive taşındı.
 Kod yorumları kâğıdın kural numarasına (`KK-01/7`) ve karara (`T-2`) atıf
 verir. v0.4.1'in dosyaları (`desparete*.py`) karşılaştırma için durur; bu
 sürüm onlardan hiçbir şey içe aktarmaz.

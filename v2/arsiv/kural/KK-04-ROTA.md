@@ -1,5 +1,7 @@
 # KK-04 · Rota seçimi ve döngü bekçisi
 
+> **Arşivde (28 Kasım 2026):** önceki tasarım. Yeni tasarım `v2/18-YENI-TASARIM.md` ve `v2/bilesen/`. Bugünkü kodun (`protokoller/desparete5*.py`) belgesi olarak saklanır; bu dosyadaki bazı göreli bağlantılar eski konumuna (`v2/`, `v2/kural/`) göredir.
+
 > **Önceki tasarım (26 Kasım notu):** bu kâğıt 5-3'ün ilk tasarımının kuralıdır (kararları `17`); bugünkü kodun (`protokoller/desparete5*.py`) ve 18–24 Kasım ölçümlerinin belgesi olarak kalır, yeni tasarım donunca arşive gider. Yeni tasarım `18`de, kuralları `bilesen/`de (K-253).
 
 > Kararlar: T-11 · T-12 · T-13 (kalktı) · T-14 · T-15 · T-17 (`17`). Değerler ve genel kurallar `KK-00`. Kod `protokoller/desparete5_egim.py` (`egim` kapalıyken 18 Kasım'ın `desparete5_rota.py`'si). Güncel: 20 Kasım 2026 (kural 13 geri gönderme yasağı ve kural 14 sınırlı yükselme eklendi, kural 2 ve 3'e sınırlı yükselmenin koşulu; sebep: yeni çekirdeğin ölçümünde birincil hücrede koşu başına binlerce döngü dönüşü, son çareyle birlikte artıyor, `arsiv/teshis/faz5_3_yeni_cekirdek_2026-11-19/sonuc.md`). Önceki: 19 Kasım (`v2/arsiv/kural/KK-04-ROTA-2026-11-19.md`: maliyet eğimi, son çare, tavan, döngü bekçisi; kural 1–12 aynı numaralarla) · 18 Kasım (`v2/arsiv/kural/KK-04-ROTA-2026-11-18.md`: FD, tur, açlık, tur isteği, yok sayma).

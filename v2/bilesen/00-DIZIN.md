@@ -1,6 +1,6 @@
 # Bileşen kâğıtları — dizin, değerler, bayraklar, gözlemin kullanımı
 
-> Yeni tasarımın (`../18-YENI-TASARIM.md`) kural kâğıtları: bileşen başına bir kâğıt. Bileşenin sorunu, kanıtı, seçenekleri ve kararım `18`'in "Bileşenler" bölümünde; kuralları kâğıdında. Değerler, bayraklar ve gözlemin kullanımı **yalnız bu dosyada** tutulur; kâğıtlar adlarıyla anar (`18` bütünlük listesi madde 1). Kod Aşama 4'te bu kâğıtlardan yazılır. Önceki tasarımın kâğıtları `../kural/KK-*`; yeni tasarım donana kadar bugünkü kodun belgesidir. Güncel: 28 Kasım 2026 (bağımsız denetimin bulguları işlendi: B1 kural 12 ve 18, B2 kural 6 ve 12, B3 kural 7, B4 kural 3, 4a, 10a, 12, 14, 15, 17 ve yeni kural 18, B5 kural 6, B6 kural 7 ve 11, B7 kural 3; ikinci okumada engelleyici kalmadı, kopmanın tanımı ilanın ömrünü de sayar (B4 kural 18); kapanış `../../arsiv/denetim/DENETIM-TASARIM-KAPANIS-2026-11-28.md`. Aynı gün bütünlük denetimi, `01-BUTUNLUK.md`, onaylandı; açık kalanlar kapandı, sondaki bölüm). 27 Kasım: B7; aynı gün B5, B6 ve B4'ün eki. Yedi kâğıdın hepsi onaylandı.
+> Yeni tasarımın (`../18-YENI-TASARIM.md`) kural kâğıtları: bileşen başına bir kâğıt. Bileşenin sorunu, kanıtı, seçenekleri ve kararım `18`'in "Bileşenler" bölümünde; kuralları kâğıdında. Değerler, bayraklar ve gözlemin kullanımı **yalnız bu dosyada** tutulur; kâğıtlar adlarıyla anar (`18` bütünlük listesi madde 1). Kod Aşama 4'te bu kâğıtlardan yazılır. Önceki tasarımın kâğıtları `../arsiv/kural/KK-*`; yeni tasarım donana kadar bugünkü kodun belgesidir. Güncel: 28 Kasım 2026 (tasarım dondu; donmadan sonraki değişiklikler sondaki tabloya yazılır. Bağımsız denetimin bulguları işlendi: B1 kural 12 ve 18, B2 kural 6 ve 12, B3 kural 7, B4 kural 3, 4a, 10a, 12, 14, 15, 17 ve yeni kural 18, B5 kural 6, B6 kural 7 ve 11, B7 kural 3; ikinci okumada engelleyici kalmadı, kopmanın tanımı ilanın ömrünü de sayar (B4 kural 18); kapanış `../../arsiv/denetim/DENETIM-TASARIM-KAPANIS-2026-11-28.md`. Aynı gün bütünlük denetimi, `01-BUTUNLUK.md`, onaylandı; açık kalanlar kapandı, sondaki bölüm). 27 Kasım: B7; aynı gün B5, B6 ve B4'ün eki. Yedi kâğıdın hepsi onaylandı.
 
 ## Kâğıtlar
 
@@ -139,3 +139,12 @@ Bütünlük denetiminde kapandı (`01-BUTUNLUK.md` §9):
 - **B2'nin eşikleri yeni trafikte** (B2 §11 madde 8): işaretler bugünkü çekirdeğin trafiğinde ölçüldü.
 - **Kontrol payı:** kestirim protokolün iletileri için ~%3, veri onaylarıyla ~%6–7 (`01-BUTUNLUK` §2); iletiler ve onaylar ayrı ölçülür (B6 §13).
 - **Ölçülmeyenler:** her kâğıdın §15'i; ablasyon kolları ve tanılar.
+- **Büyük ölçüm:** beklentisi `../../arsiv/teshis/faz5_3_buyuk_olcum_2026-11-28/beklenti.md` (hücreler, kollar, karar kuralı, öngörüler).
+
+## Donmadan sonraki değişiklikler
+
+Tasarım 28 Kasım'da, büyük ölçümün beklentisiyle aynı commit'te dondu (`../18-YENI-TASARIM.md` Aşama 3 madde 3). Donmadan sonra bir kuralın ya da değerin değişmesi buraya yazılır; kâğıtta da tarihli bir not olur.
+
+| tarih | kâğıt ve kural | ne değişti | neden | onay |
+|---|---|---|---|---|
+| — | — | henüz yok | — | — |

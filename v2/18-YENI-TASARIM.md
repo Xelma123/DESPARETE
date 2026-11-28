@@ -2,7 +2,7 @@
 
 > 24 Kasım 2026'da başladı (`12` §1.2 madde 3b). Faz 5-3'te üç sürüm ölçüldü: 18 Kasım çekirdeği, 19 Kasım çekirdeği ve bileşenleri, 20 Kasım'ın döngü kuralları. Her biri bir sorunu çözerken başka bir sorun açtı. Öğrenilenlerle protokolü baştan, tek tek ve eksiksiz tasarlamak istiyorum; ölçüm tasarım donduktan sonra yapılır.
 >
-> Bu belge yöntemi, eksiksizlik listesini ve aşamaların durumunu tutar. Bileşen kararları burada (bileşen başına bir bölüm, "Bileşenler"), kuralları yeni kural kâğıtlarında (`bilesen/`) yazılır; değerler, bayraklar ve gözlemin kullanımı tek yerde, `bilesen/00-DIZIN.md`de. `17` ve `kural/KK-*` önceki tasarımdır: yeni tasarım donana kadar bugünkü kodun ve ölçümlerin belgesi olarak kalır, sonra arşive gider.
+> Bu belge yöntemi, eksiksizlik listesini ve aşamaların durumunu tutar. Bileşen kararları burada (bileşen başına bir bölüm, "Bileşenler"), kuralları yeni kural kâğıtlarında (`bilesen/`) yazılır; değerler, bayraklar ve gözlemin kullanımı tek yerde, `bilesen/00-DIZIN.md`de. `17` ve `arsiv/kural/KK-*` önceki tasarımdır, bugünkü kodun ve ölçümlerin belgesi; tasarım donarken, 28 Kasım'da arşive taşındı (`arsiv/17-TASARIM-KARARLARI.md`, `arsiv/kural/`).
 
 ## Durum
 
@@ -10,8 +10,8 @@
 |---|---|
 | 1 · Zemin | tamam (24 Kasım): 1.1 hedef ve başarı ölçütü, 1.2 kısıtlar, 1.3 kanıt envanteri, 1.4 mimari iskelet |
 | 2 · Bileşen bileşen tasarım | tamam (27 Kasım): 2.1 B1 komşu ve bağın ölçüsü tamam (24 Kasım); 2.2 B2 karıştırma kanıtı tamam (25 Kasım: alıcı ve gönderici birlikte; kurallar teşhis ölçümüyle seçildi, kanal kilidi kuralı sonuçtan sonra karara bağlandı; kâğıt onaylandı); 2.3 B3 bağın durumu tamam (26 Kasım: teşhis ölçümüyle seçenek 2'nin dayanağı tutmadı, yeniden kararım A: bağın maliyeti selamdan, eşikle düşürme yok, veri yalnız güvenlik ağı; karıştırılan bağ son çare; kâğıt onaylandı); 2.4 B4 yol tamam (26 Kasım: uygulanabilirlik koşulu, Babel ailesi; olağan bağlar son çaredekilerden önce; kâğıt onaylandı); 2.5 B5 iletim kararı tamam (27 Kasım: teşhisten sonra kararım A, tek yol; kâğıt onaylandı; B4'e Babel'in iki kuralı eklendi, onaylandı); 2.6 B6 kontrol iletileri tamam (27 Kasım: kararım Z1, uyarlanır aralık; kâğıt onaylandı; B4 kural 15'in olay listesi düzeltildi); 2.7 B7 bekletme ve komut tamam (27 Kasım: kararım H1, kısa bekletme, ve geri iz; kâğıt onaylandı) |
-| 3 · Bütünlük ve donma | sürüyor (28 Kasım): 3.1 bütünlük denetimi tamam (`bilesen/01-BUTUNLUK.md`, onaylandı); 3.2 bağımsız denetim tamam (1 engelleyici, 5 önemli ve 6 küçük bulgu işlendi; ikinci okumada engelleyici kalmadı; kapanış `../arsiv/denetim/DENETIM-TASARIM-KAPANIS-2026-11-28.md`); sırada 3.3 donma ve büyük ölçümün beklentisi |
-| 4 · Kod ve ölçüm | bekliyor |
+| 3 · Bütünlük ve donma | tamam (28 Kasım): 3.1 bütünlük denetimi tamam (`bilesen/01-BUTUNLUK.md`, onaylandı); 3.2 bağımsız denetim tamam (1 engelleyici, 5 önemli ve 6 küçük bulgu işlendi; ikinci okumada engelleyici kalmadı; kapanış `../arsiv/denetim/DENETIM-TASARIM-KAPANIS-2026-11-28.md`); 3.3 tasarım dondu, büyük ölçümün beklentisi yazıldı (`../arsiv/teshis/faz5_3_buyuk_olcum_2026-11-28/beklenti.md`) |
+| 4 · Kod ve ölçüm | sırada |
 
 ## Yöntem
 
@@ -53,7 +53,7 @@ Sıra bileşenlerin birbirine bağımlılığına göre. Her bileşenin yanında
      - ED bölgesinde altı işaretin altısı güçlü;
      - girişim bölgesinde çözülen çerçeve düşüşü ve selam kaybı güçlü ama tek başına yanlış alarmı yüksek;
      - art arda üç MAC vazgeçmesi yanlış alarmı seyrek tutuyor ama geç kalıyor.
-   - Kalabalığın yarattığı yanlış alarm riski (`kural/KK-03` kural 12).
+   - Kalabalığın yarattığı yanlış alarm riski (`arsiv/kural/KK-03` kural 12).
    - Karıştırma katmanı bütünüyle hiç ölçülmedi.
 3. **Bağın durumu, bırakma ve geri dönüş zamanı.**
    - Birincilde sessiz dönemin teslimi: eğimli kollar 0,83–0,87, uygulanabilirlik koşullu yol seçimi 0,911, Babel 0,916 (`arsiv/teshis/faz5_3_dongu_kurallari_2026-11-24/sonuc.md` §8).
@@ -81,13 +81,20 @@ Sıra bileşenlerin birbirine bağımlılığına göre. Her bileşenin yanında
 2. Bağımsız denetim (17 Kasım'daki kural denetimi gibi).
 3. Tasarım donar. Büyük ölçümün beklentisi (hücreler, kollar, karar kuralı) tasarımla birlikte yazılır.
 
+**Donma** (28 Kasım, kararım): tasarım, büyük ölçümün beklentisiyle (`../arsiv/teshis/faz5_3_buyuk_olcum_2026-11-28/beklenti.md`) aynı commit'te dondu. Donan belgeler: bu belge, `bilesen/00-DIZIN.md`, `B1`…`B7` ve `01-BUTUNLUK.md`.
+- Kodlarken (Aşama 4) bir kural belirsiz, kodlanamaz ya da yanlış çıkarsa: kâğıda tarihli "kodlamada düzeltme" notu sebebiyle yazılır ve `bilesen/00-DIZIN.md`'nin "Donmadan sonraki değişiklikler" tablosuna girer. Davranışı değiştiren düzeltme onayımla yapılır; yalnız metni netleştiren düzeltme onayda bildirilir.
+- Değerler büyük ölçümden önce değişmez.
+- Büyük ölçümün sonucundan sonra yapılan her değişiklik "sonuçtan sonra" diye işaretlenir (`06` §10'un kuralı) ve kısa, önceden yazılı bir ölçümle sınanır.
+- Önceki tasarımın belgeleri arşivde (28 Kasım): `arsiv/17-TASARIM-KARARLARI.md`, `arsiv/kural/`.
+
 ### 4 · Kod ve ölçüm
 
 1. **Kod:** yeni, temiz modüller; her kurala birim testi, uçtan uca testler, mimari denetimi.
 2. **Tek büyük ölçüm:**
-   - hücreler: ikiz, birincil, dayanıklılık ve yer karıştırıcılı aile;
-   - kollar: tam sürüm ve her mekanizmanın ablasyonu;
-   - karşılaştırma: Babel ve kâhin.
+   - hücreler: ikiz, birincil, dayanıklılık ve yer karıştırıcılı aileden cephe hattı;
+   - kollar: tam sürüm; karıştırma katmanı ve üç alt bayrağının ablasyonu (28 Kasım kararım: yalnız en önemli parçalar; genel mekanizmalarınki sonuçtan sonra, gerekirse hedefli);
+   - karşılaştırma: Babel ve kâhin, aynı kodla yeniden koşulur;
+   - beklenti: `../arsiv/teshis/faz5_3_buyuk_olcum_2026-11-28/beklenti.md`.
 3. **Geliştirme:** sonuçtan sonra sürer.
 
 ## Zemin
@@ -239,7 +246,7 @@ Faz 5'te ölçülenler, tarihleriyle. Hepsi referans dünyada, geliştirme tohum
    - Selamı geçen ama veriyi taşıyamayan kalıcı bağlar var; tetiksiz kolda vazgeçmelerin %41'i en kötü beş bağda.
    - Veriden hızlı tetik yanlış alarm verir: 18 Kasım'ın veri tetiği iyi bağları düşürüp açlığı başlattı.
    - Vazgeçme tetiği (19 Kasım) ikizde +0,014 (6/8), birincilde −0,009; ayırt edilemedi.
-2. **Karıştırma kanıtı:** teşhis (d)'nin işaretleri ve eşikleri (`kural/KK-00` değer tablosu: ED payı ≥ 0,62 ile %80 yakalama, ikizde %0,035 yanlış alarm; `MAC_ARDISIK` 3).
+2. **Karıştırma kanıtı:** teşhis (d)'nin işaretleri ve eşikleri (`arsiv/kural/KK-00` değer tablosu: ED payı ≥ 0,62 ile %80 yakalama, ikizde %0,035 yanlış alarm; `MAC_ARDISIK` 3).
 3. **Yol seçimi:**
    - Uygulanabilirlik koşulu (FD) döngüsüz. Veri tetiğiyle birleşince açlık zinciri doğurdu; tetik kalkınca açlık seyrek (ikizde koşu başına ~31).
    - Eğim karıştırmasız ağda önde ("önce" evresi 0,954–0,956 ↔ 0,940). Karıştırma altında döngü yapıyor: döngü son çareyle (r = 0,95) ve tavana dayanmayla (r = 0,92) birlikte artıyor.
@@ -255,7 +262,7 @@ Faz 5'te ölçülenler, tarihleriyle. Hepsi referans dünyada, geliştirme tohum
 1. Karıştırma katmanı (karıştırılan bağın kanıtı, alıcı bildirimi, hatırlanan kalite) hiç ölçülmedi.
 2. Yeni sürümler dayanıklılık hücresinde ve yer karıştırıcılı ailede ölçülmedi; hareketli kollarda da (bağımsız, görev).
 3. "Selam geçiyor, veri geçmiyor" bağlarının sebebi. Adaylar: yayının temel hızı ↔ verinin ARF hızı, çerçeve boyu, gizli düğüm.
-4. Selam kaybının ne kadarının tıkanıklıktan geldiği. Kalabalığın karıştırma işaretlerinde yarattığı yanlış alarm (`kural/KK-03` kural 12) yeni trafikte ölçülmedi.
+4. Selam kaybının ne kadarının tıkanıklıktan geldiği. Kalabalığın karıştırma işaretlerinde yarattığı yanlış alarm (`arsiv/kural/KK-03` kural 12) yeni trafikte ölçülmedi.
 5. Bağ kalitesinin değişim hızı, tek deneme başarısıyla (`17` §7 madde 8).
 6. RSSI'nin karıştırma kanıtındaki değeri: teşhis (d)'de sinyal tutarlılığı zayıftı; RSSI'nin hata modeli sınanmadı.
 7. Kopyanın ya da fırsatçı iletimin bu dünyadaki bedeli. Kopya kullanan tek protokol JarmRout'tu; toplu akıştaki çöküşünün ~%90'ı yinelenen RREQ kuralındandı ve kopyanın payı ayrıca ölçülmedi (K-238; 26 Kasım'da düzeltildi, önceki metin çöküşü kopyaya bağlıyordu).
@@ -440,7 +447,7 @@ Kâğıt: `bilesen/B3-BAG-DURUMU.md` (onaylandı, 26 Kasım); teşhis ölçümü
 - komşulara oran yalnız kendi aralıklarımla bildirilir (kural 10);
 - B1'in sondaki sessizliği kullanılmıyor.
 
-**Sorun.** B3 her bağ için iki şeye karar verir: bağ kullanılabilir mi (ve hangi sırada) ve maliyeti ne (B4 yol seçerken toplar). Girdileri B1'in iki ölçüsü (`E_selam`, `E_veri`; ikisi de beklenen deneme sayısı) ve B2'nin kanıtıdır. Önceki tasarımda eşikler iyi bağları düşürüyordu; karıştırılan bağ ise hiç kullanılmıyordu (`kural/KK-01`).
+**Sorun.** B3 her bağ için iki şeye karar verir: bağ kullanılabilir mi (ve hangi sırada) ve maliyeti ne (B4 yol seçerken toplar). Girdileri B1'in iki ölçüsü (`E_selam`, `E_veri`; ikisi de beklenen deneme sayısı) ve B2'nin kanıtıdır. Önceki tasarımda eşikler iyi bağları düşürüyordu; karıştırılan bağ ise hiç kullanılmıyordu (`arsiv/kural/KK-01`).
 
 **Kanıt** (ölçüldü):
 - Selam eşiğiyle çıkan bağlar kâhine göre iyi: çıkış anında `d_f · d_r` ~0,23–0,24, kâhinin tek deneme başarısı ~0,71–0,76. Veri tetiği kapalıyken kalan açlıkların kökü bu: tohum 1005'teki 155 bölümün hepsi selam eşiğinden (`arsiv/teshis/faz5_3_aclik_2026-11-18/sonuc.md` §6).
@@ -653,7 +660,7 @@ Simülatörün çerçevesi (`13` §03, kod):
 - uyandırma düğüm başına en çok 256; titreşimi protokol ister.
 
 **Kanıt** (ölçüldü; bugünkü kodun `eğim0` kolu, ikiz ve birincil, 8 tohum; `arsiv/teshis/faz5_3_b6_kontrol_bedeli_2026-11-27/kontrol_bedeli.txt`, B5 teşhisinin ve teşhis (c)'nin kayıtlarından, yeni koşu yok):
-- **Bugünkü selam** (`kural/KK-02`): aralık Trickle mantığıyla uyarlanır. I 0,5 s'den başlar, olaysız her selamdan sonra iki katına çıkar (en çok 2 s); bir değişim olayında 0,5 s'ye iner. İlan edilen aralık 1,1 · I, en çok 2,2 s.
+- **Bugünkü selam** (`arsiv/kural/KK-02`): aralık Trickle mantığıyla uyarlanır. I 0,5 s'den başlar, olaysız her selamdan sonra iki katına çıkar (en çok 2 s); bir değişim olayında 0,5 s'ye iner. İlan edilen aralık 1,1 · I, en çok 2,2 s.
 - **Sıklık:** koşu başına 8 635 selam (ikiz) ve 9 384 (birincil), düğüm başına saniyede 0,62 ve 0,67. Bunların %15'i ve %19'u ara ilan. Yeni komşu olayı koşu başına ~1 080.
 - **Bedel:** "kontrol payı" (kontrol kanal süresinin toplam gönderim süresine oranı) %6,0 ve %5,9. Bunun yalnız %2,6'sı ve %2,7'si protokolün kendi iletileri (selam ve tur istekleri, ileti başına ~100 bayt). Geri kalanı veri çerçevelerinin MAC onaylarıdır: simülatör onayı da kontrol çerçevesi sayıyor (`sim2/kosum/teslim.py`). Aynı ayrımla Babel-a'nın kendi iletileri %11,0 ve %11,6, onaylar dâhil %14,7 ve %15,1. Koruma ölçütü (§1.1) onaylı tanımla yazıldı; tanım değişmiyor.
 - **Kanalın duyarlılığı:** kanaldaki toplam gönderim 100 s artınca alıcıların çerçeveye kilitlenmesi ~2 puan düşüyor (`arsiv/teshis/faz5_2_secenek_iletim_2026-11-15/sonuc.md` §5). Koşu başına ~9 s'lik selam süresi bu ölçekte küçük.
