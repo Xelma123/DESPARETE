@@ -12,6 +12,9 @@ DEVIR-PROMPT.md
 DENETIM-PROMPT.md
 SKILL.md
 
+# Rapor çalışma klasörü (29 Kasım): proje raporu projeden ayrı tutulur, depoya girmez
+rapor/
+
 # Arşiv: notlar, beklenti (ön-kayıt) dosyaları, günlükler ve araçlar İZLENİR.
 # Ölçüt dosyası koşudan ÖNCE ayrı bir commit'le girer; sonuç ayrı dosyaya
 # yazılır (denetim D-05). Commit zamanı ancak böyle kanıttır.
