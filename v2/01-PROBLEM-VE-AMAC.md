@@ -1,6 +1,6 @@
 # 01 · PROBLEM, AMAÇ VE KAPSAM
 
-> Projenin ne olduğu ve neyi başarı sayacağı. Durum ve takvim `12` · kararlar `04`. Güncel: 19 Ekim 2026; önceki sürümler `arsiv/01-PROBLEM-VE-AMAC-*.md`.
+> Projenin ne olduğu ve neyi başarı sayacağı. Durum ve takvim `12` · kararlar `04`. Güncel: 29 Kasım 2026 (yarışma alanı düzeltildi); önceki sürümler `arsiv/01-PROBLEM-VE-AMAC-*.md`.
 
 ---
 
@@ -8,7 +8,7 @@
 
 | | |
 |---|---|
-| yarışma | TÜBİTAK 2204-A Lise Öğrencileri Araştırma Projeleri · Yazılım / Bilgisayar Bilimleri |
+| yarışma | TÜBİTAK 2204-A Lise Öğrencileri Araştırma Projeleri · Yazılım / Havacılık ve Uzay |
 | teslim | proje hedefi **19 Aralık 2026** · resmî son başvuru 4 Ocak 2027, 17:30 (TÜBİTAK 2204-A sayfası) |
 | konu | karıştırma (jamming) altındaki taktik İHA mesh ağlarında yönlendirme |
 | ürün | bu çalışmada önerilen protokol **DESPARETE** |
