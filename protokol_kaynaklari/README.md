@@ -168,6 +168,14 @@ Aynı ortak denetim; geçici kopyalar üzerinde. Etkin içerik yok. İki yanlı�
 
 **Depoya alınmayanlar:**
 - **NATO SPCoE kitabı:** Yzb. (TUR GEND) Yüksel Kütük, *"UAS (Unmanned Aircraft Systems): The Force Multiplier for Law Enforcement Agencies and the Potential Contributor to Stability Policing"*, NATO SPCoE, 2025, ISBN 979-12-5539-066-4. Kaynak: `https://nllp.jallc.nato.int/iks/sharing%20public/uas-unmanned-aircraft-systems.pdf`. 3 639 808 B · `160b3e547ccddb228f6a24b1f87c94b97ed386291428e6a55bfca0f7bd6404e3` (63 s.). Yalnız §1.4.3 okundu: NATO sınıflandırması, NATO ATP-3.3.8.1 Ed. B v1, 2019'dan — **Sınıf I "küçük" (>15 kg): taktik birlik, ≤ 5 000 ft AGL, görev yarıçapı 50 km (görüş hattı), ör. ScanEagle**. Web okuması sırasında kaydedildi. Yayıncının izinsiz elektronik saklama yasağı nedeniyle kopyası depoya alınmadı.
+
+### Elle indirilenler — 29 Kasım 2026 (denetlendi)
+
+Aynı ortak denetim: etkin içerik yok (`/JavaScript`, `/Launch`, gömülü dosya, form yok; tek `/OpenAction` yalnız `/GoTo` ile ilk sayfa); talimat kalıbı yok. IEEE'nin özgün PDF'i (`/Creator (IEEE Copyright)`, Acrobat Distiller 3.01). **Kopya depoya alınmadı** (telifli); yerel kopya git dışında, `rapor/kaynaklar/`da. Künye ve SHA-256 aşağıda.
+
+| dosya | künye | boyut · SHA-256 | okunan | not |
+|---|---|---|---|---|
+| `bianchi_2000_jsac_dcf.pdf` (depoda değil) | G. Bianchi, *"Performance Analysis of the IEEE 802.11 Distributed Coordination Function"*, IEEE JSAC 18(3):535–547, Mart 2000 (13 s.), doi: 10.1109/49.840210 | 313 074 B · `668eeb1e7d77fc8c79649dc66009e9b504c68f130179e7e5e8576f964c323c9c` | §II–IV (DCF, Markov zinciri, verim) | simülatörün MAC doğrulamasının kaynağı (`tests2/test_mac_dcf.py`): iletim olasılığı τ (denklem 7) ile koşullu çarpışma olasılığı p = 1 − (1 − τ)^(n−1) (9) birlikte çözülür; doymuş verim S = P_s·P_tr·E[P] / ((1 − P_tr)σ + P_tr·P_s·T_s + P_tr(1 − P_s)T_c) (10–13); makale sistemin tek çözümlü olduğunu gösterir. Sembolleri metinden çıkmayan denklemler testteki biçimle bölüm metninin tanımları üzerinden karşılaştırıldı |
 ### Ücretli iki kaynağın açık alternatifleri — 25 Eylül 2026 gecesi
 
 Ortak denetim; etkin içerik yok (1801.01656'daki `/JS` sıkıştırılmış akışta rastgele bayt, `/OpenAction` yalnız `/GoTo … /Fit`), talimat kalıbı yok.

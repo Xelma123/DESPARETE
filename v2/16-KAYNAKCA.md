@@ -1,6 +1,6 @@
 # 16 · KAYNAKÇA — rapor için (IEEE biçimi)
 
-> **Güncel:** 19 Kasım 2026 ([68] CTP ve [69] 4B eklendi). Projede kullanılan bütün kaynakların rapora girecek biçimi. Doğrulama ayrıntısı `v2/02`de (sütundaki kimlik), dosya kopyaları ve SHA-256'lar `protokol_kaynaklari/README.md`de.
+> **Güncel:** 29 Kasım 2026 ([14] Bianchi açıldı, künyesi tamamlandı; 19 Kasım: [68] CTP ve [69] 4B eklendi). Projede kullanılan bütün kaynakların rapora girecek biçimi. Doğrulama ayrıntısı `v2/02`de (sütundaki kimlik), dosya kopyaları ve SHA-256'lar `protokol_kaynaklari/README.md`de.
 > **Kural (`02`):** açılıp okunmamış bir kaynak rapora giremez. Durum sütunu:
 > - ✓ açıldı, okundu (tamamı ya da ilgili bölüm);
 > - ~ kısmen, ya da iddia kaynağın söylediğinden farklı;
@@ -41,7 +41,7 @@
 | [11] | M. B. Pursley, T. C. Royster, "Properties and performance of the IEEE 802.11b complementary-code-key signal sets," *IEEE Trans. Commun.*, vol. 57, no. 2, pp. 440–449, Feb. 2009. | G1 | ↪ [6] |
 | [12] | G. Ferrari, G. E. Corazza, "Tight bounds and accurate approximations for DQPSK transmission bit error rate," *Electronics Letters*, vol. 40, no. 20, pp. 1284–1285, Sep. 2004. | G1 | ↪ [6] |
 | [13] | G. Judd, P. Steenkiste, "Characterizing 802.11 wireless link behavior," *Wireless Networks*, 2008. | G1 | ↪ [6] (CMU ölçümleri) |
-| [14] | G. Bianchi, "Performance analysis of the IEEE 802.11 distributed coordination function," *IEEE J. Sel. Areas Commun.*, 2000. | — | ○ simülatörün MAC doğrulamasında kullanıldı (`07` §1); künye ve sayfa açılıp doğrulanmalı |
+| [14] | G. Bianchi, "Performance analysis of the IEEE 802.11 distributed coordination function," *IEEE J. Sel. Areas Commun.*, vol. 18, no. 3, pp. 535–547, Mar. 2000, doi: 10.1109/49.840210. | C7 | ✓ (§II–IV; 29 Kasım) · simülatörün MAC doğrulaması (`07` §1) |
 | [15] | J. Li, C. Blake, D. S. J. De Couto, H. I. Lee, R. Morris, "Capacity of Ad Hoc Wireless Networks." | A5b | ✓ (§3.2) · yayın yeri (ACM MobiCom 2001) raporda kaynaktan teyit edilecek |
 | [39] | A. Kamerman, L. Monteban, "WaveLAN-II: A High-Performance Wireless LAN for the Unlicensed Band," *Bell Labs Technical Journal*, pp. 118–133, Summer 1997. | G14 | ↪ [9] (ns-3 `arf-wifi-manager.h`'nin atfıyla; özgün makale açılmadı) |
 

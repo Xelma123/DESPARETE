@@ -1,6 +1,6 @@
 # 02 — DOĞRULANMIŞ KAYNAKLAR
 
-> Güncel: 19 Kasım 2026 (F18 CTP ve F19 4B eklendi). Önceki sürümler `arsiv/02-DOGRULANMIS-KAYNAKLAR-*.md`, `arsiv/10-LITERATUR-KOD-KARSILASTIRMA-*.md`.
+> Güncel: 29 Kasım 2026 (C7 Bianchi eklendi; 19 Kasım: F18 CTP ve F19 4B). Önceki sürümler `arsiv/02-DOGRULANMIS-KAYNAKLAR-*.md`, `arsiv/10-LITERATUR-KOD-KARSILASTIRMA-*.md`.
 > Buradaki her kaynak açılıp okunmuş ve iddiayı destekleyip desteklemediği kontrol edilmiştir. **Kural:** bulunamayan bir atıf rapora giremez; yapay zekâ aracının verdiği hiçbir atıf, kaynak fiilen açılmadan kullanılmaz; rapora girecek her sayı için birincil kaynak açılır. İkinci el tarama (`protokol_kaynaklari/literatur_taramasi_2026-08-31/`) bunun yerini almaz (§L). Dosya kopyaları ve SHA-256'lar `protokol_kaynaklari/README.md`de, rapor künyeleri `16`da.
 > **İşaretler:** ✓ doğrulandı · ~ kısmen ya da ilgili bölüm · ✗ bulunamadı / yeniden doğrulanamadı · ○ ertelendi.
 
@@ -37,6 +37,7 @@ Taramanın getirdiği iki boşluk: **A** — SJR'ye bağlı PDR/E2E verisi yok (
 | C3 | ETX metriği | De Couto vd. → F1 | ✓ (21 Ekim) |
 | C2 | Gauss-Markov mobilite | Liang & Haas | ○ |
 | C5 | gölgeleme korelasyonu | Gudmundson, Electronics Letters | ○ |
+| C7 | 802.11 DCF'nin doymuş verimi, analitik model (simülatörün MAC doğrulaması, `07` §1, `tests2/test_mac_dcf.py`) | Bianchi, *"Performance Analysis of the IEEE 802.11 Distributed Coordination Function"*, IEEE JSAC 18(3):535–547, 2000 | ✓ §II–IV (29 Kasım): iletim olasılığı ile koşullu çarpışma olasılığının sabit noktası (denklem 7, 9), doymuş verim (10–13), çözümün tekliği. Testteki biçimle aynı; ölçülen ile analitik arasındaki fark referans dünyada %−0,6…+0,3 (K-183) |
 
 ## D · Öncül çalışma ve düzeltilmiş bir atıf
 
