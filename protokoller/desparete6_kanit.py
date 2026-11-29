@@ -211,7 +211,7 @@ class KaristirmaKaniti:
         if not self.b.gonderici_etkin:
             return
         d = self.d
-        for j in b1.komsular():
+        for j in b1.komsu_kumesi():
             k = self._komsu_al(j)
             for r in b1.veri_kayitlari(j, k.son_no):
                 k.son_no = r.no
@@ -232,7 +232,7 @@ class KaristirmaKaniti:
         d = self.d
         alt = t - d.TANIDIK_S
         gelen = kacan = 0
-        for j in b1.komsular():
+        for j in b1.komsu_kumesi():
             ss = b1.son_selam_t(j)
             if ss is None or ss < alt:
                 continue

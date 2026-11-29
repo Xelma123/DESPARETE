@@ -132,6 +132,8 @@ from protokoller.desparete_bayrak import PROFIL_V02, SECENEK_V041  # noqa: E402
 from protokoller.desparete5 import Desparete5  # noqa: E402
 from protokoller.desparete5_bicim import (  # noqa: E402
     CEKIRDEK, CEKIRDEK_19K, DEGERLER_ESKI, ESKI_CEKIRDEK, TAM)
+from protokoller.desparete6 import Desparete6  # noqa: E402
+from protokoller.desparete6_bicim import PROFILLER as D6_PROFILLER  # noqa: E402
 from sim2.kosum.kosu import Kosu  # noqa: E402
 from sim2.kosum.kurulum import kurulum_yap  # noqa: E402
 from sim2.kosum.sonuc import sonuc_satiri  # noqa: E402
@@ -159,13 +161,26 @@ PROTOKOLLER = {"aodv": AODV, "olsr": OLSR, "aomdv": AOMDV,
                # 19 Kasım'ın çekirdeği (KK-04 kural 13–14 öncesi; 20 Kasım):
                # yeni çekirdeğin ölçümündeki `cekirdek` kolunu birebir
                # üretmeli.
-               "desparete5_cekirdek_19k": Desparete5}
+               "desparete5_cekirdek_19k": Desparete5,
+               # Faz 5-3 · yeni tasarım (`v2/18-YENI-TASARIM.md`, `v2/bilesen/`):
+               # tam sürüm ve büyük ölçümün dört ablasyon kolu (beklenti
+               # `arsiv/teshis/faz5_3_buyuk_olcum_2026-11-28/beklenti.md`).
+               "desparete6": Desparete6, "desparete6_katmansiz": Desparete6,
+               "desparete6_bitsiz": Desparete6,
+               "desparete6_gondericisiz": Desparete6,
+               "desparete6_haricsiz": Desparete6}
 # DESPARETE 5'in bayrak profilleri (`protokoller/desparete5_bicim.py`).
 DESPARETE5_PROFILLERI = {"desparete5": TAM, "desparete5_cekirdek": CEKIRDEK,
                          "desparete5_eski_cekirdek": ESKI_CEKIRDEK,
                          "desparete5_cekirdek_19k": CEKIRDEK_19K}
 # Varsayılandan ayrılan değerler (yoksa `Degerler()`).
 DESPARETE5_DEGERLERI = {"desparete5_eski_cekirdek": DEGERLER_ESKI}
+# DESPARETE 6'nın kolları (`protokoller/desparete6_bicim.py` `PROFILLER`):
+# `desparete6` tam sürüm; `_katmansiz` mekanizma kapısının kolu; `_bitsiz`,
+# `_gondericisiz`, `_haricsiz` katmanın üç alt bayrağı kapalı.
+DESPARETE6_PROFILLERI = {
+    ("desparete6" if ad == "tam" else f"desparete6_{ad}"): profil
+    for ad, profil in D6_PROFILLER.items()}
 # 🔒 DESPARETE v0.1 tek-sink işletme profilidir: U1'i YERE TOPLAMADA koşulur
 # (`04` K-150 §4 · K-160); kâhin AYNI desende koşar, oran aynı dünyanın
 # oranıdır. Taban protokollerin U1'i eşler arası desende geçerli kalır.
@@ -174,6 +189,7 @@ TRAFIK_DESENI: dict[str, str] = {"desparete": "yere_toplama",
                                  "desparete5_cekirdek": "yere_toplama",
                                  "desparete5_eski_cekirdek": "yere_toplama",
                                  "desparete5_cekirdek_19k": "yere_toplama"}
+TRAFIK_DESENI.update({ad: "yere_toplama" for ad in DESPARETE6_PROFILLERI})
 
 
 # 🔒 Faz 4.3 (K-189) — `--desen esler_arasi|yere_toplama`: planın "U1 hem
@@ -215,6 +231,9 @@ def _fabrika(protokol: str, kfg: Konfig):
         degerler = DESPARETE5_DEGERLERI.get(protokol)
         return lambda i: Desparete5(i, kfg.gecit, bayraklar=bayraklar,
                                     degerler=degerler)
+    if protokol in DESPARETE6_PROFILLERI:
+        bayraklar6 = DESPARETE6_PROFILLERI[protokol]
+        return lambda i: Desparete6(i, kfg.gecit, bayraklar=bayraklar6)
     return PROTOKOLLER[protokol]
 
 # 🔒 Tam koşumun ölçtüğü hücreler buraya yazılır (`regresyon_satirlari.py`
@@ -268,6 +287,8 @@ ACIKLANMIS_DUSUK: dict[str, dict[tuple[str, int], str]] = {"aodv": {
 }, "olsr": {}, "desparete": {}, "jarmrout": {}, "olsrv2": {}, "babel": {},
     "desparete5": {}, "desparete5_cekirdek": {},
     "desparete5_eski_cekirdek": {}, "desparete5_cekirdek_19k": {},
+    "desparete6": {}, "desparete6_katmansiz": {}, "desparete6_bitsiz": {},
+    "desparete6_gondericisiz": {}, "desparete6_haricsiz": {},
     "aomdv": {
     # 🔒 AOMDV, AODV'nin atlama sayısıyla yönlendirmesini miras alır; bağ
     # kalitesi kabul eşiği YOKTUR. Ölçüm tam pencerede, bu hücrede yapıldı
@@ -405,6 +426,8 @@ ACIKLANMIS_DUSUK_REFERANS: dict[str, dict[tuple[str, str, int], str]] = {
     "desparete": {}, "olsrv2": {}, "babel": {},
     "desparete5": {}, "desparete5_cekirdek": {},
     "desparete5_eski_cekirdek": {}, "desparete5_cekirdek_19k": {},
+    "desparete6": {}, "desparete6_katmansiz": {}, "desparete6_bitsiz": {},
+    "desparete6_gondericisiz": {}, "desparete6_haricsiz": {},
     "jarmrout": {h: (f"{_JARMROUT_K238} · bu hucre: oran {o}, rota tamponu "
                      f"girisi {g}, tepe {t}/64"
                      + (" · esler arasi kesifsel (K-218)"

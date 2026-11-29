@@ -86,7 +86,7 @@ class BagDurumu:
         self._b1_olaylari(b1)
         kendi = b2.kendi_araliklar() if b.katman_etkin else ()
         kendi_kes = self._kes(kendi) if b.haric_etkin else ()
-        for j in b1.komsular():
+        for j in b1.komsu_kumesi():
             bag = self._bag.get(j)
             if bag is None:
                 bag = self._bag[j] = _Bag(b1.tazelik(j).ilk_t)
@@ -132,7 +132,7 @@ class BagDurumu:
     # ==================================================================
     # Çıktılar (kural 12)
     # ==================================================================
-    def komsular(self) -> tuple[int, ...]:
+    def komsu_kumesi(self) -> tuple[int, ...]:
         return tuple(sorted(self._bag))
 
     def durum(self, j: int) -> str:

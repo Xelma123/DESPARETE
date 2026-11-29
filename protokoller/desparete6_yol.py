@@ -290,7 +290,7 @@ class Yol:
         ilanla, tazelik son ilanla (kural 3); öteki komşularda son ilanla."""
         d, b = self.d, self.b
         cikti: dict[int, _Bilgi] = {}
-        for j in b1.komsular():
+        for j in b1.komsu_kumesi():
             r = self._ilan.get(j)
             if r is None:
                 continue

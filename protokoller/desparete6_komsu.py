@@ -211,7 +211,7 @@ class KomsuTablosu:
     # ==================================================================
     # Okuma — öteki bileşenler
     # ==================================================================
-    def komsular(self) -> tuple[int, ...]:
+    def komsu_kumesi(self) -> tuple[int, ...]:
         return tuple(sorted(self._k))
 
     def kayitli_mi(self, j: int) -> bool:
