@@ -1,6 +1,6 @@
 # 06 · ÖN-KAYIT TASLAĞI
 
-> **Durum:** taslak — mühürlenmedi; mühür Faz 6'da (tarihi 5-3'ten sonra yazılır, `12`). Bağlayıcı hükümler (§0.2, §0.4.1–0.4.2, §4.4, §7) değişmez; sonuçtan sonra değişen her ölçüt ve mühürden sonraki her değişiklik §10'a tarihiyle yazılır. Güncel: 26 Kasım 2026 (§10'a 25 Kasım'ın kanal kilidi kuralı satırı; §0.4.5'e yeni tasarımın bayrak grubu notu; önceki büyük güncelleme 14 Ekim: üçüncü rakip Babel, gecikme tavanlı ikincil metrik, G1ç/G2ç kaydı, K-242). Önceki sürümler `arsiv/06-ON-KAYIT-*.md`.
+> **Durum:** taslak — mühürlenmedi; mühür Faz 6'da (tarihi 5-3'ten sonra yazılır, `12`). Bağlayıcı hükümler (§0.2, §0.4.1–0.4.2, §4.4, §7) değişmez; sonuçtan sonra değişen her ölçüt ve mühürden sonraki her değişiklik §10'a tarihiyle yazılır. Güncel: 29 Kasım 2026 (§6: ölçülecek sürüm yeni tasarım; 26 Kasım: §10'a 25 Kasım'ın kanal kilidi kuralı satırı; §0.4.5'e yeni tasarımın bayrak grubu notu; önceki büyük güncelleme 14 Ekim: üçüncü rakip Babel, gecikme tavanlı ikincil metrik, G1ç/G2ç kaydı, K-242). Önceki sürümler `arsiv/06-ON-KAYIT-*.md`.
 
 ---
 
@@ -89,7 +89,7 @@ Analiz birimi tohumdur; havuzlanmış okuma yalnız betimleyici.
 
 ## 4 · Taban protokoller ve uygunluk
 
-**4.1** AODV (RFC 3561; reaktif, tek yol, atlama sayısı) · OLSRv2 (RFC 7181; proaktif, bağ durumu, bağ metriği RFC 7779) · Babel (RFC 8966; proaktif uzaklık-vektörü, uygulanabilirlik koşulu, ETX; DESPARETE v0.4.1'in döngüsüzlük çekirdeğiyle aynı aile, K-242; DESPARETE özgün tasarımla yeniden yazılacak, K-250). JarmRout (Pu 2018) K-229'da üçüncü rakipti, K-242'de çıktı. İlk yazımda OLSR (RFC 3626) · AOMDV (K-229 öncesi). GPSR kapsam dışı (`01` §3).
+**4.1** AODV (RFC 3561; reaktif, tek yol, atlama sayısı) · OLSRv2 (RFC 7181; proaktif, bağ durumu, bağ metriği RFC 7779) · Babel (RFC 8966; proaktif uzaklık-vektörü, uygulanabilirlik koşulu, ETX; DESPARETE'nin döngüsüzlük çekirdeğiyle aynı aile: v0.4.1'de ve yeni tasarımın yolunda, B4; K-242). GPSR kapsam dışı (`01` §3).
 
 **4.2 · Parametreler — kaynak varsayılanı.** Tek kaynak her protokolün beyan tablosudur (`protokoller/*_bicim.py`); özet:
 - **AODV (RFC 3561):** HELLO_INTERVAL 1,0 s · ALLOWED_HELLO_LOSS 2 · ACTIVE_ROUTE_TIMEOUT 3,0 s · RREQ_RETRIES 2 · NODE_TRAVERSAL_TIME 40 ms · NET_DIAMETER 35.

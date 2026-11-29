@@ -13,7 +13,7 @@
 | konu | karıştırma (jamming) altındaki taktik İHA mesh ağlarında yönlendirme |
 | ürün | bu çalışmada önerilen protokol **DESPARETE** |
 | kıyas tabanı | AODV · OLSRv2 (K-229) · Babel (K-242): reaktif, bağ durumu ve bağ kalitesine bakan proaktif uzaklık-vektörü protokolü; üçü donmuş (K-249) |
-| ölçüm ortamı | projenin kendi kesikli-olay simülatörü `sim2/` (K-001, K-090) |
+| ölçüm ortamı | projenin kendi kesikli-olay simülatörü `sim2/` (K-090) |
 | yürütücü | Xelma123 (lise öğrencisi). Kapsam, gerçekçilik ve ön-kayıt kararları bana aittir. Yazılımın büyük bölümü yapay zekâyla yazıldı; hata ayıklamada ve sonuçların derlenmesinde de yapay zekâ kullanıldı (`README` · *Yapay zekâ kullanımı*) |
 
 ## 2 · Problem
@@ -31,7 +31,7 @@ Sürüde düğümler birbirinin paketini taşır. Karıştırıcı bağ kalitesi
 | "AODV/OLSR karıştırmada < %50 PDR" | birincil kaynak yok | iddia edilmez; projenin ölçeceği şey |
 
 **Literatürdeki iki boşluk** (tarama `protokol_kaynaklari/literatur_taramasi_2026-08-31/`, ikinci el):
-- **A** — değişen karıştırma şiddetinde taban protokollerin PDR ve gecikme düşüşü, gerçekçi kanalda ve taktik ölçekte. En yakın çalışma Pu 2018 (JarmRout), OLSR ve DSR'nin PDR'sini karıştırıcı sayısına göre raporluyor; ama 1 km²'lik alanda, sönümlemesiz iki-ışın kanalla, sabit ve sürekli karıştırıcılarla (OMNeT++). Gerçekçi kanal, taktik ölçek, hareketli ve çizelgeli karıştırıcı yok.
+- **A** — değişen karıştırma şiddetinde taban protokollerin PDR ve gecikme düşüşü, gerçekçi kanalda ve taktik ölçekte. En yakın çalışma Pu 2018, OLSR ve DSR'nin PDR'sini karıştırıcı sayısına göre raporluyor; ama 1 km²'lik alanda, sönümlemesiz iki-ışın kanalla, sabit ve sürekli karıştırıcılarla (OMNeT++). Gerçekçi kanal, taktik ölçek, hareketli ve çizelgeli karıştırıcı yok.
 - **B** — RF karıştırmada saniye ölçeğinde rota kurtarma gecikmesi.
 
 Bu çalışma ikisini de ölçer.
@@ -90,7 +90,7 @@ Tek geçerli plan **Faz 0–7** (`12`):
 
 | kısıt | değer |
 |---|---|
-| süre | hedef 19 Aralık 2026 (resmî son başvuru 4 Ocak 2027); yazıma ~5 hafta (`12` Faz 7) |
+| süre | hedef 19 Aralık 2026 (resmî son başvuru 4 Ocak 2027); rapor hazırlığı 29 Kasım'dan, büyük ölçümle birlikte (`12` §1.4) |
 | platform | Windows, kişisel bilgisayar, tek makine |
 | donanım | yok |
 | anlaşılabilirlik | jüri önünde savunulamayacak hiçbir yöntem ya da iddia kullanılmaz |

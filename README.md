@@ -38,7 +38,7 @@ Güncel durum ve plan: [`v2/12-YOL-HARITASI.md`](v2/12-YOL-HARITASI.md).
 | dizin | içerik |
 |---|---|
 | [`sim2/`](sim2) | kesikli-olay simülatörü |
-| [`protokoller/`](protokoller) | taban protokoller: AODV (RFC 3561) · OLSRv2 (RFC 7181) · Babel (RFC 8966) · DESPARETE (yeni tasarım `desparete6*.py`; önceki sürümler `desparete.py`, `desparete5*.py`). Eski rakipler OLSR (RFC 3626), AOMDV ve JarmRout (Pu 2018) kayıt ve regresyon vakaları için durur |
+| [`protokoller/`](protokoller) | taban protokoller: AODV (RFC 3561) · OLSRv2 (RFC 7181) · Babel (RFC 8966) · DESPARETE (yeni tasarım `desparete6*.py`; önceki sürümler `desparete.py`, `desparete5*.py`) |
 | [`kalibrasyon/`](kalibrasyon) | ölçüm, kalibrasyon ve kabul kapısı araçları — belgelerdeki sayıların üreticileri |
 | [`analiz/`](analiz) | ön-kaydın istatistik planı (Wilcoxon, Holm, eşik, güç) |
 | [`tests2/`](tests2) | test takımı (pytest) |
@@ -150,7 +150,7 @@ Bu çalışma bir kavram kanıtıdır. Kullanılan yayılım ve karıştırma mo
 
 ## Yapay zekâ kullanımı
 
-Proje fikri, kapsam ve gerçekçilik kararları ve DESPARETE'nin tasarımı bana aittir. Yazılımın büyük bölümünü yapay zekâ araçları yazdı; hata ayıklamada ve sonuçların derlenmesinde de yapay zekâ kullandım. Faz 5'te DESPARETE'nin tasarımını ve üretimini kendim yapıyorum; yapay zekâ danışman ve öğretmen olarak kullanılıyor. Kararlar tarihli olarak kayıtlıdır ([`v2/kayit/KARAR-GUNLUGU.md`](v2/kayit/KARAR-GUNLUGU.md)) ve bir mekanizmanın katkısı ablasyonla ölçülür.
+Proje fikri, kapsam ve gerçekçilik kararları ve DESPARETE'nin tasarımı bana aittir. Yazılımın büyük bölümünü yapay zekâ araçları yazdı; hata ayıklamada ve sonuçların derlenmesinde de yapay zekâ kullandım. Kararlar tarihli olarak kayıtlıdır ([`v2/kayit/KARAR-GUNLUGU.md`](v2/kayit/KARAR-GUNLUGU.md)) ve bir mekanizmanın katkısı ablasyonla ölçülür.
 
 ## Lisans
 

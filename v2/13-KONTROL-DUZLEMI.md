@@ -82,7 +82,7 @@ Kapanmış riskler (koddaki atıflar için): R1 seyirci onay kredisi → onay ya
 
 ## 07 · Uçtan uca kopya — D-23 · K-231
 
-JarmRout her veri paketini iki düğüm-ayrık yoldan gönderir (Pu 2018 §VI.B; K-230); DESPARETE'nin yeni tasarımında kopya yoktur: iletim kararı tek yoldur (B5, 27 Kasım; `18` §2.5); ilk taslaktaki PROTECT (Faz 5.4) alınmadı. Tanımlar ölçmeden önce (denetim D-23):
+Simülatör uçtan uca kopyayı destekler (K-230, K-231); DESPARETE'nin yeni tasarımında kopya yoktur: iletim kararı tek yoldur (B5, 27 Kasım; `18` §2.5); ilk taslaktaki PROTECT (Faz 5.4) alınmadı. Tanımlar ölçmeden önce (denetim D-23):
 
 - **İstek:** `Karar(sonraki=j, kopyalar=(k, …))` — paket `j`ye, eşleri `k`lere. `kopyalar` yalnız gönderilen pakette; tekil ve `sonraki`den farklı. Eş düğümün kuyruğunun sonuna girer ve kuyruk başına gelince protokole yeniden sorulmadan o komşuya iletilir (karar kopya anında verildi). Kuyruk doluysa eş `kuyruk_tasmasi` ile düşer.
 - **Kimlik:** eş aynı paketin kopya numaralı eşidir (`Paket.kopya` ≥ 1, ağ genelinde tekil); kimliği aynıdır, gözlem penceresine açılmaz.

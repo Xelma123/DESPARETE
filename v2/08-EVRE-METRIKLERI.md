@@ -1,6 +1,6 @@
 # 08 · EVRE METRİKLERİ — dört metrik, sıfır serbest parametre
 
-> **Durum: uygulandı** (kapılar K-105 · tek α K-123 · çizelgeli karıştırıcı K-209 · kayıtlı muafiyet K-239). Güncel 13 Ekim 2026; tarihçe ve eski ölçüm planı `v2/arsiv/08-EVRE-METRIKLERI-*.md`. Bölüm numaraları kodda atıflı, korunur. Kod `sim2/olcum/evre.py` · kapılar `python -u kalibrasyon/evre_metrikleri_kapilari.py` · tek α kapısı `python -u kalibrasyon/anlamlilik_sabitleri.py`.
+> **Durum: uygulandı** (kapılar K-105 · tek α K-123 · çizelgeli karıştırıcı K-209 · kayıtlı muafiyet K-239). Güncel 29 Kasım 2026 (yalnız bugünkü rakip kümesi); tarihçe ve eski ölçüm planı `v2/arsiv/08-EVRE-METRIKLERI-*.md`. Bölüm numaraları kodda atıflı, korunur. Kod `sim2/olcum/evre.py` · kapılar `python -u kalibrasyon/evre_metrikleri_kapilari.py` · tek α kapısı `python -u kalibrasyon/anlamlilik_sabitleri.py`.
 > `T_j` parametredir; ısınma ve ölçüm penceresi birlikte taranır (`06` §8 koşul 1). Çizelgeli karıştırıcıda §08 geçerlidir; sürekli karıştırıcıda tek basamaklı tanım.
 
 ---
@@ -24,7 +24,7 @@
 
 ## 03 · Zemin ve evreler (referans dünya, birincil hücre)
 
-Ölçüm penceresi `[50; 320)` s · `T_j = 150` s (`karistirici_baslangic_s`) · 40 pkt/s (yere toplama: 39 × 1 pkt/s telemetri + 4 × 0,25 pkt/s komut; eski dünyanın 10 akış × 4 pkt/s'iyle aynı yük) · gecikme p99 AODV · OLSRv2 · DESPARETE · kâhin 0,15–4,2 s, JarmRout 25–30 s (G4ç, K-239); K-244 kuyruğunda AODV-k · OLSRv2 · Babel · DESPARETE · kâhin 0,15–4,7 s (G4ç, K-249). Çizelgeli karıştırıcıda ŞOK ve TOPARLANMA'nın yerini açık/sessiz dönemler alır (§08).
+Ölçüm penceresi `[50; 320)` s · `T_j = 150` s (`karistirici_baslangic_s`) · 40 pkt/s (yere toplama: 39 × 1 pkt/s telemetri + 4 × 0,25 pkt/s komut) · gecikme p99 (K-244 kuyruğu) AODV-k · OLSRv2 · Babel · DESPARETE · kâhin 0,15–4,7 s (G4ç, K-249). Çizelgeli karıştırıcıda ŞOK ve TOPARLANMA'nın yerini açık/sessiz dönemler alır (§08).
 
 | evre | aralık | paket/tohum | kol SE (30 tohum, Wald, p ≈ 0,6) |
 |---|---|---|---|
@@ -117,9 +117,9 @@ Sürekli karıştırıcıda dördü ve satır birebir kalır. **Betimleyici teş
 - evre sızıntısı (`evre_sizinti`: teslim edilenlerden doğduğu evreden başka evrede teslim edilenlerin oranı)
 
 **Kapılar (ölçmeden önce):**
-- **G1ç** · birincil hücrenin hareketliliğinde karıştırıcısız kol, hayalet çizelgeyle; rakip kümesi × 2 tohum (K-224'te AODV · OLSR · AOMDV · DESPARETE; Faz 4b'de AODV · OLSRv2 · JarmRout · DESPARETE; K-242'den beri AODV · OLSRv2 · Babel · DESPARETE). G1-P de aynı kümeyle (K-244). G1-P kuralları aynen, artı `D = PDR(sessiz) − PDR(TEMİZ)` iki tohumda 2 SE dışında kalan protokol yok. Kalan protokolün M2'si "yorumlanamaz (ÖNCE referansı durağan değil)" diye yazılır.
+- **G1ç** · birincil hücrenin hareketliliğinde karıştırıcısız kol, hayalet çizelgeyle; rakip kümesi × 2 tohum (AODV · OLSRv2 · Babel · DESPARETE; K-242). G1-P de aynı kümeyle (K-244). G1-P kuralları aynen, artı `D = PDR(sessiz) − PDR(TEMİZ)` iki tohumda 2 SE dışında kalan protokol yok. Kalan protokolün M2'si "yorumlanamaz (ÖNCE referansı durağan değil)" diye yazılır.
 - **G2ç** · kâhinde M1 kol ortalamasında 2 SE dışında ve D, kâhinin AYNI tohumdaki karıştırıcısız (hayalet çizelgeli) koşusunun D'sine göre 2 SE içinde (SE iki koşununkinin karelerinin toplamının kökü). İlk tanımla (D 0'a göre) 2 Ekim'de kalmıştı (K-212); sebep 6 örnekli kâhinin yakınsamamasıydı, formasyonun topolojisi değil (K-217). Eşleştirme tutucu olarak kaldı (K-215). **Durum (K-224, 7 denemeyle): G1ç ✓ · G2ç ✓ · G3ç ✓ · G4ç ✓** — yakınsamış kâhinle D eşleştirmesiz de 2 SE içinde. **K-244 kuyruğu (17 Ekim, AODV-k · OLSRv2 · Babel · DESPARETE): G1ç ✓ (M1 2 SE dışında 1/4: Babel) · G2ç + G4ç ✓ · G1-P ✓ (K-249).**
 - **G4ç** · `p99 < açık süre` (`bulaniklik_orani_evre < 1`); 1 s profili `p99 ≥ 1 s` ise "bulanık" etiketiyle çizilir.
-- **Kayıtlı muafiyet (K-239)** · sebebi ölçülmüş protokol `evre_metrikleri_kapilari.py::EVRE_YORUMLANAMAZ`a girer ve kayıtlı olduğu maddenin (G1ç'nin D'si, G4ç'nin p99'u) hükmü dışında kalır; satırı basılır, evre metrikleri "yorumlanamaz", `PDR_açık`ı "bulanık" etiketiyle raporlanır. Ölü kayıt (protokol maddeyi artık sağlıyor) kapıyı kırmızı yakar. Kayıt ölçüldüğü protokol dosyasının özetine bağlıdır (`EVRE_YORUMLANAMAZ_KOD`, DD-12): kod değişirse uygulanmaz. Kayıtlı: JarmRout (`JarmRout-b`; K-242'den beri rakip değil, Faz 4b'nin kaydı) — karıştırıcısız kolda PDR durağan değil (eğilim, pencere sonu boşalması) ve gecikme kuyruğu rota beklemesi (p99 28–30 s; `arsiv/teshis/faz4b_kapi_teshis_2026-10-13/`). **Durum (K-239, yeni rakiplerle): G1ç ✓ · G2ç + G4ç ✓**. `… hukum <çıktı>` kayıtlı çıktıyı bugünkü hükümle yeniden değerlendirir.
+- **Kayıtlı muafiyet (K-239)** · sebebi ölçülmüş protokol `evre_metrikleri_kapilari.py::EVRE_YORUMLANAMAZ`a girer ve kayıtlı olduğu maddenin (G1ç'nin D'si, G4ç'nin p99'u) hükmü dışında kalır; satırı basılır, evre metrikleri "yorumlanamaz", `PDR_açık`ı "bulanık" etiketiyle raporlanır. Ölü kayıt (protokol maddeyi artık sağlıyor) kapıyı kırmızı yakar. Kayıt ölçüldüğü protokol dosyasının özetine bağlıdır (`EVRE_YORUMLANAMAZ_KOD`, DD-12): kod değişirse uygulanmaz. Bugün karşılaştırılan protokollerin hiçbiri kayıtlı değildir. `… hukum <çıktı>` kayıtlı çıktıyı bugünkü hükümle yeniden değerlendirir.
 
 Öneri ve v1'in neden geri çekildiği: `arsiv/teshis/faz4_kapanis_2026-09-30/evre_cizelgeli_oneri*.md`.

@@ -19,11 +19,11 @@
 
 > **Kural (29 Eylül):** bir faza geride iş kalmadan, yazılım ve yapı denetiminden geçmiş bir simülatörle ve güncel belgelerle geçilir; fazlar paralel yürümez. Faz 4 bu kapıdan geçti (K-221); Faz 5'e geçiş bağımsız denetimden ve düzeltmelerinden sonra yapıldı (K-226, K-250).
 
-Yeni rakipler kaynaklarına kural kural sadık yazıldı, U1'den, evre kapılarından ve regresyondan geçti ve dondu: `OLSRv2-b` (K-235, K-239), `AODV-k` ve `Babel-a` (K-243, K-244, K-249). JarmRout incelendi ve rakiplikten çıktı (K-242). Bağımsız tam denetim (13–14 Ekim, `arsiv/denetim/DENETIM-RAPORU-2026-10-14.md`; kararlar K-242) ve Faz 5'ten önceki işleri tamam. İş iş kaydı önceki hâlin §1.1'inde.
+Yeni rakipler kaynaklarına kural kural sadık yazıldı, U1'den, evre kapılarından ve regresyondan geçti ve dondu: `OLSRv2-b` (K-235, K-239), `AODV-k` ve `Babel-a` (K-243, K-244, K-249). Bağımsız tam denetim (13–14 Ekim, `arsiv/denetim/DENETIM-RAPORU-2026-10-14.md`; kararlar K-242) ve Faz 5'ten önceki işleri tamam. İş iş kaydı önceki hâlin §1.1'inde.
 
 ### 1.2 · Faz 5 — açıldı (K-250)
 
-**Çalışma biçimi (19 Ekim; K-250 · K-251):** DESPARETE özgün bir protokol olacak; mevcut bir protokolü alıp üstüne ekleme yaparak yeni protokol diye sunulmaz, özellik alınabilir. Amacım, protokole çalışma mantığından formüllerine kadar hâkim olmak ve onu kendim üretmek; yapay zekâ danışman ve öğretmen olarak kullanılır.
+**Çalışma biçimi (19 Ekim; K-250 · K-251):** DESPARETE özgün bir protokol olacak; mevcut bir protokolü alıp üstüne ekleme yaparak yeni protokol diye sunulmaz, özellik alınabilir. Amacım, protokole çalışma mantığından formüllerine kadar hâkim olmak ve onu kendim üretmek.
 
 **Hedef (K-252):** en güçlü rakip Babel; başarı ölçütü `18` §1.1.
 
@@ -51,7 +51,7 @@ Yeni rakipler kaynaklarına kural kural sadık yazıldı, U1'den, evre kapılar�
 
 ### 1.4 · Rapor hazırlığı (29 Kasım kararım)
 
-Büyük ölçüm makineyi ~31 sa meşgul ederken rapor hazırlığına başlanır. Rapor yazımı için bir klasör açılır (`rapor/`): rapora girecek proje bilgisi oraya yazılır, rapor oradan yararlanılarak yazılır. Önce raporun nasıl yazılacağı belirlenir (TÜBİTAK 2204-A'nın biçimi, 20 sayfanın bütçesi); sonra klasöre yalnız gerekli bilgi girer, gereksiz ve aşırı ayrıntıdan kaçınılır. Değişmeyecek bölümler (problem, simülatör ve referans dünya, rakipler, yöntem) şimdi hazırlanır; DESPARETE'nin ayrıntılı tasarımı büyük ölçümün hükmünden, sonuçlar ana deneyden sonra.
+Büyük ölçüm makineyi ~31 sa meşgul ederken rapor hazırlığına başlanır. Rapor yazımı için bir klasör açılır (`rapor/`): rapora girecek proje bilgisi oraya yazılır, rapor oradan yararlanılarak yazılır. Önce raporun nasıl yazılacağı belirlenir (TÜBİTAK 2204-A'nın biçimi, 20 sayfanın bütçesi); sonra klasöre yalnız gerekli bilgi girer, gereksiz ve aşırı ayrıntıdan kaçınılır. Değişmeyecek bölümler (problem, simülatör ve referans dünya, rakipler, yöntem) şimdi hazırlanır; DESPARETE'nin ayrıntılı tasarımı büyük ölçümün hükmünden, sonuçlar ana deneyden sonra. Raporda yalnız güncel proje anlatılır: bugünkü rakipler (AODV-k, OLSRv2-b, Babel-a) ve referans dünya.
 
 ## 2 · Fazlar
 

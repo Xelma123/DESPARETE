@@ -6,7 +6,7 @@
 ## 1 · Proje ve kapsam
 
 - **Soru:** karıştırma altındaki taktik İHA sürüsünde yönlendirme. Ürün, bu çalışmada önerilen DESPARETE protokolüdür. Taban protokollerin karıştırma altındaki ölçümü ikinci, bağımsız katkıdır (`01`).
-- **Kıyas tabanı:** AODV ve OLSRv2 (K-229) ve Babel (RFC 8966, K-242). Babel, DESPARETE'nin döngüsüzlük çekirdeğiyle aynı aileden (proaktif uzaklık-vektörü, uygulanabilirlik koşulu; v0.4.1'de ve yeni tasarımın yolunda, B4); K-242'nin seçim gerekçesi buydu. Babel bağ kalitesine bakan en güçlü rakiptir. JarmRout rakiplikten çıktı (K-242); kodu ve kayıtları Faz 4b'nin kaydıdır.
+- **Kıyas tabanı:** AODV ve OLSRv2 (K-229) ve Babel (RFC 8966, K-242). Babel, DESPARETE'nin döngüsüzlük çekirdeğiyle aynı aileden (proaktif uzaklık-vektörü, uygulanabilirlik koşulu; v0.4.1'de ve yeni tasarımın yolunda, B4); K-242'nin seçim gerekçesi buydu. Babel bağ kalitesine bakan en güçlü rakiptir.
 - **Yön (K-168):** önce gerçekçilik (1:1, kaynaklı taktik sürü; gözlem = gerçek telsiz ve otopilotun verdiği), sonra DESPARETE'nin karıştırma altındaki başarımı. Bir ölçütle gerçekçilik çatışırsa gerçekçi olan seçilir (K-185).
 - **Kapsam dışı:** gerçek RF/SDR/uçuş · frekans çevikliği ve çoklu kanal (öncül: çözüm yönlendirmede) · GPSR · derin öğrenme (SWaP) · GPS karıştırması · RTS/CTS · protokol farkında karıştırıcı · içeriden saldırılar (seçici iletim, kara delik, sahte rota; K-230) · ~2 000 s'lik uzun koşu (`12` §5).
 - **Negatif sonuç** raporlanır; önceden ilan edilen bir yanlışlanma tetiklenirse sonuç teşhis edilmiş bir negatif sonuçtur.
@@ -57,7 +57,7 @@ Donmuş: `AODV-k` (K-249; önceki `AODV-j`) · `OLSRv2-b` (K-239) · `Babel-a` (
 - Her protokol kendi HELLO'sunu kullanır; HELLO aralıkları eşitlenmez (`06` §4.2).
 - **Hakem ilkesi (K-244):** RFC'nin MUST ve SHOULD'u uygulanır; RFC açık bir değer ya da yordam veriyorsa o alınır. RFC'nin sustuğu, kendi içinde çeliştiği, seçeneğe ya da MAY'e bıraktığı yerde referans uygulamanın varsayılanı alınır (AODV'de ns-3, OLSRv2'de olsrd2, Babel'de babeld); referans uygulama yapmıyorsa alınmaz. Referans uygulamanın RFC'nin MUST ya da SHOULD'una uymadığı yerde RFC alınır. RFC'de olmayan eklemeleri alınmaz. Rakibi güçlendirir, DESPARETE açısından muhafazakârdır.
 - Sapmalar ve modellenmeyen özellikler her protokolün beyan tablosunda gerekçesiyle durur (`protokoller/*_bicim.py`); gerekçesiz sapma düzeltilir.
-- Kod `tests2/test_donma.py`ye bağlıdır. Bir dosya değişirse yeni K kaydı, U1 ve regresyon gerekir. `OLSR-d` ve `AOMDV-f`nin dosyaları eski regresyon vakaları için bağlı kalır; rakip değildirler (K-229).
+- Kod `tests2/test_donma.py`ye bağlıdır. Bir dosya değişirse yeni K kaydı, U1 ve regresyon gerekir.
 
 **AODV (RFC 3561), donmuş `AODV-k` (K-243 · K-244 · K-249; önceki `AODV-j`):**
 - Kural kural sadakat denetimi K-208 (`arsiv/teshis/aodv_sadakat_2026-09-30/denetim.md`), 42 kurala tamamlandı (K-244, `arsiv/teshis/aodv_sadakat_2026-10-14/denetim.md`). §6.1–§6.6.1 çelişkisinde §6.6.1 (ns-3). ns-3'ün RFC dışı eklemeleri alınmadı.
@@ -81,11 +81,7 @@ Donmuş: `AODV-k` (K-249; önceki `AODV-j`) · `OLSRv2-b` (K-239) · `Babel-a` (
 - Hakem babeld 1.14 (`protokol_kaynaklari/uygulama_kaynaklari/babeld/`). Parametreler Ek B; bağ maliyeti babeld'in ETX'i (Ek A.2.2'nin seçeneği); histerezis Ek A.3, düzgünleştirme yarı ömrü 4 s; tetik eşikleri, IHU sıklığı, yinelemeler, joker istek ve kötüleşmede rota isteği babeld'in varsayılanları.
 - Sadakat denetimi 55 kural (`arsiv/teshis/babel_sadakat_2026-10-14/denetim.md`). Giden TLV'ler hedef başına tamponda birleşir (§3.1); yerelde üretilen her sıra isteği bekleyen istekler tablosunda (§3.2.7). babeld'in RFC'den ayrıldığı üç yerde RFC alındı: seçili rotanın aynı router-id'li uygulanamaz güncellemesi (yok sayılır) · uygulanamaz güncellemede sıra isteği (her seferinde) · istek listesinin karşılaştırma yönü.
 - Tel biçimi RFC 8966 §4 bayt bayt, IPv4 (AE 1); IPv6 yerine IPv4 beyanlı (simülatörün tek ağ katmanı).
-- DESPARETE v0.4.1'le aynı aileden (K-242'nin seçim gerekçesi); DESPARETE özgün tasarımla yeniden yazılınca (K-250) bağ kalitesine bakan en güçlü rakip olarak kalır.
-
-**JarmRout (Pu 2018), `JarmRout-b` — rakiplikten çıktı (K-242):**
-- Kodu (`protokoller/jarmrout*.py`), testleri, kural kural sadakat denetimi (K-234), U1 kayıtları ve iki regresyon vakası Faz 4b'nin kaydı olarak kalır. Regresyon vakaları kopya defteri (K-231) ve kaynak rotası (K-232) yollarının tek sınayıcısıdır.
-- Çıkış gerekçesi rakibin kendi geçerliliğidir: makalenin yinelenen RREQ kuralı toplu akışta tıkanıklık çöküşü üretir (K-238; karıştırıcısız ikizde PDR ~0,38) ve evre metrikleri yorumlanamaz (K-239).
+- DESPARETE'yle aynı aileden (uygulanabilirlik koşulu: v0.4.1'de ve yeni tasarımın yolunda, B4); K-242'nin seçim gerekçesi buydu. Bağ kalitesine bakan en güçlü rakiptir.
 
 **U1 — kabul kapısı (K-136, K-137, K-192, K-238):**
 - Oran = PDR(protokol) / PDR(ETX kâhini), aynı konfig, tüm koşu PDR'si. Eşik: statik ≥ 0,90 · hareketli ≥ 0,60.
@@ -109,7 +105,7 @@ Donmuş: `AODV-k` (K-249; önceki `AODV-j`) · `OLSRv2-b` (K-239) · `Babel-a` (
 
   Bütünlük denetimi (`bilesen/01-BUTUNLUK.md`) ve bağımsız denetim (`../arsiv/denetim/DENETIM-TASARIM-KAPANIS-2026-11-28.md`) 28 Kasım'da kapandı.
 - **Donma ve büyük ölçüm** (28 Kasım; `18` Aşama 3 madde 3): yeni tasarım (`18`, `bilesen/`) dondu. Donmadan sonraki değişiklikler `bilesen/00-DIZIN.md`'nin tablosuna yazılır; davranışı değiştirenler onayımla yapılır. Büyük ölçümün beklentisi `../arsiv/teshis/faz5_3_buyuk_olcum_2026-11-28/beklenti.md`: dört hücre (ikiz, birincil, dayanıklılık, cephe hattı); kollar tam sürüm, karıştırma katmanı ve üç alt bayrağı, Babel ve kâhin. Yalnız en önemli parçaların ablasyonu yapılır; genel mekanizmalarınki sonuçtan sonra, gerekirse hedefli.
-- **Özgünlük (K-250 · K-251, 19 Ekim):** DESPARETE özgün bir protokoldür: mevcut bir protokolü alıp üstüne ekleme yaparak yeni protokol diye sunulmaz. Başka protokollerden özellik alınabilir; kaynağı her kâğıdın "Kaynak" bölümünde yazılır. Amacım, protokole çalışma mantığından formüllerine kadar hâkim olmak ve onu kendim üretmek. Faz 5'te yapay zekâ danışman ve öğretmen olarak kullanılır. Faz 5 üç aşamalıdır: (1) mevcut DESPARETE'ye (v0.4.1) tam hâkimiyet · (2) araştırma ve öğrenim · (3) geliştirme (`12` §1.2).
+- **Özgünlük (K-250 · K-251, 19 Ekim):** DESPARETE özgün bir protokoldür: mevcut bir protokolü alıp üstüne ekleme yaparak yeni protokol diye sunulmaz. Başka protokollerden özellik alınabilir; kaynağı her kâğıdın "Kaynak" bölümünde yazılır. Amacım, protokole çalışma mantığından formüllerine kadar hâkim olmak ve onu kendim üretmek. Faz 5 üç aşamalıdır: (1) mevcut DESPARETE'ye (v0.4.1) tam hâkimiyet · (2) araştırma ve öğrenim · (3) geliştirme (`12` §1.2).
 - **Kod:** yeni tasarım `protokoller/desparete6*.py`'dedir (29 Kasım; kabuk `desparete6.py`; ölçüm aletinde beş kol: tam sürüm ve büyük ölçümün dört ablasyon kolu). Önceki iki tasarım karşılaştırma ve kayıt için kodda durur:
   - **5-3'ün ilk tasarımı** (`protokoller/desparete5*.py`): kararları `17` (T-1…T-20), kuralları `arsiv/kural/KK-00…KK-05`; ölçümleri `12` §1.3.
   - **v0.4.1** (`protokoller/desparete.py`): bayrak profili `PROFIL_V02` (yalın) + `SECENEK_V041` (V1 · V5 · V7 · V8 · V10 · V11 komut geri izi); sekiz ablasyon bayrağı; güvenlik değişmezleri bayrakla kapanmaz (K-159…K-172). İlk tasarım taslağı (v0.1, 22 Eylül) bayattır ve arşivdedir: `arsiv/DESPARETE_TASARIM_PAKETI_v0.1_2026-09-22/`. Kod yorumlarındaki `protokol_kaynaklari/DESPARETE_TASARIM_PAKETI/` yolları bu klasörü gösterir.
@@ -149,7 +145,7 @@ Donmuş: `AODV-k` (K-249; önceki `AODV-j`) · `OLSRv2-b` (K-239) · `Babel-a` (
 - **Korunum:** `üretilen = teslim + düşen + kuyrukta + uçuşta` her koşuda denetlenir (kopyada `13` §07); düşme sebepleri kapalı kümedir.
 - **Köken defteri** (`sim2/yapilandirma/kokenler.py`, K-203): her parametre sekiz kovadan birindedir: TÜRETİLMİŞ · ÖLÇÜLMÜŞ · KAYNAK · DUYARSIZ · TEDAVİ · KOL TANIMI · DÜNYA TANIMI · SINANMAMIŞ. Gerekçeler referans dünyanın değerini anlatır. Mühürden önce SINANMAMIŞ = 0 ve duyarlılık borcu boş olmalı (ya da eksen/kapsam ilanı).
   - **DÜNYA TANIMI:** onaylanmış referans dünya tanımları ve birincil hücre (33 km, N 40, 40–120 km/h, 10 W …). Projenin kapsamıdır, duyarlılık borcu taşımaz.
-  - **Sayımın tek yeri burasıdır.** Bugün **SINANMAMIŞ 5**: pencere üçlüsü (Faz 6) · `rssi_olcum_sigma_db` ve `gps_dikey_sigma_m` (iki alanı yalnız JarmRout okuyor, K-233; JarmRout rakiplikten çıktı, K-242; DESPARETE'nin yeni sürümü ikisini de okumuyor, `tests2/test_desparete6.py`; kayıtlar mühürden önce kapanır) · duyarlılık borcu 0.
+  - **Sayımın tek yeri burasıdır.** Bugün **SINANMAMIŞ 5**: pencere üçlüsü (Faz 6) · `rssi_olcum_sigma_db` ve `gps_dikey_sigma_m` (kaynaksız, K-233; karşılaştırılan dört protokolün hiçbiri bu alanları okumuyor; kayıtlar mühürden önce kapanır) · duyarlılık borcu 0.
   - **DUYARSIZ 9** (ölçülen |Δ| defterde) · `gm_hiz_sigma_ms` DUYARLI → DÜNYA TANIMI, ölçülen duyarlılığı raporda (K-225) · Rician K eksen (§2).
   - **Kapsam ilanı 13** (K-204, K-215, K-222): darbeli · reaktif · taramalı sabitleri, tekli merkezin konumu, hava eşlik hızı, görev müfreze sayısı, GM eğimi, görev kolu jitter'ı. Birincil hücrenin kod yoluna girmezler; o kolların sonucu bu değerlere koşulludur; rapor kapsam bölümünde yazılır.
   - **Kaynaksız DÜNYA TANIMI'lar** (ölçülen duyarlılıklarıyla raporda): gölgeleme hücresi · CBR titreşimi · istasyon tutma (K-220) · formasyon manevra gürültüsü (K-225) · komut akış sayısı (K-223).
@@ -164,5 +160,5 @@ Donmuş: `AODV-k` (K-249; önceki `AODV-j`) · `OLSRv2-b` (K-239) · `Babel-a` (
 | Yer–hava ortamının duyarlılığı: banliyö (birincil) ↔ açık arazi; açık arazide aynı güç sürüyü karartır, kısmi rejim için güç ya da konum ayarı gerekir (denetim DD-01, K-242) | ölçüm planı, ardından karar | Faz 6 |
 | KR-2 · birincil metrikte komutlar (öneri: birincil telemetri, bütün trafik ikincil) | karar | Faz 6 |
 | temas kaybı metriğinin tanımı ve T eşiği (otopilot kaynağı, K-230) | kaynak, ardından karar | mühür |
-| pencere üçlüsü (ısınma · ölçüm bitişi · koşu bitişi): koşu uzunluğundan bağımsızlık, birincil hücrede, taban protokollerle. Trafik ölçüm bitişinde durduğu için uzun bekleyişli protokolde son doğumlar boşalan ağda teslim edilir (JarmRout'ta son 5 s'nin PDR'si 0,53 · 0,59; K-239) | ölçüm, ardından karar | Faz 6 |
+| pencere üçlüsü (ısınma · ölçüm bitişi · koşu bitişi): koşu uzunluğundan bağımsızlık, birincil hücrede, taban protokollerle. Trafik ölçüm bitişinde durduğu için uzun bekleyişli protokolde son doğumlar boşalan ağda teslim edilir (K-239) | ölçüm, ardından karar | Faz 6 |
 | `06` H1.3'ün aldatıcı ↔ sürekli kontrastı referansta (10 W aldatıcı ED'yle ağı susturuyor, K-219) · Rician K ekseninin keşifsel tekrarı (6 · 15 dB) | öneri, ardından karar | Faz 6 |

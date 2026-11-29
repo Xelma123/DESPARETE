@@ -52,13 +52,13 @@ Komşunun girişimi, kuyruğu, konumu ve hareketi ancak başlığa konup ödenir
 - veri çerçevesinde paket başlığı;
 - RSSI: kilitlenilen güç + σ 2 dB hata, tamsayı dBm.
 
-σ kaynaksızdır ve SINANMAMIŞ'tır (K-233): alanı yalnız JarmRout okuyor, JarmRout rakiplikten çıktı (K-242) ve DESPARETE'nin yeni sürümü okumuyor (`tests2/test_desparete6.py`); kayıt mühürden önce kapanır. Gerçek karşılığı telsizin izleme kipi ve sürücünün çerçeve başına RSSI raporudur. Kanca niyet döndürmez; karıştırıcı çerçevesi gelmez.
+σ kaynaksızdır ve SINANMAMIŞ'tır (K-233); karşılaştırılan dört protokolün hiçbiri bu alanı okumuyor; kayıt mühürden önce kapanır. Gerçek karşılığı telsizin izleme kipi ve sürücünün çerçeve başına RSSI raporudur. Kanca niyet döndürmez; karıştırıcı çerçevesi gelmez.
 
 **3.3b Kendi GPS/INS'i ve telsiz sayaçları (K-179):**
 
 | alan | gerçek karşılığı | model |
 |---|---|---|
-| `kendi_konum` · `kendi_hiz` | otopilotun GPS/INS çözümü | gerçek + hata: yatay 1,5 m CEP (G7) · dikey σ 2 m · hız σ 0,1 m/s; 1 Hz dilimde sabit. Dikey σ kaynaksız ve SINANMAMIŞ (K-233): konumu yalnız JarmRout okuyor (rakiplikten çıktı, K-242), DESPARETE'nin yeni sürümü okumuyor; kayıt mühürden önce kapanır; hız σ okunmuyor (DUYARSIZ, K-214) |
+| `kendi_konum` · `kendi_hiz` | otopilotun GPS/INS çözümü | gerçek + hata: yatay 1,5 m CEP (G7) · dikey σ 2 m · hız σ 0,1 m/s; 1 Hz dilimde sabit. Dikey σ kaynaksız ve SINANMAMIŞ (K-233); karşılaştırılan dört protokolün hiçbiri konumu okumuyor; kayıt mühürden önce kapanır; hız σ okunmuyor (DUYARSIZ, K-214) |
 | `mesgul_sure_s` | sürücünün "channel busy time" sayacı (802.11k kanal yükü) | CCA'nın meşgul kaldığı toplam süre, olay güdümlü tam integral; yalnız `kanal_dolulugu_ister` diyen protokole, ötekinde `None`. Beyan: çizelgeli sürekli sınıfta karıştırıcının açılıp kapandığı anda parça bölünmez (`gecis_anlari` boş), parçanın durumu ortasında okunur; etkisi bir düğümün iki çerçeve olayı arasıyla sınırlı, ölçülmedi (`arsiv/teshis/faz5_2_isaretler_2026-11-16/beklenti.md`, duman notu) |
 | `phy_hata` | CRC hatalı çerçeve sayacı | kilitlenip gövdesi çözülemeyen çerçeve. Önbelgesi hiç kilitlenmeyen uzak zayıf çerçeveler sayılmaz; gerçek telsiz onları sezmez |
 | `alinan_cerceve` | alınan çerçeve sayacı | başarıyla çözülen her çerçeve |
@@ -102,7 +102,6 @@ Taban protokollerin sözleşmeye bastığı yerler:
 - **AODV:** RREQ/RREP'te ara düğüm paketin taşıdığından fazlasını çıkarmaz (§3.3).
 - **OLSRv2:** iki atlamalık komşuluk yalnız HELLO'dan gelir (§3.5).
 - **Babel:** bağ maliyeti komşunun çoklu-yayın Hello'larının kendi geçmişinden (ETX), ters yönün maliyeti komşunun IHU'sundan; bağ katmanı bildirimi kullanılmaz.
-- **JarmRout** (rakip değil, Faz 4b'nin kaydı; K-242): bağ kalitesi kendi RSSI örneklerinden, yük kendi kanal doluluğu ve kuyruğundan, konum yalnız RREQ'de taşınan (ödenen) koordinattan gelir.
 - **Hepsi** rota tablosunu kendi geçmişinden kurar (§3.4).
 
 ## 7 · Değişiklik yolu

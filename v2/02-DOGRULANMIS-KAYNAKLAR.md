@@ -66,12 +66,12 @@ Kopya `protokol_kaynaklari/rfc3561_aodv.txt`.
 - **Hakem uygulama:** olsrd2 (OONF, BSD-3, commit `477e716`).
 - Gerçekleme için kural kural okundu; denetim `arsiv/teshis/olsrv2_sadakat_2026-10-11/denetim.md`.
 
-**R6 · JarmRout** ✓ C. Pu, *"Jamming-Resilient Multipath Routing Protocol for Flying Ad Hoc Networks"*, IEEE Access 6:68472–68486, 2018. Tamamı okundu; Tablo 4 ve Şekil 4 yayıncı sayfasından (görüntü).
+**R6 · Pu 2018** ✓ C. Pu, *"Jamming-Resilient Multipath Routing Protocol for Flying Ad Hoc Networks"*, IEEE Access 6:68472–68486, 2018. Tamamı okundu; Tablo 4 ve Şekil 4 yayıncı sayfasından (görüntü).
 - **Yapı:** DSR tabanlı, iki düğüm-ayrık ve mekânsal olarak uzak yol. Bağ kalitesi RSSI varyansıyla, yük NAV ve kuyrukla ölçülür; çift önceliği ağırlıkları 0,2 · 0,2 · 0,6. Aynı veri paketi iki yoldan gönderilir (§VI.B).
 - **Eksikler:** iç parametreler (filtre sabitleri, RSSI örnek sayısı, `t_wait`) makalede yok; kodu açık değil.
 - **Makalenin kendi değerlendirmesi:** 1 km², iki-ışın kanal, 300 m menzil, tek CBR kaynağı, sürekli karıştırıcı, OMNeT++.
 
-**R7 · DSR — RFC 4728** ~ Johnson, Hu, Maltz, Şubat 2007, Experimental. JarmRout'un temeli; makalenin sustuğu yerde (istek kimliği, zaman aşımları, rota hatası, kaynak rotası başlığı) hakem. İlgili bölümler okundu.
+**R7 · DSR — RFC 4728** ~ Johnson, Hu, Maltz, Şubat 2007, Experimental. Pu 2018'in temeli; kurtarmanın (salvaging, §3.4.1) kaynağı (`18` §2.5, B5'in D seçeneği). İlgili bölümler okundu.
 
 **Faz 4'ün rakipleri (K-229'dan beri kıyas tabanı değil; künyeleri tarihçe ve literatür bağlamı için kalır):**
 - **R2 · OLSR — RFC 3626** ✓ Clausen, Jacquet (INRIA), Ekim 2003, Experimental. §18 sabitleri: HELLO_INTERVAL 2 s · TC_INTERVAL 5 s · NEIGHB_HOLD_TIME 6 s · **TOP_HOLD_TIME 15 s** (evre metriklerinin pencere sabiti `L`, `08` §02) · DUP_HOLD_TIME 30 s · WILL_DEFAULT 3. Kopya `protokol_kaynaklari/rfc3626_olsr.txt`.
