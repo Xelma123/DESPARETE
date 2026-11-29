@@ -1,0 +1,14 @@
+desparete6 · birincil · tohum 1003 · kısa pencere — aletin kaydı ↔ aletsiz düz koşu
+  gecerli            birebir (1 değer)
+  pdr                birebir (1 değer)
+  pdr_pencere        birebir (1 değer)
+  pdr_acik_satir     birebir (1 değer)
+  uretilen           birebir (1 değer)
+  teslim             birebir (1 değer)
+  kuyrukta           birebir (1 değer)
+  gecikme_s          birebir (3 değer)
+  sayaclar           birebir (129 değer)
+  teshis_toplam      birebir (104 değer)
+  kimlik             birebir (7 değer)
+  olcum_penceresi_s  birebir (1 değer)
+SONUÇ: hepsi birebir

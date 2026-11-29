@@ -1,0 +1,10 @@
+ikiz basla 29.11 14:01:56
+ikiz bitti 29.11 14:09:01 cikis 0
+birincil basla 29.11 14:09:01
+birincil bitti 29.11 14:18:33 cikis 0
+dayaniklilik basla 29.11 14:18:34
+dayaniklilik bitti 29.11 14:24:55 cikis 0
+cephe basla 29.11 14:24:55
+cephe bitti 29.11 14:34:41 cikis 0
+duz basla 29.11 14:34:41
+duz bitti 29.11 14:40:06 cikis 0

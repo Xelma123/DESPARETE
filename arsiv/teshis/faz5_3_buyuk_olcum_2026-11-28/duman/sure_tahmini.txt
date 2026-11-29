@@ -1,0 +1,27 @@
+adım (kol_hücre)            kısa koşu   tahmin
+  tam_ikiz                       375 s   1.35 sa
+  katmansiz_ikiz                 304 s   1.10 sa
+  bitsiz_ikiz                    352 s   1.27 sa
+  gondericisiz_ikiz              373 s   1.35 sa
+  haricsiz_ikiz                  349 s   1.26 sa
+  babel_ikiz                     423 s   1.53 sa
+  kahin_ikiz                     276 s   0.74 sa
+  tam_birincil                   548 s   2.02 sa
+  katmansiz_birincil             462 s   1.70 sa
+  bitsiz_birincil                533 s   1.96 sa
+  gondericisiz_birincil          529 s   1.95 sa
+  haricsiz_birincil              570 s   2.10 sa
+  babel_birincil                 548 s   2.02 sa
+  kahin_birincil                 461 s   1.07 sa
+  tam_dayaniklilik               354 s   1.53 sa
+  babel_dayaniklilik             380 s   1.64 sa
+  kahin_dayaniklilik             310 s   0.82 sa
+  tam_cephe                      584 s   2.15 sa
+  babel_cephe                    581 s   2.14 sa
+  kahin_cephe                    454 s   1.05 sa
+  parti1: 4 adım · 6.8 sa
+  parti2: 3 adım · 6.0 sa
+  parti3: 5 adım · 6.3 sa
+  parti4: 5 adım · 6.3 sa
+  parti5: 3 adım · 5.3 sa
+  toplam 30.7 sa

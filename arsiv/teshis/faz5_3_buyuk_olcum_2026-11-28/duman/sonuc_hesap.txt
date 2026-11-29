@@ -1,0 +1,389 @@
+kayıtlar: C:\Users\Xelma123\Desktop\desparete_pls\arsiv\teshis\faz5_3_buyuk_olcum_2026-11-28\duman · tohumlar [1003] · KISA PENCERE (duman)
+== 0 · K0 · GEÇERLİLİK ==
+  koşu 20/20 · eksik 0 · korunum, çelişki ya da atfsız düşüş kusuru 0 · ikincil sayımın pencere PDR'siyle tutarsızlığı 0 · ölçüm penceresi [10.0, 40.0] dışında 0
+  arac_hash: 1 ayrı değer (69f5160825c2…) · kurulum_hash hücre içinde tek: True (ikiz 1 · birincil 1 · dayaniklilik 1 · cephe 1; hücreler arasında 2 ayrı) · evren_hash hücre ve tohum içinde tek: True (tohum başına bütün hücrelerde: 1003 1)
+  kısa pencere PDR'si ↔ teşhis (c)'nin duman koşusu (Babel, kâhin): 6/6 birebir
+  K0: TUTUYOR
+
+== 1 · HÜCRE TABLOLARI (tohum ortalaması ± tohumlar arası sapma [en kötü … en iyi]) ==
+  İ · ikiz, karıştırıcısız — ölçü: pencere PDR'si; hayalet: 15/15'in açık dönemleri
+    tam              0.891 ±   —   [0.891 … 0.891] · hayalet 0.885 · p99 0.182 s · kontrol payı 8.2% · kâhine oran 1.026
+                     1003 0.891
+    katman kapalı    0.892 ±   —   [0.892 … 0.892] · hayalet 0.886 · p99 0.166 s · kontrol payı 7.8% · kâhine oran 1.028
+                     1003 0.892
+    bit kapalı       0.904 ±   —   [0.904 … 0.904] · hayalet 0.896 · p99 0.167 s · kontrol payı 7.8% · kâhine oran 1.041
+                     1003 0.904
+    gönderici kapalı 0.876 ±   —   [0.876 … 0.876] · hayalet 0.865 · p99 0.190 s · kontrol payı 8.1% · kâhine oran 1.010
+                     1003 0.876
+    hariç kapalı     0.903 ±   —   [0.903 … 0.903] · hayalet 0.888 · p99 0.163 s · kontrol payı 7.8% · kâhine oran 1.040
+                     1003 0.903
+    Babel            0.863 ±   —   [0.863 … 0.863] · hayalet 0.826 · p99 0.220 s · kontrol payı 14.8% · kâhine oran 0.994
+                     1003 0.863
+    kâhin            0.868 ±   —   [0.868 … 0.868] · hayalet 0.860 · p99 0.151 s · kontrol payı 6.1% · kâhine oran 1.000
+                     1003 0.868
+  B · birincil, 15/15 — ölçü: PDR_açık
+    tam              0.682 ±   —   [0.682 … 0.682] · sessiz 0.910 · p99 0.408 s · kontrol payı 7.0% · kâhine oran 0.861
+                     1003 0.682
+    katman kapalı    0.594 ±   —   [0.594 … 0.594] · sessiz 0.892 · p99 0.231 s · kontrol payı 7.4% · kâhine oran 0.749
+                     1003 0.594
+    bit kapalı       0.579 ±   —   [0.579 … 0.579] · sessiz 0.887 · p99 0.267 s · kontrol payı 7.8% · kâhine oran 0.730
+                     1003 0.579
+    gönderici kapalı 0.577 ±   —   [0.577 … 0.577] · sessiz 0.900 · p99 0.220 s · kontrol payı 7.7% · kâhine oran 0.728
+                     1003 0.577
+    hariç kapalı     0.629 ±   —   [0.629 … 0.629] · sessiz 0.875 · p99 0.337 s · kontrol payı 7.7% · kâhine oran 0.793
+                     1003 0.629
+    Babel            0.421 ±   —   [0.421 … 0.421] · sessiz 0.830 · p99 1.057 s · kontrol payı 14.3% · kâhine oran 0.532
+                     1003 0.421
+    kâhin            0.793 ±   —   [0.793 … 0.793] · sessiz 0.853 · p99 0.291 s · kontrol payı 5.2% · kâhine oran 1.000
+                     1003 0.793
+  D · dayanıklılık, 10/20 — ölçü: PDR_açık
+    tam              0.555 ±   —   [0.555 … 0.555] · sessiz 0.875 · p99 0.435 s · kontrol payı 7.8% · kâhine oran 0.752
+                     1003 0.555
+    Babel            0.352 ±   —   [0.352 … 0.352] · sessiz 0.894 · p99 0.325 s · kontrol payı 15.5% · kâhine oran 0.476
+                     1003 0.352
+    kâhin            0.739 ±   —   [0.739 … 0.739] · sessiz 0.853 · p99 0.411 s · kontrol payı 5.2% · kâhine oran 1.000
+                     1003 0.739
+  C · cephe hattı, 3 yer karıştırıcısı — ölçü: PDR_açık
+    tam              0.856 ±   —   [0.856 … 0.856] · p99 0.215 s · kontrol payı 7.5% · kâhine oran 1.104
+                     1003 0.856
+    Babel            0.745 ±   —   [0.745 … 0.745] · p99 0.212 s · kontrol payı 14.7% · kâhine oran 0.961
+                     1003 0.745
+    kâhin            0.775 ±   —   [0.775 … 0.775] · p99 0.202 s · kontrol payı 5.8% · kâhine oran 1.000
+                     1003 0.775
+
+== 2 · K1 · ANA HEDEF (S1): birincilde tam − Babel ≥ +0,05, 6/8 tohumda > 0 ==
+  tam − Babel: +0.261 ±   —   (artı 1/1 · eksi 0/1; 1003 +0.261) → K1 TUTUYOR
+
+== 3 · K2 · FARK-İÇİNDE-FARK (S2): [tam − Babel]birincil − [tam − Babel]ikiz (hayalet 15/15) > 0, 6/8 tohumda > 0 ==
+  birincilde fark +0.261 · ikizde (hayalet) fark +0.059
+  DiD: +0.202 ±   —   (artı 1/1 · eksi 0/1; 1003 +0.202) → K2 TUTUYOR
+
+== 4 · K3 · MEKANİZMA KAPISI (S3): birincilde tam − katman kapalı ≥ +0,02, 6/8 tohumda > 0 ==
+  tam − katman kapalı: +0.089 ±   —   (artı 1/1 · eksi 0/1; 1003 +0.089) → K3 TUTUYOR
+
+== 5 · K4 · KORUMA ÖLÇÜTLERİ (S4): yedisi de tutmalı ==
+  1 ikizde teslim                    TUTUYOR   tam − Babel +0.028 ±   —   (artı 1/1 · eksi 0/1; 1003 +0.028) · tam − katman kapalı -0.002 ±   —   (artı 0/1 · eksi 1/1; 1003 -0.002)
+  2 dayanıklılık                     TUTUYOR   tam − Babel +0.204 ±   —   (artı 1/1 · eksi 0/1; 1003 +0.204) · +0,05 hedefi (K4'ün parçası değil): TUTUYOR
+  3 en kötü tohum (birincil)         TUTUYOR   tam 0.682 ≥ Babel 0.421 − 0,02
+  4 sessiz dönem (birincil)          TUTUYOR   tam − Babel +0.080 ±   —   (artı 1/1 · eksi 0/1; 1003 +0.080)
+  5 gecikmenin p99'u (birincil)      TUTUYOR   tam 0.408 s ≤ Babel 1.057 s
+  6 kontrol payı (birincil)          TUTUYOR   tam 7.0% < Babel 14.3%
+  7 yer karıştırıcılı aile (cephe)   TUTUYOR   tam − Babel +0.111 ±   —   (artı 1/1 · eksi 0/1; 1003 +0.111)
+  K4: TUTUYOR
+
+== 6 · K5 · KATMANIN PARÇALARI (S5, betimleyici): tam − kol; birincilde PDR_açık, ikizde pencere PDR'si ==
+  birincil  tam − katman kapalı    +0.089 ±   —   (artı 1/1 · eksi 0/1; 1003 +0.089)
+  birincil  tam − bit kapalı       +0.104 ±   —   (artı 1/1 · eksi 0/1; 1003 +0.104)
+  birincil  tam − gönderici kapalı +0.105 ±   —   (artı 1/1 · eksi 0/1; 1003 +0.105)
+  birincil  tam − hariç kapalı     +0.054 ±   —   (artı 1/1 · eksi 0/1; 1003 +0.054)
+  ikiz      tam − katman kapalı    -0.002 ±   —   (artı 0/1 · eksi 1/1; 1003 -0.002)
+  ikiz      tam − bit kapalı       -0.013 ±   —   (artı 0/1 · eksi 1/1; 1003 -0.013)
+  ikiz      tam − gönderici kapalı +0.014 ±   —   (artı 1/1 · eksi 0/1; 1003 +0.014)
+  ikiz      tam − hariç kapalı     -0.013 ±   —   (artı 0/1 · eksi 1/1; 1003 -0.013)
+
+== 7 · K6 · TANILAR (S6, betimleyici): koşu başına ortalama (ağ toplamı); süreler saniye ==
+  İ · ikiz, karıştırıcısız              tam    katman kapalı       bit kapalı gönderici kapalı     hariç kapalı
+    açlık
+      yol.aclik_bolum                            45.0             42.0             40.0             46.0             42.0
+      yol.aclik_ilk                              39.0             39.0             39.0             39.0             39.0
+      yol.aclik_sure                            105.1            105.0            103.4            105.8            103.5
+    açlığın kökü
+      yol.aclik_kok_sonsuz                        4.0              0.0              0.0              4.0              0.0
+      yol.aclik_kok_omur                          2.0              3.0              1.0              3.0              3.0
+      yol.aclik_kok_uygulanamaz                   0.0              0.0              0.0              0.0              0.0
+      yol.aclik_kok_kullanilmaz                   0.0              0.0              0.0              0.0              0.0
+      yol.aclik_kok_silindi                       0.0              0.0              0.0              0.0              0.0
+    tur artışı
+      yol.tur_artisi                             13.0             10.0             13.0             13.0             10.0
+    tur istekleri
+      yol.istek_aclik                             7.0              5.0              2.0              8.0              3.0
+      yol.istek_yok_sayma                        30.0             20.0             33.0             23.0             23.0
+      yol.istek_tercih                           36.0             12.0             32.0             41.0             18.0
+      yol.istek_sure                            114.0            110.0            108.0            101.0            108.0
+      yol.istek_iletme                          137.0             75.0             96.0            146.0             79.0
+      yol.istek_bastirilan                       71.0             45.0             47.0             87.0             24.0
+      yol.istek_alicisiz                          1.0              0.0              0.0              0.0              0.0
+      kontrol.istek_coklu                         7.0              5.0              2.0              8.0              3.0
+      kontrol.istek_tek                         317.0            217.0            269.0            311.0            228.0
+    S sınıfından ardıl
+      yol.ardil_s_dusme                           8.0              4.0              9.0              9.0             12.0
+      yol.s_secim                                 3.0              0.0              2.0              2.0              1.0
+      yol.s_ardil_sure                            3.7              1.2              2.4              1.4              2.9
+      iletim.tel_ardil_O                       5044.0           4831.0           4586.0           4826.0           4612.0
+      iletim.tel_ardil_S                         30.0              5.0             14.0             10.0             18.0
+    ilanın ömrü
+      yol.omurle_dusen_aday                     154.0            155.0            173.0            200.0            207.0
+      yol.omurle_dusen_ardil                     18.0             13.0              8.0             16.0             14.0
+    aynı düğüme dönüş
+      yol.ayni_dugume_donus                       1.0              0.0              0.0              1.0              0.0
+    bekletme
+      bekletme.tel_bekletilen                   126.0            111.0            110.0            126.0            110.0
+      bekletme.tel_bekleyip_giden                60.0             45.0             44.0             60.0             44.0
+      bekletme.tel_suresi_dolan                  66.0             66.0             66.0             66.0             66.0
+      bekletme.komut_bekletilen                   4.0              4.0              4.0              4.0              4.0
+      bekletme.komut_bekleyip_giden               1.0              1.0              1.0              1.0              1.0
+      bekletme.komut_suresi_dolan                 3.0              3.0              3.0              3.0              3.0
+      bekletme.dusen_hedef_yok                   69.0             69.0             69.0             69.0             69.0
+      bekletme.dusen_rota_gecersiz                0.0              0.0              0.0              0.0              0.0
+      bekletme.bekleme_toplam_s                  32.5             24.2             24.9             32.1             24.1
+    kopma beyanları
+      yol.kopma                                  18.0             13.0              8.0             16.0             14.0
+      yol.rota_kuruldu                           18.0             13.0              8.0             16.0             14.0
+    bağın durumu
+      bag.olagan_son_care                        57.0              7.0             19.0             48.0             55.0
+      bag.son_care_olagan                        52.0              7.0             19.0             34.0             51.0
+      bag.kullanilmaz_giris                     131.0            117.0             93.0            119.0            120.0
+      bag.bildirim_dogdu                         61.0              0.0              0.0             58.0             44.0
+      bag.gonderici_dogdu                        22.0              0.0             19.0              0.0             18.0
+      bag.veri_yok_dogdu                          7.0              7.0              4.0             13.0              2.0
+      bag.gecit_istisnasi                         0.0              0.0              0.0              0.0              0.0
+    karıştırma kanıtı
+      kanit.kilit_giris                           2.0              0.0              2.0              2.0              2.0
+      kanit.girisim_giris                         4.0              0.0              5.0              4.0              3.0
+      kanit.bit_degisim                          11.0              0.0              0.0             11.0              9.0
+      kanit.bildirim_araligi                     61.0              0.0              0.0             58.0             44.0
+      kanit.gonderici_olayi                      21.0              0.0             16.0              0.0             17.0
+    selam
+      kontrol.selam                            1993.0           1792.0           1816.0           2021.0           1858.0
+      kontrol.olay_selami                       771.0            625.0            646.0            774.0            673.0
+  B · birincil, 15/15              tam    katman kapalı       bit kapalı gönderici kapalı     hariç kapalı
+    açlık
+      yol.aclik_bolum                            45.0             49.0             54.0             44.0             47.0
+      yol.aclik_ilk                              39.0             39.0             39.0             39.0             39.0
+      yol.aclik_sure                            104.9            121.1            109.9            104.2            104.9
+    açlığın kökü
+      yol.aclik_kok_sonsuz                        2.0              1.0              7.0              2.0              2.0
+      yol.aclik_kok_omur                          4.0              8.0              8.0              3.0              6.0
+      yol.aclik_kok_uygulanamaz                   0.0              0.0              0.0              0.0              0.0
+      yol.aclik_kok_kullanilmaz                   0.0              1.0              0.0              0.0              0.0
+      yol.aclik_kok_silindi                       0.0              0.0              0.0              0.0              0.0
+    tur artışı
+      yol.tur_artisi                              8.0             14.0             15.0             13.0             15.0
+    tur istekleri
+      yol.istek_aclik                             8.0             10.0             22.0              6.0             10.0
+      yol.istek_yok_sayma                        25.0             44.0             33.0             29.0             44.0
+      yol.istek_tercih                           31.0             43.0             64.0             65.0             72.0
+      yol.istek_sure                            128.0            133.0            123.0            127.0            139.0
+      yol.istek_iletme                           96.0            144.0            190.0            128.0            176.0
+      yol.istek_bastirilan                       78.0             66.0            106.0             68.0            115.0
+      yol.istek_alicisiz                          0.0              0.0              0.0              0.0              0.0
+      kontrol.istek_coklu                         8.0             10.0             22.0              6.0             10.0
+      kontrol.istek_tek                         280.0            364.0            410.0            349.0            431.0
+    S sınıfından ardıl
+      yol.ardil_s_dusme                          34.0             12.0             33.0             33.0             53.0
+      yol.s_secim                                 6.0              4.0             10.0              3.0              4.0
+      yol.s_ardil_sure                           16.7             26.8             29.6             18.7             27.5
+      iletim.tel_ardil_O                       4993.0           4772.0           4364.0           4604.0           4978.0
+      iletim.tel_ardil_S                        112.0            146.0            192.0            118.0            106.0
+    ilanın ömrü
+      yol.omurle_dusen_aday                     193.0            191.0            158.0            197.0            220.0
+      yol.omurle_dusen_ardil                     15.0             31.0             24.0             18.0             26.0
+    aynı düğüme dönüş
+      yol.ayni_dugume_donus                       1.0              0.0              0.0              0.0              0.0
+    bekletme
+      bekletme.tel_bekletilen                   121.0            112.0            122.0            110.0            125.0
+      bekletme.tel_bekleyip_giden                55.0             46.0             56.0             44.0             58.0
+      bekletme.tel_suresi_dolan                  66.0             66.0             66.0             66.0             67.0
+      bekletme.komut_bekletilen                   4.0              5.0              6.0              4.0              5.0
+      bekletme.komut_bekleyip_giden               1.0              2.0              1.0              1.0              2.0
+      bekletme.komut_suresi_dolan                 3.0              3.0              5.0              3.0              3.0
+      bekletme.dusen_hedef_yok                   69.0             69.0             69.0             69.0             69.0
+      bekletme.dusen_rota_gecersiz                0.0              0.0              2.0              0.0              1.0
+      bekletme.bekleme_toplam_s                  31.2             25.1             28.9             24.4             29.2
+    kopma beyanları
+      yol.kopma                                  15.0             32.0             24.0             18.0             26.0
+      yol.rota_kuruldu                           15.0             29.0             24.0             18.0             26.0
+    bağın durumu
+      bag.olagan_son_care                       201.0             23.0             46.0            172.0            343.0
+      bag.son_care_olagan                       128.0             23.0             46.0             88.0            280.0
+      bag.kullanilmaz_giris                     134.0            179.0            144.0            144.0            196.0
+      bag.bildirim_dogdu                        210.0              0.0              0.0            196.0            344.0
+      bag.gonderici_dogdu                        35.0              0.0             46.0              0.0             49.0
+      bag.veri_yok_dogdu                         13.0             23.0             22.0             27.0             23.0
+      bag.gecit_istisnasi                         0.0              0.0              1.0              0.0              3.0
+    karıştırma kanıtı
+      kanit.kilit_giris                           9.0              0.0              7.0              7.0             15.0
+      kanit.girisim_giris                        19.0              0.0             28.0             19.0             27.0
+      kanit.bit_degisim                          41.0              0.0              0.0             35.0             70.0
+      kanit.bildirim_araligi                    210.0              0.0              0.0            196.0            344.0
+      kanit.gonderici_olayi                      30.0              0.0             40.0              0.0             46.0
+    selam
+      kontrol.selam                            1938.0           1931.0           2072.0           2020.0           2228.0
+      kontrol.olay_selami                       712.0            721.0            841.0            783.0            949.0
+  D · dayanıklılık, 10/20              tam
+    açlık
+      yol.aclik_bolum                            48.0
+      yol.aclik_ilk                              39.0
+      yol.aclik_sure                            105.4
+    açlığın kökü
+      yol.aclik_kok_sonsuz                        4.0
+      yol.aclik_kok_omur                          5.0
+      yol.aclik_kok_uygulanamaz                   0.0
+      yol.aclik_kok_kullanilmaz                   0.0
+      yol.aclik_kok_silindi                       0.0
+    tur artışı
+      yol.tur_artisi                             16.0
+    tur istekleri
+      yol.istek_aclik                            10.0
+      yol.istek_yok_sayma                        47.0
+      yol.istek_tercih                           46.0
+      yol.istek_sure                            107.0
+      yol.istek_iletme                          156.0
+      yol.istek_bastirilan                       80.0
+      yol.istek_alicisiz                          0.0
+      kontrol.istek_coklu                        10.0
+      kontrol.istek_tek                         356.0
+    S sınıfından ardıl
+      yol.ardil_s_dusme                          38.0
+      yol.s_secim                                 7.0
+      yol.s_ardil_sure                           30.0
+      iletim.tel_ardil_O                       4652.0
+      iletim.tel_ardil_S                        177.0
+    ilanın ömrü
+      yol.omurle_dusen_aday                     177.0
+      yol.omurle_dusen_ardil                     26.0
+    aynı düğüme dönüş
+      yol.ayni_dugume_donus                       0.0
+    bekletme
+      bekletme.tel_bekletilen                   119.0
+      bekletme.tel_bekleyip_giden                53.0
+      bekletme.tel_suresi_dolan                  66.0
+      bekletme.komut_bekletilen                   7.0
+      bekletme.komut_bekleyip_giden               1.0
+      bekletme.komut_suresi_dolan                 6.0
+      bekletme.dusen_hedef_yok                   69.0
+      bekletme.dusen_rota_gecersiz                3.0
+      bekletme.bekleme_toplam_s                  27.9
+    kopma beyanları
+      yol.kopma                                  26.0
+      yol.rota_kuruldu                           26.0
+    bağın durumu
+      bag.olagan_son_care                       233.0
+      bag.son_care_olagan                       224.0
+      bag.kullanilmaz_giris                     146.0
+      bag.bildirim_dogdu                        237.0
+      bag.gonderici_dogdu                        41.0
+      bag.veri_yok_dogdu                         19.0
+      bag.gecit_istisnasi                         1.0
+    karıştırma kanıtı
+      kanit.kilit_giris                           6.0
+      kanit.girisim_giris                        19.0
+      kanit.bit_degisim                          47.0
+      kanit.bildirim_araligi                    237.0
+      kanit.gonderici_olayi                      36.0
+    selam
+      kontrol.selam                            2160.0
+      kontrol.olay_selami                       882.0
+  C · cephe hattı, 3 yer karıştırıcısı              tam
+    açlık
+      yol.aclik_bolum                            49.0
+      yol.aclik_ilk                              39.0
+      yol.aclik_sure                            121.7
+    açlığın kökü
+      yol.aclik_kok_sonsuz                        2.0
+      yol.aclik_kok_omur                          7.0
+      yol.aclik_kok_uygulanamaz                   0.0
+      yol.aclik_kok_kullanilmaz                   0.0
+      yol.aclik_kok_silindi                       1.0
+    tur artışı
+      yol.tur_artisi                             11.0
+    tur istekleri
+      yol.istek_aclik                            13.0
+      yol.istek_yok_sayma                        25.0
+      yol.istek_tercih                           23.0
+      yol.istek_sure                            123.0
+      yol.istek_iletme                          104.0
+      yol.istek_bastirilan                       61.0
+      yol.istek_alicisiz                          0.0
+      kontrol.istek_coklu                        13.0
+      kontrol.istek_tek                         275.0
+    S sınıfından ardıl
+      yol.ardil_s_dusme                          15.0
+      yol.s_secim                                 2.0
+      yol.s_ardil_sure                            3.5
+      iletim.tel_ardil_O                       4905.0
+      iletim.tel_ardil_S                         26.0
+    ilanın ömrü
+      yol.omurle_dusen_aday                     172.0
+      yol.omurle_dusen_ardil                     24.0
+    aynı düğüme dönüş
+      yol.ayni_dugume_donus                       0.0
+    bekletme
+      bekletme.tel_bekletilen                   137.0
+      bekletme.tel_bekleyip_giden                70.0
+      bekletme.tel_suresi_dolan                  67.0
+      bekletme.komut_bekletilen                   4.0
+      bekletme.komut_bekleyip_giden               1.0
+      bekletme.komut_suresi_dolan                 3.0
+      bekletme.dusen_hedef_yok                   69.0
+      bekletme.dusen_rota_gecersiz                1.0
+      bekletme.bekleme_toplam_s                  32.4
+    kopma beyanları
+      yol.kopma                                  25.0
+      yol.rota_kuruldu                           24.0
+    bağın durumu
+      bag.olagan_son_care                       159.0
+      bag.son_care_olagan                       131.0
+      bag.kullanilmaz_giris                     164.0
+      bag.bildirim_dogdu                        165.0
+      bag.gonderici_dogdu                        22.0
+      bag.veri_yok_dogdu                          9.0
+      bag.gecit_istisnasi                         1.0
+    karıştırma kanıtı
+      kanit.kilit_giris                           5.0
+      kanit.girisim_giris                        19.0
+      kanit.bit_degisim                          39.0
+      kanit.bildirim_araligi                    165.0
+      kanit.gonderici_olayi                      22.0
+    selam
+      kontrol.selam                            1864.0
+      kontrol.olay_selami                       674.0
+  TTL'den düşen paket ve kontrol payı (iletiler · MAC onayları), bütün kollar:
+    ikiz         tam              TTL 0.0 · kontrol payı 8.17% = iletiler 4.83% + onaylar 3.34%
+    ikiz         katman kapalı    TTL 0.0 · kontrol payı 7.83% = iletiler 4.48% + onaylar 3.34%
+    ikiz         bit kapalı       TTL 0.0 · kontrol payı 7.84% = iletiler 4.59% + onaylar 3.25%
+    ikiz         gönderici kapalı TTL 0.0 · kontrol payı 8.06% = iletiler 4.91% + onaylar 3.15%
+    ikiz         hariç kapalı     TTL 0.0 · kontrol payı 7.76% = iletiler 4.56% + onaylar 3.21%
+    ikiz         Babel            TTL 0.0 · kontrol payı 14.81% = iletiler 11.29% + onaylar 3.52%
+    ikiz         kâhin            TTL 0.0 · kontrol payı 6.07% = iletiler 2.05% + onaylar 4.02%
+    birincil     tam              TTL 0.0 · kontrol payı 7.05% = iletiler 4.14% + onaylar 2.91%
+    birincil     katman kapalı    TTL 0.0 · kontrol payı 7.41% = iletiler 4.56% + onaylar 2.84%
+    birincil     bit kapalı       TTL 0.0 · kontrol payı 7.83% = iletiler 5.08% + onaylar 2.75%
+    birincil     gönderici kapalı TTL 0.0 · kontrol payı 7.66% = iletiler 4.85% + onaylar 2.81%
+    birincil     hariç kapalı     TTL 0.0 · kontrol payı 7.75% = iletiler 4.92% + onaylar 2.82%
+    birincil     Babel            TTL 0.0 · kontrol payı 14.27% = iletiler 11.33% + onaylar 2.94%
+    birincil     kâhin            TTL 0.0 · kontrol payı 5.21% = iletiler 1.58% + onaylar 3.62%
+    dayaniklilik tam              TTL 0.0 · kontrol payı 7.80% = iletiler 4.97% + onaylar 2.82%
+    dayaniklilik Babel            TTL 0.0 · kontrol payı 15.49% = iletiler 12.35% + onaylar 3.15%
+    dayaniklilik kâhin            TTL 0.0 · kontrol payı 5.17% = iletiler 1.63% + onaylar 3.54%
+    cephe        tam              TTL 0.0 · kontrol payı 7.52% = iletiler 4.34% + onaylar 3.18%
+    cephe        Babel            TTL 0.0 · kontrol payı 14.66% = iletiler 11.34% + onaylar 3.31%
+    cephe        kâhin            TTL 0.0 · kontrol payı 5.84% = iletiler 1.92% + onaylar 3.93%
+
+== 8 · HÜKÜM VE SONRAKİ ADIM (beklentinin tablosu, yukarıdan aşağı) ==
+  KISA PENCERE (duman): sayılar ölçüm değildir, hüküm karar değildir; yalnız hesabın baştan sona çalıştığını gösterir.
+  durum: K1–K4 tutuyor → hüküm: hedef tuttu
+  sonraki adım: sürüm donar (5.7: U1, U3) → Faz 6
+
+== 9 · KAYDIN BÖLÜMLERİ: boş ya da tanımsız olanlar ==
+  (beklenen boşlar: v0.4.1'e ve OLSR'a özgü bölümler, atfsız düşüş; ikizde karıştırıcının alan bölümleri ve tespit gecikmesi)
+  ikiz         tam              1003: boş desparete_acik, desparete_onarim, dogum_atfsiz, evre_alan_dusen, evre_alan_karar, evre_alan_paket, olsr_s13, pdr_acik_satir · evrede tanımsız sok_derinligi, sok_derinligi_se, tespit_gecikmesi_s, toparlanma_suresi_s · tanı grupları komsu 5/6 · kanit 7/10 · bag 11/12 · yol 33/37 · iletim 7/7 · kontrol 11/11 · bekletme 14/18
+  ikiz         katman kapalı    1003: boş desparete_acik, desparete_onarim, dogum_atfsiz, evre_alan_dusen, evre_alan_karar, evre_alan_paket, olsr_s13, pdr_acik_satir · evrede tanımsız sok_derinligi, sok_derinligi_se, tespit_gecikmesi_s, toparlanma_suresi_s · tanı grupları komsu 5/6 · kanit 0/10 · bag 7/12 · yol 28/37 · iletim 7/7 · kontrol 9/11 · bekletme 14/18
+  ikiz         bit kapalı       1003: boş desparete_acik, desparete_onarim, dogum_atfsiz, evre_alan_dusen, evre_alan_karar, evre_alan_paket, olsr_s13, pdr_acik_satir · evrede tanımsız sok_derinligi, sok_derinligi_se, tespit_gecikmesi_s, toparlanma_suresi_s · tanı grupları komsu 5/6 · kanit 5/10 · bag 9/12 · yol 30/37 · iletim 7/7 · kontrol 10/11 · bekletme 14/18
+  ikiz         gönderici kapalı 1003: boş desparete_acik, desparete_onarim, dogum_atfsiz, evre_alan_dusen, evre_alan_karar, evre_alan_paket, olsr_s13, pdr_acik_satir · evrede tanımsız sok_derinligi, sok_derinligi_se, tespit_gecikmesi_s, toparlanma_suresi_s · tanı grupları komsu 5/6 · kanit 6/10 · bag 9/12 · yol 32/37 · iletim 7/7 · kontrol 11/11 · bekletme 14/18
+  ikiz         hariç kapalı     1003: boş desparete_acik, desparete_onarim, dogum_atfsiz, evre_alan_dusen, evre_alan_karar, evre_alan_paket, olsr_s13, pdr_acik_satir · evrede tanımsız sok_derinligi, sok_derinligi_se, tespit_gecikmesi_s, toparlanma_suresi_s · tanı grupları komsu 5/6 · kanit 7/10 · bag 11/12 · yol 30/37 · iletim 7/7 · kontrol 11/11 · bekletme 14/18
+  ikiz         Babel            1003: boş desparete_acik, desparete_onarim, dogum_atfsiz, evre_alan_dusen, evre_alan_karar, evre_alan_paket, olsr_s13, pdr_acik_satir · evrede tanımsız sok_derinligi, sok_derinligi_se, tespit_gecikmesi_s, toparlanma_suresi_s
+  ikiz         kâhin            1003: boş desparete_acik, desparete_onarim, dogum_atfsiz, evre_alan_dusen, evre_alan_karar, evre_alan_paket, olsr_s13, pdr_acik_satir, teshis_toplam · evrede tanımsız sok_derinligi, sok_derinligi_se, tespit_gecikmesi_s, toparlanma_suresi_s
+  birincil     tam              1003: boş desparete_acik, desparete_onarim, dogum_atfsiz, olsr_s13, pdr_acik_satir · evrede tanımsız sok_derinligi, sok_derinligi_se, tespit_gecikmesi_s, toparlanma_suresi_s · tanı grupları komsu 5/6 · kanit 8/10 · bag 11/12 · yol 32/37 · iletim 7/7 · kontrol 11/11 · bekletme 14/18
+  birincil     katman kapalı    1003: boş desparete_acik, desparete_onarim, dogum_atfsiz, olsr_s13, pdr_acik_satir · evrede tanımsız sok_derinligi, sok_derinligi_se, tespit_gecikmesi_s, toparlanma_suresi_s · tanı grupları komsu 5/6 · kanit 0/10 · bag 7/12 · yol 31/37 · iletim 7/7 · kontrol 9/11 · bekletme 14/18
+  birincil     bit kapalı       1003: boş desparete_acik, desparete_onarim, dogum_atfsiz, olsr_s13, pdr_acik_satir · evrede tanımsız sok_derinligi, sok_derinligi_se, tespit_gecikmesi_s, toparlanma_suresi_s · tanı grupları komsu 5/6 · kanit 6/10 · bag 10/12 · yol 31/37 · iletim 7/7 · kontrol 10/11 · bekletme 15/18
+  birincil     gönderici kapalı 1003: boş desparete_acik, desparete_onarim, dogum_atfsiz, olsr_s13, pdr_acik_satir · evrede tanımsız sok_derinligi, sok_derinligi_se, tespit_gecikmesi_s, toparlanma_suresi_s · tanı grupları komsu 5/6 · kanit 6/10 · bag 9/12 · yol 31/37 · iletim 7/7 · kontrol 11/11 · bekletme 14/18
+  birincil     hariç kapalı     1003: boş desparete_acik, desparete_onarim, dogum_atfsiz, olsr_s13, pdr_acik_satir · evrede tanımsız sok_derinligi, sok_derinligi_se, tespit_gecikmesi_s, toparlanma_suresi_s · tanı grupları komsu 5/6 · kanit 8/10 · bag 12/12 · yol 31/37 · iletim 7/7 · kontrol 11/11 · bekletme 16/18
+  birincil     Babel            1003: boş desparete_acik, desparete_onarim, dogum_atfsiz, olsr_s13, pdr_acik_satir · evrede tanımsız sok_derinligi, sok_derinligi_se, tespit_gecikmesi_s, toparlanma_suresi_s
+  birincil     kâhin            1003: boş desparete_acik, desparete_onarim, dogum_atfsiz, olsr_s13, pdr_acik_satir, teshis_toplam · evrede tanımsız sok_derinligi, sok_derinligi_se, tespit_gecikmesi_s, toparlanma_suresi_s
+  dayaniklilik tam              1003: boş desparete_acik, desparete_onarim, dogum_atfsiz, olsr_s13, pdr_acik_satir · evrede tanımsız sok_derinligi, sok_derinligi_se, tespit_gecikmesi_s, toparlanma_suresi_s · tanı grupları komsu 5/6 · kanit 8/10 · bag 12/12 · yol 31/37 · iletim 7/7 · kontrol 11/11 · bekletme 16/18
+  dayaniklilik Babel            1003: boş desparete_acik, desparete_onarim, dogum_atfsiz, olsr_s13, pdr_acik_satir · evrede tanımsız sok_derinligi, sok_derinligi_se, tespit_gecikmesi_s, toparlanma_suresi_s
+  dayaniklilik kâhin            1003: boş desparete_acik, desparete_onarim, dogum_atfsiz, olsr_s13, pdr_acik_satir, teshis_toplam · evrede tanımsız sok_derinligi, sok_derinligi_se, tespit_gecikmesi_s, toparlanma_suresi_s
+  cephe        tam              1003: boş desparete_acik, desparete_onarim, dogum_atfsiz, olsr_s13, pdr_acik_satir · evrede tanımsız sok_derinligi, sok_derinligi_se, tespit_gecikmesi_s, toparlanma_suresi_s · tanı grupları komsu 5/6 · kanit 8/10 · bag 12/12 · yol 32/37 · iletim 7/7 · kontrol 11/11 · bekletme 17/18
+  cephe        Babel            1003: boş desparete_acik, desparete_onarim, dogum_atfsiz, olsr_s13, pdr_acik_satir · evrede tanımsız sok_derinligi, sok_derinligi_se, tespit_gecikmesi_s, toparlanma_suresi_s
+  cephe        kâhin            1003: boş desparete_acik, desparete_onarim, dogum_atfsiz, olsr_s13, pdr_acik_satir, teshis_toplam · evrede tanımsız sok_derinligi, sok_derinligi_se, tespit_gecikmesi_s, toparlanma_suresi_s

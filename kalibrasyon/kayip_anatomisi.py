@@ -119,6 +119,12 @@ kayıt). Kaydedilen düşüş sayısı korunum defterinin toplamına EŞİT olma
 zorundadır; değilse bir yol kancayı atlıyordur ve araç patlar. OLSR'da §13
 bildirimi ve §14.3'ün onu geri alışı da sarılarak ölçülür (davranış aynı).
 
+🔒 29 Kasım · KOD ÖZETLERİ (Faz 5-3 büyük ölçümü, beklentinin K0'ı): her
+koşunun kaydına satırın kod özetleri (`arac_hash`, `kurulum_hash`,
+`tedavi_hash`, `protokol_hash`, `evren_hash`, sayaç şeması ve akış listesi)
+ve ölçüm penceresi yazılır; aynı simülatör kodu, aynı kurulum ve aynı paket
+evreni kollar arasında kayıttan denetlenir. Yalnız kayda yazar, davranış aynı.
+
 ⚠️ Ana deney tohumları (2000–2039) KOŞULMAZ — varsayılan geliştirme
 tohumları 1003–1005 (`v2/12` Faz 5).
 """
@@ -145,6 +151,10 @@ BOLGELER = ("ed", "girisim", "uzak")
 BANTLAR = ("iyi", "orta", "kotu")
 # Karar bağlarının hareketli/karıştırıcılı kolda örneklendiği dilim (s).
 BAG_DILIMI_S = 5.0
+# 29 Kasım · kayda geçen kod özetleri (`sim2/kosum/sonuc.py`, `kimlik`).
+KIMLIK_OZETLERI = ("arac_hash", "kurulum_hash", "tedavi_hash",
+                   "protokol_hash", "evren_hash", "sayac_semasi_hash",
+                   "akis_listesi_hash")
 
 
 def _bolge(kur, dugum: int, t_s: float, ed_w: float) -> str:
@@ -1017,6 +1027,9 @@ def _is(is_) -> dict:
                 onarim_bolumleri, bas, bitis, kfg.kosu_bitis_s, evre_adi),
                 rota_gecersiz_durum=dict(rg_durum))
                 if geri_desparete is not None else None),
+            # 29 Kasım · beklentinin K0'ı: kod özetleri ve ölçüm penceresi
+            "kimlik": {a: satir["kimlik"][a] for a in KIMLIK_OZETLERI},
+            "olcum_penceresi_s": list(satir["kapsam"]["olcum_penceresi_s"]),
             "sure_s": round(time.perf_counter() - t0, 1)}
 
 
