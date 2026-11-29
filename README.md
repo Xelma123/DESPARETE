@@ -21,12 +21,12 @@ Bir İHA sürüsünde düğümler birbirinin paketini taşır: telemetri yer ist
 
 Çalışma bir tasarım projesidir: çözüm kurulur ve kontrollü bir ortamda ölçülür. Önceden ilan edilmiş bir yanlışlanma koşulu tetiklenirse sonuç negatif sonuç olarak raporlanır.
 
-## Durum — 26 Kasım 2026
+## Durum — 29 Kasım 2026
 
 - **Simülatör:** gerçek ölçekli referans dünyada kalibre edildi ve doğrulandı (Faz 4).
 - **Taban protokoller:** AODV, OLSRv2 ve Babel kaynaklarına kural kural sadık yazıldı; kabul testinden ve bağımsız denetimden geçti ve donduruldu (`AODV-k` · `OLSRv2-b` · `Babel-a`). Rakiplerin en güçlüsü Babel.
-- **DESPARETE (Faz 5):** hâkimiyet (5-1) ve araştırma (5-2) tamamlandı; 5-3'te ilk tasarım kodlandı ve ölçüldü. 24 Kasım'dan beri protokol baştan, bileşen bileşen yeniden tasarlanıyor ([`v2/18`](v2/18-YENI-TASARIM.md)); yedi bileşenin dördü onaylandı. Ölçüm tasarım donduktan sonra yapılır.
-- **Sıradaki:** kalan üç bileşen; bütünlük denetimi, bağımsız denetim ve donma; kod ve büyük ölçüm; ardından ön-kayıt mührü (Faz 6) ve ana deney (Faz 7).
+- **DESPARETE (Faz 5):** hâkimiyet (5-1) ve araştırma (5-2) tamamlandı; 5-3'te ilk tasarım kodlandı ve ölçüldü. 24 Kasım'da protokol baştan, bileşen bileşen yeniden tasarlandı ([`v2/18`](v2/18-YENI-TASARIM.md)): yedi bileşen onaylandı, tasarım bağımsız denetimden geçti ve 28 Kasım'da dondu. Kodu yazıldı ve sınandı (29 Kasım); büyük geliştirme ölçümünün duman koşusu tamam.
+- **Sıradaki:** büyük geliştirme ölçümü (Babel ve kâhinle, dört hücrede); ardından sürümün kapanışı (5.7), ön-kayıt mührü (Faz 6) ve ana deney (Faz 7). Rapor hazırlığı ölçümle birlikte başlar.
 - **Teslim:** proje hedefi 19 Aralık 2026 (resmî son başvuru 4 Ocak 2027).
 
 Güncel durum ve plan: [`v2/12-YOL-HARITASI.md`](v2/12-YOL-HARITASI.md).
@@ -38,7 +38,7 @@ Güncel durum ve plan: [`v2/12-YOL-HARITASI.md`](v2/12-YOL-HARITASI.md).
 | dizin | içerik |
 |---|---|
 | [`sim2/`](sim2) | kesikli-olay simülatörü |
-| [`protokoller/`](protokoller) | taban protokoller: AODV (RFC 3561) · OLSRv2 (RFC 7181) · Babel (RFC 8966) · DESPARETE (`desparete*.py`). Eski rakipler OLSR (RFC 3626), AOMDV ve JarmRout (Pu 2018) kayıt ve regresyon vakaları için durur |
+| [`protokoller/`](protokoller) | taban protokoller: AODV (RFC 3561) · OLSRv2 (RFC 7181) · Babel (RFC 8966) · DESPARETE (yeni tasarım `desparete6*.py`; önceki sürümler `desparete.py`, `desparete5*.py`). Eski rakipler OLSR (RFC 3626), AOMDV ve JarmRout (Pu 2018) kayıt ve regresyon vakaları için durur |
 | [`kalibrasyon/`](kalibrasyon) | ölçüm, kalibrasyon ve kabul kapısı araçları — belgelerdeki sayıların üreticileri |
 | [`analiz/`](analiz) | ön-kaydın istatistik planı (Wilcoxon, Holm, eşik, güç) |
 | [`tests2/`](tests2) | test takımı (pytest) |
@@ -74,13 +74,13 @@ Doğrulama dört seviyededir: analitik karşılaştırma, korunum kontrolleri, i
 
 ## Taban protokoller
 
-Protokoller birincil kaynaklarına kural kural sadık yazıldı; parametreler kaynak varsayılanıdır ve hiçbiri senaryoya göre ayarlanmaz. Modellenmeyen özellikler ve belirsiz noktalardaki seçimler her protokolün beyan tablosunda gerekçesiyle durur: [`aodv_bicim.py`](protokoller/aodv_bicim.py) · [`olsrv2_bicim.py`](protokoller/olsrv2_bicim.py).
+Protokoller birincil kaynaklarına kural kural sadık yazıldı; parametreler kaynak varsayılanıdır ve hiçbiri senaryoya göre ayarlanmaz. Modellenmeyen özellikler ve belirsiz noktalardaki seçimler her protokolün beyan tablosunda gerekçesiyle durur: [`aodv_bicim.py`](protokoller/aodv_bicim.py) · [`olsrv2_bicim.py`](protokoller/olsrv2_bicim.py) · [`babel_bicim.py`](protokoller/babel_bicim.py).
 
 Kabul kapısı (U1): karıştırıcısız kollarda protokolün teslim oranı aynı dünyada koşan bir kâhine oranlanır ([`v2/04`](v2/04-KARARLAR.md) §5). Üçüncü rakip Babel, bağ kalitesine (ETX) bakan proaktif bir uzaklık-vektörü protokolüdür; rakiplerin en güçlüsüdür.
 
 ## DESPARETE
 
-> Bu bölüm tasarımın bugünkü hâlini özetler. Bağlayıcı olan tasarım belgeleridir ([`v2/18`](v2/18-YENI-TASARIM.md), [`v2/bilesen/`](v2/bilesen)); kod Aşama 4'te bu belgelerden yazılır.
+> Bu bölüm donmuş tasarımı (28 Kasım) özetler. Bağlayıcı olan tasarım belgeleridir ([`v2/18`](v2/18-YENI-TASARIM.md), [`v2/bilesen/`](v2/bilesen)); kod bu belgelerden yazıldı: [`protokoller/desparete6.py`](protokoller/desparete6.py) (kabuk) ve bileşen modülleri (`desparete6_*.py`).
 
 Tek hedefe (geçide) yönelik bir yönlendirme protokolü: telemetriyi her düğümden geçide taşır, komutu telemetrinin geldiği yolun tersinden götürür. Yedi bileşenden kurulur. Karıştırmaya karşı mekanizmalar ayrı bir katmandır ve tek bayrak grubuyla kapatılabilir; böylece kazancın karıştırmaya özgü olup olmadığı ölçülebilir.
 
@@ -88,9 +88,11 @@ Tek hedefe (geçide) yönelik bir yönlendirme protokolü: telemetriyi her düğ
 - **Karıştırma kanıtı (B2):** düğüm kendi kanal ölçümünden ve çözdüğü çerçevelerden karıştırıldığını anlar ve selamındaki bir bitle bildirir; gönderici de veri çerçevelerinin sonucundan bağ başına kanıt toplar. Kurallar ve eşikler önceden yazılı bir teşhis ölçümüyle seçildi. "Karıştırıcı tespiti" iddiası yoktur; protokol yalnız yerel olarak ölçebildiğine göre davranır.
 - **Bağın durumu (B3):** bağın maliyeti selamdan, eşikle düşürme yok; karıştırılan bağ son çare olur, kanıt kalkınca karıştırmadan önceki kalitesiyle hemen döner.
 - **Yol (B4):** Babel ailesinin uygulanabilirlik koşuluyla döngüsüz yol; olağan bağlar son çaredekilerden önce.
-- **Sırada:** iletim kararı (B5), kontrol iletileri (B6), bekletme ve komut (B7).
+- **İletim kararı (B5):** telemetri her an ardıla gider; tek yol, kopya ve sapma yok.
+- **Kontrol iletileri (B6):** selam aralığı uyarlanır (bir değişim olunca 0,5 s, sakin ağda 2 s'ye kadar); selam ilanı, karıştırma bitini ve komşulardan ölçülen teslim oranlarını taşır.
+- **Bekletme ve komut (B7):** yolu olmayan paket atlama başına en çok 1 s bekler; komut, telemetrinin geldiği yolun tersinden (geri iz) gider.
 
-Kodda bugün iki önceki sürüm durur: ilk taslak v0.4.1 (`protokoller/desparete.py`) ve 5-3'ün ilk tasarımı (`protokoller/desparete5*.py`; kararları [`v2/arsiv/17`](v2/arsiv/17-TASARIM-KARARLARI.md), 28 Kasım'da arşive taşındı). İlk tasarım taslağı (v0.1, 22 Eylül) arşivdedir: [`arsiv/DESPARETE_TASARIM_PAKETI_v0.1_2026-09-22/`](arsiv/DESPARETE_TASARIM_PAKETI_v0.1_2026-09-22).
+Kodda ayrıca iki önceki sürüm karşılaştırma ve kayıt için durur: ilk taslak v0.4.1 (`protokoller/desparete.py`) ve 5-3'ün ilk tasarımı (`protokoller/desparete5*.py`; kararları [`v2/arsiv/17`](v2/arsiv/17-TASARIM-KARARLARI.md), 28 Kasım'da arşive taşındı). İlk tasarım taslağı (v0.1, 22 Eylül) arşivdedir: [`arsiv/DESPARETE_TASARIM_PAKETI_v0.1_2026-09-22/`](arsiv/DESPARETE_TASARIM_PAKETI_v0.1_2026-09-22).
 
 ## Yöntem
 

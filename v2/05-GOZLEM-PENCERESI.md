@@ -1,6 +1,6 @@
 # 05 · GÖZLEM PENCERESİ — protokolün görebildiği her şey
 
-> **Güncel:** 17 Kasım 2026 · **Türü:** sözleşme — gerekçesiz genişletilmez, değişikliğin yolu §7. Kod `sim2/gozlem/pencere.py` · yüzey testi `tests2/test_kontrol_duzlemi.py` (P6). Protokolün **yapabilecekleri** `13`te. Önceki sürümler `v2/arsiv/05-GOZLEM-PENCERESI-*.md`. Bölüm numaraları kodda atıflı, korunur.
+> **Güncel:** 29 Kasım 2026 · **Türü:** sözleşme — gerekçesiz genişletilmez, değişikliğin yolu §7. Kod `sim2/gozlem/pencere.py` · yüzey testi `tests2/test_kontrol_duzlemi.py` (P6). Protokolün **yapabilecekleri** `13`te. Önceki sürümler `v2/arsiv/05-GOZLEM-PENCERESI-*.md`. Bölüm numaraları kodda atıflı, korunur.
 
 ## 1 · Amaç
 
@@ -52,13 +52,13 @@ Komşunun girişimi, kuyruğu, konumu ve hareketi ancak başlığa konup ödenir
 - veri çerçevesinde paket başlığı;
 - RSSI: kilitlenilen güç + σ 2 dB hata, tamsayı dBm.
 
-σ kaynaksızdır ve JarmRout okuduğu için SINANMAMIŞ'tır (K-233); duyarlılığı mühürden önce ölçülür. Gerçek karşılığı telsizin izleme kipi ve sürücünün çerçeve başına RSSI raporudur. Kanca niyet döndürmez; karıştırıcı çerçevesi gelmez.
+σ kaynaksızdır ve SINANMAMIŞ'tır (K-233): alanı yalnız JarmRout okuyor, JarmRout rakiplikten çıktı (K-242) ve DESPARETE'nin yeni sürümü okumuyor (`tests2/test_desparete6.py`); kayıt mühürden önce kapanır. Gerçek karşılığı telsizin izleme kipi ve sürücünün çerçeve başına RSSI raporudur. Kanca niyet döndürmez; karıştırıcı çerçevesi gelmez.
 
 **3.3b Kendi GPS/INS'i ve telsiz sayaçları (K-179):**
 
 | alan | gerçek karşılığı | model |
 |---|---|---|
-| `kendi_konum` · `kendi_hiz` | otopilotun GPS/INS çözümü | gerçek + hata: yatay 1,5 m CEP (G7) · dikey σ 2 m · hız σ 0,1 m/s; 1 Hz dilimde sabit. Dikey σ kaynaksız ve JarmRout konumu okuduğu için SINANMAMIŞ (K-233); hız σ okunmuyor (DUYARSIZ, K-214) |
+| `kendi_konum` · `kendi_hiz` | otopilotun GPS/INS çözümü | gerçek + hata: yatay 1,5 m CEP (G7) · dikey σ 2 m · hız σ 0,1 m/s; 1 Hz dilimde sabit. Dikey σ kaynaksız ve SINANMAMIŞ (K-233): konumu yalnız JarmRout okuyor (rakiplikten çıktı, K-242), DESPARETE'nin yeni sürümü okumuyor; kayıt mühürden önce kapanır; hız σ okunmuyor (DUYARSIZ, K-214) |
 | `mesgul_sure_s` | sürücünün "channel busy time" sayacı (802.11k kanal yükü) | CCA'nın meşgul kaldığı toplam süre, olay güdümlü tam integral; yalnız `kanal_dolulugu_ister` diyen protokole, ötekinde `None`. Beyan: çizelgeli sürekli sınıfta karıştırıcının açılıp kapandığı anda parça bölünmez (`gecis_anlari` boş), parçanın durumu ortasında okunur; etkisi bir düğümün iki çerçeve olayı arasıyla sınırlı, ölçülmedi (`arsiv/teshis/faz5_2_isaretler_2026-11-16/beklenti.md`, duman notu) |
 | `phy_hata` | CRC hatalı çerçeve sayacı | kilitlenip gövdesi çözülemeyen çerçeve. Önbelgesi hiç kilitlenmeyen uzak zayıf çerçeveler sayılmaz; gerçek telsiz onları sezmez |
 | `alinan_cerceve` | alınan çerçeve sayacı | başarıyla çözülen her çerçeve |

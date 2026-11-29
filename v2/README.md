@@ -1,6 +1,6 @@
 # v2 — PROJE BELGELERİ
 
-> Her bilgi tek yerde. Durum yalnız `12`de, geçerli kararlar yalnız `04`te; DESPARETE'nin güncel tasarımı `18`de ve `bilesen/`de (24 Kasım'dan beri yeniden tasarım, K-253); `17` ve `kural/` önceki tasarımdır, bugünkü kodun belgesi; 28 Kasım'da `arsiv/`e taşındı (`04` §6). Güncel: 28 Kasım 2026. Önceki hâller `arsiv/`de (git'te izlenir).
+> Her bilgi tek yerde. Durum yalnız `12`de, geçerli kararlar yalnız `04`te; DESPARETE'nin güncel tasarımı `18`de ve `bilesen/`de (24 Kasım'dan beri yeniden tasarım, K-253); `17` ve `kural/` önceki tasarımdır (kodu `protokoller/desparete5*.py`), 28 Kasım'da `arsiv/`e taşındı (`04` §6); güncel tasarımın kodu `protokoller/desparete6*.py`. Güncel: 29 Kasım 2026. Önceki hâller `arsiv/`de (git'te izlenir).
 >
 > Belgeler bilgi kaydıdır, doğruluğun kanıtı değildir: bir iddia kodla, ölçümle ya da birincil kaynakla sınanır. Belge ile kod çelişirse hangisinin yanlış olduğu ölçülerek bulunur (`03` §1).
 
@@ -19,10 +19,10 @@
 | 13 | `13-KONTROL-DUZLEMI.md` | protokolün yapabildikleri — sözleşme |
 | 14 | `14-REFERANS-DUNYA.md` | referans dünyanın sayıları ve kaynakları |
 | 16 | `16-KAYNAKCA.md` | rapor için kaynakça (IEEE biçimi) |
-| 17 | `arsiv/17-TASARIM-KARARLARI.md` | **önceki tasarım, arşivde (28 Kasım):** 5-2'nin ve 5-3'ün ilk tasarımının ilkeleri ve kararları (T-1…T-20); bugünkü kodun (`desparete5*`) belgesi |
+| 17 | `arsiv/17-TASARIM-KARARLARI.md` | **önceki tasarım, arşivde (28 Kasım):** 5-2'nin ve 5-3'ün ilk tasarımının ilkeleri ve kararları (T-1…T-20); önceki tasarımın kodunun (`desparete5*`) belgesi |
 | 18 | `18-YENI-TASARIM.md` | **güncel tasarım:** DESPARETE'nin baştan, bileşen bileşen tasarımı (24 Kasım'dan): hedef, kısıtlar, kanıt envanteri, mimari iskelet, yöntem, eksiksizlik listesi; bileşen bileşen sorun, kanıt, seçenekler ve kararlarım |
-| — | `arsiv/kural/KK-*.md` | **önceki tasarımın, arşivde (28 Kasım)** kural kâğıtları: `17`nin kararlarından kurallar, formüller, başlangıç değerleri ve ablasyon bayrakları (`KK-00` dizin); bugünkü kodun belgesi |
-| — | `bilesen/*.md` | **güncel tasarımın** (`18`) bileşen kâğıtları (B1–B4 onaylı); değerler, bayraklar ve gözlemin kullanımı tek yerde, `bilesen/00-DIZIN.md` |
+| — | `arsiv/kural/KK-*.md` | **önceki tasarımın, arşivde (28 Kasım)** kural kâğıtları: `17`nin kararlarından kurallar, formüller, başlangıç değerleri ve ablasyon bayrakları (`KK-00` dizin); `desparete5*`'in belgesi |
+| — | `bilesen/*.md` | **güncel tasarımın** (`18`) bileşen kâğıtları (B1–B7 onaylı, 28 Kasım'da dondu; kodu `protokoller/desparete6*.py`); değerler, bayraklar ve gözlemin kullanımı tek yerde, `bilesen/00-DIZIN.md` |
 | — | `kayit/KARAR-GUNLUGU.md` | kronolojik karar günlüğü K-090…; koddaki `K-xxx` atıflarının adresi; tarihsel kayıttır, yeniden yazılmaz |
 
 **Koddaki eski atıflar** (belgeler 28 Eylül ve 13 Ekim'de sadeleştirildi; koddaki bölüm numaraları eski sürümlerindir):

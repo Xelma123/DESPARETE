@@ -1,12 +1,12 @@
 # 04 · GEÇERLİ KARARLAR
 
 > Bugün geçerli kararlar, konu konu. Yazılı değilse verilmemiştir. Bir kararın nasıl ve neden verildiği, kodda geçen `K-xxx` atıfları ve eski dünyanın (1:50) kararları: `kayit/KARAR-GUNLUGU.md`. Kod ile bu belge çelişirse hangisinin yanlış olduğu ölçülerek bulunur.
-> Güncel: 28 Kasım 2026 (son K-253, 24 Kasım'ın yeniden tasarım kararı; yeni tasarımın yedi bileşeni onaylandı ve tasarım dondu, `18`; önceki tasarım `arsiv/17-TASARIM-KARARLARI.md`); önceki sürümler `arsiv/04-KARARLAR-*.md`.
+> Güncel: 29 Kasım 2026 (son K-253, 24 Kasım'ın yeniden tasarım kararı; yeni tasarımın yedi bileşeni onaylandı, tasarım dondu (28 Kasım, `18`) ve kodlandı (29 Kasım); önceki tasarım `arsiv/17-TASARIM-KARARLARI.md`); önceki sürümler `arsiv/04-KARARLAR-*.md`.
 
 ## 1 · Proje ve kapsam
 
 - **Soru:** karıştırma altındaki taktik İHA sürüsünde yönlendirme. Ürün, bu çalışmada önerilen DESPARETE protokolüdür. Taban protokollerin karıştırma altındaki ölçümü ikinci, bağımsız katkıdır (`01`).
-- **Kıyas tabanı:** AODV ve OLSRv2 (K-229) ve Babel (RFC 8966, K-242). Babel, DESPARETE v0.4.1'in döngüsüzlük çekirdeğiyle aynı aileden (proaktif uzaklık-vektörü, uygulanabilirlik koşulu); K-242'nin seçim gerekçesi buydu. DESPARETE özgün bir tasarımla yeniden yazılacağı için (K-250) aile bağı bugünkü kodun özelliğidir; Babel bağ kalitesine bakan en güçlü rakip olarak kalır. JarmRout rakiplikten çıktı (K-242); kodu ve kayıtları Faz 4b'nin kaydıdır.
+- **Kıyas tabanı:** AODV ve OLSRv2 (K-229) ve Babel (RFC 8966, K-242). Babel, DESPARETE'nin döngüsüzlük çekirdeğiyle aynı aileden (proaktif uzaklık-vektörü, uygulanabilirlik koşulu; v0.4.1'de ve yeni tasarımın yolunda, B4); K-242'nin seçim gerekçesi buydu. Babel bağ kalitesine bakan en güçlü rakiptir. JarmRout rakiplikten çıktı (K-242); kodu ve kayıtları Faz 4b'nin kaydıdır.
 - **Yön (K-168):** önce gerçekçilik (1:1, kaynaklı taktik sürü; gözlem = gerçek telsiz ve otopilotun verdiği), sonra DESPARETE'nin karıştırma altındaki başarımı. Bir ölçütle gerçekçilik çatışırsa gerçekçi olan seçilir (K-185).
 - **Kapsam dışı:** gerçek RF/SDR/uçuş · frekans çevikliği ve çoklu kanal (öncül: çözüm yönlendirmede) · GPSR · derin öğrenme (SWaP) · GPS karıştırması · RTS/CTS · protokol farkında karıştırıcı · içeriden saldırılar (seçici iletim, kara delik, sahte rota; K-230) · ~2 000 s'lik uzun koşu (`12` §5).
 - **Negatif sonuç** raporlanır; önceden ilan edilen bir yanlışlanma tetiklenirse sonuç teşhis edilmiş bir negatif sonuçtur.
@@ -110,18 +110,13 @@ Donmuş: `AODV-k` (K-249; önceki `AODV-j`) · `OLSRv2-b` (K-239) · `Babel-a` (
   Bütünlük denetimi (`bilesen/01-BUTUNLUK.md`) ve bağımsız denetim (`../arsiv/denetim/DENETIM-TASARIM-KAPANIS-2026-11-28.md`) 28 Kasım'da kapandı.
 - **Donma ve büyük ölçüm** (28 Kasım; `18` Aşama 3 madde 3): yeni tasarım (`18`, `bilesen/`) dondu. Donmadan sonraki değişiklikler `bilesen/00-DIZIN.md`'nin tablosuna yazılır; davranışı değiştirenler onayımla yapılır. Büyük ölçümün beklentisi `../arsiv/teshis/faz5_3_buyuk_olcum_2026-11-28/beklenti.md`: dört hücre (ikiz, birincil, dayanıklılık, cephe hattı); kollar tam sürüm, karıştırma katmanı ve üç alt bayrağı, Babel ve kâhin. Yalnız en önemli parçaların ablasyonu yapılır; genel mekanizmalarınki sonuçtan sonra, gerekirse hedefli.
 - **Özgünlük (K-250 · K-251, 19 Ekim):** DESPARETE özgün bir protokoldür: mevcut bir protokolü alıp üstüne ekleme yaparak yeni protokol diye sunulmaz. Başka protokollerden özellik alınabilir; kaynağı her kâğıdın "Kaynak" bölümünde yazılır. Amacım, protokole çalışma mantığından formüllerine kadar hâkim olmak ve onu kendim üretmek. Faz 5'te yapay zekâ danışman ve öğretmen olarak kullanılır. Faz 5 üç aşamalıdır: (1) mevcut DESPARETE'ye (v0.4.1) tam hâkimiyet · (2) araştırma ve öğrenim · (3) geliştirme (`12` §1.2).
-- **Bugünkü kod** önceki tasarımlardır; yeni tasarım Aşama 4'te yeni modüllerle yazılır:
+- **Kod:** yeni tasarım `protokoller/desparete6*.py`'dedir (29 Kasım; kabuk `desparete6.py`; ölçüm aletinde beş kol: tam sürüm ve büyük ölçümün dört ablasyon kolu). Önceki iki tasarım karşılaştırma ve kayıt için kodda durur:
   - **5-3'ün ilk tasarımı** (`protokoller/desparete5*.py`): kararları `17` (T-1…T-20), kuralları `arsiv/kural/KK-00…KK-05`; ölçümleri `12` §1.3.
   - **v0.4.1** (`protokoller/desparete.py`): bayrak profili `PROFIL_V02` (yalın) + `SECENEK_V041` (V1 · V5 · V7 · V8 · V10 · V11 komut geri izi); sekiz ablasyon bayrağı; güvenlik değişmezleri bayrakla kapanmaz (K-159…K-172). İlk tasarım taslağı (v0.1, 22 Eylül) bayattır ve arşivdedir: `arsiv/DESPARETE_TASARIM_PAKETI_v0.1_2026-09-22/`. Kod yorumlarındaki `protokol_kaynaklari/DESPARETE_TASARIM_PAKETI/` yolları bu klasörü gösterir.
-- **Komutlar:** DESPARETE yalnız geçide giden yolu kurar; komut telemetrinin geri iziyle taşınır (v0.4.1'de V11, 5-3'ün ilk tasarımında `17` T-20; yeni tasarımda B7'nin sorusu); trafik herkes için aynıdır (K-160, K-172).
-- **v0.4.1'in ölçümleri** (geliştirme tohumları, ana deney değil):
-  - **Faz 5.0** (K-228; tohum 1003–1006; görüş hattı düzeltmesinden (K-243) önceki dünyada, Faz 4'ün rakipleriyle: AODV-j · AOMDV · OLSR): `PDR_açık` DESPARETE 0,551 · AODV 0,444 · kâhin 0,780. Karıştırmaya özgü kayıp (doğum evresine göre açık − önce): DESPARETE −0,204 · AODV −0,138 · kâhin −0,134. v0.4.1'in AODV'ye üstünlüğü karıştırmadan bağımsızdır; karıştırıcı açılınca DESPARETE daha çok kaybeder. Fazla kaybın tamamı "rota yok" (`rota_gecersiz`): ardılı karıştırılan alan onarıma girer; çoğu karıştırıcıdan uzak rölelerdedir. Fazla kayıp 4 tohumun 4'ünde pozitif ama anlamlı değil (t = 2,92 < 3,18). "Kota %52 / ulaşılamaz %48" ve "girişi %64 açlık" payları kanıt değildir: aletin açlık tanımı protokolünkiyle uyuşmuyor (denetim DD-11).
-  - Aynı hücrede (1003 · 1004, Faz 4b'nin G2ç'si, K-243'ten önce) `PDR_açık` DESPARETE 0,476 · 0,538 ↔ OLSRv2 0,409 · 0,602; karıştırıcısız ikizde DESPARETE OLSRv2'nin gerisinde (0,757 · 0,786 ↔ 0,817 · 0,910). İki tohum, karar değil (K-242).
-  - K-244 kuyruğunda (17 Ekim, 1003 · 1004): birincil `PDR_açık` DESPARETE 0,518 · 0,603 ↔ Babel 0,547 · 0,787 · OLSRv2 0,409 · 0,499 · AODV-k 0,353 · 0,421 · kâhin 0,748 · 0,844; karıştırıcısız ikizde DESPARETE 0,757 · 0,786 ↔ Babel 0,945 · 0,952. İki tohum, karar değil.
-  - Teşhis (c) (16 Kasım, 1003–1010, 8 tohum; `arsiv/teshis/faz5_2_rakip_cizgisi_2026-11-15/sonuc.md`): birincil 0,567 · dayanıklılık 0,453 · ikiz 0,785; Babel 0,663 · 0,554 · 0,930.
+- **Komutlar:** DESPARETE yalnız geçide giden yolu kurar; komut telemetrinin geri iziyle taşınır (v0.4.1'de V11, 5-3'ün ilk tasarımında `17` T-20, yeni tasarımda B7'nin K1'i); trafik herkes için aynıdır (K-160, K-172).
+- **v0.4.1'in ölçümleri** (geliştirme tohumları; Faz 5.0, K-244 kuyruğu ve teşhis (c); ayrıntısı K-228, K-242, K-244): son ölçüm teşhis (c) (16 Kasım, 1003–1010; `arsiv/teshis/faz5_2_rakip_cizgisi_2026-11-15/sonuc.md`): birincil 0,567 · dayanıklılık 0,453 · ikiz 0,785 ↔ Babel 0,663 · 0,554 · 0,930.
 - **5-3'ün ölçümleri ve bugünkü yer:** `12` §1 ve §1.3; özeti `18` §1.1 ve §1.3.
-- **Faz 5'in planı ve hedefi (K-252):** hedefler en güçlü rakip Babel'e göre yazılır; v0.4.1'in açığının büyük kısmı genel, karıştırmaya özgü değil (yukarıdaki K-244 kuyruğu). Plan `12` §1.2: hâkimiyet → araştırma ve öğrenim → geliştirme. K-228 ve K-242'nin mekanizma sırası geçersiz; `hedefli_canlilik` (V2+) ve onarım edinimi 5-2'de teşhis ölçümü olarak sınandı (`arsiv/teshis/faz5_2_secenek_iletim_2026-11-15/sonuc.md`). 5-3'ün yöntemi 24 Kasım'da değişti (K-253).
-- **Faz 5'in konusu olan eksikler** (K-228'in adayları: karıştırmaya özgü kanıt · öngörülü kaçınma · kanıta dayalı postür · PROTECT'in çok yolu ve çoğaltması · pasif dinleme) 5-2'nin tasarım kararlarıyla (`17`) aşıldı; 24 Kasım'dan beri tasarım `18`de baştan yapılıyor.
+- **Faz 5'in planı ve hedefi (K-252):** hedefler en güçlü rakip Babel'e göre yazılır; plan `12` §1.2 (hâkimiyet → araştırma ve öğrenim → geliştirme). K-228 ve K-242'nin mekanizma sırası geçersizdir. 5-3'ün yöntemi 24 Kasım'da değişti (K-253).
 
 ## 7 · Ölçüm
 
@@ -146,7 +141,7 @@ Donmuş: `AODV-k` (K-249; önceki `AODV-j`) · `OLSRv2-b` (K-239) · `Babel-a` (
 - **Eşik:** δ = 2·SD_ref/√n; SD_ref taban protokol çiftlerinin en gürültülüsünden. DESPARETE'nin hiçbir koşusu δ'ya girmez.
 - **"Üstün"** = Holm'dan sonra p < 0,05 **ve** fark ≥ δ **ve** mekanizma kapısı: karıştırmaya özgü mekanizmalar kapatılınca `PDR_açık` anlamlı düşmeli (K-153, K-222). Kapıya karıştırmaya karşı tasarlanan mekanizmalar girer, her zaman açık olsalar bile; amaç ölçmeden önce yazılır. Genel katkıları ikiz hücredeki geliştirme ablasyonuyla beyan edilir (K-247).
 - **"Karıştırmaya özgü kazanç"** ancak ayrıca fark-içinde-fark anlamlı pozitifse söylenir (`06` §0.4.5).
-- **Mühür** 5-3'ten sonra (`12` Faz 6; ~20 Kasım tarihi güncel değil): hipotezler, eşik değerleri, parametreler, tohum sayısı (güç analiziyle), birincil metrik.
+- **Mühür** 5-3'ten sonra (`12` Faz 6; tarihi 5-3'ten sonra yazılır): hipotezler, eşik değerleri, parametreler, tohum sayısı (güç analiziyle), birincil metrik.
 
 ## 9 · Yazılım altyapısı
 
@@ -154,7 +149,7 @@ Donmuş: `AODV-k` (K-249; önceki `AODV-j`) · `OLSRv2-b` (K-239) · `Babel-a` (
 - **Korunum:** `üretilen = teslim + düşen + kuyrukta + uçuşta` her koşuda denetlenir (kopyada `13` §07); düşme sebepleri kapalı kümedir.
 - **Köken defteri** (`sim2/yapilandirma/kokenler.py`, K-203): her parametre sekiz kovadan birindedir: TÜRETİLMİŞ · ÖLÇÜLMÜŞ · KAYNAK · DUYARSIZ · TEDAVİ · KOL TANIMI · DÜNYA TANIMI · SINANMAMIŞ. Gerekçeler referans dünyanın değerini anlatır. Mühürden önce SINANMAMIŞ = 0 ve duyarlılık borcu boş olmalı (ya da eksen/kapsam ilanı).
   - **DÜNYA TANIMI:** onaylanmış referans dünya tanımları ve birincil hücre (33 km, N 40, 40–120 km/h, 10 W …). Projenin kapsamıdır, duyarlılık borcu taşımaz.
-  - **Sayımın tek yeri burasıdır.** Bugün **SINANMAMIŞ 5**: pencere üçlüsü (Faz 6) · `rssi_olcum_sigma_db` ve `gps_dikey_sigma_m` (JarmRout RSSI ve konum okuyor, K-233; JarmRout rakiplikten çıktı, iki kayıt DESPARETE'nin Faz 5'te bu alanları okuyup okumayacağı belli olunca kapanır, K-242) · duyarlılık borcu 0.
+  - **Sayımın tek yeri burasıdır.** Bugün **SINANMAMIŞ 5**: pencere üçlüsü (Faz 6) · `rssi_olcum_sigma_db` ve `gps_dikey_sigma_m` (iki alanı yalnız JarmRout okuyor, K-233; JarmRout rakiplikten çıktı, K-242; DESPARETE'nin yeni sürümü ikisini de okumuyor, `tests2/test_desparete6.py`; kayıtlar mühürden önce kapanır) · duyarlılık borcu 0.
   - **DUYARSIZ 9** (ölçülen |Δ| defterde) · `gm_hiz_sigma_ms` DUYARLI → DÜNYA TANIMI, ölçülen duyarlılığı raporda (K-225) · Rician K eksen (§2).
   - **Kapsam ilanı 13** (K-204, K-215, K-222): darbeli · reaktif · taramalı sabitleri, tekli merkezin konumu, hava eşlik hızı, görev müfreze sayısı, GM eğimi, görev kolu jitter'ı. Birincil hücrenin kod yoluna girmezler; o kolların sonucu bu değerlere koşulludur; rapor kapsam bölümünde yazılır.
   - **Kaynaksız DÜNYA TANIMI'lar** (ölçülen duyarlılıklarıyla raporda): gölgeleme hücresi · CBR titreşimi · istasyon tutma (K-220) · formasyon manevra gürültüsü (K-225) · komut akış sayısı (K-223).

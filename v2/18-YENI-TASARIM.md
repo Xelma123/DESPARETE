@@ -11,7 +11,7 @@
 | 1 · Zemin | tamam (24 Kasım): 1.1 hedef ve başarı ölçütü, 1.2 kısıtlar, 1.3 kanıt envanteri, 1.4 mimari iskelet |
 | 2 · Bileşen bileşen tasarım | tamam (27 Kasım): 2.1 B1 komşu ve bağın ölçüsü tamam (24 Kasım); 2.2 B2 karıştırma kanıtı tamam (25 Kasım: alıcı ve gönderici birlikte; kurallar teşhis ölçümüyle seçildi, kanal kilidi kuralı sonuçtan sonra karara bağlandı; kâğıt onaylandı); 2.3 B3 bağın durumu tamam (26 Kasım: teşhis ölçümüyle seçenek 2'nin dayanağı tutmadı, yeniden kararım A: bağın maliyeti selamdan, eşikle düşürme yok, veri yalnız güvenlik ağı; karıştırılan bağ son çare; kâğıt onaylandı); 2.4 B4 yol tamam (26 Kasım: uygulanabilirlik koşulu, Babel ailesi; olağan bağlar son çaredekilerden önce; kâğıt onaylandı); 2.5 B5 iletim kararı tamam (27 Kasım: teşhisten sonra kararım A, tek yol; kâğıt onaylandı; B4'e Babel'in iki kuralı eklendi, onaylandı); 2.6 B6 kontrol iletileri tamam (27 Kasım: kararım Z1, uyarlanır aralık; kâğıt onaylandı; B4 kural 15'in olay listesi düzeltildi); 2.7 B7 bekletme ve komut tamam (27 Kasım: kararım H1, kısa bekletme, ve geri iz; kâğıt onaylandı) |
 | 3 · Bütünlük ve donma | tamam (28 Kasım): 3.1 bütünlük denetimi tamam (`bilesen/01-BUTUNLUK.md`, onaylandı); 3.2 bağımsız denetim tamam (1 engelleyici, 5 önemli ve 6 küçük bulgu işlendi; ikinci okumada engelleyici kalmadı; kapanış `../arsiv/denetim/DENETIM-TASARIM-KAPANIS-2026-11-28.md`); 3.3 tasarım dondu, büyük ölçümün beklentisi yazıldı (`../arsiv/teshis/faz5_3_buyuk_olcum_2026-11-28/beklenti.md`) |
-| 4 · Kod ve ölçüm | sırada |
+| 4 · Kod ve ölçüm | sürüyor: 4.1 kod tamam (29 Kasım; `protokoller/desparete6*.py`); 4.2 büyük ölçümün duman koşusu tamam (29 Kasım), ölçüm sırada; durum `12` |
 
 ## Yöntem
 
