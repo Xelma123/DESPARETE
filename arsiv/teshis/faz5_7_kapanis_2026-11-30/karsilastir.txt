@@ -1,0 +1,15 @@
+REGRESYON KARSILASTIRMASI — k249 (87 satir) ↔ k255 (89 satir)
+  (yeni vaka) yalniz k255: u-bagimsiz-surekli-desparete6-dugum_kaybi · gecerli=True
+  (yeni vaka) yalniz k255: u-birincil-desparete6 · gecerli=True
+
+  bulgusuz vaka : 0/87
+  (beklenen) kimlik.arac_hash                                 87 vakada farkli
+  (beklenen) kimlik.calisma_kimligi                           87 vakada farkli
+  (beklenen) kimlik.kosu_kimligi                              87 vakada farkli
+  (beklenen) kimlik.protokol_hash                             82 vakada farkli
+  (beklenen) kimlik.zaman_damgasi_utc                         87 vakada farkli
+  (izinli)   teshis.koken_kovalari.OLCULMUS                   87 vakada farkli
+  (izinli)   teshis.koken_kovalari.TURETILMIS                 87 vakada farkli
+  🔴 BULGU   ortam.platform                                   87 vakada farkli · ilk: a-statik-surekli-en_yakin_kimlik
+
+  🔴 FARK VAR
