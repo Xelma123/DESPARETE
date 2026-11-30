@@ -2,9 +2,11 @@
 
 **Karıştırma (jamming) altındaki taktik İHA mesh ağları için bir yönlendirme protokolü ve onu ölçmek için yazılmış bir simülatör.**
 
+DESPARETE bir kısaltmadır: *Distance-vector Evidence-based Swarm Protocol for Anti-jamming Routing in Electronic-warfare Tactical Environments* (elektronik harp altındaki taktik ortamlarda karıştırmaya karşı yönlendirme için kanıta dayalı uzaklık-vektörü sürü protokolü).
+
 TÜBİTAK 2204-A Lise Öğrencileri Araştırma Projeleri · Yazılım / Havacılık ve Uzay
 
-> *In English:* DESPARETE is a high-school research project (TÜBİTAK 2204-A) that designs a routing protocol for tactical UAV mesh networks under RF jamming. The repository contains a purpose-built discrete-event simulator with a 1:1 reference world (802.11b radio, realistic jammers), source-faithful implementations of the baseline protocols (AODV, OLSRv2, Babel), and the measurement tooling used to compare them. Documentation is in Turkish.
+> *In English:* DESPARETE (Distance-vector Evidence-based Swarm Protocol for Anti-jamming Routing in Electronic-warfare Tactical Environments) is a high-school research project (TÜBİTAK 2204-A) that designs a routing protocol for tactical UAV mesh networks under RF jamming. The repository contains a purpose-built discrete-event simulator with a 1:1 reference world (802.11b radio, realistic jammers), source-faithful implementations of the baseline protocols (AODV, OLSRv2, Babel), and the measurement tooling used to compare them. Documentation is in Turkish.
 
 ---
 

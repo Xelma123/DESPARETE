@@ -185,8 +185,9 @@ Hangisinin geçerli olduğu **burada** yazılı.
 | K-252 | FAZ 5'İN PLANI — hedefler en güçlü rakibe, Babel'e göre; hâkimiyet → araştırma ve öğreni | 🟢 geçerli |
 | K-253 | FAZ 5-3'TE YENİDEN TASARIM — protokol baştan, bileşen bileşen ve eksiksiz tasarlanır · t | 🟢 geçerli |
 | K-254 | BÜYÜK ÖLÇÜMDEN SONRA PROTOKOL GELİŞTİRMESİ DURDU — katmanın payını güçlendirme adımı uyg | 🟢 geçerli |
+| K-255 | ADIN AÇILIMI — DESPARETE bir kısaltmadır: Distance-vector Evidence-based Swarm Protocol  | 🟢 geçerli |
 
-**165 kayıt · 9 revize · 156 geçerli**
+**166 kayıt · 9 revize · 157 geçerli**
 
 <!-- INDEKS SONU -->
 
@@ -2186,3 +2187,12 @@ Referans dünya, birincil hücre (`formasyon · yere_toplama · derin_sizma · s
 - **Bedeli (beyan):** sürüm bu hâliyle donar (5.7). Ana deneyde mekanizma kapısının geçmesi beklenmez; o zaman H2.x'in hükmü "fark var, karıştırmaya özgü mekanizmaya bağlanamadı" olur (`06` §0.4.5) ve "karıştırmaya özgü kazanç" iddiası kurulmaz. Ön-kaydın kuralları değişmez; ana deneyin sonucu neyse o raporlanır.
 - **Rapor:** yazımı ana deneyle birlikte yürür; kuralları rapor klasöründe (`rapor/00-PLAN.md`, git dışı).
 - Güncellenen: `04` §6 · `12` §1 · §1.3.
+# K-255 · ADIN AÇILIMI — DESPARETE bir kısaltmadır: Distance-vector Evidence-based Swarm Protocol for Anti-jamming Routing in Electronic-warfare Tactical Environments
+> 30 Kasım · kararım · raporun yazımı sırasında
+
+- **Sorun:** ad, İngilizcedeki "desperate" (çaresiz) sözcüğünün yanlış yazılmış hâli gibi okunuyor. Şimdiye kadar adın bir açılımı yazılmamıştı.
+- **Karar:** DESPARETE bir kısaltmadır: **D**istance-vector **E**vidence-based **S**warm **P**rotocol for **A**nti-jamming **R**outing in **E**lectronic-warfare **T**actical **E**nvironments. Türkçesi: elektronik harp altındaki taktik ortamlarda karıştırmaya karşı yönlendirme için kanıta dayalı uzaklık-vektörü sürü protokolü. Harfler birebir tutar; "for" ve "in" bağlaçtır.
+  - Açılım protokolü anlatır: uzaklık-vektörü ailesi (Babel'in uygulanabilirlik koşulu, `18` B4), yerel kanıt (yalnız telsizin ölçebildiği, `05`), sürü, elektronik harp altındaki taktik ortam.
+  - Seçilmeyenler: (b) "Decentralized … Adaptive Routing … Threat Environments": iddiası yumuşak ama "tehdit ortamı" belirsiz · (c) adın değiştirilmesi: başlık, README, belgeler, kod ve kayıtlar değişirdi; teslimden önce rapor ile kod arasında ad ayrılığı riski.
+- **Uygulama:** raporda adın ilk geçtiği yerde (Amaç) açılım parantez içinde verilir; README'de ve `04` §6'da birer satır. Kod, dosya adları ve kayıtlar değişmez.
+- Güncellenen: `04` §6 · `README.md`.

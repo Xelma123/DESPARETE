@@ -1,7 +1,7 @@
 # 04 · GEÇERLİ KARARLAR
 
 > Bugün geçerli kararlar, konu konu. Yazılı değilse verilmemiştir. Bir kararın nasıl ve neden verildiği, kodda geçen `K-xxx` atıfları ve eski dünyanın (1:50) kararları: `kayit/KARAR-GUNLUGU.md`. Kod ile bu belge çelişirse hangisinin yanlış olduğu ölçülerek bulunur.
-> Güncel: 30 Kasım 2026 (son K-254: büyük ölçümden sonra protokol geliştirmesi durdu, sürüm 5.7'ye; K-253, 24 Kasım'ın yeniden tasarım kararı; yeni tasarımın yedi bileşeni onaylandı, tasarım dondu (28 Kasım, `18`) ve kodlandı (29 Kasım); önceki tasarım `arsiv/17-TASARIM-KARARLARI.md`); önceki sürümler `arsiv/04-KARARLAR-*.md`.
+> Güncel: 30 Kasım 2026 (son K-255: adın açılımı; K-254: büyük ölçümden sonra protokol geliştirmesi durdu, sürüm 5.7'ye; K-253, 24 Kasım'ın yeniden tasarım kararı; yeni tasarımın yedi bileşeni onaylandı, tasarım dondu (28 Kasım, `18`) ve kodlandı (29 Kasım); önceki tasarım `arsiv/17-TASARIM-KARARLARI.md`); önceki sürümler `arsiv/04-KARARLAR-*.md`.
 
 ## 1 · Proje ve kapsam
 
@@ -91,6 +91,7 @@ Donmuş: `AODV-k` (K-249; önceki `AODV-j`) · `OLSRv2-b` (K-239) · `Babel-a` (
 
 ## 6 · DESPARETE
 
+- **Ad (K-255, 30 Kasım):** DESPARETE bir kısaltmadır: *Distance-vector Evidence-based Swarm Protocol for Anti-jamming Routing in Electronic-warfare Tactical Environments* (elektronik harp altındaki taktik ortamlarda karıştırmaya karşı yönlendirme için kanıta dayalı uzaklık-vektörü sürü protokolü).
 - **Güncel tasarım `18`de** (24 Kasım'dan beri yeniden tasarım, K-253): protokol baştan, bileşen bileşen ve eksiksiz tasarlanır. Her bileşende sorun ve ölçülmüş kanıt, en az iki seçenek, kararım, eksiksizlik listesine göre kural kâğıdı (`bilesen/`) ve onayım. Tasarım sırasında A/B yapılmaz; bir kararın girdisi eksikse kısa, önceden yazılı bir teşhis ölçümü yapılır. Ölçüm tasarım donduktan sonra, tek büyük ölçümle yapılır (Aşama 4). Değerler, bayraklar ve gözlemin kullanımı tek yerde: `bilesen/00-DIZIN.md`.
 - **Hedef ve başarı ölçütü** (`18` §1.1, 24 Kasım): birincil hücrede `PDR_açık`'ta Babel'den en az +0,05; fark-içinde-fark ve mekanizma kapısı; yedi koruma ölçütü (ikizde zarar yok, dayanıklılık hücresi, en kötü tohum, sessiz dönem, gecikmenin p99'u, kontrol payı, yer karıştırıcılı aile). Asıl hüküm ana deneyde, `06`'nın kurallarıyla.
 - **Mimari iskelet** (`18` §1.4): yedi bileşen B1–B7; tek yönlü akış ve gözlemlerin sahibine gitmesi; karıştırmaya karşı mekanizmalar ayrı bir katmandır ve tek bayrak grubuyla (`karistirma_katmani`) kapanır; rota durumu ile paket kararı ayrıdır.
