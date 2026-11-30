@@ -184,8 +184,9 @@ Hangisinin geçerli olduğu **burada** yazılı.
 | K-251 | K-250'NİN AÇIKLAMASI — "özgün" mevcut bir protokolü alıp üstüne ekleyerek sunmamak demek | 🟢 geçerli |
 | K-252 | FAZ 5'İN PLANI — hedefler en güçlü rakibe, Babel'e göre; hâkimiyet → araştırma ve öğreni | 🟢 geçerli |
 | K-253 | FAZ 5-3'TE YENİDEN TASARIM — protokol baştan, bileşen bileşen ve eksiksiz tasarlanır · t | 🟢 geçerli |
+| K-254 | BÜYÜK ÖLÇÜMDEN SONRA PROTOKOL GELİŞTİRMESİ DURDU — katmanın payını güçlendirme adımı uyg | 🟢 geçerli |
 
-**164 kayıt · 9 revize · 155 geçerli**
+**165 kayıt · 9 revize · 156 geçerli**
 
 <!-- INDEKS SONU -->
 
@@ -2177,3 +2178,11 @@ Referans dünya, birincil hücre (`formasyon · yere_toplama · derin_sizma · s
 - **Önceki tasarım:** `17` (T-1…T-20) ve `kural/KK-*` bugünkü kodun (`protokoller/desparete5*.py`) ve 18–24 Kasım ölçümlerinin belgesi olarak kalır; yeni tasarım donunca arşive gider.
 - **Sonrası** (24–26 Kasım; `12` §1.3): Aşama 1 tamam; B1–B4'ün kararları ve kâğıtları onaylandı; B2 ve B3 için önceden yazılı teşhis ölçümleri koşuldu; B2'nin kanal kilidi kuralı sonuçtan sonra karara bağlandı (`06` §10).
 - Güncellenen: `04` §6 · §10 · `12` §1 · §1.2 · §1.3 · §2 · §3 · `18` · `17` ve `kural/KK-*` başlıkları · `README.md` · `v2/README.md` · `DEVIR-PROMPT.md` (git dışı).
+# K-254 · BÜYÜK ÖLÇÜMDEN SONRA PROTOKOL GELİŞTİRMESİ DURDU — katmanın payını güçlendirme adımı uygulanmadı · sürüm büyük ölçümdeki hâliyle 5.7'ye gider · proje bitişe yönelir: ana deney ve rapor yazımı birlikte
+> 30 Kasım · kararım · dayanak büyük ölçümün sonucu (`arsiv/teshis/faz5_3_buyuk_olcum_2026-11-28/sonuc.md`)
+
+- **Sonuç:** K1 tuttu (birincilde tam − Babel +0,067, 8/8), K2 tuttu (fark-içinde-fark +0,048), K3 tutmadı (tam − katman kapalı −0,001), K4'ün yedi koruma ölçütü tuttu. Beklentinin tablosunda hüküm "fark var, karıştırmaya özgü mekanizmaya bağlanamadı"; yazılı sonraki adım "katmanın kendi payı güçlendirilir".
+- **Karar:** bu adım uygulanmaz, protokolün geliştirilmesi burada durur. Gerekçe zaman: ana deneye ve rapora geçmek gerekiyor. Mevcut kayıtlardan kısa bir analiz (katmanın açık dönemdeki teslime neden dokunmadığı) yapılabilir; protokolde değişiklik yok.
+- **Bedeli (beyan):** sürüm bu hâliyle donar (5.7). Ana deneyde mekanizma kapısının geçmesi beklenmez; o zaman H2.x'in hükmü "fark var, karıştırmaya özgü mekanizmaya bağlanamadı" olur (`06` §0.4.5) ve "karıştırmaya özgü kazanç" iddiası kurulmaz. Ön-kaydın kuralları değişmez; ana deneyin sonucu neyse o raporlanır.
+- **Rapor:** yazımı ana deneyle birlikte yürür; kuralları rapor klasöründe (`rapor/00-PLAN.md`, git dışı).
+- Güncellenen: `04` §6 · `12` §1 · §1.3.

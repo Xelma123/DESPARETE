@@ -1,7 +1,7 @@
 # 04 · GEÇERLİ KARARLAR
 
 > Bugün geçerli kararlar, konu konu. Yazılı değilse verilmemiştir. Bir kararın nasıl ve neden verildiği, kodda geçen `K-xxx` atıfları ve eski dünyanın (1:50) kararları: `kayit/KARAR-GUNLUGU.md`. Kod ile bu belge çelişirse hangisinin yanlış olduğu ölçülerek bulunur.
-> Güncel: 29 Kasım 2026 (son K-253, 24 Kasım'ın yeniden tasarım kararı; yeni tasarımın yedi bileşeni onaylandı, tasarım dondu (28 Kasım, `18`) ve kodlandı (29 Kasım); önceki tasarım `arsiv/17-TASARIM-KARARLARI.md`); önceki sürümler `arsiv/04-KARARLAR-*.md`.
+> Güncel: 30 Kasım 2026 (son K-254: büyük ölçümden sonra protokol geliştirmesi durdu, sürüm 5.7'ye; K-253, 24 Kasım'ın yeniden tasarım kararı; yeni tasarımın yedi bileşeni onaylandı, tasarım dondu (28 Kasım, `18`) ve kodlandı (29 Kasım); önceki tasarım `arsiv/17-TASARIM-KARARLARI.md`); önceki sürümler `arsiv/04-KARARLAR-*.md`.
 
 ## 1 · Proje ve kapsam
 
@@ -99,12 +99,13 @@ Donmuş: `AODV-k` (K-249; önceki `AODV-j`) · `OLSRv2-b` (K-239) · `Babel-a` (
   - B2 karıştırma kanıtı (24–25 Kasım): alıcı ve gönderici birlikte; kurallar önceden yazılı teşhis ölçümüyle seçildi, kanal kilidi kuralı sonuçtan sonra karara bağlandı (`06` §10);
   - B3 bağın durumu (25–26 Kasım): maliyet selamdan, eşikle düşürme yok, veri yalnız güvenlik ağı; karıştırılan bağ son çare;
   - B4 yol (26 Kasım; eki 27 Kasım): uygulanabilirlik koşulu, Babel ailesi; olağan bağlar son çaredekilerden önce; RFC 8966'nın iki SHOULD'u (süre dolmadan istek, tercih edilir uygulanamaz ilanda istek);
-  - B5 iletim kararı (27 Kasım): A, tek yol; kopya, sapma ve kurtarma yok. Kurtarma, büyük ölçümde hedef tutmazsa ilk kaldıraçtır;
+  - B5 iletim kararı (27 Kasım): A, tek yol; kopya, sapma ve kurtarma yok. Kurtarma, büyük ölçümde hedef tutmasaydı ilk kaldıraç olacaktı; hedef tuttu (K-254);
   - B6 kontrol iletileri (27 Kasım): Z1, uyarlanır aralık (0,5 → 2 s, olayda 0,5 s);
   - B7 bekletme ve komut (27 Kasım): H1, kısa bekletme (yol yokken atlama başına en çok 1 s); K1, geri iz.
 
   Bütünlük denetimi (`bilesen/01-BUTUNLUK.md`) ve bağımsız denetim (`../arsiv/denetim/DENETIM-TASARIM-KAPANIS-2026-11-28.md`) 28 Kasım'da kapandı.
 - **Donma ve büyük ölçüm** (28 Kasım; `18` Aşama 3 madde 3): yeni tasarım (`18`, `bilesen/`) dondu. Donmadan sonraki değişiklikler `bilesen/00-DIZIN.md`'nin tablosuna yazılır; davranışı değiştirenler onayımla yapılır. Büyük ölçümün beklentisi `../arsiv/teshis/faz5_3_buyuk_olcum_2026-11-28/beklenti.md`: dört hücre (ikiz, birincil, dayanıklılık, cephe hattı); kollar tam sürüm, karıştırma katmanı ve üç alt bayrağı, Babel ve kâhin. Yalnız en önemli parçaların ablasyonu yapılır; genel mekanizmalarınki sonuçtan sonra, gerekirse hedefli.
+- **Büyük ölçümün sonucu ve geliştirmenin sonu (30 Kasım, K-254):** ana hedef tuttu (birincilde Babel'den +0,067, 8/8), fark-içinde-fark pozitif, yedi koruma ölçütü tuttu; mekanizma kapısı tutmadı (katman kapalı −0,001). Katmanın payını güçlendirme adımı uygulanmadı; sürüm bu hâliyle 5.7'ye gider. Ana deneyde beklenen hüküm "fark var, karıştırmaya özgü mekanizmaya bağlanamadı"; "karıştırmaya özgü kazanç" iddiası kurulmaz (`../arsiv/teshis/faz5_3_buyuk_olcum_2026-11-28/sonuc.md`).
 - **Özgünlük (K-250 · K-251, 19 Ekim):** DESPARETE özgün bir protokoldür: mevcut bir protokolü alıp üstüne ekleme yaparak yeni protokol diye sunulmaz. Başka protokollerden özellik alınabilir; kaynağı her kâğıdın "Kaynak" bölümünde yazılır. Amacım, protokole çalışma mantığından formüllerine kadar hâkim olmak ve onu kendim üretmek. Faz 5 üç aşamalıdır: (1) mevcut DESPARETE'ye (v0.4.1) tam hâkimiyet · (2) araştırma ve öğrenim · (3) geliştirme (`12` §1.2).
 - **Kod:** yeni tasarım `protokoller/desparete6*.py`'dedir (29 Kasım; kabuk `desparete6.py`; ölçüm aletinde beş kol: tam sürüm ve büyük ölçümün dört ablasyon kolu). Önceki iki tasarım karşılaştırma ve kayıt için kodda durur:
   - **5-3'ün ilk tasarımı** (`protokoller/desparete5*.py`): kararları `17` (T-1…T-20), kuralları `arsiv/kural/KK-00…KK-05`; ölçümleri `12` §1.3.
