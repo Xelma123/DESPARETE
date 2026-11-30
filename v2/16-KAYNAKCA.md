@@ -1,6 +1,6 @@
 # 16 · KAYNAKÇA — rapor için (IEEE biçimi)
 
-> **Güncel:** 29 Kasım 2026 ([14] Bianchi açıldı, künyesi tamamlandı; 19 Kasım: [68] CTP ve [69] 4B eklendi). Projede kullanılan bütün kaynakların rapora girecek biçimi. Doğrulama ayrıntısı `v2/02`de (sütundaki kimlik), dosya kopyaları ve SHA-256'lar `protokol_kaynaklari/README.md`de.
+> **Güncel:** 30 Kasım 2026 ([70] Shi vd. ve [71] Brown eklendi: sahada ölçülmüş İHA Wi-Fi menzilleri, `01` §8'in beyanı; [72] AB ve [73] BTK: 2,4 GHz'te 100 mW e.i.r.p. sınırının yasal kaynakları; 29 Kasım: [14] Bianchi açıldı, künyesi tamamlandı; 19 Kasım: [68] CTP ve [69] 4B eklendi). Projede kullanılan bütün kaynakların rapora girecek biçimi. Doğrulama ayrıntısı `v2/02`de (sütundaki kimlik), dosya kopyaları ve SHA-256'lar `protokol_kaynaklari/README.md`de.
 > **Kural (`02`):** açılıp okunmamış bir kaynak rapora giremez. Durum sütunu:
 > - ✓ açıldı, okundu (tamamı ya da ilgili bölüm);
 > - ~ kısmen, ya da iddia kaynağın söylediğinden farklı;
@@ -113,5 +113,9 @@
 | [67] | Greco, Pace, Basagni, Fortino, "Jamming detection at the edge of drone networks using Multi-layer Perceptrons and Decision Trees," *Applied Soft Computing*, vol. 111, art. 107806, 2021. | F17 | ○ |
 | [68] | O. Gnawali, R. Fonseca, K. Jamieson, D. Moss, P. Levis, "Collection Tree Protocol," in *Proc. ACM SenSys*, 2009, doi: 10.1145/1644038.1644040. | F18 | ✓ (ilgili bölümler) |
 | [69] | R. Fonseca, O. Gnawali, K. Jamieson, P. Levis, "Four-Bit Wireless Link Estimation," in *Proc. ACM HotNets VI*, 2007. | F19 | ✓ (ilgili bölümler) |
+| [70] | L. Shi, N. J. Hernández Marcano, R. H. Jacobsen, "A Review on Communication Protocols for Autonomous Unmanned Aerial Vehicles for Inspection Application," arXiv:2111.06714, 2021, doi: 10.48550/arXiv.2111.06714. | G20 | ✓ (Tablo 2) |
+| [71] | T. X. Brown, "A Full-Scale Ad Hoc Networked UAV Test Bed," presented at the International Symposium on Advanced Radio Technologies, Mar. 2, 2005. [Online]. Available: https://its.ntia.gov/media/33161/bro_t_slides.pdf | G21 | ✓ |
+| [72] | European Commission, "Commission Implementing Decision (EU) 2019/1345 of 2 August 2019 amending Decision 2006/771/EC updating harmonised technical conditions in the area of radio spectrum use for short-range devices," *Official Journal of the European Union*, L 212, p. 53, 2019. [Online]. Available: https://eur-lex.europa.eu/eli/dec_impl/2019/1345/oj | G22 | ✓ (ek, satır 57c) |
+| [73] | Bilgi Teknolojileri ve İletişim Kurumu, "Frekans Tahsisinden Muaf Telsiz Cihaz ve Sistemlerine İlişkin Teknik Ölçütler," Kurul kararı 2022/K-SYD/245, 23 Eylül 2022. [Online]. Available: https://www.btk.gov.tr/s3/web-btk-site/7708c26c-5161-4919-8b3d-daa31d4ac8fb/2026/07/b02b513d-09b2-4035-bc04-64f59d02f707.pdf | G23 | ✓ (Madde 5, Tablo 3) |
 
 **Açık işler (rapor yazımından önce):** ○ işaretlilerin açılması · künyesi eksiklerin (yazar listesi, yer, yıl, sayfa) kaynaktan tamamlanması · ↪ işaretliler için raporda "… aktarıldığı gibi" dili ya da kaynağın kendisine erişim.

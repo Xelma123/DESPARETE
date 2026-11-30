@@ -1,6 +1,6 @@
 # 14 · REFERANS GERÇEK DÜNYA — simülatörün 1:1 karşılığı
 
-> **Durum: onaylandı** (K-169) ve uygulandı (`sim2/kanal/dunya.py::referans_2026`). Alan 33 km (K-188), karıştırıcı referans tabanı 10 W ve birincil hücre `derin_sizma` (K-186). Güncel: 14 Ekim 2026; eski dünyayla karşılaştırma ve öngörüler `arsiv/14-REFERANS-DUNYA-*.md`.
+> **Durum: onaylandı** (K-169) ve uygulandı (`sim2/kanal/dunya.py::referans_2026`). Alan 33 km (K-188), karıştırıcı referans tabanı 10 W ve birincil hücre `derin_sizma` (K-186). Güncel: 30 Kasım 2026 (§1 verici gücünün yasal kaynakları G22–G23; §2 gölgeleme σ'sının kovası köken defteriyle aynı yazıldı; §3 düğüm sayısının kökeni; değerler değişmedi; önceki güncelleme 14 Ekim); eski dünyayla karşılaştırma ve öngörüler `arsiv/14-REFERANS-DUNYA-*.md`.
 > **İlke:** simülatör ve gözlem sözleşmesi gerçek bir İHA sürüsünde olanı modeller. Her sayı ya **kaynaklı** (`02`), ya **betikle hesaplanmış**, ya da **onaylı karar**dır.
 > **Üretici:** `python arsiv/teshis/referans_dunya_2026-09-25/bag_butcesi.py` (çıktı yanında) — yalnız aritmetik, simülasyon yok.
 
@@ -15,7 +15,7 @@
 | hata modeli | Eb/N0 = SNR·22 (1 Mb/s) · SNR·11 (2 Mb/s) · CCK Pursley–Royster; gürültü 22 MHz'de | G1 (CMU ölçümüyle karşılaştırılmış) |
 | gürültü | NF 7 dB → **−93,6 dBm** | G1 · betik |
 | duyarlılık (PER ≤ %10, 576 B) | **1 Mb/s −97,0 · 2 Mb/s −92,4 dBm** | betik · standardın alt sınırı −80 dBm (G2) · CMU Prism 2.5 ≈ −94…−100 (G1) |
-| **verici** | **EIRP 20 dBm (100 mW)** — AB/Türkiye 2,4 GHz sınırı EIRP'dir (anten dâhil); dipolle iletilen ≈ 17,9 dBm (61 mW). Çalışma noktası bu sınıftaki telsizin erişim sınırına gerilmiş seyrek ağıdır; taktik telsiz gücünde aynı alan yoğun ağdır ve "ölçekli karşılık" gerekçesi tutmaz (hızlar, gölgeleme hücresi, yayılım gecikmesi ve yer–hava açıları ölçeklenmez; K-242) | G2 · G7 (*"In Europe, the max EIRP is 100mW"*) · onaylı |
+| **verici** | **EIRP 20 dBm (100 mW)** — AB/Türkiye 2,4 GHz sınırı EIRP'dir (anten dâhil); dipolle iletilen ≈ 17,9 dBm (61 mW). Çalışma noktası bu sınıftaki telsizin erişim sınırına gerilmiş seyrek ağıdır; taktik telsiz gücünde aynı alan yoğun ağdır ve "ölçekli karşılık" gerekçesi tutmaz (hızlar, gölgeleme hücresi, yayılım gecikmesi ve yer–hava açıları ölçeklenmez; K-242) | G2 · G7 (*"In Europe, the max EIRP is 100mW"*) · yasal sınırın birincil kaynakları G22 (AB, 2019/1345, satır 57c) ve G23 (BTK teknik ölçütleri, Tablo 3): 100 mW e.i.r.p. · onaylı |
 | keşifsel verici | taktik mesh telsizi: 27 dBm (Doodle Labs Pro) · 33 dBm (Xtreme), MCS 0 | G7 |
 | anten | yarım dalga dipol, 2,15 dBi, dikey | bugünkü model |
 | ED eşiği | iletilen >100 mW → −80 · >50 mW → −76 · ≤50 mW → −70 dBm → 61 mW'ta **−76 dBm**; ED süresi 15 µs | G2 |
@@ -34,7 +34,7 @@
 | | değer | köken |
 |---|---|---|
 | hava–hava yol kaybı | serbest uzay, α = 2 (iki-ışın kırılma mesafesi 100 m irtifada ~325 km) | fizik · ölçümler 1,92–2,6, 802.11a'da 2,03 (G10) · G8 aynı varsayım |
-| gölgeleme | log-normal, σ 3 dB, 2,5 km'lik hücrede korelasyonlu | σ ÖLÇÜLMÜŞ · hücre DÜNYA TANIMI, ölçülen duyarlılığıyla (K-220) |
+| gölgeleme | log-normal, σ 3 dB, 2,5 km'lik hücrede korelasyonlu | σ ve hücre DÜNYA TANIMI (kaynaksız; hücrenin ölçülen duyarlılığı K-220). σ eski dünyada "ölçülmüş" sayılıyordu: PER'in geçiş bandıyla (3,44 dB) aynı mertebede olduğu denetlenmişti, bir ölçümden alınmamıştı (`arsiv/kokenler-2026-09-30-eski-dunya.py`). Niteliksel dayanak: yer–hava gölgelemesi irtifayla azalır, ~100 m'de yayılım serbest uzaya yaklaşır (G10) |
 | hızlı sönümleme | Rician, **K referans 10 dB, aralık 6–15 dB**. DUYARLI ölçüldü → **eksen** (K-215: birincil test 10 dB, 6 ve 15 dB keşifsel) · Doppler gerçek hızdan. Hava–hava için doğrudan ölçüm erişilemedi. Dolaylı kanıt: alçak irtifa yer–hava 2–10 dB, güçlü görüş hattı ~12 dB (L bandı) – ~30 dB (C bandı); hava–hava bağında yer saçılması daha azdır | G11 (dolaylı) · `02` S1 |
 | **yer–hava** (yerdeki karıştırıcı → İHA) | Al-Hourani: PL = FSPL + η; P(LoS, θ) = 1/(1 + a·exp(−b[θ − a])); **banliyö** parametreleri (η_LoS 0,1 · η_NLoS 21 dB). Makalede açık kırsal yok; en yakını banliyö (beyan) | G6 |
 | yayılım gecikmesi | d / c | fizik |
@@ -44,7 +44,7 @@
 | | değer | köken |
 |---|---|---|
 | sınıf | NATO Sınıf I küçük: ≤ 5 000 ft AGL (~1 520 m), görev yarıçapı ≤ 50 km (LOS) | G9 |
-| düğüm sayısı | **40** (çalışma noktasıyla doğrulandı, K-185…K-188) | onaylı |
+| düğüm sayısı | **40**: kapsam seçimi. 17 Ağustos'ta eski simülatörde bağlantı ölçümüyle 30'dan 40'a çıktı (K-017); 10 Eylül'de 30–50 aralığında ölçütle seçilmesi kararlaştırıldı (K-113); adaylar ayrılamadı, 40 kaldı (K-125). Referans dünyanın çalışma noktası düğüm sayısını değil, bu sayıya göre alanı seçti (K-185…K-188). Duyarlılığı referans dünyada ölçülmedi | DÜNYA TANIMI |
 | alan | **33 km kare**: gölgeleme birimi düzeltildikten sonra ağın kopmadığı en büyük alan (derece 9,67, derin çift %26,9; K-188). Referans telsizle bağ 1 Mb/s'te ~9–10 km; daha küçük alanda sürü tam örgüye yaklaşır (7 km'de derece 37,4). Gerçekçilik önceliğiyle seçildi (K-185); ölçüm `arsiv/teshis/faz4_2026-09-26/a_calisma_noktasi_sonuc.md` | ölçüldü · G9 zarfı (≤ 50 km) |
 | irtifa | **50–300 m AGL** | onaylı (G9 zarfı içinde) |
 | hız | **40–120 km/h** zarfı — bağımsız ve görev kollarında gerçek hızlarla. Formasyon kolunda sürü istasyon tutar, ortak transit modellenmez (`07` §4): yere göre hız yalnız manevra gürültüsü, ölçülen medyan 12 km/h, en çok 42 (birincil hücre, 1003; 15 Ekim 2026, DD-18). Statik kol durağan | onaylı |

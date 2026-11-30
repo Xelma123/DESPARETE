@@ -1,6 +1,6 @@
 # 02 — DOĞRULANMIŞ KAYNAKLAR
 
-> Güncel: 29 Kasım 2026 (C7 Bianchi eklendi; 19 Kasım: F18 CTP ve F19 4B). Önceki sürümler `arsiv/02-DOGRULANMIS-KAYNAKLAR-*.md`, `arsiv/10-LITERATUR-KOD-KARSILASTIRMA-*.md`.
+> Güncel: 30 Kasım 2026 (G20 sahada ölçülmüş İHA Wi-Fi menzilleri, G21 küçük İHA'larla 802.11b deney ağı, G22 ve G23 AB'nin ve Türkiye'nin 2,4 GHz güç sınırı eklendi; 29 Kasım: C7 Bianchi; 19 Kasım: F18 CTP ve F19 4B). Önceki sürümler `arsiv/02-DOGRULANMIS-KAYNAKLAR-*.md`, `arsiv/10-LITERATUR-KOD-KARSILASTIRMA-*.md`.
 > Buradaki her kaynak açılıp okunmuş ve iddiayı destekleyip desteklemediği kontrol edilmiştir. **Kural:** bulunamayan bir atıf rapora giremez; yapay zekâ aracının verdiği hiçbir atıf, kaynak fiilen açılmadan kullanılmaz; rapora girecek her sayı için birincil kaynak açılır. İkinci el tarama (`protokol_kaynaklari/literatur_taramasi_2026-08-31/`) bunun yerini almaz (§L). Dosya kopyaları ve SHA-256'lar `protokol_kaynaklari/README.md`de, rapor künyeleri `16`da.
 > **İşaretler:** ✓ doğrulandı · ~ kısmen ya da ilgili bölüm · ✗ bulunamadı / yeniden doğrulanamadı · ○ ertelendi.
 
@@ -162,6 +162,20 @@ Kopya `protokol_kaynaklari/rfc3561_aodv.txt`.
 - QGroundControl `_heartbeatMaxElpasedMSecs` **3 500 ms**: *"No heartbeat for longer than this indicates comm loss"*.
 - MAVLink heartbeat servisi: *"components typically publish their heartbeat at 1 Hz and consider another system to have disconnected if four or five messages are not received"*.
 - Gecikme tavanlı `PDR_açık`ın eşikleri: 5 s ana, 3,5 s ve 10 s duyarlılık. Zaman aşımları heartbeat'ler arası boşluğu ölçer; veri yaşı tavanı olarak kullanılması modelleme seçimidir.
+
+**G20 · Sahada ölçülmüş İHA Wi-Fi menzilleri** ✓ Shi, Hernández Marcano, Jacobsen, *"A Review on Communication Protocols for Autonomous Unmanned Aerial Vehicles for Inspection Application"*, arXiv:2111.06714, 2021 — Tablo 2 okundu (30 Kasım, ar5iv sayfası).
+- Sahada ölçülen menziller: 802.11b İHA'dan yere 1,2 Mb/s'te 2 000 m (AUGNet, Brown vd. 2004; ↪ açılmadı) · 802.11a 300–500 m · 802.11n İHA'lar arası 80–300 m · 802.11g 75 m.
+- Referans dünyanın etkin bağı (~9–10 km, K-185) bunların üstündedir; model gövde gölgelemesini ve anten yönelimini içermez (K-185'in beyanı). `01` §8'in beyanına girdi.
+
+**G21 · Küçük İHA'larla 802.11b deney ağı** ✓ T. X. Brown, *"A Full-Scale Ad Hoc Networked UAV Test Bed"*, International Symposium on Advanced Radio Technologies, 2 Mart 2005 (sunum) — tamamı okundu. Kopya git dışı (`rapor/kaynaklar/ntia_brown_sunum/bro_t_slides.pdf`, 1 960 823 B, SHA-256 `d3975f9c169a8b889202829fc7d2aba2c344e0215881aca5bf8877d72a25bbdc`; kaynak its.ntia.gov).
+- Hazır 802.11b telsizler, ~10 kg'lık küçük İHA'lar, DSR yönlendirmesi.
+- İHA'lar arasında birkaç km'lik ağ iyi çalıştı; 7 km'de bağlantı güvenilir kurulamadı (verim sıfır ya da 0,01 Mb/s); İHA'nın yatışı bağlantıyı kesiyordu.
+
+**G22 · AB'nin 2,4 GHz güç sınırı (yasal, birincil)** ✓ Commission Implementing Decision (EU) 2019/1345 of 2 August 2019 amending Decision 2006/771/EC (short-range devices), *Official Journal of the European Union* L 212/53 — ek okundu (30 Kasım, EUR-Lex).
+- Satır 57c: 2400–2483,5 MHz, geniş bantlı veri iletim cihazları, **100 mW e.i.r.p.**; FHSS'te 100 mW/100 kHz, öteki kiplemelerde 10 mW/MHz yoğunluk sınırı. Referans telsizin 20 dBm'si (`14` §1) bu sınırdır; 22 MHz'lik DSSS'te yoğunluk ~4,5 mW/MHz. G7'nin "Avrupa 100 mW" bilgisinin birincil kaynağı.
+
+**G23 · Türkiye'nin 2,4 GHz güç sınırı (yasal, birincil)** ✓ BTK, *Frekans Tahsisinden Muaf Telsiz Cihaz ve Sistemlerine İlişkin Teknik Ölçütler* (Kurul kararı 23.09.2022, 2022/K-SYD/245; sitedeki güncel metin, dosya tarihi 3 Temmuz 2026) — Madde 5 ve Tablo 3 okundu. Dayandığı yönetmelik: Frekans Tahsisinden Muaf Telsiz Cihaz ve Sistemleri Hakkında Yönetmelik (Resmî Gazete, 27.11.2018, sayı 30608). Kopya git dışı (`rapor/kaynaklar/btk_teknik_olcutler/btk_ftm_teknik_olcutler_2026-07.pdf`, 508 766 B, SHA-256 `eff832fc30df1adf60e4a8c514a6069154d526d3ab88ae803b51a5536d103db0`).
+- Tablo 3, satır 3: 2400–2483,5 MHz, **100 mW e.i.r.p.**; FHSS dışındaki geniş bantlı kiplemelerde 10 mW/MHz; yeterli spektrum paylaşım mekanizması (ör. LBT, DAA) gerekir. AB'yle aynı.
 
 ## F · Faz 5'in araştırma kaynakları (K-252) — kopyaları ve denetimleri `protokol_kaynaklari/README.md`, notlar `protokol_kaynaklari/faz5_arastirma_2026-10-21/NOTLAR.md` (F18–F19: `protokol_kaynaklari/faz5_3_arastirma_2026-11-19/NOTLAR.md`)
 

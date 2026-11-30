@@ -1,6 +1,6 @@
 # 06 · ÖN-KAYIT TASLAĞI
 
-> **Durum:** taslak — mühürlenmedi; mühür Faz 6'da (tarihi 5-3'ten sonra yazılır, `12`). Bağlayıcı hükümler (§0.2, §0.4.1–0.4.2, §4.4, §7) değişmez; sonuçtan sonra değişen her ölçüt ve mühürden sonraki her değişiklik §10'a tarihiyle yazılır. Güncel: 29 Kasım 2026 (§6: ölçülecek sürüm yeni tasarım; 26 Kasım: §10'a 25 Kasım'ın kanal kilidi kuralı satırı; §0.4.5'e yeni tasarımın bayrak grubu notu; önceki büyük güncelleme 14 Ekim: üçüncü rakip Babel, gecikme tavanlı ikincil metrik, G1ç/G2ç kaydı, K-242). Önceki sürümler `arsiv/06-ON-KAYIT-*.md`.
+> **Durum:** taslak — mühürlenmedi; mühür Faz 6'da (tarihi 5-3'ten sonra yazılır, `12`). Bağlayıcı hükümler (§0.2, §0.4.1–0.4.2, §4.4, §7) değişmez; sonuçtan sonra değişen her ölçüt ve mühürden sonraki her değişiklik §10'a tarihiyle yazılır. Güncel: 30 Kasım 2026 (§2: geliştirme tohumlarının sayısının gerekçesi yazıldı, değer değişmedi; 29 Kasım: §6: ölçülecek sürüm yeni tasarım; 26 Kasım: §10'a 25 Kasım'ın kanal kilidi kuralı satırı; §0.4.5'e yeni tasarımın bayrak grubu notu; önceki büyük güncelleme 14 Ekim: üçüncü rakip Babel, gecikme tavanlı ikincil metrik, G1ç/G2ç kaydı, K-242). Önceki sürümler `arsiv/06-ON-KAYIT-*.md`.
 
 ---
 
@@ -67,6 +67,8 @@ Her hipotezin tek birincil testi (hücresi) vardır; diğer hücreler betimleyic
 | **ana deney** | **2000–2039** — 40 tohum (10 Eylül) | rapora giren sonuçlar |
 
 1000–1029 eski simülatörde ana deney için görüldüğünden ana deney tohumu olamaz.
+
+**Geliştirme tohumlarının sayısı (8; 30 Kasım'da yazıldı, değer değişmedi):** makinede 8 paralel işçi var; bir adımın 8 tohumu tek dalgada koşar (~1–2 sa). Dört tohum yetmedi: ilk teşhisin dört tohumluk bir bulgusu sekiz tohumda doğrulanmadı (teşhis (c), `arsiv/teshis/faz5_2_rakip_cizgisi_2026-11-15/sonuc.md` §3). Birincil hücrede taban protokol çiftlerinin eşli farkının tohumlar arası sapması 0,052–0,078; 8 tohumda ortalamanın standart hatası 0,018–0,028 (40 tohumda 0,008–0,012). Geliştirme kararları elemedir; hüküm ana deneyin 40 tohumunda, §0.4'ün testleriyle verilir.
 
 ## 3 · Metrikler
 

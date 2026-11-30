@@ -1,6 +1,6 @@
 # 01 · PROBLEM, AMAÇ VE KAPSAM
 
-> Projenin ne olduğu ve neyi başarı sayacağı. Durum ve takvim `12` · kararlar `04`. Güncel: 29 Kasım 2026 (yarışma alanı düzeltildi); önceki sürümler `arsiv/01-PROBLEM-VE-AMAC-*.md`.
+> Projenin ne olduğu ve neyi başarı sayacağı. Durum ve takvim `12` · kararlar `04`. Güncel: 30 Kasım 2026 (§8'in beyanına bağ uzunluğunun üst sınır olduğu eklendi, kaynaklar `02` G20 ve G21; 29 Kasım: yarışma alanı düzeltildi); önceki sürümler `arsiv/01-PROBLEM-VE-AMAC-*.md`.
 
 ---
 
@@ -111,4 +111,4 @@ Raporlanabilirlik için dört koşul birden (`06` §8): koşu uzunluğundan bağ
 
 ## 8 · Simülasyon–gerçeklik beyanı (rapora aynen girer)
 
-> Bu çalışma bir kavram kanıtıdır. Kullanılan yayılım ve karıştırma modelleri gerçek RF ortamının basitleştirilmiş temsilleridir. Elde edilen sayısal sonuçlar saha performansı öngörüsü olarak yorumlanmamalıdır; bulgular yalnızca modellenen koşullar altında **göreli** karşılaştırma olarak geçerlidir.
+> Bu çalışma bir kavram kanıtıdır. Kullanılan yayılım ve karıştırma modelleri gerçek RF ortamının basitleştirilmiş temsilleridir. Elde edilen sayısal sonuçlar saha performansı öngörüsü olarak yorumlanmamalıdır; bulgular yalnızca modellenen koşullar altında **göreli** karşılaştırma olarak geçerlidir. Model, İHA gövdesinin sinyali gölgelemesini ve uçağın yatışıyla değişen anten yönünü içermez; bu yüzden İHA'lar arasındaki bağların uzunluğu (yaklaşık 9–10 km) bir üst sınırdır. Sahada 802.11 ile ölçülen İHA bağları daha kısadır: İHA'dan yere 2 km ölçülmüş, küçük İHA'lar arasında 7 km'de güvenilir bağlantı kurulamamıştır (Shi vd., 2021; Brown, 2005).
