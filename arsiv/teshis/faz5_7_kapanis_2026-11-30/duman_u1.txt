@@ -1,0 +1,34 @@
+  DUNYA: referans_2026
+  DESEN: yere_toplama
+==============================================================================
+U1 — DESPARETE6 / ETX KAHINI ORANI  (`06` §4.3 · tam olcek)
+==============================================================================
+  ⚠️ DUMAN KESITI — KISA PENCERE. Bastigi oran KAPININ
+     orani DEGILDIR; yalniz aletin kostugunu gosterir.
+  N = 40 · pencere (10; 40) s · kosu 50 s · desen yere_toplama
+  kollar: ['statik-yok']
+  tohumlar: [1000]  (GELISTIRME — ana deney tohumu YOK)
+  🔒 OLCUT: statik oran >= 0.90 · hareketli oran >= 0.60
+
+  2 kosu (2 kaldi) · 4 isci
+    1/2 kahin     statik-yok      1000  PDR 0.9881 · 1 dk
+    2/2 desparete6statik-yok      1000  PDR 0.8574 · 1 dk
+
+  kol              tohumDESPARETE6  ETX kahin    oran   esik             karar
+  statik-yok        1000   0.8574     0.9881   0.868   0.90    🔴 ACIKLANMAMIS
+
+  kol               oran ort  en dusuk
+  statik-yok           0.868     0.868
+
+  ROTA TAMPONU  (kapasite 64 · omur 30 s — ns-3, K-198)
+  kol              tohum    giris   dusen   tepe
+  statik-yok        1000      374       0      2
+  → en yuksek doluluk 2/64 · toplam sure tavanindan dusen 0
+
+  toplam 2 kosum · 48 s
+
+==============================================================================
+  U1-U uygunluk : GECTI 🟢   (kalirsa protokol KABUL EDILMEZ)
+  U1-B basarim  : KALDI 🔴   (aciklanmamis dusuk / olu aciklama yok mu)
+==============================================================================
+

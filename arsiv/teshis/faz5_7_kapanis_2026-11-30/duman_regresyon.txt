@@ -1,0 +1,3 @@
+  u-birincil-desparete6                            363.2 s  korunum True  mutabakat True  gecerli True  pdr 0.728240450845335
+  u-bagimsiz-surekli-desparete6-dugum_kaybi        157.4 s  korunum True  mutabakat True  gecerli True  pdr 0.0703125
+  DUMAN (regresyon): TEMIZ

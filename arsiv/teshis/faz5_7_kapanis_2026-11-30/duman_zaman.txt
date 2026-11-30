@@ -1,0 +1,4 @@
+duman basla 30.11 19:30:26
+regresyon bitti 19:36:33 cikis 0
+u1 duman basla 19:36:51
+u1 duman bitti 19:37:41 cikis 1

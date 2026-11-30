@@ -116,3 +116,20 @@ Birincil hücre, kâhin ve dört protokol × 1003 · 1004:
 - **G1ç:** karıştırıcısız kolda katman çalışmadığı için DESPARETE 6'nın M1'i ve D'si 2 SE içinde kalır, M4 tespiti olmaz.
 - **G4ç:** DESPARETE 6'nın p99'u ~1 s (büyük ölçümün birincil hücresinde 0,992 s), 15 s'nin çok altında.
 - **Süre:** 9–10 sa.
+
+## Duman notu (30 Kasım, beklentinin commit'inden sonra, kuyruktan önce)
+
+Öngörüler ve karar kuralı commit'li (`120ce15`); bu not onlara dokunmaz. Duman ana depodan koşuldu ve kayıt dosyası yazmadı. Saatleri `duman_zaman.txt`de.
+
+- **Regresyonun yeni iki vakası** (`duman_regresyon.py` → `duman_regresyon.txt`): ikisi de tek başına koştu ve geçerli (korunum ve mutabakat tamam).
+  - PDR'leri 0,728 (birincil hücre, 363 s) ve 0,070 (düğüm kaybı, 157 s).
+  - Babel'in eş vakaları `k249`'da 0,584 ve 0,088. Kısa pencere; karşılaştırma değil, yalnız aletin yolu.
+- **U1'in duman kipi** (`duman_u1.txt`; `statik-yok`, 1000, kısa pencere: ısınma 10 s, koşu 50 s):
+  - Alet DESPARETE 6'yı ve kâhini yere toplama deseninde koştu; U1-U geçti.
+  - Kısa pencerenin oranı 0,868'dir: DESPARETE 6 0,857, kâhin 0,988 (tüm koşu PDR'si). Alet bu oranın kapının oranı olmadığını basıyor.
+- **Kısa pencerenin kayıp dökümü** (`duman_anatomi.txt`, `kayip_anatomisi.py --kisa`; karar girdisi değil):
+  - DESPARETE 6'nın kaybı iki yerde. Birincisi iletim başarısızlığı: %10,8; 173 paketin 84'ü 37 → geçit bağında (24 km). Bu bağı kâhin de kullanıyor ve orada 8 paket kaybediyor. İkincisi "hedef yok": %3,4; 54 paketin hepsi ilk 10 saniyede.
+  - Karar verilen bağların %15'i tek denemede kötü bantta; kâhinde bu pay %1.
+  - Bu tablo, bağ ölçüsünün henüz oturmadığı açılış dönemiyle uyumlu. Bağ ölçüsünün örnekleri sakin ağda ~35 s'de doluyor (`v2/18` §2.6), kısa pencerenin ısınması ise 10 s.
+  - Tam pencerede (350 s) açılışın payı küçüktür; U1'in öngörüsü ve karar kuralı değişmedi. Statik kol tam pencerede eşik altında kalırsa §4 madde 3'ün anatomi adımı uygulanır.
+- **Öteki adımlar** (G1-P, G1ç, G2ç + G4ç) U1'le aynı protokol fabrikasını (`aodv_uygunluk.py::_fabrika`) kullandığı için ayrıca denenmedi. U3 kuyruğun ilk dakikalarında koşar.
