@@ -129,8 +129,10 @@ def g1_bos_kol() -> bool:
 # ==========================================================================
 # Rakip kümesi AODV · OLSRv2 · Babel (K-242 · K-244). K-196'nın ölçtüğü küme
 # Faz 4'ün rakipleriydi (AODV · OLSR · AOMDV · DESPARETE; kaydedilen sonuç
-# `v2/08` §05). Küme değişirse kapı yeniden koşulur.
-G1P_PROTOKOLLER: tuple[str, ...] = ("aodv", "olsrv2", "babel", "desparete")
+# `v2/08` §05). Küme değişirse kapı yeniden koşulur. Faz 5.7 (30 Kasım 2026):
+# DESPARETE, ölçülecek sürüm olan DESPARETE 6'nın tam sürümüyle koşar
+# (önceki `desparete` v0.4.1'di, K-249'un kuyruğu).
+G1P_PROTOKOLLER: tuple[str, ...] = ("aodv", "olsrv2", "babel", "desparete6")
 G1P_TOHUMLAR: tuple[int, ...] = (1000, 1001)
 
 
@@ -356,8 +358,9 @@ def g4_bulaniklik() -> bool:
 # ==========================================================================
 # Rakip kümesi AODV · OLSRv2 · Babel (K-242; Faz 4b'de üçüncüsü JarmRout'tu,
 # K-229 · K-236); metrikler bu protokollere uygulanacağı için çizelgeli
-# kapılar onlarla koşar.
-CIZ_PROTOKOLLER: tuple[str, ...] = ("aodv", "olsrv2", "babel", "desparete")
+# kapılar onlarla koşar. Faz 5.7 (30 Kasım 2026): DESPARETE 6'nın tam sürümü
+# (önceki `desparete` v0.4.1'di).
+CIZ_PROTOKOLLER: tuple[str, ...] = ("aodv", "olsrv2", "babel", "desparete6")
 CIZ_TOHUMLAR: tuple[int, ...] = (1003, 1004)
 
 # 🔒 K-239 · EVRE METRİKLERİ YORUMLANAMAYAN PROTOKOL (`v2/08` §08). G1ç'nin

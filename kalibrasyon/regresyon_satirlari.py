@@ -168,6 +168,16 @@ REFERANS_VAKALARI: dict[str, tuple[str, str, int, dict]] = {
         "bagimsiz-surekli", "babel", 1010,
         {"kayip_dugum_sayisi": 5, "kayip_bas_s": 15.0, "kayip_bitis_s": 35.0,
          **_YT}),
+    # DESPARETE 6 (Faz 5.7, 30 Kasım 2026): ölçülen sürüm donmadan önce
+    # matrise girer, Babel'in iki vakasının eşi — birincil hücre (karıştırma
+    # katmanı, bekletme, geri iz) ve hareketli kolda düğüm kaybı (komşunun
+    # unutulması, geri çekme, tur isteği). Tam sürüm (`PROFILLER["tam"]`).
+    "u-birincil-desparete6": ("formasyon-surekli", "desparete6", 1003,
+                              _BIRINCIL),
+    "u-bagimsiz-surekli-desparete6-dugum_kaybi": (
+        "bagimsiz-surekli", "desparete6", 1010,
+        {"kayip_dugum_sayisi": 5, "kayip_bas_s": 15.0, "kayip_bitis_s": 35.0,
+         **_YT}),
     # Denetim 2026-10-08 D-13: kısa pencerede TEMİZ evre boş kalıyor ve
     # çizelgeli evre yolu (M1 · M2 · M4, `pdr_acik` — K-222'nin birincil
     # metriği) regresyonda hiç sınanmıyordu. Bu vaka kendi penceresini taşır:
@@ -418,6 +428,13 @@ def _fabrika(protokol: str, kur):
         gecit = kur.konfig.gecit
         return lambda i: DESPARETE(i, gecit, bayraklar=PROFIL_V02,
                                    secenekler=SECENEK_V041)
+    if protokol == "desparete6":
+        # Faz 5.7: U1'in ve evre kapılarının fabrikasıyla aynı kurulum
+        # (`aodv_uygunluk.py::_fabrika`), tam sürüm.
+        from protokoller.desparete6 import Desparete6
+        from protokoller.desparete6_bicim import PROFILLER as D6_PROFILLER
+        gecit = kur.konfig.gecit
+        return lambda i: Desparete6(i, gecit, bayraklar=D6_PROFILLER["tam"])
     raise ValueError(f"bilinmeyen protokol: {protokol!r}")
 
 
