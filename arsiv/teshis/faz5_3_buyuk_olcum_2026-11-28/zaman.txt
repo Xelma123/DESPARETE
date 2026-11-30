@@ -1,0 +1,40 @@
+babel_birincil basla 29.11 18:57:09
+babel_birincil bitti 29.11 20:42:26 cikis 0
+tam_birincil basla 29.11 20:42:26
+tam_birincil bitti 29.11 22:04:19 cikis 0
+katmansiz_birincil basla 29.11 22:04:19
+katmansiz_birincil bitti 29.11 23:09:48 cikis 0
+kahin_birincil basla 29.11 23:09:48
+kahin_birincil bitti 30.11 00:04:35 cikis 0
+bitsiz_birincil basla 30.11 00:05:19
+bitsiz_birincil bitti 30.11 01:22:20 cikis 0
+gondericisiz_birincil basla 30.11 01:22:20
+gondericisiz_birincil bitti 30.11 02:34:19 cikis 0
+haricsiz_birincil basla 30.11 02:34:19
+haricsiz_birincil bitti 30.11 03:48:52 cikis 0
+tam_ikiz basla 30.11 03:49:28
+tam_ikiz bitti 30.11 04:45:43 cikis 0
+katmansiz_ikiz basla 30.11 04:45:43
+katmansiz_ikiz bitti 30.11 05:33:50 cikis 0
+bitsiz_ikiz basla 30.11 05:33:50
+bitsiz_ikiz bitti 30.11 06:28:39 cikis 0
+gondericisiz_ikiz basla 30.11 06:28:39
+gondericisiz_ikiz bitti 30.11 07:22:51 cikis 0
+haricsiz_ikiz basla 30.11 07:22:51
+haricsiz_ikiz bitti 30.11 08:15:05 cikis 0
+babel_ikiz basla 30.11 08:15:43
+babel_ikiz bitti 30.11 09:29:35 cikis 0
+kahin_ikiz basla 30.11 09:29:35
+kahin_ikiz bitti 30.11 10:07:10 cikis 0
+tam_dayaniklilik basla 30.11 10:07:10
+tam_dayaniklilik bitti 30.11 11:15:10 cikis 0
+babel_dayaniklilik basla 30.11 11:15:10
+babel_dayaniklilik bitti 30.11 12:41:41 cikis 0
+kahin_dayaniklilik basla 30.11 12:41:41
+kahin_dayaniklilik bitti 30.11 13:27:23 cikis 0
+tam_cephe basla 30.11 13:27:41
+tam_cephe bitti 30.11 15:12:17 cikis 0
+babel_cephe basla 30.11 15:12:17
+babel_cephe bitti 30.11 17:15:46 cikis 0
+kahin_cephe basla 30.11 17:15:46
+kahin_cephe bitti 30.11 18:33:32 cikis 0
