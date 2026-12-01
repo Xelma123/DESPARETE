@@ -1,5 +1,7 @@
 # Bileşen kâğıtları — dizin, değerler, bayraklar, gözlemin kullanımı
 
+> **Donmuş (1 Aralık 2026, K-256):** bu kâğıtların kodu `protokoller/desparete6*.py` Faz 5.7'de dondu (`tests2/test_donma.py`); kâğıtlar ölçülen sürümün belgesidir.
+>
 > Yeni tasarımın (`../18-YENI-TASARIM.md`) kural kâğıtları: bileşen başına bir kâğıt. Bileşenin sorunu, kanıtı, seçenekleri ve kararım `18`'in "Bileşenler" bölümünde; kuralları kâğıdında. Değerler, bayraklar ve gözlemin kullanımı **yalnız bu dosyada** tutulur; kâğıtlar adlarıyla anar (`18` bütünlük listesi madde 1). Kod Aşama 4'te bu kâğıtlardan yazılır. Önceki tasarımın kâğıtları `../arsiv/kural/KK-*`; yeni tasarım donana kadar bugünkü kodun belgesidir. Güncel: 29 Kasım 2026 (Aşama 4'ün kodlamasında beş metin netleştirmesi, sondaki tablo; tasarım 28 Kasım'da dondu, donmadan sonraki değişiklikler sondaki tabloya yazılır. Bağımsız denetimin bulguları işlendi: B1 kural 12 ve 18, B2 kural 6 ve 12, B3 kural 7, B4 kural 3, 4a, 10a, 12, 14, 15, 17 ve yeni kural 18, B5 kural 6, B6 kural 7 ve 11, B7 kural 3; ikinci okumada engelleyici kalmadı, kopmanın tanımı ilanın ömrünü de sayar (B4 kural 18); kapanış `../../arsiv/denetim/DENETIM-TASARIM-KAPANIS-2026-11-28.md`. Aynı gün bütünlük denetimi, `01-BUTUNLUK.md`, onaylandı; açık kalanlar kapandı, sondaki bölüm). 27 Kasım: B7; aynı gün B5, B6 ve B4'ün eki. Yedi kâğıdın hepsi onaylandı.
 
 ## Kâğıtlar

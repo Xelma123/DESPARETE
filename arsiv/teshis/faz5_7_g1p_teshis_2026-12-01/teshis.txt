@@ -1,0 +1,51 @@
+==============================================================================
+G1-P TESHISI · desparete6 · statik-yok · yere toplama · tohum 1000 · kod kopya · 306 s
+==============================================================================
+
+K0 · birebirlik (G1p.txt ile):
+  pdr_temiz  olculen                  0.96675 · beklenen                  0.96675 · ayni
+  sok        olculen    -0.019916666666666694 · beklenen    -0.019916666666666694 · ayni
+  kova_ort   olculen                     0.06 · beklenen                     0.06 · ayni
+  kova_var   olculen      0.11757575757575757 · beklenen      0.11757575757575757 · ayni
+  tespit     olculen                    143.0 · beklenen                    143.0 · ayni
+  kaydedicinin kopma sayisi defterle dugum dugum ayni: evet (defter 28 · kayit 28)
+  K0: GECERLI
+
+S4 · M4'un esigi: temiz kova ortalamasi 0.0600 · varyans 0.1176 · taranan 170 · kuyruk 2.94e-04 → esik 5 (kovada esikten FAZLA beyan tespit sayilir)
+  kopma beyani: toplam 28 · temizde (50–150 s) 6 · 150 s'den sonra 20
+  kova basina beyan (beyanli kovalar): 1 beyanli 10 kova · 3 beyanli 2 kova · 4 beyanli 1 kova · 8 beyanli 1 kova
+  en kalabalik kovalar: [292, 293) 8 · [201, 202) 4 · [56, 57) 3 · [162, 163) 3 · [6, 7) 1 · [66, 67) 1 · [110, 111) 1 · [119, 120) 1
+  sebebe gore (butun kosu): omur 28
+
+S1 · tespit kovasi [292, 293) s:
+  beyan 8 · dugum 8 · ardil 1
+  ardila gore: 0 (gecit) 8
+  sebebe gore: omur 8
+
+S2 · beyanlar (t · dugum → ardil · sebep · onceki ardil mi · ilan yasi / omur siniri · son selamdan · aralik · B3 durumu, sebepler, maliyet · yeni ardil):
+   292.506 · 39 →  0 · omur        · evet · 1.93 / 1.93 · 1.93 · 0.55 · olagan, frozenset(), (3.6657681940700804, 235) · —
+   292.523 · 37 →  0 · omur        · evet · 1.95 / 1.93 · 1.95 · 0.55 · olagan, frozenset(), (2.3314285714285714, 150) · —
+   292.529 · 14 →  0 · omur        · evet · 1.95 / 1.93 · 1.95 · 0.55 · olagan, frozenset(), (2.815734989648033, 181) · —
+   292.529 · 24 →  0 · omur        · evet · 1.95 / 1.93 · 1.95 · 0.55 · olagan, frozenset(), (2.1900161030595813, 141) · —
+   292.531 · 21 →  0 · omur        · evet · 1.95 / 1.93 · 1.95 · 0.55 · olagan, frozenset(), (2.914285714285714, 187) · —
+   292.532 · 34 →  0 · omur        · evet · 1.96 / 1.93 · 1.96 · 0.55 · olagan, frozenset(), (2.136125654450262, 137) · —
+   292.536 ·  2 →  0 · omur        · evet · 1.96 / 1.93 · 1.96 · 0.55 · olagan, frozenset(), (2.593769866497139, 167) · 36
+   292.536 · 36 →  0 · omur        · evet · 1.96 / 1.93 · 1.96 · 0.55 · olagan, frozenset(), (1.4545454545454546, 94) · —
+
+  en cok anilan ardil 0: kendi kopma beyanlari [277, 297) s: yok
+
+  kumedeki beyanlarin kurtarilmasi (rota_kuruldu'ya kadar):
+    39 →  0: 0.50 s
+    37 →  0: 0.12 s
+    14 →  0: 0.11 s
+    24 →  0: 0.48 s
+    21 →  0: 0.48 s
+    34 →  0: 0.11 s
+     2 →  0: 0.00 s
+    36 →  0: 0.10 s
+
+S3 · fiziksel kopma sayaci (kahin, protokolden bagimsiz): 0
+
+S5 · kural 18'e uymayan beyan (bagimsiz kaynaklarla): 0 / 28
+
+ham kayit: teshis.json

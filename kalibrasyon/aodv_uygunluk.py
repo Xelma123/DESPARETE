@@ -476,6 +476,17 @@ _BABEL_ZARF_ASIM = ("zarf da asiliyor; hata aramasi temiz (sizinti, sayim, "
                     "korunum, kimlik), kahin bu hucrede ust sinir degil "
                     "(K-248; arsiv/teshis/babel_zarf_asim_2026-10-16/). U1 16 "
                     "Ekim 2026, K-244 kuyrugu")
+_D6_ZARF = ("ETX kahini bu hucrede ust sinir degil (K-192 b): zarf "
+            "arsiv/teshis/faz5_7_kahin_asimi_2026-12-01/ (1 Aralik 2026; "
+            "bagimsiz 1001-1002, gorev 1001-1002'nin zarfi Babel'in K-244 "
+            "kuyrugundan, ETX ayni). U1 1 Aralik 2026, 5.7 kuyrugu")
+_D6_ZARF_ASIM = ("zarf da asiliyor; hata aramasi temiz (kimlik, korunum, "
+                 "kopya 0, dogan paket kahinlerle ayni, teslimde tekrar yok, "
+                 "mimari ihlalsiz), kahin bu hucrede ust sinir degil (K-248; "
+                 "arsiv/teshis/faz5_7_kahin_asimi_2026-12-01/). U1 1 Aralik "
+                 "2026, 5.7 kuyrugu")
+_D6_R = (" (1 Aralik, 5.7 kuyrugu): asim R 0,0126'dan kucuk — cozunurluk "
+         "icinde, zarf adimi gerekmez (K-192 b)")
 KAHIN_ASIMI_ACIKLANMIS: dict[str, dict[tuple[str, str, int], str]] = {
     "olsr": {}, "desparete": {}, "aomdv": {}, "olsrv2": {},
     "babel": {
@@ -549,6 +560,36 @@ KAHIN_ASIMI_ACIKLANMIS: dict[str, dict[tuple[str, str, int], str]] = {
              "kuyrugu): asim 0,0051 < R 0,0126 — cozunurluk icinde, zarf "
              "adimi gerekmez (K-192 b). AODV-j 0,9829 (K-224); 7 Ekim'in "
              "zarfi 0,9998 (8 deneme, K-218)"},
+    "desparete6": {
+        ("yere_toplama", "bagimsiz-yok", 1000):
+            "DESPARETE 6 0,8367 · ETX kahini 0,8204 (oran 1,0198) · en olasi "
+            "teslim 0,8465 · en kisa yol 0,6333 → zarf 0,8465. " + _D6_ZARF,
+        ("yere_toplama", "bagimsiz-yok", 1001):
+            "DESPARETE 6 0,9384 · ETX kahini 0,8882 (oran 1,0565) · en olasi "
+            "teslim 0,9663 · en kisa yol 0,6762 → zarf 0,9663. " + _D6_ZARF,
+        ("yere_toplama", "bagimsiz-yok", 1002):
+            "DESPARETE 6 0,9213 · ETX kahini 0,8334 (oran 1,1055) · en olasi "
+            "teslim 0,8803 · en kisa yol 0,6311 → zarf 0,8803 (+0,0410); "
+            "kahinin fazla kaybi iletim_basarisiz +417, kuyruk tasmasi "
+            "+219. " + _D6_ZARF_ASIM,
+        ("yere_toplama", "gorev-yok", 1000):
+            "DESPARETE 6 0,9373 · ETX kahini 0,9078 (oran 1,0325) · en olasi "
+            "teslim 0,9241 · en kisa yol 0,6899 → zarf 0,9241 (+0,0133); "
+            "kahinin fazla kaybi iletim_basarisiz +230. " + _D6_ZARF_ASIM,
+        ("yere_toplama", "gorev-yok", 1001):
+            "DESPARETE 6 0,9130 · ETX kahini 0,8679 (oran 1,0519) · en olasi "
+            "teslim 0,9261 · en kisa yol 0,5826 → zarf 0,9261. " + _D6_ZARF,
+        ("yere_toplama", "gorev-yok", 1002):
+            "DESPARETE 6 0,9402 · ETX kahini 0,8998 (oran 1,0448) · en olasi "
+            "teslim 0,9626 · en kisa yol 0,6739 → zarf 0,9626. " + _D6_ZARF,
+        ("yere_toplama", "formasyon-yok", 1000):
+            "DESPARETE 6 0,9623 · ETX kahini 0,9602 (oran 1,0022)" + _D6_R,
+        ("yere_toplama", "formasyon-yok", 1001):
+            "DESPARETE 6 0,9551 · ETX kahini 0,9467 (oran 1,0088)" + _D6_R,
+        ("yere_toplama", "formasyon-yok", 1002):
+            "DESPARETE 6 0,9637 · ETX kahini 0,9495 (oran 1,0150) · en olasi "
+            "teslim 0,9577 · en kisa yol 0,8223 → zarf 0,9577 (+0,0060); "
+            "kahinin fazla kaybi iletim_basarisiz +128. " + _D6_ZARF_ASIM},
 }
 
 # 🔒 DD-07 (K-242) · KAYDIN ORANI: muafiyet listesi yalnız hücrenin listede
@@ -598,6 +639,16 @@ KAYITLI_ORAN: dict[str, dict[tuple[str, str, int], float]] = {
               ("esler_arasi", "formasyon-yok", 1000): 1.0040,
               ("esler_arasi", "formasyon-yok", 1002): 1.0087},
     "desparete": {}, "olsrv2": {},
+    # 1 Aralık 2026, 5.7 kuyruğu (`desparete6_referans_2026_yere_toplama_son.json`).
+    "desparete6": {("yere_toplama", "bagimsiz-yok", 1000): 1.0198,
+                   ("yere_toplama", "bagimsiz-yok", 1001): 1.0565,
+                   ("yere_toplama", "bagimsiz-yok", 1002): 1.1055,
+                   ("yere_toplama", "gorev-yok", 1000): 1.0325,
+                   ("yere_toplama", "gorev-yok", 1001): 1.0519,
+                   ("yere_toplama", "gorev-yok", 1002): 1.0448,
+                   ("yere_toplama", "formasyon-yok", 1000): 1.0022,
+                   ("yere_toplama", "formasyon-yok", 1001): 1.0088,
+                   ("yere_toplama", "formasyon-yok", 1002): 1.0150},
 }
 # Bant = çözünürlük R (K-224): kod değişmeden yeniden koşulan hücre birebir
 # aynı oranı verir; R'den büyük sapma açıklamanın yeniden ölçülmesini ister.

@@ -186,8 +186,9 @@ Hangisinin geçerli olduğu **burada** yazılı.
 | K-253 | FAZ 5-3'TE YENİDEN TASARIM — protokol baştan, bileşen bileşen ve eksiksiz tasarlanır · t | 🟢 geçerli |
 | K-254 | BÜYÜK ÖLÇÜMDEN SONRA PROTOKOL GELİŞTİRMESİ DURDU — katmanın payını güçlendirme adımı uyg | 🟢 geçerli |
 | K-255 | ADIN AÇILIMI — DESPARETE bir kısaltmadır: Distance-vector Evidence-based Swarm Protocol  | 🟢 geçerli |
+| K-256 | FAZ 5.7 KAPANDI — DESPARETE 6 DONDU · regresyon (k255), U3, U1 (kâhin aşımları K-192 b v | 🟢 geçerli |
 
-**166 kayıt · 9 revize · 157 geçerli**
+**167 kayıt · 9 revize · 158 geçerli**
 
 <!-- INDEKS SONU -->
 
@@ -2196,3 +2197,34 @@ Referans dünya, birincil hücre (`formasyon · yere_toplama · derin_sizma · s
   - Seçilmeyenler: (b) "Decentralized … Adaptive Routing … Threat Environments": iddiası yumuşak ama "tehdit ortamı" belirsiz · (c) adın değiştirilmesi: başlık, README, belgeler, kod ve kayıtlar değişirdi; teslimden önce rapor ile kod arasında ad ayrılığı riski.
 - **Uygulama:** raporda adın ilk geçtiği yerde (Amaç) açılım parantez içinde verilir; README'de ve `04` §6'da birer satır. Kod, dosya adları ve kayıtlar değişmez.
 - Güncellenen: `04` §6 · `README.md`.
+
+# K-256 · FAZ 5.7 KAPANDI — DESPARETE 6 DONDU · regresyon (`k255`), U3, U1 (kâhin aşımları K-192 b ve K-248'le kayıtlı), G1ç, G2ç + G4ç geçti · G1-P'nin M4 maddesinde DESPARETE 6'ya kayıtlı muafiyet
+> 1 Aralık · kararım (G1-P: kayıtlı muafiyet) · beklenti `arsiv/teshis/faz5_7_kapanis_2026-11-30/beklenti.md` (commit `120ce15`, kuyruktan önce) · ara not `ara_not.md` (`9cd0d55`, sonuçtan sonra) · sonuç `sonuc.md` (aynı klasör) · kâhin aşımı `arsiv/teshis/faz5_7_kahin_asimi_2026-12-01/` · G1-P'nin teşhisi `arsiv/teshis/faz5_7_g1p_teshis_2026-12-01/` (beklenti commit `20fe0eb`, koşudan önce)
+
+- **Kuyruk** (30 Kasım 19:40 – 1 Aralık 06:00; dondurulmuş kopya `120ce15`):
+  - **Regresyon `k249` → `k255`:** 87/87 bulgusuz, DESPARETE 6'nın yeni iki vakası geçerli. Beklentide ilan edilmeyen iki kayıt alanı yüzünden karşılaştırma durdu: `ortam.platform` (işletim sisteminin güncellemesi) ve `koken_kovalari.OLCULMUS` +1 (19 Ekim'de eklenen AODV-k açıklama kaydı). Sebepleri yazıldı, karşılaştırma `--izin`le yinelendi ve birebir çıktı (**sonuçtan sonra**; K-249'daki emsalle aynı yol, `06` §10). Yeni taban `k255` (89 vaka).
+  - **U3:** DESPARETE 6'nın oranı 1,824 ≤ 2,00. Rakiplerin oranları betimleyicidir: OLSRv2 2,126 · Babel 1,850 · AODV-k 2,068 (`06` §9'un U3 parçası).
+  - **U1, yere toplama:** U1-B temiz (12/12 eşiğin üstünde). Dokuz hareketli hücrede ETX kâhini aşıldı:
+    - ikisi R içinde;
+    - dördü üç kâhinin zarfının içinde (K-192 b);
+    - üçü zarfı da aşıyor (bağımsız 1002 +0,041 · görev 1000 +0,013 · formasyon 1002 +0,006). K-248'in hata araması üçünde temiz: kimlik, korunum, kopya 0, doğan paket kâhinlerle aynı, teslimde tekrar yok, mimari ihlalsiz. Kâhinin fazla kaybı iletim başarısızlığında. Görev 1000 hata aramasına ölçümden sonra, 5.7 beklentisinin kuralıyla eklendi.
+
+    Kayıt `kalibrasyon/aodv_uygunluk.py`'de: `KAHIN_ASIMI_ACIKLANMIS["desparete6"]`, `KAYITLI_ORAN["desparete6"]`. Hüküm: **U1-U geçti · U1-B temiz**.
+  - **G1ç** geçti (M4 0/8 · M1 2 SE dışında 1/4, Babel · D dışarıda yok). **G2ç + G4ç** geçti. Rakiplerin ve kâhinin satırları Ekim'deki koşularla birebir.
+  - **G1-P kaldı:** M4 yanlış tespit 2/8. Biri OLSRv2 1001 (K-249'daki), öteki DESPARETE 6 1000.
+- **G1-P'nin teşhisi** (ölçmeden önce yazıldı): DESPARETE 6 1000'de 292–293 s kovasında 8 kopma beyanı var (eşik 5).
+  - Sekizi de ardılı geçit olan sekiz ayrı düğümden; sebep ilanın ömrü (B4 kural 4 ve 18).
+  - Geçidin selamı, bildirdiği kısa aralığın 3,5 katından (1,93 s) en çok 0,03 s geç ulaştı. Yollar 0,00–0,50 s içinde geri kuruldu.
+  - Fiziksel kopma 0; kural 18'e uymayan beyan 0/28. Kusur yok.
+  - Yanlış tespit tek bir olaydan doğuyor: olay, geçide bağlı bütün düğümlerde aynı saniyede beyan doğuruyor ve M4 bunları ayrı ayrı sayıyor.
+- **Karar (G1-P):** K-239'un kayıtlı muafiyeti, yalnız M4 maddesi için. DESPARETE 6'nın tespit gecikmesi "yorumlanamaz" diye raporlanır. Öteki evre metrikleri ve `PDR_açık` bu kayıttan etkilenmez.
+  - Seçilmeyen: M4'ün kuralını değiştirmek (kovadaki ayrı olayları saymak). Metriğin tanımı sonuç görüldükten sonra değişirdi ve bütün protokollerin ölçüsünü etkilerdi.
+  - Uygulama `kalibrasyon/evre_metrikleri_kapilari.py`'de:
+    - `EVRE_YORUMLANAMAZ["desparete6"]["G1P_M4"]`; kayıt dokuz dosyanın özetine bağlı (DD-12; kod kaydı artık birkaç dosyayı taşıyabilir);
+    - G1-P'nin hükmü `_g1p_hukum`'da; `hukum` kipi G1-P'nin kaydını da okur;
+    - ölü kayıt kapıyı kırmızı yakar.
+
+    Test: `tests2/test_evre.py::test_K256_G1P_M4_KAYIT_dahil_kayitsiz_kalir_olu_kirmizi`. Hüküm kipiyle G1-P geçti (M4 1/8), G1ç ve G2ç + G4ç yine geçti (`arsiv/teshis/faz5_7_g1p_teshis_2026-12-01/hukum.txt`).
+- **Donma:** `tests2/test_donma.py`'ye `protokoller/desparete6*.py`'nin dokuz dosyası eklendi; özetler 5.7'nin kopyasıyla birebir. Tam takım **1330 passed** (15 dk 26 s); mimari denetimi ihlalsiz (`tam_takim.txt`, `mimari_donma.txt`). Donmuş bir dosya değişirse yeni K kaydı, U1 ve regresyon gerekir (`04` §5'in kuralı).
+- **Bundan sonra:** Faz 6. Beklentisi yazılır; iki duyarlılık kararı, KR-2, δ gürültüsü ve `06` §9'un açık maddeleri (biri: "üstün"ün sayısal koşulunun tek yerde yazılması). Ardından mühür ve ana deney.
+- Güncellenen: `04` §6 · `06` §6, §10 · `08` §05, §08 · `12` §1 · `18` (durum) · `bilesen/00-DIZIN.md` (donmuş) · `kalibrasyon/aodv_uygunluk.py` · `kalibrasyon/evre_metrikleri_kapilari.py` · `tests2/test_donma.py` · `tests2/test_evre.py`.

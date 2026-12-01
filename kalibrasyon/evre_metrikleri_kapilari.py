@@ -209,14 +209,29 @@ def g1p_bos_kol_protokoller(isci: int = 8) -> bool:
               f"{r['tespit_eski']!s:>6} "
               f"{r['kova_ort']:>5.2f}/{r['kova_var']:<5.1f} "
               f"{r['sure_s']:>6.0f}")
-    tespit = sum(r["tespit"] is not None for r in sonuc)
+    hepsi = _g1p_hukum(sonuc)
+    import json
+    print("  KAYIT " + json.dumps(sonuc, ensure_ascii=False))
+    return hepsi
+
+
+def _g1p_hukum(sonuc: list[dict]) -> bool:
+    """G1-P'nin hükmü bir koşu kaydından (canlı koşuda ve `hukum` kipinde
+    aynı kod). K-256 (1 Aralık 2026): M4 maddesinde `EVRE_YORUMLANAMAZ`ın
+    `"G1P_M4"` kaydı uygulanır; kayıtlı protokolün tespitleri sayılmaz,
+    satırı basılır. Ölü kayıt (kayıtlı protokolde artık tespit yok) kapıyı
+    kırmızı yakar."""
+    protokoller = list(dict.fromkeys(r["protokol"] for r in sonuc))
+    muaf = _muaf("G1P_M4")
+    tespitli = [r for r in sonuc if r["tespit"] is not None]
+    tespit = sum(r["protokol"] not in muaf for r in tespitli)
     tespit_eski = sum(r["tespit_eski"] is not None for r in sonuc)
     top = sum(r["top_sure"] != 0.0 for r in sonuc)
     top_eski = sum(r["top_sure_eski"] != 0.0 for r in sonuc)
     susan = [f"{r['protokol']}/{r['tohum']}" for r in sonuc
              if r["beyan_etmiyor"]]
     disinda = disinda_eski = 0
-    for p in G1P_PROTOKOLLER:
+    for p in protokoller:
         rr = [r for r in sonuc if r["protokol"] == p]
         ort = ist.mean(r["sok"] for r in rr)
         n = len(rr) ** 0.5
@@ -229,13 +244,22 @@ def g1p_bos_kol_protokoller(isci: int = 8) -> bool:
     n = len(sonuc)
     print(f"\n  M4 yanlis tespit : {tespit}/{n}   (eski kural {tespit_eski}/{n})"
           f"{'  · beyan etmeyen: ' + ', '.join(susan) if susan else ''}")
+    olu = False
+    for p in sorted(muaf & set(protokoller)):
+        bunlar = [f"{r['tohum']} ({r['tespit']:.0f} s)" for r in tespitli
+                  if r["protokol"] == p]
+        if bunlar:
+            print(f"  🟡 M4 tespiti KAYITLI (EVRE_YORUMLANAMAZ): {p} "
+                  f"{', '.join(bunlar)} — {EVRE_YORUMLANAMAZ[p]['G1P_M4']}")
+        else:
+            olu = True
+            print(f"  🔴 {p}: G1P_M4 kaydi OLU — protokolde artik tespit yok;"
+                  f" kayit kaldirilmali (muafiyet bayatligini gizleyemez)")
     print(f"  M3 toparlanma≠0  : {top}/{n}   (eski kural {top_eski}/{n})")
-    print(f"  M1 2 SE disinda  : {disinda}/{len(G1P_PROTOKOLLER)}   "
-          f"(eski kural {disinda_eski}/{len(G1P_PROTOKOLLER)})")
-    hepsi = tespit <= 1 and top <= 1 and disinda <= 1
+    print(f"  M1 2 SE disinda  : {disinda}/{len(protokoller)}   "
+          f"(eski kural {disinda_eski}/{len(protokoller)})")
+    hepsi = tespit <= 1 and top <= 1 and disinda <= 1 and not olu
     print(f"\n  G1-P : {'GECTI' if hepsi else 'KALDI'}")
-    import json
-    print("  KAYIT " + json.dumps(sonuc, ensure_ascii=False))
     return hepsi
 
 
@@ -388,28 +412,59 @@ EVRE_YORUMLANAMAZ: dict[str, dict[str, str]] = {
                 "uzar (p99 26-27 s), ortak tamponun omru 30 s (K-238). "
                 "arsiv/teshis/faz4b_kapi_teshis_2026-10-13/"),
     },
+    # K-256 (1 Aralık 2026): G1-P'nin M4 maddesi. Kayıtlı protokolün tespit
+    # gecikmesi "yorumlanamaz" diye raporlanır; öteki evre metrikleri ve
+    # `PDR_açık` bu kayıttan etkilenmez.
+    "desparete6": {
+        "G1P_M4": ("DESPARETE 6 · K-256: statik-yok 1000'de 292-293 s "
+                   "kovasinda 8 kopma beyani (esik 5); sekizi de ardili "
+                   "gecit olan sekiz dugumden, sebep ilanin omru (B4 kural "
+                   "4, 18): gecidin selami bildirdigi araligin 3,5 katindan "
+                   "(1,93 s) en cok 0,03 s gec ulasti; yollar 0,00-0,50 s "
+                   "icinde geri kuruldu; fiziksel kopma 0, kural disi beyan "
+                   "0/28. Tek olay, gecide bagli butun dugumlerde ayni "
+                   "saniyede beyan doguruyor. "
+                   "arsiv/teshis/faz5_7_g1p_teshis_2026-12-01/"),
+    },
 }
 # 🔒 DD-12 (JARM-3) · KAYIT ÖLÇÜLDÜĞÜ KODA BAĞLI: protokol → (dosya, özet).
 # Özet `tests2/test_donma.py`deki donmuş özet; kod değişirse kayıt geçersiz
 # olur ve kapı protokolü yeniden yargılar. JarmRout K-242'den beri rakip
 # değil: kaydı Faz 4b'nin kaydıdır, yeniden koşulursa yeniden ölçülür.
-EVRE_YORUMLANAMAZ_KOD: dict[str, tuple[str, str]] = {
+EVRE_YORUMLANAMAZ_KOD: dict[str, tuple] = {
     "jarmrout": ("jarmrout.py", "569dcc17f51a0607cef3d01a7f1753f1"),
+    # K-256: DESPARETE 6'nın dokuz dosyası (`tests2/test_donma.py`'deki
+    # donmuş özetler; 5.7'nin kopyasıyla birebir).
+    "desparete6": (
+        ("desparete6.py", "342f0f4fe0096f818207a213a1aa0a99"),
+        ("desparete6_bag.py", "cf55831a8a0bb0f85ad8a4a442b3acf3"),
+        ("desparete6_bekletme.py", "90cf3ba89aaec5e1c2b86e01746eefba"),
+        ("desparete6_bicim.py", "926f2e4486e7372b7c99d8346fed6492"),
+        ("desparete6_iletim.py", "5ac528c6dfab79296be0d4379638941f"),
+        ("desparete6_kanit.py", "cf513dfd9b83d0ab73df211d69d32b30"),
+        ("desparete6_komsu.py", "f268c4fa5e7d8b5252610accb6216bc2"),
+        ("desparete6_kontrol.py", "1e3a965ff83115abcaa65ac2f85d35fb"),
+        ("desparete6_yol.py", "50b8b590b11b085a2e887badc32b9d1d"),
+    ),
 }
 
 
 def _muaf(madde: str) -> set[str]:
-    """`madde`de kayıtlı ve kaydı bugünkü koduna uyan protokoller."""
+    """`madde`de kayıtlı ve kaydı bugünkü koduna uyan protokoller. Kod kaydı
+    tek bir (dosya, özet) ya da birkaç (dosya, özet) çiftidir."""
     from sim2.cekirdek.kimlik import dosya_hash
     cikti = set()
     for p, m in EVRE_YORUMLANAMAZ.items():
         if madde not in m:
             continue
         kod = EVRE_YORUMLANAMAZ_KOD.get(p)
-        if (kod is not None
-                and dosya_hash(KOK / "protokoller" / kod[0]) != kod[1]):
+        ciftler = () if kod is None else (
+            (kod,) if isinstance(kod[0], str) else kod)
+        degisen = [d for d, h in ciftler
+                   if dosya_hash(KOK / "protokoller" / d) != h]
+        if degisen:
             print(f"  🔴 {p}: EVRE_YORUMLANAMAZ kaydi baska bir kodun "
-                  f"({kod[0]} ozeti degisti) — kayit uygulanmaz")
+                  f"({', '.join(degisen)} ozeti degisti) — kayit uygulanmaz")
             continue
         cikti.add(p)
     return cikti
@@ -678,6 +733,10 @@ def hukum(yollar: list[str]) -> bool:
         satir = next(s for s in Path(yol).read_text(encoding="utf-8")
                      .splitlines() if s.startswith("  KAYIT "))
         kayit = json.loads(satir[len("  KAYIT "):])
+        if all("tespit_eski" in r for r in kayit):        # G1-P (K-256)
+            _baslik(f"HUKUM KIPI (olcmez) — G1-P · {yol}")
+            hepsi &= _g1p_hukum(kayit)
+            continue
         g2 = any(r["senaryo"] == "formasyon-surekli" for r in kayit)
         _baslik(f"HUKUM KIPI (olcmez) — {'G2c + G4c' if g2 else 'G1c'} · "
                 f"{yol}")

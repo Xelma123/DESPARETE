@@ -1,0 +1,62 @@
+  DUNYA: referans_2026
+  DESEN: yere_toplama
+==============================================================================
+U1 — HUKUM KIPI  (olcmez, kayitli olcume bugunku kodu uygular)
+==============================================================================
+  kayit  : ciktilar2\aodv_uygunluk\desparete6_referans_2026_yere_toplama_son.json
+  protokol: desparete6
+  desen  : yere_toplama
+  kaynak : tam kosum
+  🔒 OLCUT: statik oran >= 0.90 · hareketli oran >= 0.60
+
+  kol              tohumDESPARETE6  ETX kahin    oran   esik             karar
+  statik-yok        1000   0.9629     0.9905   0.972   0.90             GECTI
+  statik-yok        1001   0.9778     0.9868   0.991   0.90             GECTI
+  statik-yok        1002   0.9780     0.9945   0.983   0.90             GECTI
+  bagimsiz-yok      1000   0.8367     0.8204   1.020   0.60             GECTI
+  bagimsiz-yok      1001   0.9384     0.8882   1.056   0.60             GECTI
+  bagimsiz-yok      1002   0.9213     0.8334   1.105   0.60             GECTI
+  gorev-yok         1000   0.9373     0.9078   1.033   0.60             GECTI
+  gorev-yok         1001   0.9130     0.8679   1.052   0.60             GECTI
+  gorev-yok         1002   0.9402     0.8998   1.045   0.60             GECTI
+  formasyon-yok     1000   0.9623     0.9602   1.002   0.60             GECTI
+  formasyon-yok     1001   0.9551     0.9467   1.009   0.60             GECTI
+  formasyon-yok     1002   0.9637     0.9495   1.015   0.60             GECTI
+
+  kol               oran ort  en dusuk
+  statik-yok           0.982     0.972
+  bagimsiz-yok         1.061     1.020
+  gorev-yok            1.043     1.033
+  formasyon-yok        1.009     1.002
+
+  ROTA TAMPONU  (kapasite 64 · omur 30 s — ns-3, K-198)
+  kol              tohum    giris   dusen   tepe
+  statik-yok        1000      370       0      6
+  statik-yok        1001      321       0      3
+  statik-yok        1002      574       0      3
+  bagimsiz-yok      1000     1080       0     33
+  bagimsiz-yok      1001      361       0     12
+  bagimsiz-yok      1002      684       0      8
+  gorev-yok         1000      409       0      9
+  gorev-yok         1001      401       0      7
+  gorev-yok         1002      464       0      3
+  formasyon-yok     1000      362       0      4
+  formasyon-yok     1001      350       0      5
+  formasyon-yok     1002      386       0      6
+  → en yuksek doluluk 33/64 · toplam sure tavanindan dusen 0
+
+  toplam 24 kosum · 0 s
+
+  🟡 [U1-U] kahin asimi ACIKLANMIS (K-192 b · K-238): bagimsiz-yok/1000 oran = 1.020 — gerekce KAHIN_ASIMI_ACIKLANMIS'ta
+  🟡 [U1-U] kahin asimi ACIKLANMIS (K-192 b · K-238): bagimsiz-yok/1001 oran = 1.056 — gerekce KAHIN_ASIMI_ACIKLANMIS'ta
+  🟡 [U1-U] kahin asimi ACIKLANMIS (K-192 b · K-238): bagimsiz-yok/1002 oran = 1.105 — gerekce KAHIN_ASIMI_ACIKLANMIS'ta
+  🟡 [U1-U] kahin asimi ACIKLANMIS (K-192 b · K-238): gorev-yok/1000 oran = 1.033 — gerekce KAHIN_ASIMI_ACIKLANMIS'ta
+  🟡 [U1-U] kahin asimi ACIKLANMIS (K-192 b · K-238): gorev-yok/1001 oran = 1.052 — gerekce KAHIN_ASIMI_ACIKLANMIS'ta
+  🟡 [U1-U] kahin asimi ACIKLANMIS (K-192 b · K-238): gorev-yok/1002 oran = 1.045 — gerekce KAHIN_ASIMI_ACIKLANMIS'ta
+  🟡 [U1-U] kahin asimi ACIKLANMIS (K-192 b · K-238): formasyon-yok/1000 oran = 1.002 — gerekce KAHIN_ASIMI_ACIKLANMIS'ta
+  🟡 [U1-U] kahin asimi ACIKLANMIS (K-192 b · K-238): formasyon-yok/1001 oran = 1.009 — gerekce KAHIN_ASIMI_ACIKLANMIS'ta
+  🟡 [U1-U] kahin asimi ACIKLANMIS (K-192 b · K-238): formasyon-yok/1002 oran = 1.015 — gerekce KAHIN_ASIMI_ACIKLANMIS'ta
+==============================================================================
+  U1-U uygunluk : GECTI 🟢   (kalirsa protokol KABUL EDILMEZ)
+  U1-B basarim  : TEMIZ 🟢   (aciklanmamis dusuk / olu aciklama yok mu)
+==============================================================================

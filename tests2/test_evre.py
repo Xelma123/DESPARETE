@@ -645,13 +645,48 @@ def test_DD12_EVRE_YORUMLANAMAZ_KAYDI_KODA_BAGLI(monkeypatch, tmp_path):
     import kalibrasyon.evre_metrikleri_kapilari as E
     from sim2.cekirdek.kimlik import dosya_hash
     assert set(E.EVRE_YORUMLANAMAZ) == set(E.EVRE_YORUMLANAMAZ_KOD)
-    for p, (dosya, ozet) in E.EVRE_YORUMLANAMAZ_KOD.items():
-        assert dosya_hash(E.KOK / "protokoller" / dosya) == ozet, p
+    for p, kod in E.EVRE_YORUMLANAMAZ_KOD.items():
+        ciftler = (kod,) if isinstance(kod[0], str) else kod
+        for dosya, ozet in ciftler:
+            assert dosya_hash(E.KOK / "protokoller" / dosya) == ozet, (p, dosya)
     assert "jarmrout" in E._muaf("G1c")
+    assert "desparete6" in E._muaf("G1P_M4")
     monkeypatch.setitem(E.EVRE_YORUMLANAMAZ_KOD, "jarmrout",
                         ("jarmrout.py", "0" * 32))
     assert "jarmrout" not in E._muaf("G1c")
     assert "jarmrout" not in E._muaf("G4c")
+    # K-256: çok dosyalı kayıtta tek bir dosyanın özeti değişse kayıt düşer.
+    kod = list(E.EVRE_YORUMLANAMAZ_KOD["desparete6"])
+    kod[3] = (kod[3][0], "0" * 32)
+    monkeypatch.setitem(E.EVRE_YORUMLANAMAZ_KOD, "desparete6", tuple(kod))
+    assert "desparete6" not in E._muaf("G1P_M4")
+
+
+def _g1p_satir(protokol, tohum, tespit=None):
+    """G1-P'nin KAYIT satırının biçimi (`_g1p_is`)."""
+    return {"protokol": protokol, "tohum": tohum, "sure_s": 1.0,
+            "pdr_temiz": 0.9, "sok": 0.0, "sok_se": 0.01,
+            "sok_se_eski": 0.01, "kume_se": 0.01, "top_sure": 0.0,
+            "top_sure_eski": 0.0, "tespit": tespit, "tespit_eski": tespit,
+            "beyan_etmiyor": False, "kova_ort": 0.06, "kova_var": 0.1}
+
+
+def test_K256_G1P_M4_KAYIT_dahil_kayitsiz_kalir_olu_kirmizi(monkeypatch):
+    """G1-P'nin M4 maddesi (1 Aralık 2026): kayıtlı protokolün tespiti
+    sayılmaz ve kapı geçer; aynı tespit kayıtsız protokoldeyse kapı kalır
+    (iki tespit); kayıtlı protokolde artık tespit yoksa kayıt ölüdür ve kapı
+    kalır. Koşumda ölçülmeyen protokolün kaydı ölü sayılmaz."""
+    import kalibrasyon.evre_metrikleri_kapilari as E
+    monkeypatch.setattr(E, "EVRE_YORUMLANAMAZ", {"x": {"G1P_M4": "olculdu"}})
+    monkeypatch.setattr(E, "EVRE_YORUMLANAMAZ_KOD", {})
+    taban = [_g1p_satir("a", 1000, tespit=47.0), _g1p_satir("a", 1001)]
+    kayitli = [_g1p_satir("x", 1000, tespit=143.0), _g1p_satir("x", 1001)]
+    assert E._g1p_hukum(taban + kayitli)
+    kayitsiz = [dict(r, protokol="y") for r in kayitli]
+    assert not E._g1p_hukum(taban + kayitsiz)
+    olu = [_g1p_satir("x", t) for t in (1000, 1001)]
+    assert not E._g1p_hukum(taban + olu)
+    assert E._g1p_hukum(taban)
 
 
 

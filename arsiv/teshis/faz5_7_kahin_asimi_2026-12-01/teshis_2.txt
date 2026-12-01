@@ -1,0 +1,47 @@
+kök C:\Users\Xelma123\Desktop\desparete_pls\arsiv\teshis\faz5_7_kapanis_2026-11-30\kopya · 2 koşu kaldı
+  gorev-yok 1000 en_guvenilir_kahin     PDR 0.907798 · 19 dk
+  gorev-yok 1000 desparete6             PDR 0.937334 · 25 dk
+
+==============================================================================
+ZARF (K-192 b): zarf = en büyük (ETX · en olası teslim · en kısa yol)
+==============================================================================
+  bagimsiz-yok   1000  D6 0.8367 · ETX 0.8204 · EOT 0.8465 · EKY 0.6333 (bu koşu) → zarf 0.8465 · İÇİNDE
+  bagimsiz-yok   1001  D6 0.9384 · ETX 0.8882 · EOT 0.9663 · EKY 0.6762 (Babel'in zarf koşusu) → zarf 0.9663 · İÇİNDE
+  bagimsiz-yok   1002  D6 0.9213 · ETX 0.8334 · EOT 0.8803 · EKY 0.6311 (Babel'in zarf koşusu) → zarf 0.8803 · DIŞINDA
+  formasyon-yok  1002  D6 0.9637 · ETX 0.9495 · EOT 0.9577 · EKY 0.8223 (bu koşu) → zarf 0.9577 · DIŞINDA
+  gorev-yok      1000  D6 0.9373 · ETX 0.9078 · EOT 0.9241 · EKY 0.6899 (bu koşu) → zarf 0.9241 · DIŞINDA
+  gorev-yok      1001  D6 0.9130 · ETX 0.8679 · EOT 0.9261 · EKY 0.5826 (Babel'in zarf koşusu) → zarf 0.9261 · İÇİNDE
+  gorev-yok      1002  D6 0.9402 · ETX 0.8998 · EOT 0.9626 · EKY 0.6739 (Babel'in zarf koşusu) → zarf 0.9626 · İÇİNDE
+
+==============================================================================
+HATA ARAMASI (K-248'in maddeleri)
+==============================================================================
+
+=== bagimsiz-yok 1002 · zarfın DIŞINDA
+  desparete6             PDR 0.921322 (kayıt 0.921322, aynı) · korunum True · kopya 0 · doğan 12799 · teslimde tekrar yok
+  en_guvenilir_kahin     PDR 0.833424 (kayıt 0.833424, aynı) · korunum True · kopya 0 · doğan 12799 · teslimde tekrar yok
+  en_olasi_teslim_kahin  PDR 0.880303 (kayıt 0.880300, aynı) · korunum True · kopya 0 · doğan 12799 · teslimde tekrar yok
+  zarf kâhini en_olasi_teslim_kahin: yalnız DESPARETE 6 1362 · yalnız kâhin 837 · ikisi 10430
+  düşme sebebi (kâhin − DESPARETE 6): hedef_yok -111 (0 ↔ 111) · iletim_basarisiz +417 (1313 ↔ 896) · kuyruk_tasmasi +219 (219 ↔ 0)
+  dilim içi evre (10.0 s, 5 kova) desparete6             0.896 · 0.914 · 0.926 · 0.935 · 0.935
+  dilim içi evre (10.0 s, 5 kova) en_olasi_teslim_kahin  0.870 · 0.889 · 0.880 · 0.888 · 0.875
+
+=== formasyon-yok 1002 · zarfın DIŞINDA
+  desparete6             PDR 0.963747 (kayıt 0.963747, aynı) · korunum True · kopya 0 · doğan 12799 · teslimde tekrar yok
+  en_guvenilir_kahin     PDR 0.949527 (kayıt 0.949527, aynı) · korunum True · kopya 0 · doğan 12799 · teslimde tekrar yok
+  en_olasi_teslim_kahin  PDR 0.957731 (kayıt 0.957731, aynı) · korunum True · kopya 0 · doğan 12799 · teslimde tekrar yok
+  zarf kâhini en_olasi_teslim_kahin: yalnız DESPARETE 6 507 · yalnız kâhin 430 · ikisi 11828
+  düşme sebebi (kâhin − DESPARETE 6): hedef_yok -50 (0 ↔ 50) · iletim_basarisiz +128 (541 ↔ 413) · rota_gecersiz -1 (0 ↔ 1)
+  dilim içi evre (10.0 s, 5 kova) desparete6             0.949 · 0.968 · 0.966 · 0.968 · 0.967
+  dilim içi evre (10.0 s, 5 kova) en_olasi_teslim_kahin  0.958 · 0.954 · 0.959 · 0.963 · 0.955
+
+=== gorev-yok 1000 · zarfın DIŞINDA
+  desparete6             PDR 0.937334 (kayıt 0.937334, aynı) · korunum True · kopya 0 · doğan 12798 · teslimde tekrar yok
+  en_guvenilir_kahin     PDR 0.907798 (kayıt 0.907798, aynı) · korunum True · kopya 0 · doğan 12798 · teslimde tekrar yok
+  en_olasi_teslim_kahin  PDR 0.924051 (kayıt 0.924051, aynı) · korunum True · kopya 0 · doğan 12798 · teslimde tekrar yok
+  zarf kâhini en_olasi_teslim_kahin: yalnız DESPARETE 6 878 · yalnız kâhin 708 · ikisi 11118
+  düşme sebebi (kâhin − DESPARETE 6): hedef_yok -60 (0 ↔ 60) · iletim_basarisiz +230 (972 ↔ 742)
+  dilim içi evre (10.0 s, 5 kova) desparete6             0.923 · 0.936 · 0.944 · 0.938 · 0.946
+  dilim içi evre (10.0 s, 5 kova) en_olasi_teslim_kahin  0.926 · 0.919 · 0.921 · 0.926 · 0.928
+
+SAYIM/KORUNUM/KİMLİK: kusur izi yok

@@ -1,0 +1,4 @@
+basla 01.12 06:09:41
+bitti 01.12 08:01:40 cikis 0
+ikinci basla 01.12 08:02:14
+ikinci bitti 01.12 08:27:17 cikis 0

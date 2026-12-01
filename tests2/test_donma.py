@@ -45,6 +45,17 @@ DONMUS: dict[str, str] = {
     # ölçülen kopya 1163f81 ile birebir.
     "babel.py": "bc71fcd06163355be67d5f538e8de9d1",
     "babel_bicim.py": "b5938c5d63bb2e6cd272952634f7698a",
+    # K-256 (1 Aralık 2026): DESPARETE 6 (Faz 5.7'nin kapanışı) — büyük
+    # ölçümdeki ve 5.7 kuyruğundaki hâli; ölçülen kopya 120ce15 ile birebir.
+    "desparete6.py": "342f0f4fe0096f818207a213a1aa0a99",
+    "desparete6_bag.py": "cf55831a8a0bb0f85ad8a4a442b3acf3",
+    "desparete6_bekletme.py": "90cf3ba89aaec5e1c2b86e01746eefba",
+    "desparete6_bicim.py": "926f2e4486e7372b7c99d8346fed6492",
+    "desparete6_iletim.py": "5ac528c6dfab79296be0d4379638941f",
+    "desparete6_kanit.py": "cf513dfd9b83d0ab73df211d69d32b30",
+    "desparete6_komsu.py": "f268c4fa5e7d8b5252610accb6216bc2",
+    "desparete6_kontrol.py": "1e3a965ff83115abcaa65ac2f85d35fb",
+    "desparete6_yol.py": "50b8b590b11b085a2e887badc32b9d1d",
 }
 
 
