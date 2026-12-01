@@ -1,0 +1,21 @@
+==============================================================================
+U3 - KONTROL YUKU SUREYLE NASIL BUYUYOR  (kucuk dunya, statik-yok, 1000)
+  kok C:\Users\Xelma123\Desktop\desparete_pls\arsiv\teshis\faz5_7_kapanis_2026-11-30\kopya
+==============================================================================
+  desparete6     60 s  pdr 0.9091  {'D6_SELAM': 516, 'D6_TUR_ISTEGI': 11}
+  desparete6    120 s  pdr 0.9330  {'D6_SELAM': 942, 'D6_TUR_ISTEGI': 19}
+  -> desparete6 oran (120/60 s): 1.824
+
+  olsrv2         60 s  pdr 0.7784  {'HELLO': 469, 'TC': 1292}
+  olsrv2        120 s  pdr 0.8177  {'HELLO': 947, 'TC': 2797}
+  -> olsrv2 oran (120/60 s): 2.126
+
+  babel          60 s  pdr 0.9035  {'BABEL': 526}
+  babel         120 s  pdr 0.8392  {'BABEL': 973}
+  -> babel oran (120/60 s): 1.850
+
+  aodv           60 s  pdr 0.8735  {'RERR': 51, 'RREP': 561, 'RREQ': 1194}
+  aodv          120 s  pdr 0.8737  {'RERR': 159, 'RREP': 1214, 'RREQ': 2361}
+  -> aodv oran (120/60 s): 2.068
+
+  U3 (DESPARETE 6, oran <= 2.00): GECTI  (1.824)

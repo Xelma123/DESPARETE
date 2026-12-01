@@ -1,0 +1,33 @@
+
+==============================================================================
+G1-P - BOS KOL, GERCEK PROTOKOLLER  (statik-yok, yere toplama)
+==============================================================================
+    protokol  tohum  pdr_t      sok     2SE  2SE_es   top top_es tespit tsp_es    kova m/v   sure
+        aodv   1000  0.849  +0.0259  0.0723  0.0332   0.0    0.0   None   None 20.35/53.3    1421
+        aodv   1001  0.845  -0.0333  0.0638  0.0291   0.0    0.0   None   60.0 22.25/25.9    1351
+      olsrv2   1000  0.883  -0.0798  0.1515  0.0186   0.0    0.0   None   37.0  4.68/15.8     992
+      olsrv2   1001  0.951  -0.0221  0.0370  0.0151   0.0    0.0   47.0   47.0  3.54/5.8      886
+       babel   1000  0.994  +0.0271  0.0152  0.0152  17.0   17.0   None   None  0.00/0.0      812
+       babel   1001  0.989  +0.0042  0.0165  0.0109   0.0    0.0   None   None  0.00/0.0      801
+  desparete6   1000  0.967  -0.0199  0.0563  0.0114   0.0    0.0  143.0   13.0  0.06/0.1      653
+  desparete6   1001  0.979  -0.0096  0.0143  0.0104   0.0    0.0   None   None  0.06/0.1      599
+  KOL       aodv: sok ort -0.0037 · 2 SE 0.0481 (eski 0.0220)
+  KOL     olsrv2: sok ort -0.0510 · 2 SE 0.0666 (eski 0.0119)
+  KOL      babel: sok ort +0.0157 · 2 SE 0.0112 (eski 0.0092)
+  KOL desparete6: sok ort -0.0147 · 2 SE 0.0249 (eski 0.0077)
+
+  M4 yanlis tespit : 2/8   (eski kural 4/8)  · beyan etmeyen: babel/1000
+  M3 toparlanma≠0  : 1/8   (eski kural 1/8)
+  M1 2 SE disinda  : 1/4   (eski kural 3/4)
+
+  G1-P : KALDI
+  KAYIT [{"protokol": "aodv", "tohum": 1000, "sure_s": 1421.0, "pdr_temiz": 0.84925, "sok": 0.025916666666666588, "sok_se": 0.036162181448534, "sok_se_eski": 0.01657688381396463, "kume_se": 0.036162181448534, "top_sure": 0.0, "top_sure_eski": 0.0, "tespit": null, "tespit_eski": null, "beyan_etmiyor": false, "kova_ort": 20.35, "kova_var": 53.34090909090909}, {"protokol": "aodv", "tohum": 1001, "sure_s": 1350.6, "pdr_temiz": 0.845, "sok": -0.033333333333333326, "sok_se": 0.031876056246700805, "sok_se_eski": 0.014555036859856504, "kume_se": 0.031876056246700805, "top_sure": 0.0, "top_sure_eski": 0.0, "tespit": null, "tespit_eski": 60.0, "beyan_etmiyor": false, "kova_ort": 22.25, "kova_var": 25.92676767676768}, {"protokol": "olsrv2", "tohum": 1000, "sure_s": 992.1, "pdr_temiz": 0.8835, "sok": -0.07983333333333342, "sok_se": 0.07574296786750684, "sok_se_eski": 0.009316444470356577, "kume_se": 0.07574296786750684, "top_sure": 0.0, "top_sure_eski": 0.0, "tespit": null, "tespit_eski": 37.0, "beyan_etmiyor": false, "kova_ort": 4.68, "kova_var": 15.795555555555556}, {"protokol": "olsrv2", "tohum": 1001, "sure_s": 885.5, "pdr_temiz": 0.95125, "sok": -0.022083333333333344, "sok_se": 0.01848015958081259, "sok_se_eski": 0.007564569461218209, "kume_se": 0.01848015958081259, "top_sure": 0.0, "top_sure_eski": 0.0, "tespit": 47.0, "tespit_eski": 47.0, "beyan_etmiyor": false, "kova_ort": 3.54, "kova_var": 5.786262626262626}, {"protokol": "babel", "tohum": 1000, "sure_s": 811.7, "pdr_temiz": 0.99375, "sok": 0.027083333333333348, "sok_se": 0.007585369105714906, "sok_se_eski": 0.007585369105714906, "kume_se": 0.0036919110127286298, "top_sure": 17.0, "top_sure_eski": 17.0, "tespit": null, "tespit_eski": null, "beyan_etmiyor": true, "kova_ort": 0.0, "kova_var": 0.0}, {"protokol": "babel", "tohum": 1001, "sure_s": 800.7, "pdr_temiz": 0.98925, "sok": 0.004249999999999976, "sok_se": 0.008260033873937176, "sok_se_eski": 0.005463716480953493, "kume_se": 0.008260033873937176, "top_sure": 0.0, "top_sure_eski": 0.0, "tespit": null, "tespit_eski": null, "beyan_etmiyor": false, "kova_ort": 0.0, "kova_var": 0.0}, {"protokol": "desparete6", "tohum": 1000, "sure_s": 652.8, "pdr_temiz": 0.96675, "sok": -0.019916666666666694, "sok_se": 0.028127378541612853, "sok_se_eski": 0.00570520615901416, "kume_se": 0.028127378541612853, "top_sure": 0.0, "top_sure_eski": 0.0, "tespit": 143.0, "tespit_eski": 13.0, "beyan_etmiyor": false, "kova_ort": 0.06, "kova_var": 0.11757575757575757}, {"protokol": "desparete6", "tohum": 1001, "sure_s": 599.1, "pdr_temiz": 0.97875, "sok": -0.009583333333333277, "sok_se": 0.007138740047286575, "sok_se_eski": 0.005199586354527128, "kume_se": 0.007138740047286575, "top_sure": 0.0, "top_sure_eski": 0.0, "tespit": null, "tespit_eski": null, "beyan_etmiyor": false, "kova_ort": 0.06, "kova_var": 0.09737373737373736}]
+
+==============================================================================
+SONUC
+==============================================================================
+  G1p : 🔴 KALDI
+
+  🔒 Dordu de gecmeden evre metrikleri bir SONUC icin
+     kullanilmaz. Kosulmayan kapi 'gecti' sayilmaz.
+🔴 EVRE METRIKLERI KAPISI KALDI — yukarisi okunmali

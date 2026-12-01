@@ -1,18 +1,18 @@
 # 12 · DURUM VE YOL HARİTASI
 
-> Projenin durumu ve planı yalnız burada tutulur; başka belgeler buraya atıf verir. Güncel: 30 Kasım 2026 (büyük ölçümün sonucu; sayıların gerekçesi ve Faz 6'nın iki duyarlılık kararı). Onaylı plan Faz 0–7 (25 Eylül, K-168). Kararlar `04`, tarihçe `kayit/KARAR-GUNLUGU.md`. Bu belgenin iş iş ayrıntılı önceki hâli (Faz 4b'nin ve Faz 5-3'ün kaydı, eski hesap tabloları): `arsiv/12-YOL-HARITASI-2026-11-29.md`.
+> Projenin durumu ve planı yalnız burada tutulur; başka belgeler buraya atıf verir. Güncel: 1 Aralık 2026 (5.7'nin kuyruğu bitti; U1-U kâhin aşımlarıyla geçti; açık iş: G1-P); 30 Kasım (büyük ölçümün sonucu; sayıların gerekçesi ve Faz 6'nın iki duyarlılık kararı). Onaylı plan Faz 0–7 (25 Eylül, K-168). Kararlar `04`, tarihçe `kayit/KARAR-GUNLUGU.md`. Bu belgenin iş iş ayrıntılı önceki hâli (Faz 4b'nin ve Faz 5-3'ün kaydı, eski hesap tabloları): `arsiv/12-YOL-HARITASI-2026-11-29.md`.
 
 ## 1 · Nerede duruyoruz
 
 | | |
 |---|---|
 | **faz** | **5 · DESPARETE** (K-250), aşama 5-3 · geliştirme; 24 Kasım'dan beri yeniden tasarım (K-253, `18`). Aşama 1 zemin, 2 bileşenler (B1–B7) ve 3 bütünlük, bağımsız denetim, donma tamam (24–28 Kasım). **Aşama 4 sürüyor:** kod tamam (29 Kasım); büyük ölçüm tamam (30 Kasım): ana hedef tuttu, mekanizma kapısı tutmadı; hüküm "fark var, karıştırmaya özgü mekanizmaya bağlanamadı" |
-| **sıradaki iş** | **Faz 5.7 ve Faz 6** (K-254, 30 Kasım: protokol geliştirmesi durdu, katmanın payını güçlendirme adımı uygulanmadı): sürüm büyük ölçümdeki hâliyle donar; DESPARETE'nin U1 ve U3'ü, evre kapıları; ardından Faz 6'nın ölçümleri (§2) ve mühür. Her ölçümün beklentisi koşudan önce yazılır. **Rapor yazımı birlikte yürür** (§1.4) |
+| **sıradaki iş** | **Faz 5.7 ve Faz 6** (K-254, 30 Kasım: protokol geliştirmesi durdu, katmanın payını güçlendirme adımı uygulanmadı): sürüm büyük ölçümdeki hâliyle donar; DESPARETE'nin U1 ve U3'ü, evre kapıları; ardından Faz 6'nın ölçümleri (§2) ve mühür. Her ölçümün beklentisi koşudan önce yazılır. **Rapor yazımı birlikte yürür** (§1.4). **5.7'nin kuyruğu bitti** (1 Aralık 06:00; `arsiv/teshis/faz5_7_kapanis_2026-11-30/sonuc.md`): regresyon ✓ (ara notun izinleriyle; yeni taban `k255`), U3 ✓ (1,824), U1-U ✓ (dokuz kâhin aşımı: dört zarfın içinde, üçü zarfı aşıyor ve K-248'in hata araması temiz, ikisi R içinde; `arsiv/teshis/faz5_7_kahin_asimi_2026-12-01/sonuc.md`), U1-B ✓, G1ç ✓, G2ç + G4ç ✓; **açık iş: G1-P kaldı** (DESPARETE 6'nın 1000 tohumunda 292–293 s'de bir kopma beyanı kümesi; teşhisin beklentisi `arsiv/teshis/faz5_7_g1p_teshis_2026-12-01/`, commit'ten sonra koşar, kararım bekleniyor). Kapanış K-256'da |
 | simülatör | referans dünya (`14`); Faz 4'te kalibre edildi ve doğrulandı (K-221). Kodu 18 Kasım'dan beri değişmedi (o gün yalnız açıklama metni eklendi) |
 | taban protokoller | `AODV-k` · `OLSRv2-b` · `Babel-a` (K-242), üçü donmuş (K-239, K-249); en güçlüsü Babel. Regresyon tabanı `k249` (87 vaka) |
 | DESPARETE | yeni tasarım (`18`, `bilesen/`; 28 Kasım'da dondu) kodda: `protokoller/desparete6*.py`, ölçüm aletinde beş kol (tam sürüm ve `_katmansiz`, `_bitsiz`, `_gondericisiz`, `_haricsiz`). Büyük ölçümde (30 Kasım, 8 tohum): birincilde 0,731 ↔ Babel 0,663 (+0,067, 8/8; kâhin 0,779), katman kapalı 0,732; ikizde 0,946 ↔ 0,930; dayanıklılıkta 0,589 ↔ 0,554; cephede 0,877 ↔ 0,839; kontrol payı %7,1 ↔ %15,0. Önceki sürümler karşılaştırma ve kayıt için kodda durur: v0.4.1 (`desparete.py`) ve 5-3'ün ilk tasarımı (`desparete5*.py`; kararları `arsiv/17-TASARIM-KARARLARI.md`, kuralları `arsiv/kural/`). Hedef (`18` §1.1): birincilde `PDR_açık`'ta Babel'den en az +0,05. İlk tasarımın yeri (8 tohum, 1003–1010): birincilde 0,659–0,666 ↔ Babel 0,663 (kâhin 0,779); ikizde 0,943–0,958 ↔ Babel 0,930 |
-| doğrulama | tam takım `1329 passed` (29 Kasım; yeni sürümün 126 testi dâhil) · mimari denetimi ihlalsiz (29 Kasım) · regresyon tabanı `k249` · R = 0,0126 (K-224) · köken sayımı `04` §9 · kayıt indeksi güncel (164 kayıt, 29 Kasım) |
-| arkada koşan | yok |
+| doğrulama | tam takım `1329 passed` (29 Kasım; yeni sürümün 126 testi dâhil) · mimari denetimi ihlalsiz (30 Kasım, 5.7'nin kopyasında) · regresyon tabanı `k255` (89 vaka, 1 Aralık; öncesi `k249`, 87) · R = 0,0126 (K-224) · köken sayımı `04` §9 · kayıt indeksi güncel (166 kayıt, 30 Kasım) |
+| arkada koşan | yok (5.7'nin kâhin aşımı ölçümü 1 Aralık 08:27'de bitti) |
 | takvim | proje hedefi 19 Aralık 2026 · resmî son başvuru 4 Ocak 2027, 17:30 (TÜBİTAK 2204-A sayfası); mühür tarihi 5-3'ten sonra yazılır |
 
 ### 1.1 · Faz 4b — kapandı (K-250)
