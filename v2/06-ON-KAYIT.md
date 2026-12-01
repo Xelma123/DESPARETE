@@ -1,6 +1,6 @@
 # 06 · ÖN-KAYIT TASLAĞI
 
-> **Durum:** taslak — mühürlenmedi; mühür Faz 6'da (tarihi 5-3'ten sonra yazılır, `12`). Bağlayıcı hükümler (§0.2, §0.4.1–0.4.2, §4.4, §7) değişmez; sonuçtan sonra değişen her ölçüt ve mühürden sonraki her değişiklik §10'a tarihiyle yazılır. Güncel: 30 Kasım 2026 (§2: geliştirme tohumlarının sayısının gerekçesi yazıldı, değer değişmedi; 29 Kasım: §6: ölçülecek sürüm yeni tasarım; 26 Kasım: §10'a 25 Kasım'ın kanal kilidi kuralı satırı; §0.4.5'e yeni tasarımın bayrak grubu notu; önceki büyük güncelleme 14 Ekim: üçüncü rakip Babel, gecikme tavanlı ikincil metrik, G1ç/G2ç kaydı, K-242). Önceki sürümler `arsiv/06-ON-KAYIT-*.md`.
+> **Durum:** taslak — mühürlenmedi; mühür Faz 6'da (tarihi 5-3'ten sonra yazılır, `12`). Bağlayıcı hükümler (§0.2, §0.4.1–0.4.2, §4.4, §7) değişmez; sonuçtan sonra değişen her ölçüt ve mühürden sonraki her değişiklik §10'a tarihiyle yazılır. Güncel: 1 Aralık 2026 (§9'a iki açık madde: "üstün"ün sayısal koşulunun tek yerde yazılması ve Aile 1'in hücreleri; hükümler değişmedi); 30 Kasım (§2: geliştirme tohumlarının sayısının gerekçesi yazıldı, değer değişmedi; 29 Kasım: §6: ölçülecek sürüm yeni tasarım; 26 Kasım: §10'a 25 Kasım'ın kanal kilidi kuralı satırı; §0.4.5'e yeni tasarımın bayrak grubu notu; önceki büyük güncelleme 14 Ekim: üçüncü rakip Babel, gecikme tavanlı ikincil metrik, G1ç/G2ç kaydı, K-242). Önceki sürümler `arsiv/06-ON-KAYIT-*.md`.
 
 ---
 
@@ -176,6 +176,8 @@ HELLO aralıkları eşitlenmez; kontrol yükü farkı raporlanır. Her protokol 
 - [ ] **birincil metrikte komutlar (KR-2):** DESPARETE'nin komut taşıması V11 ile var; birincil PDR bütün trafik mi yalnız telemetri mi (karar bekliyor)
 - [ ] δ ve güç referans dünyada · çözünürlük referans dünyada · tohum sayısı
 - [ ] özgün protokolün parametreleri ve ablasyon bayrakları; Aile 3'ün mekanizma kapısı (DESPARETE'nin bayraklarıyla; giriş kuralı K-247)
+- [ ] "üstün"ün sayısal koşulu tek yerde: §0.4.2'ye göre eşleştirilmiş fark ≥ δ (`04` §8 de böyle); `18` §1.1 (donmuş) ayrıca ≥ Δ_hedef yazıyor. Δ_hedef güç hesabının hedefidir (§0.4.3); mühürde bu fark açıkça kapatılır (1 Aralık'ta bulundu)
+- [ ] Aile 1'in hücreleri hipotezleri sınayabilmeli: H1.2 (güç taraması) ve H1.3 (darbeli ↔ sürekli) birincil hücrenin dışında hücre ister; `12` §3'ün bütçesi Aile 1'e en çok iki hücre veriyor. Sınanamayan hipotez mühürden önce keşifsel diye yazılır ya da çıkarılır (1 Aralık'ta bulundu)
 - [ ] Aile 1 hipotezleri · durdurma kuralı · evre metriklerinin sabitleri ve pencere taraması
 - [ ] mühür sırasının son onayı
 

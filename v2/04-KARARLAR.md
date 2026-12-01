@@ -1,7 +1,7 @@
 # 04 · GEÇERLİ KARARLAR
 
 > Bugün geçerli kararlar, konu konu. Yazılı değilse verilmemiştir. Bir kararın nasıl ve neden verildiği, kodda geçen `K-xxx` atıfları ve eski dünyanın (1:50) kararları: `kayit/KARAR-GUNLUGU.md`. Kod ile bu belge çelişirse hangisinin yanlış olduğu ölçülerek bulunur.
-> Güncel: 30 Kasım 2026 (son K-255: adın açılımı; K-254: büyük ölçümden sonra protokol geliştirmesi durdu, sürüm 5.7'ye; K-253, 24 Kasım'ın yeniden tasarım kararı; yeni tasarımın yedi bileşeni onaylandı, tasarım dondu (28 Kasım, `18`) ve kodlandı (29 Kasım); önceki tasarım `arsiv/17-TASARIM-KARARLARI.md`); önceki sürümler `arsiv/04-KARARLAR-*.md`.
+> Güncel: 1 Aralık 2026 (§5'e OLSRv2'nin denetlenen kural sayısı; kararlar değişmedi); 30 Kasım (son K-255: adın açılımı; K-254: büyük ölçümden sonra protokol geliştirmesi durdu, sürüm 5.7'ye; K-253, 24 Kasım'ın yeniden tasarım kararı; yeni tasarımın yedi bileşeni onaylandı, tasarım dondu (28 Kasım, `18`) ve kodlandı (29 Kasım); önceki tasarım `arsiv/17-TASARIM-KARARLARI.md`); önceki sürümler `arsiv/04-KARARLAR-*.md`.
 
 ## 1 · Proje ve kapsam
 
@@ -71,7 +71,7 @@ Donmuş: `AODV-k` (K-249; önceki `AODV-j`) · `OLSRv2-b` (K-239) · `Babel-a` (
 **OLSRv2 (RFC 7181), `OLSRv2-b`:**
 - Kapsam: NHDP (RFC 6130) + bağ metriği DAT (RFC 7779); tel biçimi RFC 5444 bayt bayt (RFC 6130 Ek B'nin örnekleri birebir).
 - olsrd2 yalnız RFC'nin seçeneğe bıraktığı yerde hakemdir.
-- Sadakat denetimi `arsiv/teshis/olsrv2_sadakat_2026-10-11/denetim.md` (K-235, K-236): gerekçesiz sapma yok. RFC metninin iki iç tutarsızlığı (§18.5'in d2'si, Ek C.7'nin metriği) normatif bağlamla çözüldü.
+- Sadakat denetimi `arsiv/teshis/olsrv2_sadakat_2026-10-11/denetim.md` (K-235, K-236; 61 kural, RFC 5444/5497 tel biçimi, 6130, 7181 ve 7779): gerekçesiz sapma yok. RFC metninin iki iç tutarsızlığı (§18.5'in d2'si, Ek C.7'nin metriği) normatif bağlamla çözüldü.
 - Bayrak MPR'leri atlama sayısıyla (§18.4 B), yönlendirme MPR'leri ve rotalar metrikle.
 - Bütünlük koruması (RFC 7183) kullanılmaz: tehdit modelinde mesaj sahteciliği yok.
 - DAT'ın gelen hızı sabittir (RFC 7779 §8).
