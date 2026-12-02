@@ -111,6 +111,15 @@ class Konfig:
     # Alıcı anteninin en büyük kazancı (dBi); desen kaybı buna göre
     # normalize. EIRP vericininkini içerir. Eski dünyada 0 (sadeleşir).
     alici_anten_kazanci_dbi: float = 0.0
+    # 🔒 K-259 (2 Aralık 2026) · bağ uzunluğunun duyarlılık EKSENİ: alıcıya
+    # ulaşan HER sinyalden (İHA'lardan ve karıştırıcıdan) aynı miktar düşülür
+    # (`kanal/yayilim.py::yavas_kayip_db`, tek kapı). Modelin içermediği gövde
+    # gölgelemesinin ve anten yöneliminin temsilidir; serbest uzayda 6 dB bağı
+    # ~yarıya, 12 dB ~dörtte bire indirir. Verici gücü düşürülmez: sahadaki
+    # kısalmanın sebebi bu kayıplardır. Varsayılan 0 → simülatör BİREBİR
+    # eskisi. `nominal_bag_m` (çapa) bilerek değişmez: onu kullanan kesmeler
+    # (duyma menzili) yalnız daha cömert kalır, SINR her yerde bu kaybı taşır.
+    ek_alim_kaybi_db: float = 0.0
 
     # ------------------------------------------------------- 3B Gauss-Markov
     # FANET'te standart model (Random Waypoint sonsuz ivme üretir). Hız zarfı
@@ -419,6 +428,10 @@ class Konfig:
         dogrula(0.0 <= self.irtifa_min_m < self.irtifa_maks_m,
                 "irtifa bandı artan ve negatif olmayan olmalı")
         dogrula(self.nominal_bag_m > 0, "nominal bağ pozitif olmalı")
+        # K-259: ek kayıp yalnız KAYIPTIR; negatif değer gizli bir kazanç olurdu.
+        dogrula(math.isfinite(self.ek_alim_kaybi_db)
+                and self.ek_alim_kaybi_db >= 0.0,
+                "ek alım kaybı sonlu ve negatif olmayan olmalı (dB)")
         dogrula(0.0 <= self.gm_alfa < 1.0, "gm_alfa [0, 1) aralığında olmalı")
         dogrula(self.gm_adim_s > 0.0, "mobilite adımı pozitif olmalı")
         dogrula(0.0 < self.gm_hiz_min_ms <= self.gm_hiz_maks_ms,

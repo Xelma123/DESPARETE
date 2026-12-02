@@ -205,7 +205,9 @@ def _yaricap(kanal, kfg, cerceve, hedef: float) -> float:
     """Alım hatasının `hedef`e eşit olduğu mesafe — ikili arama."""
     def hata(d: float) -> float:
         # K-183: alıcı anten kazancı (referansta dipol 2,15 dBi; eskide 0)
-        kayip = kanal.yayilim.yol_kaybi_db(d) - kfg.alici_anten_kazanci_dbi
+        # K-259: alımdaki ek kayıp da (varsayılan 0) — yarıçaplar ayarla tutarlı
+        kayip = (kanal.yayilim.yol_kaybi_db(d) - kfg.alici_anten_kazanci_dbi
+                 + kfg.ek_alim_kaybi_db)
         pr = kanal.yayilim.verici_gucu_w / (10.0 ** (kayip / 10.0))
         s = pr / kanal.yayilim.gurultu_w
         onb = kanal.onbelge_per(cerceve, ((float(cerceve.onbelge_bit), s),))
@@ -470,7 +472,9 @@ def gorev_kolu_kalibrasyonu() -> None:
 
 if __name__ == "__main__":
     DS.secimi_oku()                         # Faz 4 (K-183): --dunya
-    print(f"  DUNYA: {DS.secili()}")
+    # K-259: --dugum N · --ek-kayip X da okunur; başlık onları da yazar
+    # (verilmezse eskisiyle aynı satır: "DUNYA: …").
+    print(f"  {DS.kapsam_ozeti()}")
     if DS.referans_mi():
         ALANLAR = ALANLAR_REFERANS
     argv = sys.argv[1:]

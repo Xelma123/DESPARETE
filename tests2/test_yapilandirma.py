@@ -436,6 +436,8 @@ def test_adim3_te_okunan_alanlar_GERCEKTEN_dunyayi_kuruyor():
         "tehdit_arac_hiz_kmh", "tehdit_hava_hiz_kmh",
         # kanal/yayilim.py — A7 (K-178): referans dünyada güç girdi
         "verici_eirp_dbm", "menzil_snr_db", "alici_anten_kazanci_dbi",
+        # kanal/yayilim.py — K-259: alımda ek kayıp (bağ uzunluğu ekseni)
+        "ek_alim_kaybi_db",
         # kanal/karistirici.py · kanal/yer_hava.py — A6 (K-176)
         "karistirici_gercekci", "yer_karistirici_yukseklik_m", "a2g_ortam",
         "reaktif_esik_dbm", "reaktif_sezme_olasiligi",

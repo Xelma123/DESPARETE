@@ -221,6 +221,12 @@ class Yayilim:
         hesaplanır. Referans dünyada koşu süresinin ~%45'i buradaydı
         (`arsiv/teshis/faz4_2026-09-26/j_profil.txt`); statik kolda her çift
         tek kez hesaplanır, hareketli kolda aynı anda tekrarlanan çağrılar.
+
+        🔒 K-259 — ALIMDA EK KAYIP, TEK KAPI: `ek_alim_kaybi_db` burada,
+        bütün alımların ortak yavaş kaybına eklenir. İHA'dan İHA'ya sinyal
+        (`yavas_alinan_w` → girişim, kâhin), karıştırıcıdan İHA'ya sinyal
+        (`karistirici.py::_kayip_db`) ve fiziksel kopma sayacı hepsi buradan
+        geçer. Sıfırken toplamaya HİÇ girmez: değer bit bit eskisidir.
         """
         anahtar = (i, j, a, b)
         onbellek = self._yavas_onbellek
@@ -230,6 +236,8 @@ class Yayilim:
                      + self.bag_anten_kaybi_db(a, b)
                      + self.golgeleme_db(i, j, a, b)
                      - self.konfig.alici_anten_kazanci_dbi)  # A7 (K-178)
+            if self.konfig.ek_alim_kaybi_db:
+                deger += self.konfig.ek_alim_kaybi_db          # K-259
             if len(onbellek) >= YAVAS_ONBELLEK_SINIRI:
                 onbellek.clear()
             onbellek[anahtar] = deger

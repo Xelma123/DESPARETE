@@ -326,6 +326,15 @@ KOKENLER: dict[str, tuple[str, str]] = {
         "DUYARLI ölçüldü: 5 dB'de pdr_etx −0,126, 20 dB'de +0,077 (8,5R; "
         "`py -3.11 -u kalibrasyon/duyarlilik.py --dunya referans_2026 "
         "birincil …`, 2 Ekim 2026, K-214)"),
+    "ek_alim_kaybi_db": ("TEDAVI",
+        "EKSEN (öğrenci, K-259, 2 Aralık 2026): bağ uzunluğunun duyarlılığı. "
+        "Alıcıya ulaşan her sinyalden (İHA ve karıştırıcı) aynı kayıp "
+        "düşülür; gövde gölgelemesinin ve anten yöneliminin temsili (`v2/01` "
+        "§8: modelin 9–10 km'lik bağı sahada ölçülenlerin üstünde). "
+        "Referansta 0 dB (birebir eski dünya); duyarlılık ölçümünde 6 dB "
+        "(bağ ~yarı) ve 12 dB (~dörtte bir, sahadaki ~2 km düzeyi), alan ve "
+        "karıştırıcı gücü aynı ölçütle yeniden seçilerek "
+        "(`arsiv/teshis/faz6_duyarlilik_2026-12-02/beklenti.md`)"),
     "sonumleme_parca_suresi_s": ("TURETILMIS",
         "190 µs ≤ T_c/4: en büyük bağıl hız 2 × 120 km/h = 66,7 m/s, λ = 12,3"
         " cm → T_c = 0,423 λ/v ≈ 0,78 ms → T_c/4 ≈ 195 µs (Clarke)"),

@@ -115,3 +115,34 @@ Bir ayar bu şartları sağlamazsa o ayar raporlanmaz; sebebi yazılır.
 - Karıştırıcısız ikiz koşulmaz: soru farkın sürüp sürmediğidir, karıştırmaya özgülüğü değil.
 - Düğüm sayısı ve bağ uzunluğu birlikte değiştirilmez; her eksen tek başına değişir.
 - Ana deneyin tohumlarına (2000–2039) dokunulmaz.
+
+## 10 · Kodlamadan sonra, koşudan önce eklenen not (2 Aralık akşamı)
+
+> §1–§9 değişmedi; öngörüler ve okuma kuralı aynen geçerli. Bu not kodlamadan sonra, regresyondan ve kalibrasyondan önce yazıldı ve kodla aynı commit'e girer.
+
+1. **Kod (§3'ün gerçeklemesi):**
+   - `sim2/yapilandirma/konfig.py::ek_alim_kaybi_db` (varsayılan 0; negatif ya da sonsuz değer reddedilir).
+   - Kayıp, bütün alımların ortak yavaş kaybına eklenir (`sim2/kanal/yayilim.py::yavas_kayip_db`, tek kapı). İHA'dan İHA'ya sinyal, karıştırıcıdan İHA'ya sinyal, kâhinin grafiği ve fiziksel kopma sayacı buradan geçer. Sıfırken toplamaya hiç girmez.
+   - Köken defterinde **TEDAVİ** kovasında (deney ekseni, `rician_k_db` gibi; `sim2/kosum/sonuc.py::TEDAVI_ALANLARI`).
+   - `nominal_bag_m` (çapa) bilerek değişmez: onu kullanan kesmeler (duyma menzili) yalnız daha cömert kalır, SINR her yerde bu kaybı taşır.
+   - Testler `tests2/test_k259_ek_kayip.py` (6 test):
+     - varsayılanda yavaş kayıp bit bit eskisi;
+     - 6 dB'de İHA ve karıştırıcı sinyali tam 10^(−0,6) katı;
+     - TEDAVİ ekseni `kurulum_hash`'e girmez;
+     - araç seçenekleri.
+   - İlgili test dosyaları 279/279 geçti; mimari denetimi ihlalsiz.
+2. **Araç seçenekleri (§3.3):**
+   - `--dugum N` ve `--ek-kayip X` iki aracın ortak dünya seçimi modülüne eklendi (`kalibrasyon/dunya_secimi.py`). Daha önceki `--alan` gibi ortama yazılır; havuz işçileri devralır; aracın kendi açık değeri ortamı ezer.
+   - `karistirici_gucu.py`'ye `aile_tarama` bölümü (ızgara `--gucler a,b,c`) eklendi. Ölçüsü referansın 0,173'ünü üreten `arsiv/teshis/faz4_2026-09-26/b_aile_guc.py`'nin aynısıdır: statik kol, sürekli sınıf, 30 tohum × 9 an.
+   - `calisma_noktasi.py`'nin yarıçapları ek kaybı taşır. Kontrol: 6 dB'de verinin %10 hata yarıçapı 8 887 m → 4 454 m.
+3. **Regresyon `k259`'un izinli farkları (§3.5'in somut hâli).** §3.5'in "kodun özeti ve köken kaydı" ifadesinin doğrudan sonuçları şunlardır:
+   - `konfig.ek_alim_kaybi_db`: yeni alan, her satırda 0. Ayrıca `--sifir` ile her satırda 0 olduğu denetlenir.
+   - `kimlik.tedavi_hash`: yeni TEDAVİ alanı tedavi özetine girer.
+   - `teshis.koken_kovalari.TEDAVI`: 39 → 40.
+   - Kod kimliği (`arac_hash`, `kosu_kimligi`; kâhin vakalarında `protokol_hash`, çünkü kâhinin özeti bütün `kalibrasyon/` paketidir).
+
+   `kimlik.kurulum_hash` değişmez. Başka her alan farkı kusurdur.
+4. **Karıştırıcının gücünün adı.** Koşular, güç aracının referans dünyada değiştirdiği **taban gücü** (`karistirici_taban_dbm`) kullanır. §4'teki örnek etiketin `karistirici_guc_override_dbm`'si bu değildir. Sürekli sınıftaki birincil hücrede ikisi sayısal olarak aynı güce varır; ikisi de ailenin güç payından geçer (`sim2/kanal/karistirici.py`). Bu bir adlandırma düzeltmesidir, kural değişmez.
+5. **Güç hedefinin ölçeği.** 0,173, Faz 4'te o günkü kodla ölçüldü (`b2_aile_guc_33km.txt`). Kalibrasyonun ilk satırı referans ayarı (40 İHA, 33 km, 0 dB, 40 dBm) bugünkü kodla aynı ölçüyle yeniden ölçer. Hedef ρ bu ölçümdür (beklenen ≈ 0,173); §6'nın ±0,03'ü bunun çevresinde uygulanır. Böylece hedef ile ayarlar aynı kodla ölçülür.
+6. **Alan ızgarası.** Her ayarda §7'nin öngörü bandının iki yanına en az 4 km taşan, 1 km aralıklı ızgara kullanılır (K12'de 0,5 km). Alanın seçimi §2'nin kuralıyladır: kendisi ve daha küçük bütün adaylar bağlı kalan en büyük alan.
+7. **Tam takım** asıl çalışma ağacında koşar, kod kopyayla aynıyken. Kopyada iki test kopyaya alınmayan dosyaları okur (KR-2'nin ölçüm eki).

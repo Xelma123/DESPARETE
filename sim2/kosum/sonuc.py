@@ -71,7 +71,10 @@ TEDAVI_ALANLARI: tuple[str, ...] = ("kol", "senaryo", "tohum", "not_",
                                     "komut_paket_hizi_hz", "akis_paket_hizi_hz",
                                     # K-215 · Rician K ekseni (birincil 10 dB;
                                     # 6 ve 15 dB keşifsel)
-                                    "rician_k_db")
+                                    "rician_k_db",
+                                    # K-259 · bağ uzunluğu ekseni (alımda ek
+                                    # kayıp; referansta 0, duyarlılıkta 6 · 12)
+                                    "ek_alim_kaybi_db")
 
 
 def _kimlik_bolumu(kur: Kurulum, dugumler: tuple[Any, ...],

@@ -348,6 +348,35 @@ def olc(sinif: str, guc_dbm: float | None,
     return _olc_tohumlar(f"statik-{sinif}", guc_dbm, None, konum)
 
 
+# 🔒 K-259 (2 Aralık 2026) · iki kapsam duyarlılığı — TEK bir ailenin ρ'su
+# güç ızgarasında. Ölçü ve sütunlar `arsiv/teshis/faz4_2026-09-26/
+# b_aile_guc.py`nin aynısıdır (`_olc_tohumlar`, statik kol, sürekli sınıf,
+# 30 tohum × 9 an); referansın derin sızma ρ'su 0,173 o betiğin 40 dBm
+# satırıdır (`b2_aile_guc_33km.txt`). Alan, düğüm sayısı ve ek kayıp
+# `--alan`, `--dugum`, `--ek-kayip` ile verilir (`dunya_secimi`, havuz
+# işçileri ortamdan devralır); ızgara `--gucler a,b,c` ile değişir. Güç,
+# referans dünyada TABAN güçtür (`_graf_ozeti`), koşular da onu kullanır.
+TARAMA_AILESI = "derin_sizma"
+
+
+def aile_guc_taramasi(aile: str = TARAMA_AILESI, gucler=None) -> None:
+    gucler = GUCLER_REFERANS if gucler is None else tuple(gucler)
+    n = len(list(TOHUMLAR))
+    print("=" * 78)
+    print(f"AILE x GUC TARAMASI — {aile} · {DS.kapsam_ozeti()}")
+    print("=" * 78)
+    print(f"  {n} tohum x {len(ORNEK_ANLARI)} an · statik kol, surekli sinif")
+    print(f"{'aile':>13} {'guc':>5} {'rho':>6} {'ulas':>6} {'AYRILAN':>8} "
+          f"{'BUYUK':>6} {'enbuyuk_min':>11}")
+    for guc in gucler:
+        s = _olc_tohumlar("statik-surekli", guc, aile)
+        print(f"{aile:>13} {guc:>5.1f} {s['rho']:>6.3f} "
+              f"{s['ulasilabilirlik']:>6.3f} "
+              f"{int(s['ayrilan_tohum']):>5}/{n} "
+              f"{int(s['buyuk_ayrilan_tohum']):>3}/{n} "
+              f"{s['en_buyuk_min']:>11.3f}", flush=True)
+
+
 def tarama(sinif: str = "surekli", gucler=None) -> None:
     if gucler is None:
         gucler = (GUCLER_REFERANS if DS.referans_mi() else
@@ -706,11 +735,18 @@ if __name__ == "__main__":
     # `tarama`, `sinif` ve `hedef_teshis` birer ÖLÇÜMDÜR: bir ölçütü yoktur,
     # dolayısıyla "kalabilecekleri" bir kapı da yoktur. `aile` ve `acik_evre`
     # sert kısıtı sınar ve verdikti artık ÇIKIŞ KODUNA bağlıdır.
+    # K-259: `--gucler a,b,c` yalnız `aile_tarama` bölümünün ızgarasıdır.
+    _gucler = None
+    if "--gucler" in sys.argv:
+        _i = sys.argv.index("--gucler")
+        _gucler = tuple(float(g) for g in sys.argv[_i + 1].split(",") if g)
+        del sys.argv[_i:_i + 2]
     BOLUMLER = {"tarama": lambda: tarama("surekli"),
                 "mesafe": lambda: mesafe_taramasi("surekli"),
                 "sinif": sinif_raporu, "aile": aile_raporu,
                 "acik_evre": acik_evre_raporu,
-                "hedef_teshis": hedef_teshisi}
+                "hedef_teshis": hedef_teshisi,
+                "aile_tarama": lambda: aile_guc_taramasi(gucler=_gucler)}
     _verdiktler = [BOLUMLER[s]() for s in (sys.argv[1:] or ["sinif"])]
     _kapilar = [v for v in _verdiktler if isinstance(v, bool)]
     if _kapilar and not all(_kapilar):
