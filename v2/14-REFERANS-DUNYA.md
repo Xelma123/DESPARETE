@@ -1,6 +1,6 @@
 # 14 · REFERANS GERÇEK DÜNYA — simülatörün 1:1 karşılığı
 
-> **Durum: onaylandı** (K-169) ve uygulandı (`sim2/kanal/dunya.py::referans_2026`). Alan 33 km (K-188), karıştırıcı referans tabanı 10 W ve birincil hücre `derin_sizma` (K-186). Güncel: 30 Kasım 2026 (§1 verici gücünün yasal kaynakları G22–G23; §2 gölgeleme σ'sının kovası köken defteriyle aynı yazıldı; §3 düğüm sayısının kökeni; değerler değişmedi; önceki güncelleme 14 Ekim); eski dünyayla karşılaştırma ve öngörüler `arsiv/14-REFERANS-DUNYA-*.md`.
+> **Durum: onaylandı** (K-169) ve uygulandı (`sim2/kanal/dunya.py::referans_2026`). Alan 33 km (K-188), karıştırıcı referans tabanı 10 W ve birincil hücre `derin_sizma` (K-186). Güncel: 2 Aralık 2026 (§4: karıştırıcıların ölçülen oranları 33 km'nin ölçümüne düzeltildi, ρ 0,17–0,31; değerler değişmedi); 30 Kasım 2026 (§1 verici gücünün yasal kaynakları G22–G23; §2 gölgeleme σ'sının kovası köken defteriyle aynı yazıldı; §3 düğüm sayısının kökeni; değerler değişmedi; önceki güncelleme 14 Ekim); eski dünyayla karşılaştırma ve öngörüler `arsiv/14-REFERANS-DUNYA-*.md`.
 > **İlke:** simülatör ve gözlem sözleşmesi gerçek bir İHA sürüsünde olanı modeller. Her sayı ya **kaynaklı** (`02`), ya **betikle hesaplanmış**, ya da **onaylı karar**dır.
 > **Üretici:** `python arsiv/teshis/referans_dunya_2026-09-25/bag_butcesi.py` (çıktı yanında) — yalnız aritmetik, simülasyon yok.
 
@@ -59,7 +59,7 @@
 | | değer | köken |
 |---|---|---|
 | sınıflar | sürekli · darbeli · reaktif (< 4 µs tepki, duyma menzilli) · aldatıcı (sahte çerçeve alıcıyı kilitler) · taramalı | G5 |
-| güç | İHA taşıyıcılı 1–5 W · taşınabilir 10 W · araç 50 W. **Referans taban 10 W toplam ortalama, her ailede eşit; birincil hücre `derin_sizma` (hareketli araç), K-186.** Ölçüldü: 1–5 W'lık hava karıştırıcısı sürüyü her geometride böler (en büyük parça %5–20); yer/araç karıştırıcıları 10 W'ta kısmi (ρ 0,16–0,29) | onaylı · üretici sayfaları 10–200 W (kanıt gücü düşük, `02` S3) · `arsiv/teshis/faz4_2026-09-26/b_aile_guc.txt` |
+| güç | İHA taşıyıcılı 1–5 W · taşınabilir 10 W · araç 50 W. **Referans taban 10 W toplam ortalama, her ailede eşit; birincil hücre `derin_sizma` (hareketli araç), K-186.** Ölçüldü (33 km, K-188 §3): sürünün irtifasındaki 1–5 W'lık karıştırıcılar (`tekli_merkez`, `hava_eslik`) sürüyü 30 tohumun 27–30'unda böler (en büyük parça %5–20); yer/araç karıştırıcıları 10 W'ta kısmi (ρ 0,17–0,31) | onaylı · üretici sayfaları 10–200 W (kanıt gücü düşük, `02` S3) · `arsiv/teshis/faz4_2026-09-26/b2_aile_guc_33km.txt` (35 km'lik ilk ölçüm `b_aile_guc.txt` hatalı gölgeleme birimiyleydi: ρ 0,16–0,29) |
 | platformlar | yer (1,5–5 m, yer–hava kanalıyla) · araç · hava; beş tehdit ailesi | onaylı |
 | etki | alıcıda SINR (işlem kazancıyla) **ve** vericide ED-CCA: yakınındaki düğüm kanalı meşgul görür, gönderemez | G2 |
 
