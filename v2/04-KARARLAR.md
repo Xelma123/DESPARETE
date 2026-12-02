@@ -120,8 +120,8 @@ Donmuş: `AODV-k` (K-249; önceki `AODV-j`) · `OLSRv2-b` (K-239) · `Babel-a` (
 ## 7 · Ölçüm
 
 - **Metrikler üçlü sunulur:** teslim · gecikme · kontrol yükü; tek metrikle sıralama yok.
-- **Birincil metrik `PDR_açık`** (K-222): karıştırıcının açık dönemlerinde doğan paketlerin teslim oranı. Pencere PDR'si (ölçüm penceresinde doğan paketler) betimleyicidir.
-- **Gecikme tavanlı `PDR_açık`** (ön-kayıtlı ikincil, K-242): aynı oran, yalnız tavan içinde teslim edilenler sayılır. Gerekçe: bekletme protokole göre değişir (§4) ve geç gelen telemetrinin sahada değeri azdır. Eşikler (K-246): **ana tavan 5 s** (ArduPilot'un GCS failsafe'i: Copter `FS_GCS_TIMEOUT`, Plane `FS_LONG_TIMEOUT`; MAVLink: 1 Hz heartbeat, 4–5 kaçan mesajda kopma) · duyarlılık **3,5 s** (QGroundControl'ün kopma ilanı) ve **10 s** (PX4 `COM_DL_LOSS_T`). Kaynaklar `protokol_kaynaklari/uygulama_kaynaklari/otopilot/`; sabitler `analiz/satir.py`. Zaman aşımları heartbeat'ler arası boşluğu ölçer; veri yaşı tavanı olarak kullanılması modelleme seçimidir.
+- **Birincil metrik `PDR_açık`** (K-222; yalnız telemetri, KR-2 · K-257): karıştırıcının açık dönemlerinde doğan telemetri paketlerinin (İHA'lardan geçide) teslim oranı. Bütün trafik (telemetri + komut) üzerinden aynı oran ön-kayıtlı ikincil metriktir; komutların teslimi betimleyicidir. Pencere PDR'si (ölçüm penceresinde doğan paketler) betimleyicidir.
+- **Gecikme tavanlı `PDR_açık`** (ön-kayıtlı ikincil, K-242): birincilin oranı (telemetri, K-257), yalnız tavan içinde teslim edilenler sayılır. Gerekçe: bekletme protokole göre değişir (§4) ve geç gelen telemetrinin sahada değeri azdır. Eşikler (K-246): **ana tavan 5 s** (ArduPilot'un GCS failsafe'i: Copter `FS_GCS_TIMEOUT`, Plane `FS_LONG_TIMEOUT`; MAVLink: 1 Hz heartbeat, 4–5 kaçan mesajda kopma) · duyarlılık **3,5 s** (QGroundControl'ün kopma ilanı) ve **10 s** (PX4 `COM_DL_LOSS_T`). Kaynaklar `protokol_kaynaklari/uygulama_kaynaklari/otopilot/`; sabitler `analiz/satir.py`. Zaman aşımları heartbeat'ler arası boşluğu ölçer; veri yaşı tavanı olarak kullanılması modelleme seçimidir.
 - **Gecikme** ortak alt küme üzerinden raporlanır. **Kontrol yükü** bayt ve kanal süresiyle ölçülür; protokolün veri başlığı dâhildir (K-151).
 - **Evre metrikleri (`08`):** şok derinliği · toparlanma tamlığı · toparlanma süresi · tespit gecikmesi. Hata payı kümelenmeye dayanıklıdır; tespitin boş dağılımı negatif binomdur (K-196). Kapıları geçmeyen protokol kayıtlı muafiyetle etiketlenir (K-239).
 - **Temas kaybı (betimleyici, K-230):** İHA başına telemetrinin T s'den uzun gelmediği aralıkların toplamı · temas kaybı yaşayan İHA sayısı. Tanımı ve T (otopilot kaynağından) mühürden önce yazılır.
@@ -161,7 +161,6 @@ Donmuş: `AODV-k` (K-249; önceki `AODV-j`) · `OLSRv2-b` (K-239) · `Babel-a` (
 | konu | gereken | ne zaman |
 |---|---|---|
 | Yer–hava ortamının duyarlılığı: banliyö (birincil) ↔ açık arazi; açık arazide aynı güç sürüyü karartır, kısmi rejim için güç ya da konum ayarı gerekir (denetim DD-01, K-242) | ölçüm planı, ardından karar | Faz 6 |
-| KR-2 · birincil metrikte komutlar (öneri: birincil telemetri, bütün trafik ikincil) | karar | Faz 6 |
 | temas kaybı metriğinin tanımı ve T eşiği (otopilot kaynağı, K-230) | kaynak, ardından karar | mühür |
 | pencere üçlüsü (ısınma · ölçüm bitişi · koşu bitişi): koşu uzunluğundan bağımsızlık, birincil hücrede, taban protokollerle. Trafik ölçüm bitişinde durduğu için uzun bekleyişli protokolde son doğumlar boşalan ağda teslim edilir (K-239) | ölçüm, ardından karar | Faz 6 |
 | `06` H1.3'ün aldatıcı ↔ sürekli kontrastı referansta (10 W aldatıcı ED'yle ağı susturuyor, K-219) · Rician K ekseninin keşifsel tekrarı (6 · 15 dB) | öneri, ardından karar | Faz 6 |

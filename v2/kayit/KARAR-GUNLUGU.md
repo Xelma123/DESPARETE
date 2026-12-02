@@ -187,8 +187,9 @@ Hangisinin geçerli olduğu **burada** yazılı.
 | K-254 | BÜYÜK ÖLÇÜMDEN SONRA PROTOKOL GELİŞTİRMESİ DURDU — katmanın payını güçlendirme adımı uyg | 🟢 geçerli |
 | K-255 | ADIN AÇILIMI — DESPARETE bir kısaltmadır: Distance-vector Evidence-based Swarm Protocol  | 🟢 geçerli |
 | K-256 | FAZ 5.7 KAPANDI — DESPARETE 6 DONDU · regresyon (k255), U3, U1 (kâhin aşımları K-192 b v | 🟢 geçerli |
+| K-257 | FAZ 6 AÇILDI · KR-2 KAPANDI — birincil metrik yalnız telemetri; bütün trafik ön-kayıtlı  | 🟢 geçerli |
 
-**167 kayıt · 9 revize · 158 geçerli**
+**168 kayıt · 9 revize · 159 geçerli**
 
 <!-- INDEKS SONU -->
 
@@ -2228,3 +2229,17 @@ Referans dünya, birincil hücre (`formasyon · yere_toplama · derin_sizma · s
 - **Donma:** `tests2/test_donma.py`'ye `protokoller/desparete6*.py`'nin dokuz dosyası eklendi; özetler 5.7'nin kopyasıyla birebir. Tam takım **1330 passed** (15 dk 26 s); mimari denetimi ihlalsiz (`tam_takim.txt`, `mimari_donma.txt`). Donmuş bir dosya değişirse yeni K kaydı, U1 ve regresyon gerekir (`04` §5'in kuralı).
 - **Bundan sonra:** Faz 6. Beklentisi yazılır; iki duyarlılık kararı, KR-2, δ gürültüsü ve `06` §9'un açık maddeleri (biri: "üstün"ün sayısal koşulunun tek yerde yazılması). Ardından mühür ve ana deney.
 - Güncellenen: `04` §6 · `06` §6, §10 · `08` §05, §08 · `12` §1 · `18` (durum) · `bilesen/00-DIZIN.md` (donmuş) · `kalibrasyon/aodv_uygunluk.py` · `kalibrasyon/evre_metrikleri_kapilari.py` · `tests2/test_donma.py` · `tests2/test_evre.py`.
+
+# K-257 · FAZ 6 AÇILDI · KR-2 KAPANDI — birincil metrik yalnız telemetri; bütün trafik ön-kayıtlı ikincil; komutların teslimi betimleyici
+> 2 Aralık · kararım · seçenekler örnek sayılarla anlatıldı, öneri kabul edildi · ölçüm aracının değişikliği kodlamadan önce yazılan beklentiyle (`arsiv/teshis/faz6_kr2_yon_2026-12-02/beklenti.md`)
+
+- **Faz 6 açıldı.** Faz 5 K-256'yla kapandı (tam takım 1330 passed, regresyon `k255`, mimari denetimi, belgeler güncel). Faz 6'nın işleri `12` §2'de; ilk karar KR-2.
+- **KR-2:** birincil metrik `PDR_açık` yalnız **telemetri** (İHA'lardan geçide giden akışlar): karıştırıcının açık dönemlerinde doğan telemetri paketlerinin teslim oranı. Aynı oran bütün trafik (telemetri + komut) üzerinden **ön-kayıtlı ikincil** metrik olur; komutların açık dönem teslimi **betimleyici** satırdır. Gecikme tavanlı ikincil metrik (K-242, K-246) de telemetriden hesaplanır. Fark-içinde-fark, mekanizma kapısı ve δ'nın gürültüsü birincil metriği kullandığı için onlar da telemetriden.
+- **Gerekçe:**
+  - Telemetri trafiğin %97,5'i (39 × 1 pkt/s ↔ 4 × 0,25 pkt/s); araştırma sorusu yer istasyonuna ulaşan telemetriyi sorar.
+  - Komutları protokoller farklı yoldan taşır (DESPARETE telemetrinin geri iziyle, B7; rakipler genel yönlendirmeyle). Birleşik oranda bu fark birincil farkı karar eşiğinin yarısına kadar kaydırabilir (varsayımsal örnek: telemetri 0,73 ↔ 0,66, komut 0,50 ↔ 0,90 ise fark 0,070'ten 0,058'e).
+  - Açık dönemlerde koşu başına ~90 komut paketi doğar (telemetri ~3 500); komutun kendi oranı dalgalıdır.
+  - Temas kaybı ve gecikme tavanı zaten telemetriye bakar; tanımlar tutarlı olur.
+- **Yön (beyan):** karar, komutların protokollere göre teslimi hiç ölçülmeden verildi; DESPARETE lehine mi aleyhine mi olduğu bilinmiyor. Mühürden önce, ana deneyin hiçbir sonucu görülmeden. `06` §10'a böyle yazıldı.
+- **Bedeli, ölçüm aracı (davranış değişmez):** ham listelere doğumların akış kimlikleri ve akışların sınıf haritası; satıra sınıf başına açık ve sessiz dönem oranları; `analiz/` birincili telemetriden hesaplar (`donem_pdr(…, sinif="telemetri")`). Regresyonda yalnız yeni alanlar değişmeli. Beklenti kodlamadan önce yazıldı, commit'le girer; kod ve regresyon ondan sonra.
+- Güncellenen: `04` §7, §10 · `06` başlık, §3, §9, §10 · `12` başlık, §1.
