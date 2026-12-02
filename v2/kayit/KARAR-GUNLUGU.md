@@ -188,8 +188,10 @@ Hangisinin geçerli olduğu **burada** yazılı.
 | K-255 | ADIN AÇILIMI — DESPARETE bir kısaltmadır: Distance-vector Evidence-based Swarm Protocol  | 🟢 geçerli |
 | K-256 | FAZ 5.7 KAPANDI — DESPARETE 6 DONDU · regresyon (k255), U3, U1 (kâhin aşımları K-192 b v | 🟢 geçerli |
 | K-257 | FAZ 6 AÇILDI · KR-2 KAPANDI — birincil metrik yalnız telemetri; bütün trafik ön-kayıtlı  | 🟢 geçerli |
+| K-258 | AİLE 1 DARALDI — dördüncü hipotez yalnız H1.1: karşılaştırma protokolleri aynı karıştırm | 🟢 geçerli |
+| K-259 | İKİ KAPSAM DUYARLILIĞI ÖLÇÜLECEK — düğüm sayısı (20 · 60) ve bağ uzunluğu (alımda ek kay | 🟢 geçerli |
 
-**168 kayıt · 9 revize · 159 geçerli**
+**170 kayıt · 9 revize · 161 geçerli**
 
 <!-- INDEKS SONU -->
 
@@ -2243,3 +2245,31 @@ Referans dünya, birincil hücre (`formasyon · yere_toplama · derin_sizma · s
 - **Yön (beyan):** karar, komutların protokollere göre teslimi hiç ölçülmeden verildi; DESPARETE lehine mi aleyhine mi olduğu bilinmiyor. Mühürden önce, ana deneyin hiçbir sonucu görülmeden. `06` §10'a böyle yazıldı.
 - **Bedeli, ölçüm aracı (davranış değişmez):** ham listelere doğumların akış kimlikleri ve akışların sınıf haritası; satıra sınıf başına açık ve sessiz dönem oranları; `analiz/` birincili telemetriden hesaplar (`donem_pdr(…, sinif="telemetri")`). Regresyonda yalnız yeni alanlar değişmeli. Beklenti kodlamadan önce yazıldı, commit'le girer; kod ve regresyon ondan sonra.
 - Güncellenen: `04` §7, §10 · `06` başlık, §3, §9, §10 · `12` başlık, §1.
+
+# K-258 · AİLE 1 DARALDI — dördüncü hipotez yalnız H1.1: karşılaştırma protokolleri aynı karıştırmada farklı kayıp yaşar · H1.2 (çöküşün dirseği) ve H1.3 (darbeli ↔ sürekli) hipotez değil, ek hücre koşulmaz
+> 2 Aralık · kararım · seçenekler bedelleriyle anlatıldı (öneri: H1.1 ve H1.3 kesin, H1.2 keşifsel); seçimim yalnız H1.1
+
+- **Karar:** Aile 1'in (raporda dördüncü hipotez) tek hipotezi H1.1. Ana deneyde Aile 1 için ek hücre koşulmaz; H1.1 birincil hücrenin ve karıştırıcısız ikizinin verisiyle sınanır. H1.2 ve H1.3 hipotez olmaktan çıkar; gelecek çalışma olarak beyan edilir (`12` §5, raporun Öneriler'i).
+- **H1.1'in dili daraldı:** "protokol ailesi bozunumu belirler" bir sınıf yargısıydı. Yolu ihtiyaç anında arayan tek temsilci AODV olduğu için aile genellemesi kurulamaz. Yeni dil: "AODV ile OLSRv2 ve Babel aynı karıştırmada farklı kayıp yaşar"; sonuç bu üç protokole aittir.
+- **Teknik tanım (alt kararım, taslak; mühürde kesinleşir):** kayıp = karıştırıcısız ikizin hayalet açık dönemlerindeki `PDR_açık` − birincil hücrenin `PDR_açık`'ı (telemetri, K-257), protokol başına, tohum tohum. Karşıtlıklar AODV ↔ OLSRv2 ve AODV ↔ Babel: eşleştirilmiş, çift yönlü Wilcoxon, Holm m = 2. OLSRv2 ↔ Babel betimleyici. Mekanizma kontrolü (`06` §5.1) aynen: kontrol düzlemi davranışı ayrıca gösterilir, desen yoksa sonuca bakılmaz.
+- **Olgular:**
+  - H1.1 ana deneyin zaten koşacağı veriyle, ek senaryo gerektirmeden sınanır.
+  - H1.2 birçok güç düzeyi ister (4–5 ek senaryo) ve bütçeye sığmaz.
+  - H1.3 bir ek senaryo ister (3 protokol × 40 tohum, ~30 sa). Aldatıcı ↔ sürekli karşıtlığı referans dünyada zaten anlamsızdı: 10 W aldatıcı, ED'yle bütün ağı susturuyor (K-219).
+- **Yön:** Aile 1 yalnız taban protokolleri kapsar (`06` §0); DESPARETE'nin hükmünü etkilemez. Karar mühürden önce, ana deneyin hiçbir sonucu görülmeden verildi; `06` §10'a yazıldı.
+- **Bütçe:** Faz 7'den Aile 1'in hücreleri çıktı (≤ 240 koşu, kabaca ~60 sa). Kalan: ~720 koşu, kabaca ~130 sa (`12` §3). Düşme sırasından "Aile 1 hücreleri" maddesi çıktı.
+- Güncellenen: `04` §10 · `06` başlık, §5.1, §9, §10 · `12` başlık, §1, §2, §3, §5 · rapor malzemesi (`03` §6–§7, `04` §6, `08`, `11` §1.3, Ek 1 §9, Ek 4).
+
+# K-259 · İKİ KAPSAM DUYARLILIĞI ÖLÇÜLECEK — düğüm sayısı (20 · 60) ve bağ uzunluğu (alımda ek kayıp 6 · 12 dB) · her ayarda alan ve karıştırıcı gücü aynı ölçütle yeniden seçilir · Babel ve DESPARETE, birincil hücre, 8 yeni tohum (1200–1207)
+> 2 Aralık · kararım · tasarım önerisi kabul edildi (*"raporda önemli bir bulgu olabilir"*) · beklenti kodlamadan önce (`arsiv/teshis/faz6_duyarlilik_2026-12-02/beklenti.md`)
+
+- **Karar:** 30 Kasım'ın "kısa sürerse ölçülür" kararı ölçüm yönünde kapandı. Sonuçlar raporda duyarlılık analizi olarak yer alır.
+- **Tasarım:**
+  - Düğüm sayısı: 40'ın yanında 20 ve 60 İHA.
+  - Bağ uzunluğu: yeni ayar `ek_alim_kaybi_db`. Alıcıya ulaşan her sinyalden (İHA'lardan ve karıştırıcıdan) aynı kayıp düşülür; modelin içermediği gövde gölgelemesinin ve anten yöneliminin temsilidir (`01` §8, `11` §1.1). İki değer: 6 dB (bağ ~yarı) ve 12 dB (~dörtte bir; sahada ölçülen ~2 km düzeyi). Verici gücünü düşürmek seçilmedi: sahadaki kısalmanın sebebi bu kayıplardır ve telsizin güç sınıfı değişmez.
+  - Rejim korunur. Her ayarda alan K-188'in ölçütüyle yeniden seçilir: kendisi ve daha küçük bütün alanlar bağlı kalan en büyük alan (30 tohum, kâhin grafiği). Karıştırıcının gücü, derin sızmada engellenen bağ oranını (ρ) referansın 0,173'üne en yakın yapan güçtür.
+  - Koşular: Babel ve DESPARETE 6 (tam), birincil hücre, tam uzunluk; beş ayar, referans dâhil (aynı ölçüyle, aynı tohumlarla).
+  - Tohumlar 1200–1207 (alt kararım): tasarımın yapıldığı geliştirme tohumları (1003–1010) yerine hiç kullanılmamış 8 tohum, bulgu ev sahibi avantajı taşımasın. Öneride "geliştirme tohumları" yazıyordu.
+  - Ölçü: `PDR_açık` (telemetri, K-257); DESPARETE − Babel eşli farkı.
+- **Bedeli:** kod değişikliği (yeni ayar, iki aracın seçenekleri, testler, regresyon); kalibrasyon (yalnız kâhin grafiği, kısa); ~17 sa koşu. KR-2'nin regresyonu commit'lendikten sonra başlar.
+- Güncellenen: `06` §2 · `12` §1, §2.

@@ -1,6 +1,6 @@
 # 06 · ÖN-KAYIT TASLAĞI
 
-> **Durum:** taslak — mühürlenmedi; mühür Faz 6'da (tarihi 5-3'ten sonra yazılır, `12`). Bağlayıcı hükümler (§0.2, §0.4.1–0.4.2, §4.4, §7) değişmez; sonuçtan sonra değişen her ölçüt ve mühürden sonraki her değişiklik §10'a tarihiyle yazılır. Güncel: 2 Aralık 2026 (KR-2 kapandı, K-257: birincil metrik yalnız telemetri, bütün trafik ön-kayıtlı ikincil, komutlar betimleyici — §3, §9, §10; §9'a iki açık madde: güven aralığının yöntemi ve kontrol yükünün ana ölçüsü); 1 Aralık 2026 (§9'a iki açık madde: "üstün"ün sayısal koşulunun tek yerde yazılması ve Aile 1'in hücreleri; hükümler değişmedi); 30 Kasım (§2: geliştirme tohumlarının sayısının gerekçesi yazıldı, değer değişmedi; 29 Kasım: §6: ölçülecek sürüm yeni tasarım; 26 Kasım: §10'a 25 Kasım'ın kanal kilidi kuralı satırı; §0.4.5'e yeni tasarımın bayrak grubu notu; önceki büyük güncelleme 14 Ekim: üçüncü rakip Babel, gecikme tavanlı ikincil metrik, G1ç/G2ç kaydı, K-242). Önceki sürümler `arsiv/06-ON-KAYIT-*.md`.
+> **Durum:** taslak — mühürlenmedi; mühür Faz 6'da (tarihi 5-3'ten sonra yazılır, `12`). Bağlayıcı hükümler (§0.2, §0.4.1–0.4.2, §4.4, §7) değişmez; sonuçtan sonra değişen her ölçüt ve mühürden sonraki her değişiklik §10'a tarihiyle yazılır. Güncel: 2 Aralık 2026 (Aile 1 daraldı, K-258: dördüncü hipotez yalnız H1.1, ek hücre yok — §5.1, §9, §10; KR-2 kapandı, K-257: birincil metrik yalnız telemetri, bütün trafik ön-kayıtlı ikincil, komutlar betimleyici — §3, §9, §10; §9'a iki açık madde: güven aralığının yöntemi ve kontrol yükünün ana ölçüsü); 1 Aralık 2026 (§9'a iki açık madde: "üstün"ün sayısal koşulunun tek yerde yazılması ve Aile 1'in hücreleri; hükümler değişmedi); 30 Kasım (§2: geliştirme tohumlarının sayısının gerekçesi yazıldı, değer değişmedi; 29 Kasım: §6: ölçülecek sürüm yeni tasarım; 26 Kasım: §10'a 25 Kasım'ın kanal kilidi kuralı satırı; §0.4.5'e yeni tasarımın bayrak grubu notu; önceki büyük güncelleme 14 Ekim: üçüncü rakip Babel, gecikme tavanlı ikincil metrik, G1ç/G2ç kaydı, K-242). Önceki sürümler `arsiv/06-ON-KAYIT-*.md`.
 
 ---
 
@@ -63,7 +63,7 @@ Her hipotezin tek birincil testi (hücresi) vardır; diğer hücreler betimleyic
 
 | küme | tohumlar | ne için |
 |---|---|---|
-| kalibrasyon ve geliştirme | 2000–2039 dışındaki her tohum (U1: 1000–1002; DESPARETE geliştirme: 1003–1010; δ'nın gürültüsü: 1100–1119) | kalibrasyon · uygunluk · gürültü · özgün protokol geliştirme |
+| kalibrasyon ve geliştirme | 2000–2039 dışındaki her tohum (U1: 1000–1002; DESPARETE geliştirme: 1003–1010; δ'nın gürültüsü: 1100–1119; iki kapsam duyarlılığı: 1200–1207, K-259) | kalibrasyon · uygunluk · gürültü · özgün protokol geliştirme |
 | **ana deney** | **2000–2039** — 40 tohum (10 Eylül) | rapora giren sonuçlar |
 
 1000–1029 eski simülatörde ana deney için görüldüğünden ana deney tohumu olamaz.
@@ -123,10 +123,9 @@ HELLO aralıkları eşitlenmez; kontrol yükü farkı raporlanır. Her protokol 
 
 ## 5 · Hipotezler — taslak
 
-**5.1 · Aile 1** (hücreler, eşikler, birincil testler mühürde):
-- **H1.1 · Protokol ailesi bozunumu belirler** — reaktif ve proaktif aynı karıştırmada farklı kayıp yaşar. Mekanizma kontrolü: kontrol düzlemi davranışı ayrıca gösterilir; desen yoksa sonuca bakılmaz. Yanlışlanma: farkın %95 GA'sı sıfırı içerir ya da mekanizma kontrolü geçmez.
-- **H1.2 · Çöküş dirseklidir** — şiddet tarandığında teslim dirsekle düşer. Tarama aralığı tohum SD'sinin ≥ 3 katı değilse test edilmemiş sayılır; bağ PER eğrisinin dirseğiyle çakışırsa dirsek radyo modelinindir. Çoklu karıştırıcıda şiddet = toplam güç.
-- **H1.3 · Yapı güçten önemlidir** — aynı ortalama güçte darbeli ↔ sürekli farklı kayıp; ölçülmüş kontrastlar darbeli ↔ sürekli ve aldatıcı ↔ sürekli (fark CSMA görünürlüğü + en çok 0,008 PER artığı).
+**5.1 · Aile 1** (K-258: tek hipotez H1.1; birincil hücre ve karıştırıcısız ikizi; test mühürde):
+- **H1.1 · Karşılaştırma protokolleri aynı karıştırmada farklı kayıp yaşar** (K-258'le daraldı; önceki adı "protokol ailesi bozunumu belirler" tek temsilciden sınıf yargısıydı) — AODV ile OLSRv2 ve Babel. Kayıp = ikizin hayalet açık dönemlerindeki `PDR_açık` − birincilin `PDR_açık`'ı (telemetri), tohum tohum. Taslak test: AODV ↔ OLSRv2 ve AODV ↔ Babel, eşleştirilmiş çift yönlü Wilcoxon, Holm m = 2; OLSRv2 ↔ Babel betimleyici (mühürde kesinleşir). Mekanizma kontrolü: kontrol düzlemi davranışı ayrıca gösterilir; desen yoksa sonuca bakılmaz. Yanlışlanma: farkın %95 GA'sı sıfırı içerir ya da mekanizma kontrolü geçmez. Sonuç bu üç protokole aittir, aile genellemesi kurulmaz.
+- **H1.2 ve H1.3 hipotez değil** (K-258, 2 Aralık): H1.2 (çöküşün dirseği, güç taraması; 4–5 ek hücre) ve H1.3 (aynı ortalama güçte darbeli ↔ sürekli; bir ek hücre) ek hücre ister; alınmadı, gelecek çalışma (`12` §5). Önceki metinleri git geçmişinde ve `arsiv/06-ON-KAYIT-*.md`'de.
 - Ölçülmüş tahminler: taramalı konak süresi (100 ms) en hızlı zamanlayıcıdan kısa · taramalının ortalama gücü 4,77 dB düşük ("taramalı zayıf" mekanizmaya yazılamaz) · aldatıcı ↔ sürekli farkı saf CSMA değil.
 - Aday sorular: hareketli karıştırıcıda Δ protokol ailesine göre farklı mı (boşluk B) · karıştırıcı geçit çevresindeyken çok yollu protokolün yedekleri aynı anda mı kesiliyor.
 
@@ -180,8 +179,8 @@ HELLO aralıkları eşitlenmez; kontrol yükü farkı raporlanır. Her protokol 
 - [ ] "üstün"ün sayısal koşulu tek yerde: §0.4.2'ye göre eşleştirilmiş fark ≥ δ (`04` §8 de böyle); `18` §1.1 (donmuş) ayrıca ≥ Δ_hedef yazıyor. Δ_hedef güç hesabının hedefidir (§0.4.3); mühürde bu fark açıkça kapatılır (1 Aralık'ta bulundu)
 - [ ] güven aralığının yöntemi: §7 "etki büyüklüğü + güven aralığı" der, aralığın nasıl hesaplanacağı (ör. eşli farkların bootstrap'ı) yazılı değil (2 Aralık denetiminde bulundu)
 - [ ] kontrol yükünün ana ölçüsü: bugünkü sayaç MAC onaylarını da kontrole yazar (`sim2/kosum/teslim.py::_onay_zamanla`; 27 Kasım'ın ölçümünde onaylar kontrol payının yarısından fazlası, %3,45 / %6,04, `arsiv/teshis/faz5_3_b6_kontrol_bedeli_2026-11-27/kontrol_bedeli.txt`), RFC 2501'in yönlendirme ek yükü onayları içermez; ana ölçünün protokolün kendi iletilerinin payı olup olmayacağı mühürde kapanır, hüküm betimleyici kalır (2 Aralık denetiminde bulundu)
-- [ ] Aile 1'in hücreleri hipotezleri sınayabilmeli: H1.2 (güç taraması) ve H1.3 (darbeli ↔ sürekli) birincil hücrenin dışında hücre ister; `12` §3'ün bütçesi Aile 1'e en çok iki hücre veriyor. Sınanamayan hipotez mühürden önce keşifsel diye yazılır ya da çıkarılır (1 Aralık'ta bulundu)
-- [ ] Aile 1 hipotezleri · durdurma kuralı · evre metriklerinin sabitleri ve pencere taraması
+- [x] Aile 1'in hücreleri hipotezleri sınayabilmeli: kapandı (2 Aralık, K-258): Aile 1 yalnız H1.1, ek hücre yok. Önceki hâli: H1.2 (güç taraması) ve H1.3 (darbeli ↔ sürekli) birincil hücrenin dışında hücre ister; `12` §3'ün bütçesi Aile 1'e en çok iki hücre veriyor. Sınanamayan hipotez mühürden önce keşifsel diye yazılır ya da çıkarılır (1 Aralık'ta bulundu)
+- [ ] Aile 1'in testi (H1.1, K-258) · durdurma kuralı · evre metriklerinin sabitleri ve pencere taraması
 - [ ] mühür sırasının son onayı
 
 ## 10 · Kayıt tablosu
@@ -221,5 +220,6 @@ HELLO aralıkları eşitlenmez; kontrol yükü farkı raporlanır. Her protokol 
 | 30 Kas 2026 | 5.7'nin regresyonunda iki kayıt alanı beklentide ilan edilmemişti (`ortam.platform`: işletim sisteminin güncellemesi; `koken_kovalari.OLCULMUS` +1: 19 Ekim'de eklenen AODV-k açıklama kaydı); sebepleri yazıldı, karşılaştırma `--izin`le yinelendi (K-256, `arsiv/teshis/faz5_7_kapanis_2026-11-30/ara_not.md`; K-249'daki emsal) | **sonuçtan sonra** — ölçütün kendisi (metrikler ve ham veri birebir) değişmedi |
 | 1 Ara 2026 | G1-P'nin M4 maddesinde DESPARETE 6'ya K-239'un kayıtlı muafiyeti: tespit gecikmesi "yorumlanamaz"; sebep önceden yazılı teşhisle ölçüldü (geçide bağlı sekiz düğümün aynı saniyede verdiği ilan ömrü beyanları; kusur yok). Kayıt dokuz dosyanın özetine bağlı; ölü kayıt kapıyı kırmızı yakar (K-256, `08` §08) | **sonuçtan sonra** — G1-P'nin sonucundan sonra; `PDR_açık` ve öteki evre metrikleri etkilenmez |
 | 2 Ara 2026 | KR-2 kapandı (K-257): birincil metrik `PDR_açık` yalnız telemetri; bütün trafik üzerinden aynı oran ön-kayıtlı ikincil; komutların teslimi betimleyici; gecikme tavanlı ikincil de telemetriden | mühürden önce, ana deneyin hiçbir sonucu görülmeden; komutların protokollere göre teslimi hiç ölçülmediği için yönü bilinmiyor |
+| 2 Ara 2026 | Aile 1 daraldı (K-258): tek hipotez H1.1, dili üç protokolle sınırlı ("AODV ile OLSRv2 ve Babel aynı karıştırmada farklı kayıp yaşar"); H1.2 ve H1.3 hipotez değil, ek hücre yok, gelecek çalışma | mühürden önce, ana deneyin hiçbir sonucu görülmeden; Aile 1 yalnız taban protokolleri kapsar, DESPARETE'nin hükmünü etkilemez |
 
 Mühürden sonraki her değişiklik tarihiyle buraya yazılır ve ilgili hipotez keşifsel etiketlenir.
