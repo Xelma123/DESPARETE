@@ -1,6 +1,6 @@
 # 07 · SİMÜLATÖR — `sim2/` ne, nasıl çalışır
 
-> Bugünkü simülatörün anlatımı. Referans dünyanın sayıları ve kaynakları `14`de, kararlar `04`te. Güncel: 13 Ekim 2026. Eski dünyanın tabloları, yapım planı ve koddaki eski `§` atıfları: `arsiv/07-SIMULATOR-TASARIMI-2026-09-28-temizlik.md`.
+> Bugünkü simülatörün anlatımı. Referans dünyanın sayıları ve kaynakları `14`de, kararlar `04`te. Güncel: 2 Aralık 2026 (§8: birincil metrik yalnız telemetri, satırda sınıf başına dönem oranları, K-257); önceki 13 Ekim 2026. Eski dünyanın tabloları, yapım planı ve koddaki eski `§` atıfları: `arsiv/07-SIMULATOR-TASARIMI-2026-09-28-temizlik.md`.
 
 ## 1 · Ne ölçüyor, neden kendi simülatörü
 
@@ -73,7 +73,7 @@ Yere toplama (birincil): geçit düğüm 0, batı kenarının ortasında sabit r
 
 ## 8 · Metrikler
 
-PDR (doğum kohortu; tüm koşu ve ölçüm penceresi; telemetri/komut ayrı; kopyada ilk varan eş — `13` §07) · `PDR_açık` (birincil metrik: karıştırıcının açık dönemlerinde doğanlar, K-222) · PSR (bağ düzeyi, bu çalışmanın tanımı) · gecikme yüzdelikleri (ortak alt küme) · kontrol yükü (çerçeve, bayt, kanal süresi; veri başlığı dâhil) · kopma sayaçları, rota kurtarma gecikmesi Δ ve COR · evre metrikleri (`08`) · Θ · enerji · kayıp yeri (düşüş sebebi × geçide mesafe).
+PDR (doğum kohortu; tüm koşu ve ölçüm penceresi; telemetri/komut ayrı; kopyada ilk varan eş — `13` §07) · `PDR_açık` (birincil metrik: karıştırıcının açık dönemlerinde doğan telemetri paketleri, K-222 · K-257; satırda sınıf başına açık ve sessiz dönem oranları `pdr_acik_telemetri` · `pdr_acik_komut` · `pdr_sessiz_*`, bütün trafiğin `pdr_acik`ı ön-kayıtlı ikincil; ham listede doğumların akışı ve akış sınıfları, ikinci gerçekleme `analiz/satir.py::donem_pdr(…, sinif=)`) · PSR (bağ düzeyi, bu çalışmanın tanımı) · gecikme yüzdelikleri (ortak alt küme) · kontrol yükü (çerçeve, bayt, kanal süresi; veri başlığı dâhil) · kopma sayaçları, rota kurtarma gecikmesi Δ ve COR · evre metrikleri (`08`) · Θ · enerji · kayıp yeri (düşüş sebebi × geçide mesafe).
 
 ## 9 · Parametre disiplini ve kapsam
 

@@ -1,0 +1,3 @@
+S2 — k257.jsonl: 89 satır
+  ✓ formasyon-surekli · en_guvenilir_kahin · 1003: bütün 0.7364470391993327 · telemetri 0.7361229718189581 · komut 0.75 (n 28) · fark -0.0003
+denetlenen 1 · eşitsizlik 0 · öngörünün (|fark| ≤ 0,02) dışında 0

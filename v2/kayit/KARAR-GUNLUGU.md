@@ -2245,6 +2245,11 @@ Referans dünya, birincil hücre (`formasyon · yere_toplama · derin_sizma · s
 - **Yön (beyan):** karar, komutların protokollere göre teslimi hiç ölçülmeden verildi; DESPARETE lehine mi aleyhine mi olduğu bilinmiyor. Mühürden önce, ana deneyin hiçbir sonucu görülmeden. `06` §10'a böyle yazıldı.
 - **Bedeli, ölçüm aracı (davranış değişmez):** ham listelere doğumların akış kimlikleri ve akışların sınıf haritası; satıra sınıf başına açık ve sessiz dönem oranları; `analiz/` birincili telemetriden hesaplar (`donem_pdr(…, sinif="telemetri")`). Regresyonda yalnız yeni alanlar değişmeli. Beklenti kodlamadan önce yazıldı, commit'le girer; kod ve regresyon ondan sonra.
 - Güncellenen: `04` §7, §10 · `06` başlık, §3, §9, §10 · `12` başlık, §1.
+- **Ölçüm eki (2 Aralık akşamı; `arsiv/teshis/faz6_kr2_yon_2026-12-02/sonuc.md`):** ölçüm aracının değişikliği (`5c15d9b`) dondurulmuş kopyadan sınandı.
+  - Regresyon `k255` ↔ `k257`: 89/89 bulgusuz. Farklar yalnız ilan edilen yeni alanlarda ve kod kimliğinde. `protokol_hash` 12 kâhin vakasında değişti, çünkü kâhinlerin paketi `kalibrasyon/`'da üç dosya değişti; protokol dosyalarının hiçbiri değişmedi.
+  - İki gerçeklemenin eşitliği (S2) matristeki tek çizelgeli yere toplama vakasında tam: telemetri 0,73612 · bütün trafik 0,73645. Beklentinin örnek saydığı `u-birincil-desparete6` kısa pencereli vakadır, çizelgeli evre yolunu sınamaz (sonuçtan sonra görüldü).
+  - Mimari denetimi ihlalsiz. Tam takım kopyada 1331/1336: beşi kopyada olmayan iki dosyadan (`v2/bilesen/00-DIZIN.md`, B2 teşhisinin `isaret.py`'si). Asıl ağaçta **1336 passed**.
+  - **Yeni regresyon tabanı `k257`** (89 vaka). Sonraki koşu betiklerinde tam takım asıl ağaçta koşulur.
 
 # K-258 · AİLE 1 DARALDI — dördüncü hipotez yalnız H1.1: karşılaştırma protokolleri aynı karıştırmada farklı kayıp yaşar · H1.2 (çöküşün dirseği) ve H1.3 (darbeli ↔ sürekli) hipotez değil, ek hücre koşulmaz
 > 2 Aralık · kararım · seçenekler bedelleriyle anlatıldı (öneri: H1.1 ve H1.3 kesin, H1.2 keşifsel); seçimim yalnız H1.1

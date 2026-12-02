@@ -23,12 +23,12 @@ Bir İHA sürüsünde düğümler birbirinin paketini taşır: telemetri yer ist
 
 Çalışma bir tasarım projesidir: çözüm kurulur ve kontrollü bir ortamda ölçülür. Önceden ilan edilmiş bir yanlışlanma koşulu tetiklenirse sonuç negatif sonuç olarak raporlanır.
 
-## Durum — 29 Kasım 2026
+## Durum — 2 Aralık 2026
 
 - **Simülatör:** gerçek ölçekli referans dünyada kalibre edildi ve doğrulandı (Faz 4).
 - **Taban protokoller:** AODV, OLSRv2 ve Babel kaynaklarına kural kural sadık yazıldı; kabul testinden ve bağımsız denetimden geçti ve donduruldu (`AODV-k` · `OLSRv2-b` · `Babel-a`). Rakiplerin en güçlüsü Babel.
-- **DESPARETE (Faz 5):** hâkimiyet (5-1) ve araştırma (5-2) tamamlandı; 5-3'te ilk tasarım kodlandı ve ölçüldü. 24 Kasım'da protokol baştan, bileşen bileşen yeniden tasarlandı ([`v2/18`](v2/18-YENI-TASARIM.md)): yedi bileşen onaylandı, tasarım bağımsız denetimden geçti ve 28 Kasım'da dondu. Kodu yazıldı ve sınandı (29 Kasım); büyük geliştirme ölçümünün duman koşusu tamam.
-- **Sıradaki:** büyük geliştirme ölçümü (Babel ve kâhinle, dört hücrede); ardından sürümün kapanışı (5.7), ön-kayıt mührü (Faz 6) ve ana deney (Faz 7). Rapor hazırlığı ölçümle birlikte başlar.
+- **DESPARETE (Faz 5):** hâkimiyet (5-1) ve araştırma (5-2) tamamlandı; 5-3'te ilk tasarım kodlandı ve ölçüldü. 24 Kasım'da protokol baştan, bileşen bileşen yeniden tasarlandı ([`v2/18`](v2/18-YENI-TASARIM.md)): yedi bileşen onaylandı, tasarım bağımsız denetimden geçti ve 28 Kasım'da dondu. Kodu yazıldı ve sınandı (29 Kasım). Büyük geliştirme ölçümü 29–30 Kasım'da tamamlandı; ardından protokolün geliştirilmesi durdu ve ölçülecek sürüm (DESPARETE 6) kabul denetimlerinden geçip 1 Aralık'ta donduruldu. Faz 5 kapandı.
+- **Şimdi (Faz 6, 2 Aralık'ta açıldı):** ön-kaydın kesinleşmesi. Birincil ölçü yalnız İHA'lardan yer istasyonuna giden telemetri oldu; karşılaştırma protokollerine ilişkin hipotez daraldı. Sürü büyüklüğünün (20 · 60 İHA) ve bağ uzunluğunun (alımda ek kayıp) sonuca etkisi ölçülecek; karar eşiğinin gürültüsü ölçülüp ön-kayıt mühürlenecek. Ardından ana deney (Faz 7). Rapor yazılıyor.
 - **Teslim:** proje hedefi 19 Aralık 2026 (resmî son başvuru 4 Ocak 2027).
 
 Güncel durum ve plan: [`v2/12-YOL-HARITASI.md`](v2/12-YOL-HARITASI.md).

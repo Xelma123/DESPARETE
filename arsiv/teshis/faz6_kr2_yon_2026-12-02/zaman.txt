@@ -1,0 +1,14 @@
+kopya donduruldu 02.12 17:09:03 · HEAD 5c15d9b · 185 dosya birebir (kopya_ozet.txt) · arac_hash 854a534811c158bfe7b9130fd4c45790
+uret basla 02.12 17:09:17
+uret bitti 02.12 18:24:09 cikis 0
+mimari basla 02.12 18:24:09
+mimari bitti 02.12 18:24:17 cikis 0
+karsilastir basla 02.12 18:24:17
+karsilastir bitti 02.12 18:24:19 cikis 0
+s2 basla 02.12 18:24:19
+s2 bitti 02.12 18:24:20 cikis 0
+takim basla 02.12 18:24:20
+takim bitti 02.12 18:39:48 cikis 1
+kuyruk bitti 02.12 18:39:48
+takim_ana basla 02.12 18:42:08 · asil calisma agaci (kod 5c15d9b ile ayni; kopyadaki 5 hata kopyada olmayan iki dosyadan)
+takim_ana bitti 02.12 18:59:04 cikis 0

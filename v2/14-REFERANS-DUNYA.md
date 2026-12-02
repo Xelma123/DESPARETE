@@ -1,6 +1,6 @@
 # 14 · REFERANS GERÇEK DÜNYA — simülatörün 1:1 karşılığı
 
-> **Durum: onaylandı** (K-169) ve uygulandı (`sim2/kanal/dunya.py::referans_2026`). Alan 33 km (K-188), karıştırıcı referans tabanı 10 W ve birincil hücre `derin_sizma` (K-186). Güncel: 2 Aralık 2026 (§4: karıştırıcıların ölçülen oranları 33 km'nin ölçümüne düzeltildi, ρ 0,17–0,31; değerler değişmedi); 30 Kasım 2026 (§1 verici gücünün yasal kaynakları G22–G23; §2 gölgeleme σ'sının kovası köken defteriyle aynı yazıldı; §3 düğüm sayısının kökeni; değerler değişmedi; önceki güncelleme 14 Ekim); eski dünyayla karşılaştırma ve öngörüler `arsiv/14-REFERANS-DUNYA-*.md`.
+> **Durum: onaylandı** (K-169) ve uygulandı (`sim2/kanal/dunya.py::referans_2026`). Alan 33 km (K-188), karıştırıcı referans tabanı 10 W ve birincil hücre `derin_sizma` (K-186). Güncel: 2 Aralık 2026 (§4: karıştırıcıların ölçülen oranları 33 km'nin ölçümüne düzeltildi, ρ 0,17–0,31; değerler değişmedi · §3 ve §9: düğüm sayısının ve bağ uzunluğunun duyarlılığı Faz 6'da ölçülür, K-259); 30 Kasım 2026 (§1 verici gücünün yasal kaynakları G22–G23; §2 gölgeleme σ'sının kovası köken defteriyle aynı yazıldı; §3 düğüm sayısının kökeni; değerler değişmedi; önceki güncelleme 14 Ekim); eski dünyayla karşılaştırma ve öngörüler `arsiv/14-REFERANS-DUNYA-*.md`.
 > **İlke:** simülatör ve gözlem sözleşmesi gerçek bir İHA sürüsünde olanı modeller. Her sayı ya **kaynaklı** (`02`), ya **betikle hesaplanmış**, ya da **onaylı karar**dır.
 > **Üretici:** `python arsiv/teshis/referans_dunya_2026-09-25/bag_butcesi.py` (çıktı yanında) — yalnız aritmetik, simülasyon yok.
 
@@ -44,7 +44,7 @@
 | | değer | köken |
 |---|---|---|
 | sınıf | NATO Sınıf I küçük: ≤ 5 000 ft AGL (~1 520 m), görev yarıçapı ≤ 50 km (LOS) | G9 |
-| düğüm sayısı | **40**: kapsam seçimi. 17 Ağustos'ta eski simülatörde bağlantı ölçümüyle 30'dan 40'a çıktı (K-017); 10 Eylül'de 30–50 aralığında ölçütle seçilmesi kararlaştırıldı (K-113); adaylar ayrılamadı, 40 kaldı (K-125). Referans dünyanın çalışma noktası düğüm sayısını değil, bu sayıya göre alanı seçti (K-185…K-188). Duyarlılığı referans dünyada ölçülmedi | DÜNYA TANIMI |
+| düğüm sayısı | **40**: kapsam seçimi. 17 Ağustos'ta eski simülatörde bağlantı ölçümüyle 30'dan 40'a çıktı (K-017); 10 Eylül'de 30–50 aralığında ölçütle seçilmesi kararlaştırıldı (K-113); adaylar ayrılamadı, 40 kaldı (K-125). Referans dünyanın çalışma noktası düğüm sayısını değil, bu sayıya göre alanı seçti (K-185…K-188). Duyarlılığı referans dünyada henüz ölçülmedi; Faz 6'da 20 ve 60 İHA'yla, alan ve karıştırıcı gücü aynı ölçütle yeniden seçilerek ölçülür (K-259) | DÜNYA TANIMI |
 | alan | **33 km kare**: gölgeleme birimi düzeltildikten sonra ağın kopmadığı en büyük alan (derece 9,67, derin çift %26,9; K-188). Referans telsizle bağ 1 Mb/s'te ~9–10 km; daha küçük alanda sürü tam örgüye yaklaşır (7 km'de derece 37,4). Gerçekçilik önceliğiyle seçildi (K-185); ölçüm `arsiv/teshis/faz4_2026-09-26/a_calisma_noktasi_sonuc.md` | ölçüldü · G9 zarfı (≤ 50 km) |
 | irtifa | **50–300 m AGL** | onaylı (G9 zarfı içinde) |
 | hız | **40–120 km/h** zarfı — bağımsız ve görev kollarında gerçek hızlarla. Formasyon kolunda sürü istasyon tutar, ortak transit modellenmez (`07` §4): yere göre hız yalnız manevra gürültüsü, ölçülen medyan 12 km/h, en çok 42 (birincil hücre, 1003; 15 Ekim 2026, DD-18). Statik kol durağan | onaylı |
@@ -95,3 +95,4 @@ Gerçek telsiz ve otopilotun verdiği gözlem ve protokolün göremedikleri: `05
 | hava–hava Rician K | doğrudan ölçüm erişilemedi; dolaylı aralık (G10, G11), eksen olarak kullanılır (K-214, K-215) |
 | telemetri akış hızı | birincil kaynaktan doğrulanmadı (`02` S4) |
 | slot ve kapsama sınıfının yayılım gecikmesine duyarlılığı | Faz 6 |
+| düğüm sayısının (20 · 60) ve bağ uzunluğunun (alımda ek kayıp 6 · 12 dB) duyarlılığı | Faz 6 (K-259; beklenti `arsiv/teshis/faz6_duyarlilik_2026-12-02/beklenti.md`) |

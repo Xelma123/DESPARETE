@@ -1,7 +1,7 @@
 # 04 · GEÇERLİ KARARLAR
 
 > Bugün geçerli kararlar, konu konu. Yazılı değilse verilmemiştir. Bir kararın nasıl ve neden verildiği, kodda geçen `K-xxx` atıfları ve eski dünyanın (1:50) kararları: `kayit/KARAR-GUNLUGU.md`. Kod ile bu belge çelişirse hangisinin yanlış olduğu ölçülerek bulunur.
-> Güncel: 1 Aralık 2026 (son K-256: Faz 5.7'nin kapanışı, DESPARETE 6 dondu, §6; §5'e OLSRv2'nin denetlenen kural sayısı); 30 Kasım (son K-255: adın açılımı; K-254: büyük ölçümden sonra protokol geliştirmesi durdu, sürüm 5.7'ye; K-253, 24 Kasım'ın yeniden tasarım kararı; yeni tasarımın yedi bileşeni onaylandı, tasarım dondu (28 Kasım, `18`) ve kodlandı (29 Kasım); önceki tasarım `arsiv/17-TASARIM-KARARLARI.md`); önceki sürümler `arsiv/04-KARARLAR-*.md`.
+> Güncel: 2 Aralık 2026 (son K-259: iki kapsam duyarlılığı ölçülecek, §8; K-258: Aile 1 yalnız H1.1, §8, §10; K-257: birincil metrik yalnız telemetri, §7, §10; §8'in tohumları ve §9'un regresyon tabanı güncellendi); 1 Aralık 2026 (K-256: Faz 5.7'nin kapanışı, DESPARETE 6 dondu, §6; §5'e OLSRv2'nin denetlenen kural sayısı); 30 Kasım (son K-255: adın açılımı; K-254: büyük ölçümden sonra protokol geliştirmesi durdu, sürüm 5.7'ye; K-253, 24 Kasım'ın yeniden tasarım kararı; yeni tasarımın yedi bileşeni onaylandı, tasarım dondu (28 Kasım, `18`) ve kodlandı (29 Kasım); önceki tasarım `arsiv/17-TASARIM-KARARLARI.md`); önceki sürümler `arsiv/04-KARARLAR-*.md`.
 
 ## 1 · Proje ve kapsam
 
@@ -131,15 +131,16 @@ Donmuş: `AODV-k` (K-249; önceki `AODV-j`) · `OLSRv2-b` (K-239) · `Babel-a` (
 
 ## 8 · Deney tasarımı ve istatistik (`06`)
 
-- **Tohumlar** (`06` §2 tek kaynak): ana deney **2000–2039** (40 tohum) mühürden önce hiçbir protokolle koşulmaz. Geri kalan tohumlar geliştirme ve kalibrasyon içindir: U1 1000–1002 · Faz 5 1003–1010 · R 1000–1039 · duyarlılık 1000–1019 · δ gürültüsü 1100–1119.
+- **Tohumlar** (`06` §2 tek kaynak): ana deney **2000–2039** (40 tohum) mühürden önce hiçbir protokolle koşulmaz. Geri kalan tohumlar geliştirme ve kalibrasyon içindir: U1 1000–1002 · Faz 5 1003–1010 · R 1000–1039 · duyarlılık 1000–1019 · δ gürültüsü 1100–1119 · iki kapsam duyarlılığı 1200–1207 (K-259).
 - **Aileler:**
-  - 1 · karakterizasyon (taban protokoller);
+  - 1 · karakterizasyon (taban protokoller; tek hipotez H1.1, birincil hücrenin ve ikizinin verisiyle, ek hücre yok; H1.2 ve H1.3 gelecek çalışma, K-258);
   - 2 · üstünlük (H2.x: DESPARETE ↔ her rakip, birincil hücrede `PDR_açık`, çift yönlü eşleştirilmiş Wilcoxon, Holm aile içinde; üç rakip eşit rolde, m = 3, KR-3 · K-247);
   - 3 · mekanizma (ablasyon).
 - **İkincil testler (K-222):** karıştırıcısız ikiz hücreyle fark-içinde-fark · dayanıklılık hücresi (10 s açık · 20 s sessiz).
 - **Eşik:** δ = 2·SD_ref/√n; SD_ref taban protokol çiftlerinin en gürültülüsünden. DESPARETE'nin hiçbir koşusu δ'ya girmez.
 - **"Üstün"** = Holm'dan sonra p < 0,05 **ve** fark ≥ δ **ve** mekanizma kapısı: karıştırmaya özgü mekanizmalar kapatılınca `PDR_açık` anlamlı düşmeli (K-153, K-222). Kapıya karıştırmaya karşı tasarlanan mekanizmalar girer, her zaman açık olsalar bile; amaç ölçmeden önce yazılır. Genel katkıları ikiz hücredeki geliştirme ablasyonuyla beyan edilir (K-247).
 - **"Karıştırmaya özgü kazanç"** ancak ayrıca fark-içinde-fark anlamlı pozitifse söylenir (`06` §0.4.5).
+- **İki kapsam seçiminin duyarlılığı (K-259, Faz 6):** düğüm sayısı 20 · 60 ve alımda ek kayıp 6 · 12 dB (`ek_alim_kaybi_db`; gövde gölgelemesinin ve anten yöneliminin temsili, bağ ~yarı ve ~dörtte bir). Her ayarda alan K-188'in ölçütüyle, karıştırıcının gücü derin sızmada ρ ≈ 0,173'e göre yeniden seçilir. Babel ve DESPARETE, birincil hücre, 1200–1207; ölçü `PDR_açık` (telemetri), DESPARETE − Babel eşli farkı. Okuma betimleyicidir, hüküm vermez; "üstün" yalnız ana deneyindir (beklenti `../arsiv/teshis/faz6_duyarlilik_2026-12-02/beklenti.md`).
 - **Mühür** 5-3'ten sonra (`12` Faz 6; tarihi 5-3'ten sonra yazılır): hipotezler, eşik değerleri, parametreler, tohum sayısı (güç analiziyle), birincil metrik.
 
 ## 9 · Yazılım altyapısı
@@ -154,7 +155,7 @@ Donmuş: `AODV-k` (K-249; önceki `AODV-j`) · `OLSRv2-b` (K-239) · `Babel-a` (
   - **Kaynaksız DÜNYA TANIMI'lar** (ölçülen duyarlılıklarıyla raporda): gölgeleme hücresi · CBR titreşimi · istasyon tutma (K-220) · formasyon manevra gürültüsü (K-225) · komut akış sayısı (K-223).
   - **KAYNAK'a bağlananlar:** TTL 64 · kâhinin beacon'ı = AODV HELLO (84 B, 1 s) (K-215). Kâhinin sönümleme örneği 48 (K-215).
 - **Sonuç satırı** kendi konfigini, kimliğini (kod özetleri dâhil), kapsam sınırlarını ve metrikleri yeniden üretecek ham veriyi taşır.
-- **Regresyon** (`kalibrasyon/regresyon_satirlari.py`, taban `k249`, K-249) ve **mimari denetimi** davranış değiştiren her simülatör değişikliğinden sonra koşulur.
+- **Regresyon** (`kalibrasyon/regresyon_satirlari.py`, taban `k257`, 89 vaka, 2 Aralık, KR-2'nin ölçüm aracından sonra, K-257; önceki `k255`, K-256) ve **mimari denetimi** davranış değiştiren her simülatör değişikliğinden sonra koşulur.
 
 ## 10 · Açık kararlar
 

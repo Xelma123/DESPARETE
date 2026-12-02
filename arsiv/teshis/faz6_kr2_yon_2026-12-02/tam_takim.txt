@@ -1,0 +1,173 @@
+........................................................................ [  5%]
+........................................................................ [ 10%]
+........................................................................ [ 16%]
+........................................................................ [ 21%]
+........................................................................ [ 26%]
+........................................................................ [ 32%]
+........................................................................ [ 37%]
+..........................................F............................F [ 43%]
+FFF..................................................................... [ 48%]
+........................................................................ [ 53%]
+........................................................................ [ 59%]
+........................................................................ [ 64%]
+........................................................................ [ 70%]
+........................................................................ [ 75%]
+........................................................................ [ 80%]
+........................................................................ [ 86%]
+........................................................................ [ 91%]
+........................................................................ [ 97%]
+........................................                                 [100%]
+================================== FAILURES ===================================
+__________________ test_degerler_dizinin_tablosuyla_birebir ___________________
+
+    def test_degerler_dizinin_tablosuyla_birebir():
+        """`18` §1.4 sözleşme 3: her değer tek yerde. Kod dizinin 54 değerini
+        aynı adla ve aynı sayıyla taşır; fazlası ya da eksiği yok."""
+>       dizin = _dizin_degerleri()
+
+tests2\test_desparete6_bicim.py:50: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests2\test_desparete6_bicim.py:26: in _dizin_degerleri
+    metin = (KOK / "v2" / "bilesen" / "00-DIZIN.md").read_text(encoding="utf-8")
+C:\Users\Xelma123\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/Xelma123/Desktop/desparete_pls/arsiv/teshis/faz6_kr2_yon_2026-12-02/kopya/v2/bilesen/00-DIZIN.md')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\Xelma123\\Desktop\\desparete_pls\\arsiv\\teshis\\faz6_kr2_yon_2026-12-02\\kopya\\v2\\bilesen\\00-DIZIN.md'
+
+C:\Users\Xelma123\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+__________________ test_17_olculen_kuralla_esdegerlik[ikiz] ___________________
+
+hucre = 'ikiz'
+
+    @pytest.mark.parametrize("hucre", ["ikiz", "birincil", "dayaniklilik",
+                                       "cephe"])
+    def test_17_olculen_kuralla_esdegerlik(hucre):
+        """Teşhisin saniyelik m, c, s dizileri B2'nin saf makinesinden (`Isaretler`)
+        geçince kanal kilidi ve girişim alt durumları ve girişim işareti
+        `isaret.py`'ninkiyle saniye saniye aynı."""
+>       I = _isaret_modulu()
+
+tests2\test_desparete6_kanit.py:428: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests2\test_desparete6_kanit.py:418: in _isaret_modulu
+    spec.loader.exec_module(mod)
+<frozen importlib._bootstrap_external>:936: in exec_module
+    ???
+<frozen importlib._bootstrap_external>:1073: in get_code
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <_frozen_importlib_external.SourceFileLoader object at 0x00000275305B3A90>
+path = 'C:\\Users\\Xelma123\\Desktop\\desparete_pls\\arsiv\\teshis\\faz6_kr2_yon_2026-12-02\\kopya\\arsiv\\teshis\\faz5_3_b2_isaretler_2026-11-24\\isaret.py'
+
+>   ???
+E   FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\Xelma123\\Desktop\\desparete_pls\\arsiv\\teshis\\faz6_kr2_yon_2026-12-02\\kopya\\arsiv\\teshis\\faz5_3_b2_isaretler_2026-11-24\\isaret.py'
+
+<frozen importlib._bootstrap_external>:1130: FileNotFoundError
+________________ test_17_olculen_kuralla_esdegerlik[birincil] _________________
+
+hucre = 'birincil'
+
+    @pytest.mark.parametrize("hucre", ["ikiz", "birincil", "dayaniklilik",
+                                       "cephe"])
+    def test_17_olculen_kuralla_esdegerlik(hucre):
+        """Teşhisin saniyelik m, c, s dizileri B2'nin saf makinesinden (`Isaretler`)
+        geçince kanal kilidi ve girişim alt durumları ve girişim işareti
+        `isaret.py`'ninkiyle saniye saniye aynı."""
+>       I = _isaret_modulu()
+
+tests2\test_desparete6_kanit.py:428: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests2\test_desparete6_kanit.py:418: in _isaret_modulu
+    spec.loader.exec_module(mod)
+<frozen importlib._bootstrap_external>:936: in exec_module
+    ???
+<frozen importlib._bootstrap_external>:1073: in get_code
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <_frozen_importlib_external.SourceFileLoader object at 0x000002752CCA2310>
+path = 'C:\\Users\\Xelma123\\Desktop\\desparete_pls\\arsiv\\teshis\\faz6_kr2_yon_2026-12-02\\kopya\\arsiv\\teshis\\faz5_3_b2_isaretler_2026-11-24\\isaret.py'
+
+>   ???
+E   FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\Xelma123\\Desktop\\desparete_pls\\arsiv\\teshis\\faz6_kr2_yon_2026-12-02\\kopya\\arsiv\\teshis\\faz5_3_b2_isaretler_2026-11-24\\isaret.py'
+
+<frozen importlib._bootstrap_external>:1130: FileNotFoundError
+______________ test_17_olculen_kuralla_esdegerlik[dayaniklilik] _______________
+
+hucre = 'dayaniklilik'
+
+    @pytest.mark.parametrize("hucre", ["ikiz", "birincil", "dayaniklilik",
+                                       "cephe"])
+    def test_17_olculen_kuralla_esdegerlik(hucre):
+        """Teşhisin saniyelik m, c, s dizileri B2'nin saf makinesinden (`Isaretler`)
+        geçince kanal kilidi ve girişim alt durumları ve girişim işareti
+        `isaret.py`'ninkiyle saniye saniye aynı."""
+>       I = _isaret_modulu()
+
+tests2\test_desparete6_kanit.py:428: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests2\test_desparete6_kanit.py:418: in _isaret_modulu
+    spec.loader.exec_module(mod)
+<frozen importlib._bootstrap_external>:936: in exec_module
+    ???
+<frozen importlib._bootstrap_external>:1073: in get_code
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <_frozen_importlib_external.SourceFileLoader object at 0x000002752CC7AF90>
+path = 'C:\\Users\\Xelma123\\Desktop\\desparete_pls\\arsiv\\teshis\\faz6_kr2_yon_2026-12-02\\kopya\\arsiv\\teshis\\faz5_3_b2_isaretler_2026-11-24\\isaret.py'
+
+>   ???
+E   FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\Xelma123\\Desktop\\desparete_pls\\arsiv\\teshis\\faz6_kr2_yon_2026-12-02\\kopya\\arsiv\\teshis\\faz5_3_b2_isaretler_2026-11-24\\isaret.py'
+
+<frozen importlib._bootstrap_external>:1130: FileNotFoundError
+__________________ test_17_olculen_kuralla_esdegerlik[cephe] __________________
+
+hucre = 'cephe'
+
+    @pytest.mark.parametrize("hucre", ["ikiz", "birincil", "dayaniklilik",
+                                       "cephe"])
+    def test_17_olculen_kuralla_esdegerlik(hucre):
+        """Teşhisin saniyelik m, c, s dizileri B2'nin saf makinesinden (`Isaretler`)
+        geçince kanal kilidi ve girişim alt durumları ve girişim işareti
+        `isaret.py`'ninkiyle saniye saniye aynı."""
+>       I = _isaret_modulu()
+
+tests2\test_desparete6_kanit.py:428: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests2\test_desparete6_kanit.py:418: in _isaret_modulu
+    spec.loader.exec_module(mod)
+<frozen importlib._bootstrap_external>:936: in exec_module
+    ???
+<frozen importlib._bootstrap_external>:1073: in get_code
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <_frozen_importlib_external.SourceFileLoader object at 0x00000275329EE510>
+path = 'C:\\Users\\Xelma123\\Desktop\\desparete_pls\\arsiv\\teshis\\faz6_kr2_yon_2026-12-02\\kopya\\arsiv\\teshis\\faz5_3_b2_isaretler_2026-11-24\\isaret.py'
+
+>   ???
+E   FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\Xelma123\\Desktop\\desparete_pls\\arsiv\\teshis\\faz6_kr2_yon_2026-12-02\\kopya\\arsiv\\teshis\\faz5_3_b2_isaretler_2026-11-24\\isaret.py'
+
+<frozen importlib._bootstrap_external>:1130: FileNotFoundError
+=========================== short test summary info ===========================
+FAILED tests2/test_desparete6_bicim.py::test_degerler_dizinin_tablosuyla_birebir
+FAILED tests2/test_desparete6_kanit.py::test_17_olculen_kuralla_esdegerlik[ikiz]
+FAILED tests2/test_desparete6_kanit.py::test_17_olculen_kuralla_esdegerlik[birincil]
+FAILED tests2/test_desparete6_kanit.py::test_17_olculen_kuralla_esdegerlik[dayaniklilik]
+FAILED tests2/test_desparete6_kanit.py::test_17_olculen_kuralla_esdegerlik[cephe]
+5 failed, 1331 passed in 925.68s (0:15:25)
