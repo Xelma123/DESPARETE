@@ -23,7 +23,8 @@ from typing import Mapping, Sequence
 
 from analiz.istatistik import (dogrula, delta_esigi, holm, hukum,
                                ortalama_fark_ga, wilcoxon_eslestirilmis)
-from analiz.satir import alan, donem_pdr, donem_sayim, eslestir, gecerli_suz
+from analiz.satir import (BIRINCIL_SINIF, alan, donem_pdr, donem_sayim,
+                          eslestir, gecerli_suz)
 
 __all__ = ["KarsilastirmaSatiri", "delta_gelistirme", "aile2_tablosu",
            "FarkIcindeFark", "fark_icinde_fark_tablosu"]
@@ -96,13 +97,18 @@ class FarkIcindeFark:
 
 def _acik_pdr_ekle(satirlar: Sequence[dict],
                    cizelge: Sequence[float] | None) -> list[dict]:
-    return [{**s, "turetilen": {"pdr_acik": donem_pdr(s, True, cizelge)}}
+    """Birincil `pdr_acik` yalnız telemetri (KR-2, K-257); bütün trafik
+    `pdr_acik_butun` (ön-kayıtlı ikincil) yanında taşınır."""
+    return [{**s, "turetilen": {
+                "pdr_acik": donem_pdr(s, True, cizelge, sinif=BIRINCIL_SINIF),
+                "pdr_acik_butun": donem_pdr(s, True, cizelge)}}
             for s in satirlar]
 
 
 def _acik_oran(satir: dict, cizelge: Sequence[float] | None) -> Fraction:
-    """`PDR_açık` KESİR olarak — tam sayılardan; ondalık gürültü yok."""
-    teslim, dogan = donem_sayim(satir, True, cizelge)
+    """Birincil `PDR_açık` KESİR olarak — tam sayılardan; ondalık gürültü
+    yok. Yalnız telemetri (KR-2, K-257)."""
+    teslim, dogan = donem_sayim(satir, True, cizelge, sinif=BIRINCIL_SINIF)
     dogrula(dogan > 0, "açık dönemde doğan paket yok — oran tanımsız")
     return Fraction(teslim, dogan)
 

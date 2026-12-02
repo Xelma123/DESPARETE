@@ -306,7 +306,8 @@ def sonuc_satiri(kur: Kurulum, dugumler: Iterable[Any],
                                    d.enerji(kur.konfig.kosu_bitis_s)[0]
                                    for d in dugumler)),
         lambda: korunum_bolumu(kur, dugumler),
-        kur.paket_defteri.ham_sozluk,
+        # KR-2 (K-257): yön ayrımı için sınıf haritası ham bölüme de gider.
+        lambda: kur.paket_defteri.ham_sozluk(_akis_siniflari(kur)),
         lambda: _teshis_bolumu(kur, dugumler),
     )
     dogrula(len(uretici) == len(BOLUMLER),

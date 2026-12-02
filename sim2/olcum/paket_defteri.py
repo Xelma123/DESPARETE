@@ -38,7 +38,7 @@ from typing import Mapping
 
 from sim2.cekirdek.degismezler import dogrula
 
-__all__ = ["TeslimKaydi", "PaketDefteri"]
+__all__ = ["TeslimKaydi", "PaketDefteri", "SinifGorunumu"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -207,8 +207,18 @@ class PaketDefteri:
         return tuple(cikti)
 
     # ------------------------------------------------------------- ham
-    def ham_sozluk(self) -> dict[str, object]:
+    def ham_sozluk(self, akis_siniflari: Mapping[int, str] | None = None
+                   ) -> dict[str, object]:
         """Sonuç satırının `ham` bölümü.
+
+        🔒 KR-2 (K-257): `akis_siniflari` verilirse (yere toplama) iki alan
+        eklenir — `dogum_akis_kimlikleri` (her doğumun akışı, `dogum_s` ile
+        AYNI sırada) ve `akis_siniflari` (sınıf → sıralı akış kimlikleri).
+        Birincil metrik yalnız telemetri olduğu için `analiz/` açık dönem
+        oranını sınıf başına ham listeden yeniden üretebilmeli. Eşler arası
+        desende ikisi de `None`. `dogum_s`'in kendisi birebir aynı kalır:
+        üçlüler önce doğum anına (sonra kimliğe) göre dizilir, yani doğum
+        anlarının sırası eskisinin aynısıdır.
 
         🔴 Hepsi ŞEMA TAAHHÜDÜ: `teslim_akis_kimlikleri` IPDV'nin akış içi
         sıralaması için, `teslim_dogum_s` yüzdeliklerin yeniden üretilmesi
@@ -230,6 +240,14 @@ class PaketDefteri:
         olarak budur.
         """
         kayitlar = self.kayitlar()
+        siniflar: dict[str, tuple[int, ...]] | None = None
+        dogum_akis: tuple[int, ...] | None = None
+        if akis_siniflari is not None:
+            siniflar = {s: tuple(sorted(a for a, t in akis_siniflari.items()
+                                        if t == s))
+                        for s in sorted(set(akis_siniflari.values()))}
+            dogum_akis = tuple(a for _, _, a in sorted(
+                (d, k, a) for k, a, d in self.dogumlar()))
         return {
             "teslim_kimlikleri": tuple(t.kimlik for t in kayitlar),
             "teslim_gecikmeleri_s": tuple(t.gecikme_s for t in kayitlar),
@@ -251,4 +269,34 @@ class PaketDefteri:
             # yeniden üretilebilsin diye.
             "olu_hedefe_dogum_s": tuple(sorted(self._olu_hedefe_s)),
             "uretilmeyen_dogum_s": tuple(sorted(self._uretilmeyen_s)),
+            # KR-2 (K-257): yön ayrımı — açıklama yukarıda.
+            "dogum_akis_kimlikleri": dogum_akis,
+            "akis_siniflari": siniflar,
         }
+
+
+class SinifGorunumu:
+    """Paket defterinin tek bir akış kümesine süzülmüş, SALT OKUNUR görünümü.
+
+    🔒 KR-2 (K-257): evre hesabı (`olcum/evre.py::Evreler`) defterden yalnız
+    `dogumlar()` ve `kayitlar()` okur; bu görünüm ikisini aynı imzayla ve
+    aynı sırayla, yalnız verilen akışlar için verir. Böylece sınıf başına
+    açık ve sessiz dönem oranı, bütün trafiğinkiyle AYNI kodla hesaplanır —
+    ikinci bir dönem mantığı yazılmaz.
+    """
+
+    __slots__ = ("_defter", "_akislar")
+
+    def __init__(self, defter: PaketDefteri, akislar: frozenset[int]) -> None:
+        self._defter = defter
+        self._akislar = frozenset(akislar)
+
+    def dogumlar(self, yalniz_pencere: bool = False
+                 ) -> tuple[tuple[int, int, float], ...]:
+        return tuple(u for u in self._defter.dogumlar(yalniz_pencere)
+                     if u[1] in self._akislar)
+
+    def kayitlar(self, yalniz_pencere: bool = False
+                 ) -> tuple[TeslimKaydi, ...]:
+        return tuple(t for t in self._defter.kayitlar(yalniz_pencere)
+                     if t.akis_kimligi in self._akislar)

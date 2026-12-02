@@ -114,7 +114,9 @@ import math
 from statistics import NormalDist
 
 from sim2.cekirdek.degismezler import dogrula
-from sim2.olcum.paket_defteri import PaketDefteri
+from typing import Mapping
+
+from sim2.olcum.paket_defteri import PaketDefteri, SinifGorunumu
 from sim2.olcum.rota_olaylari import RotaDefteri
 
 __all__ = ["IZGARA_ADIMI_S", "PENCERE_S", "ALFA", "BANT_SE_KATI",
@@ -571,7 +573,8 @@ def evre_sozlugu(paket_defteri: PaketDefteri, rota_defteri: RotaDefteri,
                  gecikme_p99_s: float | None = None,
                  izgara_s: float = IZGARA_ADIMI_S,
                  pencere_s: float = PENCERE_S,
-                 cizelge: tuple[float, float] | None = None
+                 cizelge: tuple[float, float] | None = None,
+                 akis_siniflari: Mapping[int, str] | None = None
                  ) -> dict[str, object]:
     """Sonuç satırına giren evre metrikleri.
 
@@ -622,4 +625,22 @@ def evre_sozlugu(paket_defteri: PaketDefteri, rota_defteri: RotaDefteri,
                                       else gecikme_p99_s / cizelge[0]),
             **e.cizelge_teshisi(),
         })
+        # 🔒 KR-2 (K-257): birincil metrik yalnız TELEMETRİ. Sınıf başına
+        # açık ve sessiz dönem oranları — aynı çizelge ve aynı dönemler,
+        # defterin sınıfa süzülmüş görünümünden (`SinifGorunumu`). Bütün
+        # trafiğin `pdr_acik`ı (artık ön-kayıtlı ikincil) ve öteki evre
+        # metrikleri değişmez. Eşler arası desende harita yok → alan yok.
+        if akis_siniflari is not None:
+            for sinif in sorted(set(akis_siniflari.values())):
+                akislar = frozenset(a for a, s in akis_siniflari.items()
+                                    if s == sinif)
+                es = Evreler(SinifGorunumu(paket_defteri, akislar), bas_s,
+                             acilma_s, bitis_s, izgara_s, pencere_s, cizelge)
+                a_p, a_n = es.pdr_birlesim(es.donemler(acik=True))
+                s_p, s_n = es.pdr_birlesim(es.donemler(acik=False))
+                cikti.update({
+                    f"pdr_acik_{sinif}": a_p, f"pdr_acik_{sinif}_n": a_n,
+                    f"pdr_sessiz_{sinif}": s_p,
+                    f"pdr_sessiz_{sinif}_n": s_n,
+                })
     return cikti

@@ -270,8 +270,8 @@ def test_K222_FARK_ICINDE_FARK_karistirmaya_ozgu_kazanci_AYIRIR(monkeypatch):
     from analiz.hucre import fark_icinde_fark_tablosu
 
     monkeypatch.setattr(H, "donem_sayim",
-                        lambda s, acik=True, cizelge=None: s["turetilen_sayim"])
-    monkeypatch.setattr(H, "donem_pdr", lambda s, acik=True, cizelge=None:
+                        lambda s, acik=True, cizelge=None, **_: s["turetilen_sayim"])
+    monkeypatch.setattr(H, "donem_pdr", lambda s, acik=True, cizelge=None, **_:
                         s["turetilen_sayim"][0] / s["turetilen_sayim"][1])
     tohumlar = range(2000, 2040)
     g = lambda t: (t * 7) % 5
@@ -301,8 +301,8 @@ def test_DD08_FARK_ICINDE_FARK_birincil_ve_ikizin_UYUMUNU_denetler(
     from analiz.hucre import fark_icinde_fark_tablosu
 
     monkeypatch.setattr(H, "donem_sayim",
-                        lambda s, acik=True, cizelge=None: s["turetilen_sayim"])
-    monkeypatch.setattr(H, "donem_pdr", lambda s, acik=True, cizelge=None:
+                        lambda s, acik=True, cizelge=None, **_: s["turetilen_sayim"])
+    monkeypatch.setattr(H, "donem_pdr", lambda s, acik=True, cizelge=None, **_:
                         s["turetilen_sayim"][0] / s["turetilen_sayim"][1])
     tohumlar = range(2000, 2010)
 

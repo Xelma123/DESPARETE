@@ -514,6 +514,17 @@ def _ikincil(satir: dict, hayalet: tuple[tuple[float, float], ...]) -> dict:
                      "teslim_tavan": {
                          f"{s:g}": donem_sayim(satir, acik, c, s)[0]
                          for s in tavanlar}}
+            # KR-2 (K-257): birincil ve gecikme tavanlı ikincil metrik yalnız
+            # telemetri — yön ayrımlı satırda bütün trafiğin yanında verilir.
+            if h.get("akis_siniflari") and "telemetri" in h["akis_siniflari"]:
+                t_teslim, t_dogan = donem_sayim(satir, acik, c,
+                                                sinif="telemetri")
+                o[f"{ad}_telemetri"] = {
+                    "dogan": t_dogan, "teslim": t_teslim,
+                    "teslim_tavan": {
+                        f"{s:g}": donem_sayim(satir, acik, c, s,
+                                              sinif="telemetri")[0]
+                        for s in tavanlar}}
         cizelge[f"{c[0]:g}/{c[1]:g}"] = o
     return {"pencere": say(bas, bitis), "once": say(bas, min(acilma, bitis)),
             "cizelge": cizelge}

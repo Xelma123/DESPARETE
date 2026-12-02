@@ -193,7 +193,7 @@ def metrik_sozlugu(sayaclar: dict[str, float | None],
             paket_defteri, rota_defteri, bas_s=bas_s, acilma_s=acilma_s,
             bitis_s=bitis_s,
             gecikme_p99_s=cikti.get("gecikme_p99_s_pencere"),
-            cizelge=cizelge))
+            cizelge=cizelge, akis_siniflari=akis_siniflari))
     else:
         # 🔴 SESSİZ ATLAMA YOK. Açılma anı pencerenin dışındaysa evreler
         # TANIMSIZDIR — ama bunu yazmadan atlamak, 8 Eylül 2026'da üç

@@ -39,7 +39,15 @@ from typing import Iterable, Sequence
 from analiz.istatistik import AnalizHatasi, dogrula
 
 __all__ = ["oku", "alan", "gecerli_suz", "eslestir", "yuzdelik",
-           "ham_denetimi", "GECIKME_TAVANI_S", "GECIKME_TAVANI_DUYARLILIK_S"]
+           "ham_denetimi", "GECIKME_TAVANI_S", "GECIKME_TAVANI_DUYARLILIK_S",
+           "BIRINCIL_SINIF"]
+
+# 🔒 KR-2 · K-257 (2 Aralık 2026): birincil metrik `PDR_açık` YALNIZ
+# TELEMETRİ — İHA'lardan geçide giden akışlar. Bütün trafik (telemetri +
+# komut) üzerinden aynı oran ön-kayıtlı ikincil metriktir (`sinif=None`);
+# komutların teslimi betimleyicidir. Gecikme tavanlı ikincil de telemetriden.
+# Sınıf haritası satırın `ham.akis_siniflari`ındadır (yere toplama).
+BIRINCIL_SINIF: str = "telemetri"
 
 # 🔒 K-246 · GECİKME TAVANLI `PDR_açık`ın EŞİKLERİ (ön-kayıtlı ikincil,
 # K-242 · denetim DD-03). Bağ kopması zaman aşımları, kaynakları
@@ -176,7 +184,8 @@ def donem_araliklari(acilma_s: float, bas_s: float, bitis_s: float,
 
 def donem_pdr(satir: dict, acik: bool = True,
               cizelge: Sequence[float] | None = None,
-              tavan_s: float | None = None) -> float | None:
+              tavan_s: float | None = None,
+              sinif: str | None = None) -> float | None:
     """Karıştırıcının açık (ya da sessiz) dönemlerinde DOĞAN paketlerin
     teslim oranı, satırın `ham`ından (K-222, denetim D-01).
 
@@ -187,16 +196,25 @@ def donem_pdr(satir: dict, acik: bool = True,
     `tavan_s` verilirse yalnız gecikmesi tavanı aşmayan teslimler sayılır:
     gecikme tavanlı `PDR_açık`, ön-kayıtlı ikincil metrik (K-242, denetim
     DD-03). Birincil metrik teslimde süre sınırı tanımıyor; bekletme
-    protokole göre değişiyor (AODV ve DESPARETE bekletir, OLSRv2 bekletmez)."""
-    teslim, dogan = donem_sayim(satir, acik, cizelge, tavan_s)
+    protokole göre değişiyor (AODV ve DESPARETE bekletir, OLSRv2 bekletmez).
+
+    `sinif` verilirse (KR-2, K-257) yalnız o akış sınıfının paketleri
+    sayılır: birincil metrik `sinif=BIRINCIL_SINIF` ("telemetri"). `None`
+    bütün trafiktir — K-257'ye kadarki tanım, artık ön-kayıtlı ikincil."""
+    teslim, dogan = donem_sayim(satir, acik, cizelge, tavan_s, sinif)
     return teslim / dogan if dogan else None
 
 
 def donem_sayim(satir: dict, acik: bool = True,
                 cizelge: Sequence[float] | None = None,
-                tavan_s: float | None = None) -> tuple[int, int]:
+                tavan_s: float | None = None,
+                sinif: str | None = None) -> tuple[int, int]:
     """`donem_pdr`in sayıları: `(teslim, doğan)`. Tam sayı; fark-içinde-fark
-    bunlardan kesirle hesaplanır (denetim DD-08)."""
+    bunlardan kesirle hesaplanır (denetim DD-08).
+
+    🔒 `sinif` (KR-2, K-257): satırın `ham.akis_siniflari` haritası ve
+    `ham.dogum_akis_kimlikleri` yoksa HATA — sessizce bütün trafiğe düşmek,
+    birincil metriği fark edilmeden eski tanıma geri çevirirdi."""
     bas, bitis = alan(satir, "kapsam.olcum_penceresi_s")
     if cizelge is None:
         cizelge = satir["metrikler"].get("evre_cizelge_s")
@@ -209,14 +227,33 @@ def donem_sayim(satir: dict, acik: bool = True,
     def icinde(t: float) -> bool:
         return any(a <= t < b for a, b in araliklar)
 
-    dogan = sum(1 for d in ham["dogum_s"] if icinde(d))
-    if tavan_s is None:
-        return sum(1 for d in ham["teslim_dogum_s"] if icinde(d)), dogan
-    dogrula(tavan_s > 0.0, "gecikme tavanı pozitif olmalı")
+    dogum_s = ham["dogum_s"]
+    teslim_dogum_s = ham["teslim_dogum_s"]
     gecikme = ham["teslim_gecikmeleri_s"]
-    dogrula(len(gecikme) == len(ham["teslim_dogum_s"]),
+    if sinif is not None:
+        siniflar = ham.get("akis_siniflari")
+        dogum_akis = ham.get("dogum_akis_kimlikleri")
+        dogrula(siniflar is not None and dogum_akis is not None,
+                "satırda akış sınıfı yok — birincil metrik (K-257) yalnız "
+                "yön ayrımlı satırdan hesaplanır")
+        dogrula(sinif in siniflar, f"bilinmeyen akış sınıfı: {sinif}")
+        dogrula(len(dogum_akis) == len(dogum_s),
+                "doğumların akışları doğum anlarıyla hizalı değil")
+        dogrula(len(ham["teslim_akis_kimlikleri"]) == len(teslim_dogum_s),
+                "teslimlerin akışları doğum anlarıyla hizalı değil")
+        akislar = set(siniflar[sinif])
+        dogum_s = [d for d, a in zip(dogum_s, dogum_akis) if a in akislar]
+        secili = [a in akislar for a in ham["teslim_akis_kimlikleri"]]
+        teslim_dogum_s = [d for d, s in zip(teslim_dogum_s, secili) if s]
+        gecikme = [g for g, s in zip(gecikme, secili) if s]
+
+    dogan = sum(1 for d in dogum_s if icinde(d))
+    if tavan_s is None:
+        return sum(1 for d in teslim_dogum_s if icinde(d)), dogan
+    dogrula(tavan_s > 0.0, "gecikme tavanı pozitif olmalı")
+    dogrula(len(gecikme) == len(teslim_dogum_s),
             "teslim gecikmeleri doğum anlarıyla hizalı değil")
-    return sum(1 for d, g in zip(ham["teslim_dogum_s"], gecikme)
+    return sum(1 for d, g in zip(teslim_dogum_s, gecikme)
                if icinde(d) and g <= tavan_s), dogan
 
 
@@ -247,6 +284,15 @@ def ham_denetimi(satir: dict) -> dict[str, tuple]:
         if m.get(ad) is not None and m.get("evre_cizelge_s") is not None:
             h = donem_pdr(satir, acik=acik)
             cikti[ad] = (m[ad], h, m[ad] == h)
+    # KR-2 (K-257): sınıf başına açık/sessiz oran da ikinci gerçeklemeyle —
+    # birincil metrik `pdr_acik_telemetri`dir.
+    if m.get("evre_cizelge_s") is not None:
+        for sinif in sorted(ham.get("akis_siniflari") or {}):
+            for ad, acik in (("pdr_acik", True), ("pdr_sessiz", False)):
+                anahtar = f"{ad}_{sinif}"
+                if anahtar in m:
+                    h = donem_pdr(satir, acik=acik, sinif=sinif)
+                    cikti[anahtar] = (m[anahtar], h, m[anahtar] == h)
     if "gorev_teslim_orani_pencere" in m:
         plan = (dogan + sum(1 for d in ham.get("olu_hedefe_dogum_s", ())
                             if icinde(d))
