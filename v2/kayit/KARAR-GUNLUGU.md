@@ -190,8 +190,9 @@ Hangisinin geçerli olduğu **burada** yazılı.
 | K-257 | FAZ 6 AÇILDI · KR-2 KAPANDI — birincil metrik yalnız telemetri; bütün trafik ön-kayıtlı  | 🟢 geçerli |
 | K-258 | AİLE 1 DARALDI — dördüncü hipotez yalnız H1.1: karşılaştırma protokolleri aynı karıştırm | 🟢 geçerli |
 | K-259 | İKİ KAPSAM DUYARLILIĞI ÖLÇÜLECEK — düğüm sayısı (20 · 60) ve bağ uzunluğu (alımda ek kay | 🟢 geçerli |
+| K-260 | KEŞİFSEL EKSENLER DARALDI — eşler arası trafik ve hava karıştırıcısı ana deneye girmez · | 🟢 geçerli |
 
-**170 kayıt · 9 revize · 161 geçerli**
+**171 kayıt · 9 revize · 162 geçerli**
 
 <!-- INDEKS SONU -->
 
@@ -2278,3 +2279,25 @@ Referans dünya, birincil hücre (`formasyon · yere_toplama · derin_sizma · s
   - Ölçü: `PDR_açık` (telemetri, K-257); DESPARETE − Babel eşli farkı.
 - **Bedeli:** kod değişikliği (yeni ayar, iki aracın seçenekleri, testler, regresyon); kalibrasyon (yalnız kâhin grafiği, kısa); ~17 sa koşu. KR-2'nin regresyonu commit'lendikten sonra başlar.
 - Güncellenen: `06` §2 · `12` §1, §2.
+- **Ölçüm eki (8 Aralık; `arsiv/teshis/faz6_duyarlilik_2026-12-02/sonuc.md`):** kod `2d19a47`, dondurulmuş kopyadan.
+  - Kod ve regresyon: `k257` ↔ `k259` 89/89 bulgusuz; tam takım **1342 passed**; mimari denetimi ihlalsiz. **Yeni regresyon tabanı `k259`** (89 vaka).
+  - Kalibrasyon: alan N20 25 km · N60 42 km · K6 17 km · K12 8,5 km; karıştırıcının taban gücü 38 · 42 · 39 · 37 dBm (ρ 0,167–0,176; hedef 0,173 ± 0,03). Alan ve güç öngörülerinin hepsi tuttu.
+  - Koşular: on adım, 80 koşu, hepsi geçerli (3–8 Aralık). Parti 3 7 Aralık'ta kararımla durduruldu ve baştan koşuldu. Adımların toplamı 19 sa 42 dk.
+  - **Okuma (beklentinin kuralı; betimleyici):** DESPARETE − Babel, `PDR_açık` (telemetri), tohum 1200–1207: referans +0,007 (3/8) **kayboldu** · N20 +0,041 (7/8) · N60 +0,053 (8/8) · K6 +0,080 (7/8) · K12 +0,107 (8/8) **sürdü**.
+  - Sonuçtan sonra görülenler (karar girdisi değil): bütün trafikle de aynı (referans +0,0065). Geliştirme tohumlarındaki fark (+0,067, 1003–1010) yeni tohumlarda yinelenmedi: Babel'in düzeyi aynı kaldı, DESPARETE'ninki düştü; protokol kodu o ölçümden bu yana değişmedi. Ayarlar bugünkü kodla bağlılık sınırında, referans sınırın biraz içinde.
+  - Birincil hücre değişmez (`06` §0.3). Sonuç, Faz 6'nın güç analizinin ve tasarım hedefinin yeniden değerlendirilmesinin girdisidir (`06` §0.4.3–0.4.4).
+
+# K-260 · KEŞİFSEL EKSENLER DARALDI — eşler arası trafik ve hava karıştırıcısı ana deneye girmez · Rician K 6 ve 15 dB'de K-259'un biçiminde kısa bir duyarlılık ölçümüyle sınanır (Babel ve DESPARETE, 1200–1207; 10 dB'lik referans K-259'dan)
+> 7 Aralık akşamı · kararım · değerlendirme ve öneri kabul edildi (*"eğer bu hayati bir önem gerektirmiyorsa yapmayalım bence"*) · K-259'un okumasından önce verildi, 8 Aralık'ta kayda geçti · beklenti koşudan önce (`arsiv/teshis/faz6_rician_2026-12-08/beklenti.md`)
+
+- **Karar:** ana deneyde keşifsel eksen koşulmaz. Faz 7 birincil hücreden, karıştırıcısız ikizinden, dayanıklılık hücresinden ve Aile 3 kollarından oluşur (~720 koşu, `12` §3).
+- **Eşler arası trafik:** hayati değil. DESPARETE 6 tek hedefli bir protokoldür: yalnız geçide yol kurar, geçitsiz kurulumu reddeder (`protokoller/desparete6.py`). Bu eksende tasarım değiştirilmeden koşulamaz. Gelecek çalışma.
+- **Hava karıştırıcısı (hava eşlik):** hayati değil. Kaynaklı gücünde (1–5 W) sürüyü böler (K-186); bölünen ağda hiçbir yönlendirme kopuk parçaya teslim edemez. Araştırma sorusunun rejimi kısmi karıştırmadır. Gelecek çalışma.
+- **Rician K:** hava–hava için doğrudan ölçüm yok, dolaylı aralık 6–15 dB (`02` G11, S1; `14`). Faz 4'te simülatör ona duyarlı ölçüldü: kâhinin teslimi 10 dB'ye göre 5 dB'de −0,126, 20 dB'de +0,077 (K-214). Düğüm sayısı ve bağ uzunluğu için K-259'un gerekçesi burada da geçerli. K-215'in "6 ve 15 dB'de keşifsel tekrar"ı ana deneyde değil, K-259'un biçiminde yapılır:
+  - Babel ve DESPARETE 6, birincil hücre, tam uzunluk, tohum 1200–1207; iki ayar, 6 ve 15 dB.
+  - 10 dB'lik referans K-259'un referans koşularıdır: aynı kod, aynı tohumlar, aynı araç.
+  - Dünya aynı kalır; alan ve karıştırıcının gücü yeniden seçilmez. Kod değişmez (kol etiketi `@rician_k_db=…`).
+  - Okuma K-259'un kuralıyla ve onun okuma betiğiyle yapılır; betimleyicidir.
+- **Bedeli:** 4 adım, ~6–7 sa koşu. Faz 6 bütçesindeki Rician satırının yerine geçer; Faz 7'de keşifsel eksen yok.
+- **Yön (beyan):** eksenler hipotez değildi. Karar mühürden önce, ana deneyin hiçbir sonucu görülmeden ve K-259'un okumasından önce verildi; `06` §10'a yazıldı. Rician'ın beklentisi K-259'un okumasından sonra yazıldı; okuma kuralı K-259'unkidir ve değiştirilmedi.
+- Güncellenen: `04` başlık, §2, §3, §8, §10 · `06` başlık, §2, §10 · `12` başlık, §1, §2, §3, §4, §5 · `14` §2 (Rician satırı).

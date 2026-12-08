@@ -1,0 +1,6 @@
+==============================================================================
+AILE x GUC TARAMASI — derin_sizma · DUNYA: referans_2026 · alan_m=33000.0
+==============================================================================
+  30 tohum x 9 an · statik kol, surekli sinif
+         aile   guc    rho   ulas  AYRILAN  BUYUK enbuyuk_min
+  derin_sizma  40.0  0.173  0.959    23/30   1/30       0.525

@@ -1,0 +1,57 @@
+kopya donduruldu 02.12 22:01:42 · HEAD 2d19a47 · 186 dosya birebir (kopya_ozet.txt) · arac_hash 82aa9afbc02ce52f45c542fca5376af1
+uret_k259 basla 02.12 22:01:47
+uret_k259 bitti 02.12 23:19:12 cikis 0
+mimari_k259 basla 02.12 23:19:12
+mimari_k259 bitti 02.12 23:19:21 cikis 0
+karsilastir_k259 basla 02.12 23:19:21
+karsilastir_k259 bitti 02.12 23:19:23 cikis 0
+takim_k259 basla 02.12 23:19:23
+takim_k259 bitti 02.12 23:36:40 cikis 0
+regresyon kuyrugu bitti 02.12 23:36:40
+alan_ref basla 02.12 23:37:02
+alan_ref bitti 02.12 23:39:17 cikis 0
+alan_N20 basla 02.12 23:39:17
+alan_N20 bitti 02.12 23:40:23 cikis 0
+alan_N60 basla 02.12 23:40:23
+alan_N60 bitti 02.12 23:50:34 cikis 0
+alan_K6 basla 02.12 23:50:34
+alan_K6 bitti 02.12 23:55:05 cikis 0
+alan_K12 basla 02.12 23:55:05
+alan_K12 bitti 03.12 00:02:47 cikis 0
+alan kalibrasyonu bitti 03.12 00:02:47
+guc_ref basla 03.12 00:04:53
+guc_ref bitti 03.12 00:05:04 cikis 0
+guc_N20 basla 03.12 00:05:04
+guc_N20 bitti 03.12 00:06:09 cikis 0
+guc_N60 basla 03.12 00:06:09
+guc_N60 bitti 03.12 00:09:24 cikis 0
+guc_K6 basla 03.12 00:09:24
+guc_K6 bitti 03.12 00:12:08 cikis 0
+guc_K12 basla 03.12 00:12:08
+guc_K12 bitti 03.12 00:15:37 cikis 0
+guc kalibrasyonu bitti 03.12 00:15:37
+duman basla 03.12 00:19:19
+duman bitti 03.12 00:44:41 cikis 0
+ref_babel basla 03.12 07:38:39
+ref_babel bitti 03.12 09:19:57 cikis 0
+ref_tam basla 03.12 09:19:57
+ref_tam bitti 03.12 10:55:15 cikis 0
+N20_babel basla 03.12 10:55:15
+N20_babel bitti 03.12 11:07:11 cikis 0
+N20_tam basla 03.12 11:07:11
+N20_tam bitti 03.12 11:19:31 cikis 0
+N60_babel basla 03.12 11:19:53
+N60_babel bitti 03.12 16:36:32 cikis 0
+N60_tam basla 03.12 16:36:32
+N60_tam bitti 03.12 21:11:35 cikis 0
+K6_babel basla 07.12 22:32:14
+K6_babel bitti 07.12 22:42:05 cikis 127
+parti3 durduruldu 07.12 22:42 (yurutucunun karari: devir oturumunda bastan kosulacak; K6_babel'in hicbir tohumu bitmemisti, ara kayit yok; kesilen ciktinin basligi anatomi_K6_babel_kesilen_0712.txt)
+K6_babel basla 07.12 23:15:52
+K6_babel bitti 08.12 01:05:20 cikis 0
+K6_tam basla 08.12 01:05:20
+K6_tam bitti 08.12 02:34:20 cikis 0
+K12_babel basla 08.12 02:34:20
+K12_babel bitti 08.12 04:06:34 cikis 0
+K12_tam basla 08.12 04:06:34
+K12_tam bitti 08.12 05:25:31 cikis 0

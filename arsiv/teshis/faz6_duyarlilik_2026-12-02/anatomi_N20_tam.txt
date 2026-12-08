@@ -1,0 +1,165 @@
+==============================================================================
+KAYIP ANATOMISI — dunya referans_2026 · formasyon-surekli · aile derin_sizma · yere toplama · tohum [1200, 1201, 1202, 1203, 1204, 1205, 1206, 1207]
+==============================================================================
+    1/8 desparete6@dugum_sayisi=20+alan_en_m=25000+alan_boy_m=25000+gorev_grup_yaricapi_m=11250+karistirici_taban_dbm=38 1202 · PDR(pencere) 0.9574 · 558 s
+    2/8 desparete6@dugum_sayisi=20+alan_en_m=25000+alan_boy_m=25000+gorev_grup_yaricapi_m=11250+karistirici_taban_dbm=38 1207 · PDR(pencere) 0.9309 · 583 s
+    3/8 desparete6@dugum_sayisi=20+alan_en_m=25000+alan_boy_m=25000+gorev_grup_yaricapi_m=11250+karistirici_taban_dbm=38 1204 · PDR(pencere) 0.7956 · 689 s
+    4/8 desparete6@dugum_sayisi=20+alan_en_m=25000+alan_boy_m=25000+gorev_grup_yaricapi_m=11250+karistirici_taban_dbm=38 1200 · PDR(pencere) 0.9535 · 694 s
+    5/8 desparete6@dugum_sayisi=20+alan_en_m=25000+alan_boy_m=25000+gorev_grup_yaricapi_m=11250+karistirici_taban_dbm=38 1205 · PDR(pencere) 0.9472 · 698 s
+    6/8 desparete6@dugum_sayisi=20+alan_en_m=25000+alan_boy_m=25000+gorev_grup_yaricapi_m=11250+karistirici_taban_dbm=38 1203 · PDR(pencere) 0.9317 · 708 s
+    7/8 desparete6@dugum_sayisi=20+alan_en_m=25000+alan_boy_m=25000+gorev_grup_yaricapi_m=11250+karistirici_taban_dbm=38 1206 · PDR(pencere) 0.9091 · 730 s
+    8/8 desparete6@dugum_sayisi=20+alan_en_m=25000+alan_boy_m=25000+gorev_grup_yaricapi_m=11250+karistirici_taban_dbm=38 1201 · PDR(pencere) 0.8522 · 738 s
+
+  desparete6@dugum_sayisi=20+alan_en_m=25000+alan_boy_m=25000+gorev_grup_yaricapi_m=11250+karistirici_taban_dbm=38 PDR(pencere) ort 0.910 · üretilen 51195 · geçerli True
+    tohum 1200: PDR 0.9547 (pencere 0.9535) · 694 s
+      düşen/üretilen: iletim_basarisiz 4.0% · hedef_yok 0.5% · rota_gecersiz 0.0%
+      ısınmada düşen (adet): hedef_yok 32 · iletim_basarisiz 7
+      en çok rota_gecersiz (düğüm, adet, geçide km): [[0, 1, 0.0]]
+      en çok iletim_basarisiz (düğüm, adet, geçide km): [[14, 32, 13.1], [7, 25, 21.8], [19, 21, 20.9], [10, 20, 12.6], [6, 18, 11.7]]
+      evre: şok derinliği 0.1701666666666667 · toparlanma None s · tespit None s
+      karıştırıcı evresi (doğuma göre PDR · doğan): once 0.994 (2000) · acik 0.871 (1798) · sessiz 0.996 (1600)
+      açık PDR, satırın `pdr_acik`ıyla: birebir
+      düşen evreye göre (açık/sessiz/önce): hedef_yok 0/0/32 · iletim_basarisiz 231/6/20 · rota_gecersiz 1/0/0
+      karar bağı kâhin bandı: iyi 98% · orta 1% · kotu 1% · mesafe km {'p10': 5.85, 'p50': 6.83, 'p90': 10.05}
+      karar bağı TEK deneme (yayın) bandı: iyi 62% · orta 33% · kotu 5%
+      başarısız bağ bandı:   iyi 47% · orta 22% · kotu 31% · mesafe km {'p10': 6.06, 'p50': 9.34, 'p90': 12.19} · 50 ayrı bağ, en çok [[14, 17, 20], [10, 17, 17], [6, 15, 17], [18, 17, 15], [4, 14, 14]]
+      veri denemesi 31513 · adreslenen alıcıda: alim_basarili 55.4% · alim_red_mesgul 21.0% · alim_red_per 14.1% · alim_red_onbelge 7.6% · alim_red_yari_cift 1.9% · duyma dışı 0.0%
+      hıza göre deneme payı (adreslenen alıcıda başarı): 1e+06 95.2% (55.7%) · 2e+06 4.6% (49.4%) · 5.5e+06 0.2% (53.4%) · 1.1e+07 0.0% (0.0%)
+      girişimsiz beklenen başarısızlık: deneme 19.0% · karar 1.15%
+    tohum 1201: PDR 0.8653 (pencere 0.8522) · 738 s
+      düşen/üretilen: iletim_basarisiz 12.8% · hedef_yok 0.5% · rota_gecersiz 0.1%
+      ısınmada düşen (adet): hedef_yok 33 · iletim_basarisiz 31
+      en çok rota_gecersiz (düğüm, adet, geçide km): [[0, 3, 0.0], [11, 2, 11.5], [12, 1, 14.5], [6, 1, 13.0], [18, 1, 12.1]]
+      en çok iletim_basarisiz (düğüm, adet, geçide km): [[11, 224, 11.5], [2, 73, 14.4], [9, 73, 11.5], [14, 62, 10.4], [17, 62, 8.7]]
+      evre: şok derinliği 0.25187904386677096 · toparlanma None s · tespit 1.0 s
+      karıştırıcı evresi (doğuma göre PDR · doğan): once 0.960 (2001) · acik 0.690 (1806) · sessiz 0.901 (1593)
+      açık PDR, satırın `pdr_acik`ıyla: birebir
+      düşen evreye göre (açık/sessiz/önce): hedef_yok 0/0/33 · iletim_basarisiz 548/161/111 · rota_gecersiz 9/0/0
+      karar bağı kâhin bandı: iyi 94% · orta 4% · kotu 2% · mesafe km {'p10': 2.64, 'p50': 10.7, 'p90': 14.46}
+      karar bağı TEK deneme (yayın) bandı: iyi 34% · orta 45% · kotu 20%
+      başarısız bağ bandı:   iyi 54% · orta 20% · kotu 26% · mesafe km {'p10': 5.65, 'p50': 11.47, 'p90': 14.42} · 70 ayrı bağ, en çok [[11, 0, 219], [2, 0, 72], [9, 0, 72], [14, 12, 38], [4, 12, 37]]
+      veri denemesi 34238 · adreslenen alıcıda: alim_basarili 40.5% · alim_red_per 23.6% · alim_red_mesgul 17.5% · alim_red_onbelge 15.7% · alim_red_yari_cift 2.7% · duyma dışı 0.0%
+      hıza göre deneme payı (adreslenen alıcıda başarı): 1e+06 95.1% (38.9%) · 2e+06 2.9% (69.5%) · 5.5e+06 1.2% (72.9%) · 1.1e+07 0.8% (77.2%)
+      girişimsiz beklenen başarısızlık: deneme 38.2% · karar 3.31%
+    tohum 1202: PDR 0.9580 (pencere 0.9574) · 558 s
+      düşen/üretilen: iletim_basarisiz 3.8% · hedef_yok 0.4%
+      ısınmada düşen (adet): hedef_yok 24 · iletim_basarisiz 15
+      en çok iletim_basarisiz (düğüm, adet, geçide km): [[12, 84, 21.7], [13, 32, 12.4], [4, 22, 22.3], [5, 20, 18.2], [15, 11, 11.2]]
+      evre: şok derinliği 0.07596872704587299 · toparlanma None s · tespit 6.0 s
+      karıştırıcı evresi (doğuma göre PDR · doğan): once 0.982 (2001) · acik 0.899 (1792) · sessiz 0.992 (1607)
+      açık PDR, satırın `pdr_acik`ıyla: birebir
+      düşen evreye göre (açık/sessiz/önce): hedef_yok 0/0/24 · iletim_basarisiz 181/13/51
+      karar bağı kâhin bandı: iyi 98% · orta 1% · kotu 1% · mesafe km {'p10': 3.4, 'p50': 9.45, 'p90': 13.75}
+      karar bağı TEK deneme (yayın) bandı: iyi 51% · orta 43% · kotu 6%
+      başarısız bağ bandı:   iyi 72% · orta 18% · kotu 10% · mesafe km {'p10': 6.67, 'p50': 8.44, 'p90': 12.39} · 30 ayrı bağ, en çok [[12, 1, 74], [13, 0, 30], [4, 14, 22], [5, 1, 15], [15, 1, 11]]
+      veri denemesi 24985 · adreslenen alıcıda: alim_basarili 52.3% · alim_red_per 18.9% · alim_red_mesgul 18.1% · alim_red_onbelge 9.1% · alim_red_yari_cift 1.6% · duyma dışı 0.0%
+      hıza göre deneme payı (adreslenen alıcıda başarı): 1e+06 93.8% (51.4%) · 2e+06 5.2% (64.4%) · 5.5e+06 0.9% (73.9%) · 1.1e+07 0.1% (64.9%)
+      girişimsiz beklenen başarısızlık: deneme 22.6% · karar 1.15%
+    tohum 1203: PDR 0.9348 (pencere 0.9317) · 708 s
+      düşen/üretilen: iletim_basarisiz 5.9% · hedef_yok 0.3% · rota_gecersiz 0.2%
+      ısınmada düşen (adet): iletim_basarisiz 26 · hedef_yok 22
+      en çok rota_gecersiz (düğüm, adet, geçide km): [[0, 14, 0.0], [17, 2, 7.6]]
+      en çok iletim_basarisiz (düğüm, adet, geçide km): [[12, 63, 9.4], [5, 60, 12.3], [2, 31, 9.3], [13, 30, 17.3], [14, 25, 20.8]]
+      evre: şok derinliği 0.1691529097882274 · toparlanma None s · tespit None s
+      karıştırıcı evresi (doğuma göre PDR · doğan): once 0.972 (1999) · acik 0.838 (1798) · sessiz 0.986 (1603)
+      açık PDR, satırın `pdr_acik`ıyla: birebir
+      düşen evreye göre (açık/sessiz/önce): hedef_yok 0/0/22 · iletim_basarisiz 275/23/81 · rota_gecersiz 16/0/0
+      karar bağı kâhin bandı: iyi 98% · orta 1% · kotu 1% · mesafe km {'p10': 3.49, 'p50': 7.6, 'p90': 12.38}
+      karar bağı TEK deneme (yayın) bandı: iyi 45% · orta 46% · kotu 9%
+      başarısız bağ bandı:   iyi 69% · orta 10% · kotu 21% · mesafe km {'p10': 4.34, 'p50': 9.4, 'p90': 12.42} · 61 ayrı bağ, en çok [[12, 0, 60], [5, 0, 58], [2, 0, 31], [15, 0, 20], [13, 5, 17]]
+      veri denemesi 29165 · adreslenen alıcıda: alim_basarili 48.1% · alim_red_mesgul 20.0% · alim_red_per 19.0% · alim_red_onbelge 10.4% · alim_red_yari_cift 2.5% · duyma dışı 0.0%
+      hıza göre deneme payı (adreslenen alıcıda başarı): 1e+06 94.6% (47.1%) · 2e+06 3.9% (62.9%) · 5.5e+06 1.2% (76.2%) · 1.1e+07 0.3% (78.7%)
+      girişimsiz beklenen başarısızlık: deneme 26.2% · karar 1.59%
+    tohum 1204: PDR 0.8163 (pencere 0.7956) · 689 s
+      düşen/üretilen: iletim_basarisiz 17.2% · rota_gecersiz 0.8% · hedef_yok 0.3%
+      ısınmada düşen (adet): iletim_basarisiz 50 · hedef_yok 22
+      en çok rota_gecersiz (düğüm, adet, geçide km): [[0, 35, 0.0], [8, 12, 7.2], [5, 7, 20.5]]
+      en çok iletim_basarisiz (düğüm, adet, geçide km): [[8, 419, 7.2], [5, 138, 20.5], [13, 135, 5.6], [10, 106, 22.2], [12, 52, 9.6]]
+      evre: şok derinliği 0.22883333333333333 · toparlanma None s · tespit 14.0 s
+      karıştırıcı evresi (doğuma göre PDR · doğan): once 0.986 (2000) · acik 0.429 (1796) · sessiz 0.969 (1604)
+      açık PDR, satırın `pdr_acik`ıyla: birebir
+      düşen evreye göre (açık/sessiz/önce): hedef_yok 0/0/22 · iletim_basarisiz 969/52/79 · rota_gecersiz 54/0/0
+      karar bağı kâhin bandı: iyi 92% · orta 1% · kotu 6% · mesafe km {'p10': 4.86, 'p50': 7.21, 'p90': 15.63}
+      karar bağı TEK deneme (yayın) bandı: iyi 62% · orta 24% · kotu 14%
+      başarısız bağ bandı:   iyi 22% · orta 7% · kotu 71% · mesafe km {'p10': 5.58, 'p50': 7.22, 'p90': 20.52} · 63 ayrı bağ, en çok [[8, 0, 411], [13, 0, 135], [5, 0, 101], [10, 8, 62], [17, 0, 48]]
+      veri denemesi 31346 · adreslenen alıcıda: alim_basarili 43.8% · alim_red_onbelge 24.0% · alim_red_mesgul 17.0% · alim_red_per 13.3% · alim_red_yari_cift 2.0% · duyma dışı 0.0%
+      hıza göre deneme payı (adreslenen alıcıda başarı): 1e+06 95.5% (43.0%) · 2e+06 4.0% (58.3%) · 5.5e+06 0.5% (69.8%) · 1.1e+07 0.1% (56.5%)
+      girişimsiz beklenen başarısızlık: deneme 34.4% · karar 6.69%
+    tohum 1205: PDR 0.9450 (pencere 0.9472) · 698 s
+      düşen/üretilen: iletim_basarisiz 5.0% · hedef_yok 0.4% · rota_gecersiz 0.0%
+      ısınmada düşen (adet): iletim_basarisiz 39 · hedef_yok 27 · rota_gecersiz 1
+      en çok rota_gecersiz (düğüm, adet, geçide km): [[0, 2, 0.0]]
+      en çok iletim_basarisiz (düğüm, adet, geçide km): [[12, 52, 23.4], [13, 47, 20.4], [15, 42, 8.9], [10, 42, 15.6], [19, 25, 20.4]]
+      evre: şok derinliği 0.0810044977511244 · toparlanma None s · tespit None s
+      karıştırıcı evresi (doğuma göre PDR · doğan): once 0.991 (2001) · acik 0.865 (1804) · sessiz 0.986 (1591)
+      açık PDR, satırın `pdr_acik`ıyla: birebir
+      düşen evreye göre (açık/sessiz/önce): hedef_yok 0/0/27 · iletim_basarisiz 241/25/57 · rota_gecersiz 1/0/1
+      karar bağı kâhin bandı: iyi 98% · orta 1% · kotu 1% · mesafe km {'p10': 3.85, 'p50': 6.63, 'p90': 10.47}
+      karar bağı TEK deneme (yayın) bandı: iyi 61% · orta 34% · kotu 6%
+      başarısız bağ bandı:   iyi 65% · orta 12% · kotu 23% · mesafe km {'p10': 4.61, 'p50': 9.96, 'p90': 16.68} · 45 ayrı bağ, en çok [[12, 15, 39], [13, 11, 35], [10, 16, 34], [15, 0, 26], [19, 16, 13]]
+      veri denemesi 33385 · adreslenen alıcıda: alim_basarili 52.4% · alim_red_mesgul 20.6% · alim_red_per 16.3% · alim_red_onbelge 9.3% · alim_red_yari_cift 1.4% · duyma dışı 0.0%
+      hıza göre deneme payı (adreslenen alıcıda başarı): 1e+06 93.1% (51.6%) · 2e+06 5.4% (60.0%) · 5.5e+06 1.1% (72.4%) · 1.1e+07 0.4% (90.5%)
+      girişimsiz beklenen başarısızlık: deneme 20.9% · karar 1.23%
+    tohum 1206: PDR 0.9131 (pencere 0.9091) · 730 s
+      düşen/üretilen: iletim_basarisiz 8.3% · hedef_yok 0.4%
+      ısınmada düşen (adet): iletim_basarisiz 39 · hedef_yok 26
+      en çok iletim_basarisiz (düğüm, adet, geçide km): [[16, 103, 13.0], [14, 85, 11.2], [11, 83, 23.8], [19, 58, 23.8], [6, 37, 21.3]]
+      evre: şok derinliği 0.19034482758620697 · toparlanma None s · tespit None s
+      karıştırıcı evresi (doğuma göre PDR · doğan): once 0.977 (2001) · acik 0.775 (1802) · sessiz 0.976 (1597)
+      açık PDR, satırın `pdr_acik`ıyla: birebir
+      düşen evreye göre (açık/sessiz/önce): hedef_yok 0/0/26 · iletim_basarisiz 406/39/85
+      karar bağı kâhin bandı: iyi 97% · orta 2% · kotu 0% · mesafe km {'p10': 2.89, 'p50': 9.24, 'p90': 11.85}
+      karar bağı TEK deneme (yayın) bandı: iyi 65% · orta 25% · kotu 10%
+      başarısız bağ bandı:   iyi 70% · orta 23% · kotu 7% · mesafe km {'p10': 8.87, 'p50': 11.19, 'p90': 17.21} · 51 ayrı bağ, en çok [[16, 8, 92], [14, 0, 81], [19, 15, 54], [11, 12, 40], [11, 15, 36]]
+      veri denemesi 33416 · adreslenen alıcıda: alim_basarili 49.8% · alim_red_mesgul 22.4% · alim_red_per 16.0% · alim_red_onbelge 9.7% · alim_red_yari_cift 2.2% · duyma dışı 0.0%
+      hıza göre deneme payı (adreslenen alıcıda başarı): 1e+06 94.2% (49.0%) · 2e+06 4.1% (54.3%) · 5.5e+06 0.5% (75.4%) · 1.1e+07 1.2% (89.0%)
+      girişimsiz beklenen başarısızlık: deneme 23.0% · karar 1.12%
+    tohum 1207: PDR 0.9355 (pencere 0.9309) · 583 s
+      düşen/üretilen: iletim_basarisiz 5.9% · hedef_yok 0.3% · rota_gecersiz 0.2%
+      ısınmada düşen (adet): hedef_yok 22 · iletim_basarisiz 18
+      en çok rota_gecersiz (düğüm, adet, geçide km): [[0, 11, 0.0]]
+      en çok iletim_basarisiz (düğüm, adet, geçide km): [[2, 143, 25.6], [14, 54, 17.5], [3, 30, 7.1], [8, 23, 17.3], [11, 22, 24.9]]
+      evre: şok derinliği 0.243 · toparlanma None s · tespit None s
+      karıştırıcı evresi (doğuma göre PDR · doğan): once 0.993 (2000) · acik 0.806 (1806) · sessiz 0.995 (1594)
+      açık PDR, satırın `pdr_acik`ıyla: birebir
+      düşen evreye göre (açık/sessiz/önce): hedef_yok 0/0/22 · iletim_basarisiz 342/6/32 · rota_gecersiz 11/0/0
+      karar bağı kâhin bandı: iyi 96% · orta 1% · kotu 2% · mesafe km {'p10': 3.76, 'p50': 7.26, 'p90': 16.86}
+      karar bağı TEK deneme (yayın) bandı: iyi 51% · orta 42% · kotu 7%
+      başarısız bağ bandı:   iyi 27% · orta 14% · kotu 59% · mesafe km {'p10': 7.11, 'p50': 10.49, 'p90': 12.33} · 49 ayrı bağ, en çok [[2, 16, 84], [2, 12, 42], [14, 19, 27], [3, 0, 26], [8, 19, 20]]
+      veri denemesi 25563 · adreslenen alıcıda: alim_basarili 51.7% · alim_red_per 17.5% · alim_red_mesgul 16.8% · alim_red_onbelge 12.6% · alim_red_yari_cift 1.4% · duyma dışı 0.0%
+      hıza göre deneme payı (adreslenen alıcıda başarı): 1e+06 89.6% (49.7%) · 2e+06 7.7% (65.9%) · 5.5e+06 2.0% (70.1%) · 1.1e+07 0.7% (88.7%)
+      girişimsiz beklenen başarısızlık: deneme 26.7% · karar 2.48%
+    evre × etki alanı                       ed               girisim                  uzak
+    PDR once                       0.974 (270)          0.987 (4439)         0.980 (11294)
+    PDR acik                       0.794 (413)          0.783 (3653)         0.766 (10336)
+    PDR sessiz                     0.989 (378)          0.981 (3171)          0.973 (9240)
+    karar payı once                       1.5%                 21.8%                 76.6%
+    karar payı acik                       0.8%                 18.6%                 80.6%
+    karar payı sessiz                     2.8%                 19.1%                 78.1%
+    düşen/üretilen (ed / girisim / uzak):
+      hedef_yok         once 0.0% / 0.1% / 0.3%
+      iletim_basarisiz  once 0.0% / 0.2% / 0.8% · acik 0.5% / 3.6% / 2.2% · sessiz 0.0% / 0.1% / 0.6%
+      rota_gecersiz     once 0.0% / 0.0% / 0.0% · acik 0.0% / 0.1% / 0.1%
+    doğum evresine göre akıbet (doğana oran, tohumlar toplanmış):
+      evre       doğan   teslim  iletim_basarisiz     rota_gecersiz    kalan
+      once       16003    0.982             0.018             0.000    0.000
+      acik       14402    0.771             0.222             0.006    0.000
+      sessiz     12789    0.975             0.025             0.000    0.000
+      açık−önce          -0.210            +0.204            +0.006   +0.000
+      acik evrede doğan, düşen × etki alanı (ed / girisim / uzak): iletim_basarisiz 1.7% / 12.6% / 7.9% · rota_gecersiz 0.0% / 0.2% / 0.4%
+      once evrede doğan, düşen × etki alanı (ed / girisim / uzak): iletim_basarisiz 0.0% / 0.2% / 1.6%
+    sebep                     ed   girisim      uzak    toplam  üretilene
+    hedef_yok                  0         0       208       208      0.4%
+    iletim_basarisiz         326      1657      2051      4034      7.9%
+    rota_gecersiz              0        36        57        93      0.2%
+    (koşu sonu kuyrukta)                                       0      0.0%
+
+  KARIŞTIRMAYA ÖZGÜ KAYIP — doğum evresine göre açık − önce (doğana oran, tohumlar toplanmış; satır toplamı 0)
+    kol                                     teslim  iletim_basarisiz     rota_gecersiz             kalan
+    desparete6@dugum_sayisi=20+alan_en_m=25000+alan_boy_m=25000+gorev_grup_yaricapi_m=11250+karistirici_taban_dbm=38            -0.210            +0.204            +0.006            +0.000
+
+  bolge: ed = karistirici >= ED esigi (kanal erisim kilidi) · girisim = gurultunun ustu · uzak = karistiricidan bagimsiz
+  etki alani: karistirici o an ACIK olsaydi alinacak ORTALAMA guc (yavas kayip; kapi ve hizli sonumleme haric), ayni esikler; paket tablosunda paketin gecit disi ucunda, dogum aninda
+  iletim_basarisiz'in bolgesi ALICIDA (denenen sonraki atlama) okunur; digerleri dustugu dugumde (K-193)
+  bag bandi: kahinin tek deneme basarisindan p_atlama — iyi >= 0,90 · orta 0,50-0,90 · kotu < 0,50 (girisim haric)
+  toplam duvar suresi 740 s

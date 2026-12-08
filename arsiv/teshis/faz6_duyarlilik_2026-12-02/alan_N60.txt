@@ -1,0 +1,29 @@
+  DUNYA: referans_2026 · dugum=60
+
+==============================================================================
+2 - ALAN TARAMASI  (kullanilabilir bag grafigi)
+==============================================================================
+  olcut (ONCEDEN ILAN EDILDI): sert kisit: statik kolda kopukluk %0 (30 tohum) · amac: atlama derinligini en buyuk yapmak
+  kullanilabilir bag: atlama basarisi >= 0.90, 6 sonumleme ornegi uzerinden
+
+    alan  derece   1 atl   2 atl   3 atl  4+ atl   kopuk  >=3atl  duyan   olcut
+   32000   15.24   25.8%   56.6%   17.2%    0.4%    0.0%   17.5%    5.3   GECER
+   33000   14.51   24.6%   55.3%   19.4%    0.7%    0.0%   20.1%    5.0   GECER
+   34000   13.90   23.6%   54.1%   21.4%    1.0%    0.0%   22.3%    4.7   GECER
+   35000   13.22   22.4%   52.3%   23.7%    1.6%    0.0%   25.3%    4.4   GECER
+   36000   12.66   21.5%   50.8%   25.7%    2.0%    0.0%   27.7%    4.2   GECER
+   37000   12.15   20.6%   48.9%   27.6%    2.9%    0.0%   30.5%    4.0   GECER
+   38000   11.57   19.6%   46.5%   29.8%    4.2%    0.0%   33.9%    3.8   GECER
+   39000   11.09   18.8%   44.4%   31.1%    5.7%    0.0%   36.8%    3.6   GECER
+   40000   10.67   18.1%   42.5%   32.1%    7.3%    0.0%   39.5%    3.5   GECER
+   41000   10.27   17.4%   41.1%   32.8%    8.6%    0.0%   41.5%    3.3   GECER
+   42000    9.90   16.8%   39.5%   33.1%   10.6%    0.0%   43.7%    3.2   GECER
+   43000    9.49   16.1%   37.7%   33.4%   12.8%    0.1%   46.1%    3.0   kalir
+   44000    9.13   15.5%   35.7%   33.3%   15.6%    0.0%   48.9%    2.9   GECER
+   45000    8.81   14.9%   34.5%   33.6%   16.9%    0.1%   50.5%    2.8   kalir
+   46000    8.44   14.3%   33.2%   33.5%   18.7%    0.2%   52.2%    2.7   kalir
+
+  🟢 SECILEN ALAN: 44000 m — kopuklugun sifir kaldigi EN BUYUK.
+     derin cift payi 48.9%  ·  ortalama derece 9.13
+     ⚠️ Bu sayi ELLE KONMADI: sert kisit ile amacin kesistigi
+        noktadir. Tarama araligindaki en buyuk gecen alan.

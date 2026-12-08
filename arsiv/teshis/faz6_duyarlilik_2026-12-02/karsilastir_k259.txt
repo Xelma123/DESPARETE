@@ -1,0 +1,14 @@
+REGRESYON KARSILASTIRMASI — k257 (89 satir) ↔ k259 (89 satir)
+
+  bulgusuz vaka : 89/89
+  (beklenen) kimlik.arac_hash                                 89 vakada farkli
+  (beklenen) kimlik.calisma_kimligi                           89 vakada farkli
+  (beklenen) kimlik.kosu_kimligi                              89 vakada farkli
+  (beklenen) kimlik.protokol_hash                             12 vakada farkli
+  (beklenen) kimlik.zaman_damgasi_utc                         89 vakada farkli
+  (izinli)   kimlik.tedavi_hash                               89 vakada farkli
+  (izinli)   konfig.ek_alim_kaybi_db                          89 vakada farkli
+  (izinli)   teshis.koken_kovalari.TEDAVI                     89 vakada farkli
+  (sifir)    konfig.ek_alim_kaybi_db                          89/89 vakada 0
+
+  🟢 BIREBIR (izinli farklar disinda)
