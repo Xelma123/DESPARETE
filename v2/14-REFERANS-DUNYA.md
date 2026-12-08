@@ -1,6 +1,6 @@
 # 14 · REFERANS GERÇEK DÜNYA — simülatörün 1:1 karşılığı
 
-> **Durum: onaylandı** (K-169) ve uygulandı (`sim2/kanal/dunya.py::referans_2026`). Alan 33 km (K-188), karıştırıcı referans tabanı 10 W ve birincil hücre `derin_sizma` (K-186). Güncel: 8 Aralık 2026 (§3 ve §9: düğüm sayısının ve bağ uzunluğunun duyarlılığı ölçüldü, K-259 · §2 ve §9: Rician K'nın 6 ve 15 dB'si kısa bir duyarlılık ölçümüyle, K-260); 2 Aralık 2026 (§4: karıştırıcıların ölçülen oranları 33 km'nin ölçümüne düzeltildi, ρ 0,17–0,31; değerler değişmedi · §3 ve §9: düğüm sayısının ve bağ uzunluğunun duyarlılığı Faz 6'da ölçülür, K-259); 30 Kasım 2026 (§1 verici gücünün yasal kaynakları G22–G23; §2 gölgeleme σ'sının kovası köken defteriyle aynı yazıldı; §3 düğüm sayısının kökeni; değerler değişmedi; önceki güncelleme 14 Ekim); eski dünyayla karşılaştırma ve öngörüler `arsiv/14-REFERANS-DUNYA-*.md`.
+> **Durum: onaylandı** (K-169) ve uygulandı (`sim2/kanal/dunya.py::referans_2026`). Alan 33 km (K-188), karıştırıcı referans tabanı 10 W ve birincil hücre `derin_sizma` (K-186). Güncel: 8 Aralık 2026 (§3 ve §9: düğüm sayısının ve bağ uzunluğunun duyarlılığı ölçüldü, K-259 · §2 ve §9: Rician K'nın 6 ve 15 dB'si kısa bir duyarlılık ölçümüyle ölçüldü, K-260); 2 Aralık 2026 (§4: karıştırıcıların ölçülen oranları 33 km'nin ölçümüne düzeltildi, ρ 0,17–0,31; değerler değişmedi · §3 ve §9: düğüm sayısının ve bağ uzunluğunun duyarlılığı Faz 6'da ölçülür, K-259); 30 Kasım 2026 (§1 verici gücünün yasal kaynakları G22–G23; §2 gölgeleme σ'sının kovası köken defteriyle aynı yazıldı; §3 düğüm sayısının kökeni; değerler değişmedi; önceki güncelleme 14 Ekim); eski dünyayla karşılaştırma ve öngörüler `arsiv/14-REFERANS-DUNYA-*.md`.
 > **İlke:** simülatör ve gözlem sözleşmesi gerçek bir İHA sürüsünde olanı modeller. Her sayı ya **kaynaklı** (`02`), ya **betikle hesaplanmış**, ya da **onaylı karar**dır.
 > **Üretici:** `python arsiv/teshis/referans_dunya_2026-09-25/bag_butcesi.py` (çıktı yanında) — yalnız aritmetik, simülasyon yok.
 
@@ -35,7 +35,7 @@
 |---|---|---|
 | hava–hava yol kaybı | serbest uzay, α = 2 (iki-ışın kırılma mesafesi 100 m irtifada ~325 km) | fizik · ölçümler 1,92–2,6, 802.11a'da 2,03 (G10) · G8 aynı varsayım |
 | gölgeleme | log-normal, σ 3 dB, 2,5 km'lik hücrede korelasyonlu | σ ve hücre DÜNYA TANIMI (kaynaksız; hücrenin ölçülen duyarlılığı K-220). σ eski dünyada "ölçülmüş" sayılıyordu: PER'in geçiş bandıyla (3,44 dB) aynı mertebede olduğu denetlenmişti, bir ölçümden alınmamıştı (`arsiv/kokenler-2026-09-30-eski-dunya.py`). Niteliksel dayanak: yer–hava gölgelemesi irtifayla azalır, ~100 m'de yayılım serbest uzaya yaklaşır (G10) |
-| hızlı sönümleme | Rician, **K referans 10 dB, aralık 6–15 dB**. DUYARLI ölçüldü → **eksen** (K-215: birincil test 10 dB; 6 ve 15 dB'de K-259'un biçiminde kısa bir duyarlılık ölçümü, K-260) · Doppler gerçek hızdan. Hava–hava için doğrudan ölçüm erişilemedi. Dolaylı kanıt: alçak irtifa yer–hava 2–10 dB, güçlü görüş hattı ~12 dB (L bandı) – ~30 dB (C bandı); hava–hava bağında yer saçılması daha azdır | G11 (dolaylı) · `02` S1 |
+| hızlı sönümleme | Rician, **K referans 10 dB, aralık 6–15 dB**. DUYARLI ölçüldü → **eksen** (K-215: birincil test 10 dB; 6 ve 15 dB'de K-259'un biçiminde kısa bir duyarlılık ölçümü, K-260; DESPARETE'nin Babel'e farkı iki ayarda da sürdü, 8 Aralık) · Doppler gerçek hızdan. Hava–hava için doğrudan ölçüm erişilemedi. Dolaylı kanıt: alçak irtifa yer–hava 2–10 dB, güçlü görüş hattı ~12 dB (L bandı) – ~30 dB (C bandı); hava–hava bağında yer saçılması daha azdır | G11 (dolaylı) · `02` S1 |
 | **yer–hava** (yerdeki karıştırıcı → İHA) | Al-Hourani: PL = FSPL + η; P(LoS, θ) = 1/(1 + a·exp(−b[θ − a])); **banliyö** parametreleri (η_LoS 0,1 · η_NLoS 21 dB). Makalede açık kırsal yok; en yakını banliyö (beyan) | G6 |
 | yayılım gecikmesi | d / c | fizik |
 
@@ -92,7 +92,7 @@ Gerçek telsiz ve otopilotun verdiği gözlem ve protokolün göremedikleri: `05
 
 | ne | durum |
 |---|---|
-| hava–hava Rician K | doğrudan ölçüm erişilemedi; dolaylı aralık (G10, G11), eksen olarak kullanılır (K-214, K-215); 6 ve 15 dB'de kısa duyarlılık ölçümü (K-260, Faz 6) |
+| hava–hava Rician K | doğrudan ölçüm erişilemedi; dolaylı aralık (G10, G11), eksen olarak kullanılır (K-214, K-215); 6 ve 15 dB'de kısa duyarlılık ölçümüyle ölçüldü (K-260, 8 Aralık; `arsiv/teshis/faz6_rician_2026-12-08/sonuc.md`) |
 | telemetri akış hızı | birincil kaynaktan doğrulanmadı (`02` S4) |
 | slot ve kapsama sınıfının yayılım gecikmesine duyarlılığı | Faz 6 |
 | düğüm sayısının (20 · 60) ve bağ uzunluğunun (alımda ek kayıp 6 · 12 dB) duyarlılığı | ölçüldü (K-259, 8 Aralık; `arsiv/teshis/faz6_duyarlilik_2026-12-02/sonuc.md`) |

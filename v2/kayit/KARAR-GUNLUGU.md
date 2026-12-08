@@ -191,8 +191,9 @@ Hangisinin geçerli olduğu **burada** yazılı.
 | K-258 | AİLE 1 DARALDI — dördüncü hipotez yalnız H1.1: karşılaştırma protokolleri aynı karıştırm | 🟢 geçerli |
 | K-259 | İKİ KAPSAM DUYARLILIĞI ÖLÇÜLECEK — düğüm sayısı (20 · 60) ve bağ uzunluğu (alımda ek kay | 🟢 geçerli |
 | K-260 | KEŞİFSEL EKSENLER DARALDI — eşler arası trafik ve hava karıştırıcısı ana deneye girmez · | 🟢 geçerli |
+| K-261 | δ ÖLÇÜMÜNÜN KAPSAMI — yalnız birincil hücre: AODV · OLSRv2 · Babel × 20 tohum (1100–1119 | 🟢 geçerli |
 
-**171 kayıt · 9 revize · 162 geçerli**
+**172 kayıt · 9 revize · 163 geçerli**
 
 <!-- INDEKS SONU -->
 
@@ -2301,3 +2302,17 @@ Referans dünya, birincil hücre (`formasyon · yere_toplama · derin_sizma · s
 - **Bedeli:** 4 adım, ~6–7 sa koşu. Faz 6 bütçesindeki Rician satırının yerine geçer; Faz 7'de keşifsel eksen yok.
 - **Yön (beyan):** eksenler hipotez değildi. Karar mühürden önce, ana deneyin hiçbir sonucu görülmeden ve K-259'un okumasından önce verildi; `06` §10'a yazıldı. Rician'ın beklentisi K-259'un okumasından sonra yazıldı; okuma kuralı K-259'unkidir ve değiştirilmedi.
 - Güncellenen: `04` başlık, §2, §3, §8, §10 · `06` başlık, §2, §10 · `12` başlık, §1, §2, §3, §4, §5 · `14` §2 (Rician satırı).
+- **Ölçüm eki (8 Aralık; `arsiv/teshis/faz6_rician_2026-12-08/sonuc.md`):** K-259'un dondurulmuş kopyasından (`2d19a47`); 32 koşu, hepsi geçerli; kod ve kurulum referansla aynı, yalnız K değişti; 6 sa 43 dk.
+  - **Okuma (K-259'un kuralı; betimleyici):** DESPARETE − Babel, `PDR_açık` (telemetri), tohum 1200–1207: 6 dB +0,043 (7/8) · 15 dB +0,038 (6/8) **sürdü**. 10 dB'lik referansta +0,007 (3/8) kaybolmuştu.
+  - Sonuçtan sonra görülen (karar girdisi değil): referansın dışındaki altı ayarın hepsinde fark sürdü. Referanstaki +0,007 hem geliştirme tohumlarındaki +0,067'nin hem bu değerlerin altında. Geliştirme tohumlarının iyimserliği de referansta bu sekiz tohumun düşük bir çekimi de veriyle tutarlı; sebebi ölçülmedi.
+  - Birincil hücre değişmez; referanstaki farkın büyüklüğünü ana deneyin 40 tohumu ölçer.
+
+# K-261 · δ ÖLÇÜMÜNÜN KAPSAMI — yalnız birincil hücre: AODV · OLSRv2 · Babel × 20 tohum (1100–1119) · fark-içinde-farkın eşiği δ_DiD = √2 · δ (`06` §0.4.5 düzeltildi)
+> 8 Aralık · kararım · iki seçenek bedelleriyle anlatıldı (öneri: yalnız birincil) · beklenti ve okuma betiği koşudan önce (`arsiv/teshis/faz6_delta_2026-12-08/`)
+
+- **Karar:** δ ölçümü yalnız birincil hücrede yapılır; karıştırıcısız ikiz koşulmaz.
+- **Fark-içinde-farkın eşiği:** `06` §0.4.5 eşiği "mühürde §0.4.2'nin formülüyle ikiz hücrenin gürültüsünden" alıyordu. Harfiyen okunursa yalnız ikizin gürültüsü girer; oysa fark-içinde-fark iki hücrenin eşli farklarının farkıdır ve gürültüsü ikisinden gelir. Geliştirme tohumlarındaki taban protokol kayıtlarıyla kestirim (1003–1010, bütün trafik; DESPARETE'siz): harfiyen okuma 0,023 · fark-içinde-farkın kendi gürültüsü 0,036 · √2 · δ 0,035. Seçilen: **δ_DiD = √2 · δ**. İkiz ölçülse de eşiğin anlamlı değişmeyeceği görüldü; ölçüm ~15 sa kısalır.
+- **Yön (beyan):** harfiyen okumaya göre tutucu (DESPARETE aleyhine), fark-içinde-farkın doğrudan ölçülen gürültüsüne göre yaklaşık eşit. Karar mühürden önce, ana deneyin hiçbir sonucu görülmeden verildi; `06` §10'a yazıldı.
+- **Güç yönteminin havuzu (`06` §0.4.3 (1)'in uygulanışı):** üç taban çiftinin kendi ortalamalarından arındırılmış farkları ve DESPARETE − Babel'in 2000–2039 dışındaki tohumlardaki farklarının yalnız yayılımı: büyük geliştirme ölçümü (1003–1010) ve K-259'un referansı (1200–1207). Duyarlılık için yalnız taban çiftleriyle de hesaplanır. Okuma betiği `analiz/istatistik.py`'nin test edilmiş işlevlerini kullanır ve sahte kayıtlarla sınandı.
+- **Bedeli:** 60 koşu, üç partide ~18–20 sa (beklenti §7). Rician ölçümünden sonra başlar.
+- Güncellenen: `04` başlık, §8 · `06` başlık, §0.4.5, §9, §10 · `12` başlık, §1, §2, §3.
