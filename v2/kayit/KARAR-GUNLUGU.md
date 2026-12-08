@@ -192,8 +192,9 @@ Hangisinin geçerli olduğu **burada** yazılı.
 | K-259 | İKİ KAPSAM DUYARLILIĞI ÖLÇÜLECEK — düğüm sayısı (20 · 60) ve bağ uzunluğu (alımda ek kay | 🟢 geçerli |
 | K-260 | KEŞİFSEL EKSENLER DARALDI — eşler arası trafik ve hava karıştırıcısı ana deneye girmez · | 🟢 geçerli |
 | K-261 | δ ÖLÇÜMÜNÜN KAPSAMI — yalnız birincil hücre: AODV · OLSRv2 · Babel × 20 tohum (1100–1119 | 🟢 geçerli |
+| K-262 | ÇÖZÜNÜRLÜK — ana deneyin penceresinde çözünürlük δ'nın kendisidir · DUYARSIZ hükümleri δ | 🟢 geçerli |
 
-**172 kayıt · 9 revize · 163 geçerli**
+**173 kayıt · 9 revize · 164 geçerli**
 
 <!-- INDEKS SONU -->
 
@@ -2316,3 +2317,12 @@ Referans dünya, birincil hücre (`formasyon · yere_toplama · derin_sizma · s
 - **Güç yönteminin havuzu (`06` §0.4.3 (1)'in uygulanışı):** üç taban çiftinin kendi ortalamalarından arındırılmış farkları ve DESPARETE − Babel'in 2000–2039 dışındaki tohumlardaki farklarının yalnız yayılımı: büyük geliştirme ölçümü (1003–1010) ve K-259'un referansı (1200–1207). Duyarlılık için yalnız taban çiftleriyle de hesaplanır. Okuma betiği `analiz/istatistik.py`'nin test edilmiş işlevlerini kullanır ve sahte kayıtlarla sınandı.
 - **Bedeli:** 60 koşu, üç partide ~18–20 sa (beklenti §7). Rician ölçümünden sonra başlar.
 - Güncellenen: `04` başlık, §8 · `06` başlık, §0.4.5, §9, §10 · `12` başlık, §1, §2, §3.
+
+# K-262 · ÇÖZÜNÜRLÜK — ana deneyin penceresinde çözünürlük δ'nın kendisidir · DUYARSIZ hükümleri δ'ya karşı yeniden okunur · kâhin çifti tam pencerede koşulmaz (denetim D-03'ün kapanış yolu)
+> 8 Aralık · kararım · iki seçenek bedelleriyle anlatıldı (öneri: δ) · δ ölçülmeden önce
+
+- **Karar:** ana deneyin penceresindeki çözünürlük δ'dır: taban protokollerin eşli farkından, tam pencerede, n = 40 için (K-261'in ölçümü). Kâhin çiftinin R'si (0,0126; 50 s'lik kısa pencere, K-224) tam pencerede yeniden ölçülmez.
+- **Gerekçe:** `06` §0.4.2 δ'yı "projenin çözünürlük tanımının gerçek rakiplerle eşleştirilmiş hâli" diye tanımlar. Çözünürlük aracı da kâhin çiftinin kontrastını geçici sayar: ana deneyin kontrastı protokol kolları arasındadır ve onun gürültüsü taban protokollerle ölçülür (`kalibrasyon/cozunurluk.py`). Seçilmeyen yol: ikinci kâhini ölçüm aracına eklemek (kod değişikliği ve regresyon, ~1,5 sa) ve 40 kâhin koşusu (~4–5 sa).
+- **DUYARSIZ'ların okuma kuralı (δ ölçülmeden yazıldı):** dokuz DUYARSIZ parametrenin ölçülmüş en büyük etkisi |Δ| δ'dan küçükse parametre DUYARSIZ kalır. Aşan olursa tam pencerede yeniden ölçülür ya da kapsam ilanına gider (D-03'ün önerisi). Okuma δ'nın sonucuyla birlikte yazılır. Bugün en büyük |Δ| 0,0118 (`yakalama_esigi_db`).
+- **Sınır (beyan):** parametrelerin etkileri kısa pencerede ve kâhinle ölçüldü; bu karar onları yeniden ölçmez. δ kısa pencerenin R'sinden büyük çıkarsa DUYARSIZ kalmak kolaylaşır. Dayanak, δ'nın ana deneyde görülebilen en küçük farkı tanımlamasıdır.
+- Güncellenen: `04` §7, §9 · `06` §9, §10 · `12` başlık, §1, §2, §3.
