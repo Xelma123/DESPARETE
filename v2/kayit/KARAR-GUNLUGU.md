@@ -201,8 +201,9 @@ Hangisinin geçerli olduğu **burada** yazılı.
 | K-268 | GÜVEN ARALIĞININ YÖNTEMİ — %95, eşli farkların yüzdelik bootstrap'ı (10 000 yeniden örne | 🟢 geçerli |
 | K-269 | KONTROL YÜKÜNÜN ANA ÖLÇÜSÜ — protokolün kendi kontrol yükünün kanal süresi payı (kendi i | 🟢 geçerli |
 | K-270 | DÖRDÜNCÜ HİPOTEZİN TESTİ VE DURDURMA KURALI — H1.1: AODV ↔ OLSRv2 ve AODV ↔ Babel, Holm  | 🟢 geçerli |
+| K-271 | EVRE ÖLÇÜLERİNİN SABİTLERİ — 08'deki gibi kalır (ızgara 1 s, pencere 15 s, α 0,05; hata  | 🟢 geçerli |
 
-**181 kayıt · 9 revize · 172 geçerli**
+**182 kayıt · 9 revize · 173 geçerli**
 
 <!-- INDEKS SONU -->
 
@@ -2450,3 +2451,12 @@ Referans dünya, birincil hücre (`formasyon · yere_toplama · derin_sizma · s
 - **Durdurma kuralı (`06` §7): sabit örneklem.** Ana deney 40 tohumla (2000–2039) bir kez koşulur; ara analiz yapılmaz, sonuca göre tohum eklenmez ya da çıkarılmaz. Parça parça koşulursa parçalar arasında yalnız geçerlik denetimi yapılır (hata, korunum, kimlik); hipotezlerin sonucuna bakılmaz. Dış sebeple kesilen koşu aynı tohumla tamamlanır. Geçersiz çıkan koşu (korunum ya da kod hatası) yeniden koşulmaz: simülatör aynı tohumda aynı sonucu verir; tohum eşleriyle birlikte dışlanır, sebebi aranır ve raporlanır (`analiz/satir.py` bunu böyle yapar).
 - **Seçilmeyen yol:** "aralık yeterince daralınca dur" gibi bir kesinlik kuralı; tohum eklemeyi gerektirir, `06` §7'nin "tohum mühürden sonra artırılamaz" hükmüyle çelişir. 10 Eylül'ün göreli kuralı (GA yarı genişliği / nokta tahmini ≤ %10) sıfıra yakın farklarda tanımsızdı (`v2/arsiv/06-ON-KAYIT-2026-09-10.md`); işini mühürden önceki güç hesabı görür (K-261, K-266).
 - Güncellenen: `04` başlık, §8 · `06` başlık, §1, §5.1, §7, §9, §10 · `12` başlık, §1 · rapor malzemesinin notu (`04-yontem`).
+
+# K-271 · EVRE ÖLÇÜLERİNİN SABİTLERİ — `08`'deki gibi kalır (ızgara 1 s, pencere 15 s, α 0,05; hata payı ve boş dağılım K-196, K-249) · Babel'in 16 s'lik döküm aralığı beyan
+> 10 Aralık · kararım · iki seçenek anlatıldı (öneri: olduğu gibi kalsın) · mühürden ve ana deneyden önce
+
+- **Karar:** evre ölçülerinin sabitleri mühürde `08`'deki gibi kalır: ızgara adımı 1 s (RFC 3561, AODV `HELLO_INTERVAL`), pencere 15 s (RFC 3626 `TOP_HOLD_TIME` = RFC 7181 `T_HOLD_TIME`, 3 × 5 s), tek α 0,05; hata payları ve tespitin boş dağılımı koşunun kendi temiz evresinden (K-196, K-249). Kod (`sim2/olcum/evre.py`) belgeyle aynı. Evre ölçüleri ana deneyde betimleyicidir.
+- **Beyan:** pencere o günün en yavaş rakibine göre seçilmişti; Babel'in tam döküm aralığı 16 s. Ana deneyin bütün hücreleri çizelgelidir: ŞOK açık dönemin kendisidir (`min(L, açık)`: birincilde 15 s, dayanıklılıkta 10 s), toparlanma süresi tanımsızdır (`08` §08); L yalnız şok derinliğinin hata payına girer. DESPARETE 6'nın tespit gecikmesi kayıtlı muafiyetle "yorumlanamaz" (K-256).
+- **Seçilmeyen yol:** pencereyi 16 s'ye çekmek: kod değişikliği ve evre kapılarının yeniden koşusu; ana deneyde yalnız bir hata payını biraz değiştirirdi.
+- `06` §8 koşul 1'in büyüklük ölçütü (k) pencere ölçümünün önceden yazılmış okuma kuralıyla (eşik δ, K-263) kapanır; §8'e pencere ölçümünün sonucuyla birlikte yazılır.
+- Güncellenen: `04` başlık, §7 · `06` başlık, §9, §10 · `08` başlık, §02 · `12` başlık, §1.

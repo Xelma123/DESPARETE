@@ -1,6 +1,6 @@
 # 08 · EVRE METRİKLERİ — dört metrik, sıfır serbest parametre
 
-> **Durum: uygulandı** (kapılar K-105 · tek α K-123 · çizelgeli karıştırıcı K-209 · kayıtlı muafiyet K-239). Güncel 1 Aralık 2026 (G1-P'nin M4 maddesinde DESPARETE 6'nın kayıtlı muafiyeti, K-256); 29 Kasım (yalnız bugünkü rakip kümesi); tarihçe ve eski ölçüm planı `v2/arsiv/08-EVRE-METRIKLERI-*.md`. Bölüm numaraları kodda atıflı, korunur. Kod `sim2/olcum/evre.py` · kapılar `python -u kalibrasyon/evre_metrikleri_kapilari.py` · tek α kapısı `python -u kalibrasyon/anlamlilik_sabitleri.py`.
+> **Durum: uygulandı** (kapılar K-105 · tek α K-123 · çizelgeli karıştırıcı K-209 · kayıtlı muafiyet K-239). Güncel 10 Aralık 2026 (§02: bugünkü rakiplerde pencerenin beyanı, K-271); 1 Aralık 2026 (G1-P'nin M4 maddesinde DESPARETE 6'nın kayıtlı muafiyeti, K-256); 29 Kasım (yalnız bugünkü rakip kümesi); tarihçe ve eski ölçüm planı `v2/arsiv/08-EVRE-METRIKLERI-*.md`. Bölüm numaraları kodda atıflı, korunur. Kod `sim2/olcum/evre.py` · kapılar `python -u kalibrasyon/evre_metrikleri_kapilari.py` · tek α kapısı `python -u kalibrasyon/anlamlilik_sabitleri.py`.
 > `T_j` parametredir; ısınma ve ölçüm penceresi birlikte taranır (`06` §8 koşul 1). Çizelgeli karıştırıcıda §08 geçerlidir; sürekli karıştırıcıda tek basamaklı tanım.
 
 ---
@@ -21,6 +21,8 @@
 | pencere `L` | **15 s** | RFC 3626 `TOP_HOLD_TIME` = RFC 7181 `T_HOLD_TIME` | durağanlık: "kararlı" denebilecek en kısa süre |
 
 Çözünürlük en hızlı taban protokolden, durağanlık en yavaştan (§06/1). Kafes `beacon_araligi_s`e değil RFC'ye çıpalı (ikisi bugün 1 s; ayrışırlarsa kafes yerinde kalır).
+
+**Bugünkü rakiplerde (10 Aralık, K-271):** L, OLSRv2'nin `T_HOLD_TIME`'ıdır (3 × 5 s); Babel'in tam döküm aralığı 16 s. Ana deneyin bütün hücreleri çizelgelidir: ŞOK açık dönemin kendisi (§08), toparlanma süresi tanımsız; L yalnız şok derinliğinin hata payına girer. Sabitler değişmedi.
 
 ## 03 · Zemin ve evreler (referans dünya, birincil hücre)
 
