@@ -39,8 +39,8 @@ from typing import Iterable, Sequence
 from analiz.istatistik import AnalizHatasi, dogrula
 
 __all__ = ["oku", "alan", "gecerli_suz", "eslestir", "yuzdelik",
-           "ham_denetimi", "GECIKME_TAVANI_S", "GECIKME_TAVANI_DUYARLILIK_S",
-           "BIRINCIL_SINIF"]
+           "ham_denetimi", "kontrol_paylari", "GECIKME_TAVANI_S",
+           "GECIKME_TAVANI_DUYARLILIK_S", "BIRINCIL_SINIF"]
 
 # 🔒 KR-2 · K-257 (2 Aralık 2026): birincil metrik `PDR_açık` YALNIZ
 # TELEMETRİ — İHA'lardan geçide giden akışlar. Bütün trafik (telemetri +
@@ -303,3 +303,45 @@ def ham_denetimi(satir: dict) -> dict[str, tuple]:
             m["gorev_teslim_orani_pencere"], g,
             m["gorev_teslim_orani_pencere"] == g)
     return cikti
+
+
+def kontrol_paylari(sayaclar: dict, onay_sure_s: float,
+                    pencere: bool = True) -> dict[str, float]:
+    """Kontrol yükünün kanal süresi payları (`v2/06` §3, K-269).
+
+    Ana ölçü `protokol`: protokolün kendi kontrol iletilerinin ve veri
+    paketlerindeki protokol başlığının (K-151) kanal süresi / bütün
+    gönderimlerin kanal süresi. MAC onayları (802.11'in her tek-yayın
+    çerçeveye verdiği "aldım" çerçevesi) protokolün kararı değildir: payları
+    `onay` olarak ayrı, onaylar dâhil toplam `toplam` olarak verilir
+    (betimleyici).
+
+    Sayaçlarda her onay `kontrol_*`'a yazılır (`sim2/kosum/teslim.py::
+    _onay_zamanla`); onay sayısı `kontrol_cerceve − kontrol_iletim`dir.
+    Onay çerçevesinin süresi dünyada sabittir ve DIŞARIDAN verilir: `analiz/`
+    simülatörü içe aktarmaz, kanal süresi aritmetiği de yalnız
+    `sim2/kanal/cerceve.py`dedir. Payda veri ve kontrol kanal sürelerinin
+    toplamıdır; koşum beacon'ı kapalıyken bu toplam gönderim süresine eşittir
+    (K-259'un referans koşularında birebir), beacon gönderen sayaç reddedilir.
+
+    `sayaclar`: satırın ham sayaçları (ölçüm aracının kaydında `sayaclar`).
+    `pencere=True`: ölçüm penceresinin ikiz sayaçları (K-130).
+    """
+    dogrula(onay_sure_s > 0.0, "onay çerçevesinin süresi pozitif olmalı")
+    dogrula(not sayaclar.get("beacon_gonderilen"),
+            "koşum beacon'ı gönderen satırda payda tanımsız (K-269)")
+    ek = "_pencere" if pencere else ""
+    kontrol_t = float(sayaclar["kontrol_airtime_s" + ek])
+    onay_n = (float(sayaclar["kontrol_cerceve" + ek])
+              - float(sayaclar["kontrol_iletim" + ek]))
+    dogrula(onay_n >= 0.0, "kontrol çerçevesi kontrol iletiminden az: "
+                           "sayaçlar tutarsız")
+    onay_t = onay_n * onay_sure_s
+    dogrula(onay_t <= kontrol_t * (1.0 + 1e-9) + 1e-12,
+            "onayların süresi kontrol süresini aşıyor: onay süresi yanlış")
+    baslik_t = float(sayaclar["veri_baslik_airtime_s" + ek])
+    toplam_t = float(sayaclar["veri_airtime_s" + ek]) + kontrol_t
+    dogrula(toplam_t > 0.0, "gönderim yok: pay tanımsız")
+    return {"protokol": (kontrol_t - onay_t + baslik_t) / toplam_t,
+            "onay": onay_t / toplam_t,
+            "toplam": (kontrol_t + baslik_t) / toplam_t}

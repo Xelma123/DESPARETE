@@ -199,8 +199,9 @@ Hangisinin geçerli olduğu **burada** yazılı.
 | K-266 | TASARIM HEDEFİ VE TOHUM SAYISI — referans dünyada yeniden değerlendirildi: Δ_hedef = 0,0 | 🟢 geçerli |
 | K-267 | AİLE 3 — ana deneyde yalnız mekanizma kapısının kolu (karistirma_katmani kapalı) · tek t | 🟢 geçerli |
 | K-268 | GÜVEN ARALIĞININ YÖNTEMİ — %95, eşli farkların yüzdelik bootstrap'ı (10 000 yeniden örne | 🟢 geçerli |
+| K-269 | KONTROL YÜKÜNÜN ANA ÖLÇÜSÜ — protokolün kendi kontrol yükünün kanal süresi payı (kendi i | 🟢 geçerli |
 
-**179 kayıt · 9 revize · 170 geçerli**
+**180 kayıt · 9 revize · 171 geçerli**
 
 <!-- INDEKS SONU -->
 
@@ -2428,3 +2429,13 @@ Referans dünya, birincil hücre (`formasyon · yere_toplama · derin_sizma · s
 - **Seçilmeyen yol:** t aralığı (ortalama ± t · SD/√n): daha bilinen ve biraz daha geniş; kodun ve testinin değişmesini gerektirirdi.
 - **Beyan:** az tohumda yüzdelik bootstrap aralığı biraz dar kalabilir; 40 tohumda bu fark küçüktür.
 - Güncellenen: `04` başlık, §8 · `06` başlık, §7, §9, §10 · `12` başlık, §1 · rapor malzemesinin notları (`04-yontem`, `destek/11`).
+
+# K-269 · KONTROL YÜKÜNÜN ANA ÖLÇÜSÜ — protokolün kendi kontrol yükünün kanal süresi payı (kendi iletileri + veri başlığı), MAC onayları hariç; onayların payı ve toplam betimleyici · `analiz/satir.py::kontrol_paylari`
+> 9 Aralık · kararım · iki seçenek anlatıldı (protokolün kendi yükü · onaylar dâhil; öneri: protokolün kendi yükü) · mühürden ve ana deneyden önce
+
+- **Karar:** kontrol yükünün ana ölçüsü, ölçüm penceresinde protokolün kendi kontrol iletilerinin ve veri paketlerindeki protokol başlığının (K-151) kanal süresinin bütün gönderimlerin kanal süresine oranıdır. MAC onayları hariçtir; onayların payı ve toplam (onaylar dâhil) yanında betimleyici yazılır. Hüküm betimleyici kalır (test yok).
+- **Gerekçe:** soru yönlendirme protokolünün kendi maliyetidir. MAC onayı 802.11'in her tek-yayın çerçeveye verdiği "aldım" çerçevesidir (14 B, 0,304 ms); kuralı bütün protokollerde aynıdır ve çoğu veri çerçevelerine gider. Büyük geliştirme ölçümünde (1003–1010, birincil) onay payı DESPARETE'de %3,25, Babel'de %3,52; farkı protokollerin kendi iletileri yapar (%3,81 ↔ %11,51). Onaylar dâhil edilince fark bulanıklaşır (%7,06 ↔ %15,03).
+- **RFC 2501 (asıl metinden, §6, verimlilik ölçüsü):** kontrol yükü yönlendirme kontrol paketlerini ve veri paketlerinin başlığını kapsar ("anything that is not data is control overhead"); MAC onaylarını anmaz. `06` §9'un önceki "RFC 2501'in yönlendirme ek yükü onayları içermez" cümlesi fazla kesindi, düzeltildi. Cümle onayları kapsayacak biçimde de okunabildiği için toplam da raporda durur.
+- **Hesap:** `analiz/satir.py::kontrol_paylari`: sayaçlardan; onay sayısı `kontrol_cerceve − kontrol_iletim`, onay çerçevesinin süresi dışarıdan verilir (`analiz/` simülatörü içe aktarmaz); payda veri ve kontrol kanal sürelerinin toplamı; koşum beacon'ı gönderen satır reddedilir. Testleri `tests2/test_analiz.py`: elle hesap ve ret; K-259'un referans koşularında payda bütün koşuda toplam gönderim süresine birebir eşit. Analiz testleri 34/34. K-259'un referansında (1200–1207, pencere): DESPARETE protokol %3,83 · onay %3,18 · toplam %7,01; Babel %11,00 · %3,51 · %14,50. Simülatör değişmedi.
+- **Raporda:** düşük kontrol yükü Sonuç ve Tartışma'da ek fayda olarak ele alınır; dayanağı ana deneyin betimleyici sonucu (eşli fark ve %95 GA), hipotez değildir.
+- Güncellenen: `04` başlık, §7 · `06` başlık, §3, §9, §10 · `12` başlık, §1 · rapor malzemesi (`04-yontem`'in notu, `07-sonuc-tartisma`, `destek/11`).

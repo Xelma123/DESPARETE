@@ -332,3 +332,48 @@ def test_DD08_FARK_ICINDE_FARK_birincil_ve_ikizin_UYUMUNU_denetler(
     with pytest.raises(AnalizHatasi):
         fark_icinde_fark_tablosu(D_b, {"aodv": R_b}, D_i, {"aodv": R_i},
                                  (20.0, 10.0))
+
+
+# ----------------------------------------- K-269 · kontrol yükünün ana ölçüsü
+def test_K269_KONTROL_PAYLARI_elle_hesapla_ve_RET():
+    """Ana ölçü protokolün kendi yükü (iletileri + veri başlığı), MAC onayları
+    ayrı; payda veri + kontrol kanal süresi. Tutarsız sayaç ve beacon
+    gönderen satır sessiz geçmez."""
+    from analiz.satir import kontrol_paylari
+    s = {"kontrol_airtime_s_pencere": 10.0, "kontrol_cerceve_pencere": 300.0,
+         "kontrol_iletim_pencere": 100.0, "veri_baslik_airtime_s_pencere": 1.0,
+         "veri_airtime_s_pencere": 90.0, "beacon_gonderilen": 0.0}
+    p = kontrol_paylari(s, onay_sure_s=0.02)       # 200 onay × 0,02 = 4 s
+    assert p["onay"] == pytest.approx(4.0 / 100.0)
+    assert p["protokol"] == pytest.approx((10.0 - 4.0 + 1.0) / 100.0)
+    assert p["toplam"] == pytest.approx(11.0 / 100.0)
+    assert p["protokol"] + p["onay"] == pytest.approx(p["toplam"])
+    for bozuk in ({**s, "kontrol_cerceve_pencere": 50.0},
+                  {**s, "beacon_gonderilen": 3.0}):
+        with pytest.raises(AnalizHatasi):
+            kontrol_paylari(bozuk, onay_sure_s=0.02)
+    with pytest.raises(AnalizHatasi):                # onay süresi çok uzun
+        kontrol_paylari(s, onay_sure_s=1.0)
+
+
+def test_K269_KONTROL_PAYLARI_GERCEK_satirda_TUTARLI():
+    """K-259'un referans koşularında (DESPARETE 6 ve Babel, 1200–1207):
+    payda bütün koşuda toplam gönderim süresine BİREBİR eşit; onay süresi
+    referans dünyanın onay çerçevesinden; protokol + onay = toplam."""
+    import json
+    from analiz.satir import kontrol_paylari
+    from sim2.kanal.cerceve import cerceve_kur
+    from sim2.kanal.dunya import referans_2026
+    onay_s = cerceve_kur(referans_2026(kol="formasyon"), "onay").sure_s
+    d = KOK / "arsiv" / "teshis" / "faz6_duyarlilik_2026-12-02"
+    for ad in ("kayit_ref_tam.json", "kayit_ref_babel.json"):
+        for r in json.loads((d / ad).read_text(encoding="utf-8"))["sonuc"]:
+            s = r["sayaclar"]
+            tum = kontrol_paylari(s, onay_s, pencere=False)
+            # Kayıttaki gönderim süresi üç ondalığa yuvarlanır.
+            assert tum["toplam"] == pytest.approx(
+                (s["kontrol_airtime_s"] + s["veri_baslik_airtime_s"])
+                / r["enerji_s"]["enerji_gonderim_s"], rel=1e-5)
+            for p in (tum, kontrol_paylari(s, onay_s)):
+                assert 0.0 < p["protokol"] < p["toplam"] < 1.0
+                assert p["protokol"] + p["onay"] == pytest.approx(p["toplam"])
