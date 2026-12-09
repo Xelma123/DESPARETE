@@ -196,8 +196,9 @@ Hangisinin geçerli olduğu **burada** yazılı.
 | K-263 | FAZ 6'NIN KALAN İŞLERİ — ölçülür: köken defterinin koşullu üç DUYARSIZ kaydı (bugünkü dö | 🟢 geçerli |
 | K-264 | "ÜSTÜN"ÜN SAYISAL KOŞULU — eşik δ (06 §0.4.2 aynen) · 0,05 tasarım hedefi, hükmün yanınd | 🟢 geçerli |
 | K-265 | SAAT SAPMASI — kapsam ilanı: saat_sapma_ppm (20 ppm) dünya tanımına geçer, DESPARETE 6'n | 🟢 geçerli |
+| K-266 | TASARIM HEDEFİ VE TOHUM SAYISI — referans dünyada yeniden değerlendirildi: Δ_hedef = 0,0 | 🟢 geçerli |
 
-**176 kayıt · 9 revize · 167 geçerli**
+**177 kayıt · 9 revize · 168 geçerli**
 
 <!-- INDEKS SONU -->
 
@@ -2392,3 +2393,16 @@ Referans dünya, birincil hücre (`formasyon · yere_toplama · derin_sizma · s
 - **Bedeli (beyan):** DESPARETE 6'nın başka bir saat kalitesindeki davranışı açık kalır; sonuçlar 20 ppm'e koşulludur. Gelecek çalışma olarak anılır (`12` §5).
 - Köken defterinin metni (`sim2/yapilandirma/kokenler.py`) mühürden önce, öteki güncellemelerle birlikte ve regresyonla değişir. `kuyruk_kapasitesi` ve `saat_ofset_araligi_s`'nin koşulları K-263'ün ölçümüyle kapanmıştı; `06` §9'un koşullu kayıtlar maddesi böylece kapanır.
 - Güncellenen: `04` başlık, §9 · `06` başlık, §9, §10 · `12` başlık, §1, §5 · K-263'ün `sonuc.md`'si (§6'ya karar satırı).
+
+# K-266 · TASARIM HEDEFİ VE TOHUM SAYISI — referans dünyada yeniden değerlendirildi: Δ_hedef = 0,05 ve n = 40 kalır
+> 9 Aralık · kararım · iki seçenek anlatıldı (öneri: ikisi de kalsın) · `06` §0.4.4'ün öngördüğü değerlendirme; mühürden ve ana deneyden önce
+
+- **Karar:** tasarım hedefi Δ_hedef = 0,05 ve ana deneyin tohum sayısı n = 40 değişmez.
+- **Gerekçe** (referans dünyanın sayıları; `arsiv/teshis/faz6_delta_2026-12-08/okuma.txt`, `arsiv/teshis/faz6_ustun_kosulu_2026-12-09/hesap.txt`):
+  - Görülebilir: MDE₈₀ 0,0365 (havuz A; yalnız taban çiftleriyle 0,0425) < 0,05; 0,05'te güç 0,954 (0,896). Gerçek fark 0,05 olsaydı "üstün"ün sayısal şartları 0,919 olasılıkla geçerdi (K-264). Ön-kaydın tohum kuralı (§0.4.3 (4)) tetiklenmedi.
+  - Anlamlı: taban aileleri arasındaki eşli farklar (1100–1119, telemetri) OLSRv2 − AODV +0,1104 · Babel − OLSRv2 +0,1665 · Babel − AODV +0,2769; 0,05 en küçüğünün ~%45'i.
+  - Karar eşiğiyle ilişkisi: hedef δ'nın (0,0326) ~1,5 katı.
+  - Önceden seçildi: 23 Eylül'de, DESPARETE'nin hiçbir koşusu yokken (K-153).
+- **Seçilmeyen yol:** hedefi δ'ya indirmek. Tohum kuralı n'yi 51'e çıkarırdı (ana deney kabaca ~130 sa → ~166 sa); yeni tohumlarda farkın küçük çıktığı (K-259, +0,007) görüldükten sonra hedefi düşürmek çıtayı sonuca göre ayarlamak olurdu.
+- **Rolü (K-264'le):** hedef hükme girmez; deneyin büyüklüğünü denetler ve ana deneyde hükmün yanında betimleyici yazılır.
+- Güncellenen: `04` başlık, §8 · `06` başlık, §0.4.4, §9, §10 · `12` başlık, §1 · rapor malzemesi (`destek/11` §1.7, `destek/14`).
