@@ -1,7 +1,7 @@
 # 04 · GEÇERLİ KARARLAR
 
 > Bugün geçerli kararlar, konu konu. Yazılı değilse verilmemiştir. Bir kararın nasıl ve neden verildiği, kodda geçen `K-xxx` atıfları ve eski dünyanın (1:50) kararları: `kayit/KARAR-GUNLUGU.md`. Kod ile bu belge çelişirse hangisinin yanlış olduğu ölçülerek bulunur.
-> Güncel: 9 Aralık 2026 (K-263: Faz 6'nın kalan işleri, ölçülenler ve beyanlar, §9, §10; δ ölçüldü: 0,0326, δ_DiD 0,0461, §8; DUYARSIZ'ların okuması, §7, §9); 8 Aralık 2026 (son K-262: ana deneyin penceresinde çözünürlük δ, DUYARSIZ'lar δ'ya karşı, §7, §9; K-261: δ ölçümü yalnız birincil hücrede, fark-içinde-farkın eşiği √2 · δ, §8; K-260: keşifsel eksenler daraldı, §2, §3, §10, ve sonucu, §8; K-259'un sonucu, §8); 2 Aralık 2026 (K-259: iki kapsam duyarlılığı ölçülecek, §8; K-258: Aile 1 yalnız H1.1, §8, §10; K-257: birincil metrik yalnız telemetri, §7, §10; §8'in tohumları ve §9'un regresyon tabanı güncellendi); 1 Aralık 2026 (K-256: Faz 5.7'nin kapanışı, DESPARETE 6 dondu, §6; §5'e OLSRv2'nin denetlenen kural sayısı); 30 Kasım (son K-255: adın açılımı; K-254: büyük ölçümden sonra protokol geliştirmesi durdu, sürüm 5.7'ye; K-253, 24 Kasım'ın yeniden tasarım kararı; yeni tasarımın yedi bileşeni onaylandı, tasarım dondu (28 Kasım, `18`) ve kodlandı (29 Kasım); önceki tasarım `arsiv/17-TASARIM-KARARLARI.md`); önceki sürümler `arsiv/04-KARARLAR-*.md`.
+> Güncel: 9 Aralık 2026 (K-263'ün U2–U4 eki: OLSRv2 ve Babel'de U2 ve U4 birim testiyle, U3 5.7'nin oranlarıyla geçti, §5; K-263: Faz 6'nın kalan işleri, ölçülenler ve beyanlar, §9, §10; δ ölçüldü: 0,0326, δ_DiD 0,0461, §8; DUYARSIZ'ların okuması, §7, §9); 8 Aralık 2026 (son K-262: ana deneyin penceresinde çözünürlük δ, DUYARSIZ'lar δ'ya karşı, §7, §9; K-261: δ ölçümü yalnız birincil hücrede, fark-içinde-farkın eşiği √2 · δ, §8; K-260: keşifsel eksenler daraldı, §2, §3, §10, ve sonucu, §8; K-259'un sonucu, §8); 2 Aralık 2026 (K-259: iki kapsam duyarlılığı ölçülecek, §8; K-258: Aile 1 yalnız H1.1, §8, §10; K-257: birincil metrik yalnız telemetri, §7, §10; §8'in tohumları ve §9'un regresyon tabanı güncellendi); 1 Aralık 2026 (K-256: Faz 5.7'nin kapanışı, DESPARETE 6 dondu, §6; §5'e OLSRv2'nin denetlenen kural sayısı); 30 Kasım (son K-255: adın açılımı; K-254: büyük ölçümden sonra protokol geliştirmesi durdu, sürüm 5.7'ye; K-253, 24 Kasım'ın yeniden tasarım kararı; yeni tasarımın yedi bileşeni onaylandı, tasarım dondu (28 Kasım, `18`) ve kodlandı (29 Kasım); önceki tasarım `arsiv/17-TASARIM-KARARLARI.md`); önceki sürümler `arsiv/04-KARARLAR-*.md`.
 
 ## 1 · Proje ve kapsam
 
@@ -50,7 +50,7 @@
 
 ## 5 · Taban protokoller — AODV · OLSRv2 · Babel (K-242)
 
-Donmuş: `AODV-k` (K-249; önceki `AODV-j`) · `OLSRv2-b` (K-239) · `Babel-a` (K-249). AODV-k ve Babel K-244 kuyruğunda regresyon, U1 (iki desen), evre kapıları ve G1-P'den geçti.
+Donmuş: `AODV-k` (K-249; önceki `AODV-j`) · `OLSRv2-b` (K-239) · `Babel-a` (K-249). AODV-k ve Babel K-244 kuyruğunda regresyon, U1 (iki desen), evre kapıları ve G1-P'den geçti. U2–U4 AODV'de daha önce, OLSRv2 ve Babel'de 9 Aralık'ta geçti: U2 ve U4 birim testiyle (`tests2/test_u2_u4_rakipler.py`), U3 5.7'nin oranlarıyla (K-263).
 
 **Ortak kurallar:**
 - Kaynağına sadık kurulur; parametreler RFC ya da makale varsayılanıdır, hiçbiri senaryoya göre ayarlanmaz.
