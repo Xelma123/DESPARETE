@@ -194,8 +194,9 @@ Hangisinin geçerli olduğu **burada** yazılı.
 | K-261 | δ ÖLÇÜMÜNÜN KAPSAMI — yalnız birincil hücre: AODV · OLSRv2 · Babel × 20 tohum (1100–1119 | 🟢 geçerli |
 | K-262 | ÇÖZÜNÜRLÜK — ana deneyin penceresinde çözünürlük δ'nın kendisidir · DUYARSIZ hükümleri δ | 🟢 geçerli |
 | K-263 | FAZ 6'NIN KALAN İŞLERİ — ölçülür: köken defterinin koşullu üç DUYARSIZ kaydı (bugünkü dö | 🟢 geçerli |
+| K-264 | "ÜSTÜN"ÜN SAYISAL KOŞULU — eşik δ (06 §0.4.2 aynen) · 0,05 tasarım hedefi, hükmün yanınd | 🟢 geçerli |
 
-**174 kayıt · 9 revize · 165 geçerli**
+**175 kayıt · 9 revize · 166 geçerli**
 
 <!-- INDEKS SONU -->
 
@@ -2360,3 +2361,19 @@ Referans dünya, birincil hücre (`formasyon · yere_toplama · derin_sizma · s
   - U3 (5.7'nin oranları, 120 s / 60 s): OLSRv2 2,126 · Babel 1,850. Ölçüt nitel ("yük periyodik", `06` §4.3). Okuması K-144'ünkidir: periyodik yük süreyle orantılı büyür (oran 2'ye yakın), yalnız keşifteki yük açılışta toplanır (oran 1'e yakın); AODV'nin 2,07'si bu okumayla "yalnız keşifte" sayılmamıştı. İkisi de periyodik, **geçti**. Rakipler için yazıya 5.7'nin oranlarından sonra geçti (`06` §10). 5.7'nin beklentisindeki sayısal ölçüt (≤ 2,00) yalnız DESPARETE 6 içindi; rakiplere uygulansaydı OLSRv2 kalırdı. Aşımın açıklaması açılıştır: HELLO ikinci dakikada 478, zamanlayıcının öngördüğü 480 (14 düğüm, ortalama aralık 1,75 s); TC'nin ikinci dakikası birincisinden %16 fazla, bu da açılışta ~8,5 s TC üretilmemesine eşit (TC ancak MPR seçimi kurulunca üretilir). Bu açıklama iki sayıdan hesaplandı; TC'nin zamana dağılımı ölçülmedi. Babel'in ilk dakikası açılış paketlerini ve ilk tetikleri de taşır; ikinci dakikadaki 447 çerçevenin ~300'ü Hello ve döküm zamanlayıcılarının ortalamasından beklenen sayıdır, kalanı olay güdümlü gönderimlerdir (tetiklenen güncelleme, istek yanıtı).
   - `06` §9'un "U2–U4 yeni rakiplerle" maddesi kapandı.
   - Güncellenen: `04` başlık, §5 · `06` başlık, §4.3, §9, §10 · `12` başlık, §1, §2.
+
+# K-264 · "ÜSTÜN"ÜN SAYISAL KOŞULU — eşik δ (`06` §0.4.2 aynen) · 0,05 tasarım hedefi, hükmün yanında betimleyici · dört hüküm tek tabloda (`06` §0.4.6); hükmü veren kod ön-kayda uyduruldu
+> 9 Aralık · kararım · iki seçenek işleyiş hesabıyla anlatıldı (öneri: δ) · mühürden ve ana deneyden önce
+
+- **Karar:** H2.x'in "üstün" hükmünde eşleştirilmiş ortalama farkın eşiği δ'dır (0,0326; `06` §0.4.2, 23 Eylül, K-153). Tasarım hedefi 0,05 hükme girmez: tohum sayısının yeterliliği ona göre denetlenir (§0.4.3); ana deneyde ortalama farkın yanında betimleyici yazılır (farkın 0,05'e göre yeri ve %95 güven aralığı; ayrı test yok, hükmü değiştirmez).
+- **Kapanan çelişki:** `18` §1.1 (24 Kasım, donmuş) bağlayıcı kuralı aktarırken "≥ 0,05 ve ≥ δ" yazmıştı; aynı bölümün notu asıl hükmü `06`'ya bırakır. 1 Aralık'ta bulunmuş, `06` §9'da mühüre kalmıştı. `18` donmuş olduğu için değişmez; hükmü `06` §0.4.6 verir.
+- **Gerekçe, iki kuralın işleyişi** (`arsiv/teshis/faz6_ustun_kosulu_2026-12-09/hesap.py` → `hesap.txt`): ön-kaydın güç yöntemi (B = 2 000, n = 40, ret p < 0,05/3) K-261'in gürültü havuzlarıyla, "ortalama fark eşiği geçer" şartı eklenerek; simülasyon yok, DESPARETE'nin ortalama farkı kullanılmadı. Havuz A'da sayısal şartların geçme olasılığı:
+  - gerçek fark yokken: δ kuralı 0,001 · 0,05 kuralı 0,000;
+  - gerçek fark 0,05'te (hedef): 0,919 · 0,519;
+  - gerçek fark 0,06'da: 0,988 · 0,811.
+
+  0,05 kuralıyla hedefe ulaşmış bir protokol yarı yarıya "üstün" çıkamaz; 40 tohum o kurala yetmezdi. Yalnız anlamlılığın gücü K-261'i yineledi (δ'da 0,738 ↔ 0,734; 0,05'te 0,948 ↔ 0,954). Havuz B'de sonuç aynı yönde (0,05'te 0,901 ↔ 0,504).
+- **Dört hüküm tek tabloda** (`06` §0.4.6; §0.4.2'nin üç satırı ve §0.4.5'in kapı hükmü, ölçüt değişmeden): üstün · fark var, karıştırmaya özgü mekanizmaya bağlanamadı · aşağı · ayırt edilemedi.
+- **Kod:** `analiz/istatistik.py::hukum` K-189'da, §0.4.5'ten önce yazılmıştı; kapı geçmeyen sayısal üstünlüğü "ayırt edilemedi" sayıyordu ve iki test bunu bekliyordu. §0.4.5'in hükmünü verecek biçimde düzeltildi; testler (`tests2/test_analiz.py`) güncellendi ve genişletildi, analiz testleri 32/32 geçti. Büyük geliştirme ölçümünde ana deney için beklenen hüküm bu durumdu (K-254).
+- **Yön (beyan):** bağlayıcı kural değişmedi; karar mühürden ve ana deneyden önce verildi. K-259'un yeni tohumlarında referans farkı (+0,007) biliniyordu; eşik o sonuçtan değil, 23 Eylül'ün kuralından gelir.
+- Güncellenen: `04` başlık, §8 · `06` başlık, §0.4.6, §9, §10 · `12` başlık, §1 · rapor malzemesinin ilgili notları.

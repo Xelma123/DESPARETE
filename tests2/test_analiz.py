@@ -90,10 +90,15 @@ def test_GA_TOHUMLA_belirlenimci_ve_ORTALAMAYI_kapsar():
 
 
 @pytest.mark.parametrize("p, fark, kapi, beklenen", [
-    (0.01, 0.06, True, "ustun"), (0.01, 0.06, False, "ayirt_edilemedi"),
-    (0.01, 0.02, True, "ayirt_edilemedi"), (0.01, -0.06, True, "asagi"),
-    (0.20, 0.06, True, "ayirt_edilemedi")])
+    (0.01, 0.06, True, "ustun"), (0.01, 0.05, True, "ustun"),
+    (0.01, 0.06, False, "fark_var_mekanizmaya_baglanamadi"),
+    (0.01, 0.02, True, "ayirt_edilemedi"), (0.01, 0.02, False, "ayirt_edilemedi"),
+    (0.01, -0.06, True, "asagi"), (0.01, -0.06, False, "asagi"),
+    (0.20, 0.06, True, "ayirt_edilemedi"), (0.20, 0.06, False, "ayirt_edilemedi")])
 def test_HUKUM_tablosu(p, fark, kapi, beklenen):
+    """`v2/06` §0.4.6'nın birleşik tablosu (K-264), eşik δ = 0,05 burada
+    yalnız örnek değer. Kapı geçmeyen sayısal üstünlük "ayırt edilemedi"
+    değil, §0.4.5'in hükmüdür; eşiğe eşit fark eşiği geçer (≥)."""
     assert hukum(p, fark, 0.05, kapi) == beklenen
 
 
@@ -169,7 +174,9 @@ def test_yuzdelik_IKINCI_gerceklemesi_metriklerle_AYNI():
 # ------------------------------------------------------ hücre koşucusu
 def test_HUCRE_aile2_tablosu_HUKUM_ve_HOLM():
     """K-189: özgün her rakipten tutarlı biçimde iyiyse üstün; mekanizma
-    kapısı kapalıysa ayırt edilemedi; δ geliştirme farklarından."""
+    kapısı geçmezse "fark var, mekanizmaya bağlanamadı" (`v2/06` §0.4.5,
+    birleşik tablo §0.4.6, K-264; ilk hâli "ayırt edilemedi" diyordu); δ
+    geliştirme farklarından."""
     from analiz.hucre import aile2_tablosu, delta_gelistirme
     tohumlar = range(2000, 2040)
 
@@ -189,7 +196,7 @@ def test_HUCRE_aile2_tablosu_HUKUM_ve_HOLM():
     assert all(s.hukum == "ustun" and s.p_holm >= s.p for s in tablo)
     kapisiz = aile2_tablosu(ozgun, rakip, "metrikler.pdr_pencere", delta,
                             False)
-    assert all(s.hukum == "ayirt_edilemedi" for s in kapisiz)
+    assert all(s.hukum == "fark_var_mekanizmaya_baglanamadi" for s in kapisiz)
 
 
 # --------------------------------- K-222 · açık evre PDR'si ve fark-içinde-fark

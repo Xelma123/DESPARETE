@@ -6,7 +6,8 @@
   · Wilcoxon işaretli sıralar, EŞLEŞTİRİLMİŞ, ÇİFT YÖNLÜ (§7)
   · Holm–Bonferroni, aile içinde, yalnız birincil testlere (§7)
   · δ = 2 · SD_ref / √n — taban protokollerin en gürültülü çiftinden (§0.4.2)
-  · hüküm: üstün · aşağı · ayırt edilemedi (§0.4.2 tablosu)
+  · hüküm: üstün · fark var, mekanizmaya bağlanamadı · aşağı · ayırt
+    edilemedi (§0.4.6'nın birleşik tablosu: §0.4.2 + §0.4.5; K-264)
   · güç: gürültü farklarından yeniden örnekleme, B = 2 000, ret p < α/m
     (muhafazakâr), `MDE₈₀` (§0.4.3)
   · güven aralığı: eşleştirilmiş ORTALAMA farkın yüzdelik bootstrap'ı —
@@ -150,15 +151,24 @@ def ortalama_fark_ga(x: Sequence[float], y: Sequence[float], *,
 
 def hukum(p_holm: float, ort_fark: float, delta: float,
           mekanizma_kapisi: bool) -> str:
-    """§0.4.2 tablosu. `ort_fark` = özgün − rakip (büyük iyi, ör. PDR).
+    """§0.4.6'nın birleşik tablosu (K-264): §0.4.2'nin üç satırı ve §0.4.5'in
+    kapı hükmü. `ort_fark` = özgün − rakip (büyük iyi, ör. PDR).
 
-      üstün           : p_holm < α ve fark ≥ δ ve mekanizma kapısı geçer
-      aşağı           : p_holm < α ve fark ≤ −δ (kapı sorulmaz)
-      ayırt edilemedi : geri kalan her durum
+      üstün                            : p_holm < α ve fark ≥ δ ve
+                                         mekanizma kapısı geçer
+      fark var, mekanizmaya bağlanamadı: p_holm < α ve fark ≥ δ, kapı
+                                         geçmez (§0.4.5)
+      aşağı                            : p_holm < α ve fark ≤ −δ (kapı
+                                         sorulmaz)
+      ayırt edilemedi                  : geri kalan her durum
+
+    Eşik δ'dır; tasarım hedefi (0,05) hükme girmez, ortalama farkın yanında
+    betimleyici yazılır (K-264). K-189'un ilk hâli §0.4.5'ten önce yazılmıştı
+    ve kapı geçmeyen sayısal üstünlüğü "ayırt edilemedi" sayıyordu.
     """
     dogrula(math.isfinite(p_holm) and delta > 0.0, "geçersiz hüküm girdisi")
-    if p_holm < ALFA and ort_fark >= delta and mekanizma_kapisi:
-        return "ustun"
+    if p_holm < ALFA and ort_fark >= delta:
+        return "ustun" if mekanizma_kapisi else "fark_var_mekanizmaya_baglanamadi"
     if p_holm < ALFA and ort_fark <= -delta:
         return "asagi"
     return "ayirt_edilemedi"

@@ -6,7 +6,8 @@ HÜCRE KOŞUCUSU — ön-kaydın Aile 2 tablosu (`v2/06` §0.4.1–§0.4.2) · K
             hiçbir koşusu δ'ya girmez
     H2.x  : özgün ↔ rakip, ANA DENEY tohumlarında eşleştirilmiş çift yönlü
             Wilcoxon; m = rakip sayısı, Holm aile içinde (§0.4.1)
-    hüküm : üstün · aşağı · ayırt edilemedi (§0.4.2 tablosu); mekanizma
+    hüküm : üstün · fark var, mekanizmaya bağlanamadı · aşağı · ayırt
+            edilemedi (§0.4.6'nın birleşik tablosu, K-264); mekanizma
             kapısı (Aile 3) dışarıdan verilir
 
 🔒 Girdi JSONL satırlarıdır (simülatör içe aktarılmaz). Her kol bir satır
