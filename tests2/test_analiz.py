@@ -377,3 +377,34 @@ def test_K269_KONTROL_PAYLARI_GERCEK_satirda_TUTARLI():
             for p in (tum, kontrol_paylari(s, onay_s)):
                 assert 0.0 < p["protokol"] < p["toplam"] < 1.0
                 assert p["protokol"] + p["onay"] == pytest.approx(p["toplam"])
+
+
+# ---------------------------------------------- K-272 · temas kaybının tanımı
+def test_K272_TEMAS_KAYBI_elle_hesap_esikler_ve_RET():
+    """Varış = doğum + gecikme; pencerenin iki ucu sınır; boşluk eşiği aşarsa
+    kayıp `boşluk − eşik`. Komut akışı sayılmaz, pencere dışı varış sayılmaz;
+    eşikler K-246'nın kaynaklarıyla aynı."""
+    from analiz.satir import (TEMAS_ESIGI_DUYARLILIK_S, TEMAS_ESIGI_S,
+                              temas_kaybi)
+    assert TEMAS_ESIGI_S == 5.0 and TEMAS_ESIGI_DUYARLILIK_S == (3.5, 10.0)
+    satir = {"kapsam": {"olcum_penceresi_s": [0.0, 100.0]},
+             "ham": {"akis_siniflari": {"telemetri": (0, 1), "komut": (2,)},
+                     "teslim_akis_kimlikleri": (0, 0, 0, 0, 2, 0),
+                     "teslim_dogum_s": (9.0, 11.0, 19.5, 94.0, 50.0, 99.9),
+                     "teslim_gecikmeleri_s": (1.0, 1.0, 0.5, 1.0, 0.1, 5.0)}}
+    # Akış 0'ın varışları 10 · 12 · 20 · 95 (104,9 pencere dışında);
+    # boşluklar 10 · 2 · 8 · 75 · 5 → 5 + 3 + 70 = 78 s, üç olay.
+    # Akış 1 hiç varmadı: 100 s'lik boşluk → 95 s, bir olay.
+    t = temas_kaybi(satir)
+    assert t["akis"][0] == (pytest.approx(78.0), 3)
+    assert t["akis"][1] == (pytest.approx(95.0), 1)
+    assert 2 not in t["akis"]
+    assert t["toplam_s"] == pytest.approx(173.0)
+    assert t["iha_basina_s"] == pytest.approx(86.5)
+    assert (t["kayip_yasayan"], t["olay"], t["iha"]) == (2, 4, 2)
+    on = temas_kaybi(satir, esik_s=10.0)            # 10 s'lik boşluk aşmaz
+    assert on["akis"][0] == (pytest.approx(65.0), 1)
+    assert on["toplam_s"] == pytest.approx(65.0 + 90.0)
+    bozuk = {**satir, "ham": {**satir["ham"], "akis_siniflari": None}}
+    with pytest.raises(AnalizHatasi):
+        temas_kaybi(bozuk)

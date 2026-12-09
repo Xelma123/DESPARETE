@@ -39,8 +39,9 @@ from typing import Iterable, Sequence
 from analiz.istatistik import AnalizHatasi, dogrula
 
 __all__ = ["oku", "alan", "gecerli_suz", "eslestir", "yuzdelik",
-           "ham_denetimi", "kontrol_paylari", "GECIKME_TAVANI_S",
-           "GECIKME_TAVANI_DUYARLILIK_S", "BIRINCIL_SINIF"]
+           "ham_denetimi", "kontrol_paylari", "temas_kaybi",
+           "GECIKME_TAVANI_S", "GECIKME_TAVANI_DUYARLILIK_S", "TEMAS_ESIGI_S",
+           "TEMAS_ESIGI_DUYARLILIK_S", "BIRINCIL_SINIF"]
 
 # 🔒 KR-2 · K-257 (2 Aralık 2026): birincil metrik `PDR_açık` YALNIZ
 # TELEMETRİ — İHA'lardan geçide giden akışlar. Bütün trafik (telemetri +
@@ -62,6 +63,14 @@ BIRINCIL_SINIF: str = "telemetri"
 # en büyük veri yaşı olarak kullanılması bir modelleme seçimidir.
 GECIKME_TAVANI_S: float = 5.0
 GECIKME_TAVANI_DUYARLILIK_S: tuple[float, ...] = (3.5, 10.0)
+
+# 🔒 K-272 (10 Aralık 2026) · TEMAS KAYBININ EŞİKLERİ — gecikme tavanınınkilerle
+# aynı kaynaklardan (K-246). Burada zaman aşımları asıl anlamlarıyla, varışlar
+# arası boşluk olarak kullanılır: ana 5 s (ArduPilot `FS_GCS_TIMEOUT`; MAVLink
+# 1 Hz heartbeat, 4–5 kaçan mesajda kopma) · duyarlılık 3,5 s (QGroundControl,
+# yer istasyonu tarafında kopma ilanı) ve 10 s (PX4 `COM_DL_LOSS_T`).
+TEMAS_ESIGI_S: float = GECIKME_TAVANI_S
+TEMAS_ESIGI_DUYARLILIK_S: tuple[float, ...] = GECIKME_TAVANI_DUYARLILIK_S
 
 _TEDAVI_ESLESEN = ("senaryo", "tehdit_senaryosu", "trafik_deseni")
 
@@ -345,3 +354,46 @@ def kontrol_paylari(sayaclar: dict, onay_sure_s: float,
     return {"protokol": (kontrol_t - onay_t + baslik_t) / toplam_t,
             "onay": onay_t / toplam_t,
             "toplam": (kontrol_t + baslik_t) / toplam_t}
+
+
+def temas_kaybi(satir: dict, esik_s: float = TEMAS_ESIGI_S) -> dict:
+    """Temas kaybı (betimleyici; `v2/06` §3, K-230, K-272).
+
+    Her İHA'nın telemetrisinin geçide varış anları (doğum + gecikme), ölçüm
+    penceresi `[baş, bitiş)` içinde. Yere toplamada geçit dışındaki her
+    düğümün tek telemetri akışı vardır (`sim2/ag/trafik.py`), yani akış başına
+    = İHA başına. Pencerenin iki ucu da sınır sayılır: boşluklar baş → ilk
+    varış, ardışık varışlar ve son varış → bitiş. Boşluk eşiği aşarsa temas
+    kaybı başlar; süresi `boşluk − eşik`, yani yer istasyonunun "bağlantı yok"
+    dediği süre. Geç varan paket de yaşam belirtisidir (heartbeat gibi).
+
+    Döner: `akis` (akış → (kayıp_s, olay)), `toplam_s`, `iha_basina_s`,
+    `kayip_yasayan` (en az bir olayı olan İHA), `olay`, `iha`.
+    """
+    dogrula(esik_s > 0.0, "temas kaybının eşiği pozitif olmalı")
+    bas, bitis = alan(satir, "kapsam.olcum_penceresi_s")
+    ham = satir["ham"]
+    siniflar = ham.get("akis_siniflari")
+    dogrula(siniflar is not None and BIRINCIL_SINIF in siniflar,
+            "satırda telemetri akışı yok — temas kaybı yere toplamada "
+            "tanımlı (K-272)")
+    varis: dict[int, list[float]] = {a: [] for a in siniflar[BIRINCIL_SINIF]}
+    dogrula(len(varis) > 0, "telemetri akışı yok")
+    for a, d, g in zip(ham["teslim_akis_kimlikleri"], ham["teslim_dogum_s"],
+                       ham["teslim_gecikmeleri_s"]):
+        if a in varis and bas <= d + g < bitis:
+            varis[a].append(d + g)
+    akis: dict[int, tuple[float, int]] = {}
+    for a in sorted(varis):
+        anlar = [bas, *sorted(varis[a]), bitis]
+        kayip, olay = 0.0, 0
+        for once, sonra in zip(anlar, anlar[1:]):
+            if sonra - once > esik_s:
+                kayip += sonra - once - esik_s
+                olay += 1
+        akis[a] = (kayip, olay)
+    toplam = sum(k for k, _ in akis.values())
+    return {"akis": akis, "toplam_s": toplam,
+            "iha_basina_s": toplam / len(akis),
+            "kayip_yasayan": sum(1 for _, o in akis.values() if o > 0),
+            "olay": sum(o for _, o in akis.values()), "iha": len(akis)}

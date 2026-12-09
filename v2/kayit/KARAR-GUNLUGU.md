@@ -202,8 +202,9 @@ Hangisinin geçerli olduğu **burada** yazılı.
 | K-269 | KONTROL YÜKÜNÜN ANA ÖLÇÜSÜ — protokolün kendi kontrol yükünün kanal süresi payı (kendi i | 🟢 geçerli |
 | K-270 | DÖRDÜNCÜ HİPOTEZİN TESTİ VE DURDURMA KURALI — H1.1: AODV ↔ OLSRv2 ve AODV ↔ Babel, Holm  | 🟢 geçerli |
 | K-271 | EVRE ÖLÇÜLERİNİN SABİTLERİ — 08'deki gibi kalır (ızgara 1 s, pencere 15 s, α 0,05; hata  | 🟢 geçerli |
+| K-272 | TEMAS KAYBININ TANIMI VE EŞİĞİ — varışlar arası boşluk T'yi aşınca kayıp boşluk − T; T a | 🟢 geçerli |
 
-**182 kayıt · 9 revize · 173 geçerli**
+**183 kayıt · 9 revize · 174 geçerli**
 
 <!-- INDEKS SONU -->
 
@@ -2460,3 +2461,13 @@ Referans dünya, birincil hücre (`formasyon · yere_toplama · derin_sizma · s
 - **Seçilmeyen yol:** pencereyi 16 s'ye çekmek: kod değişikliği ve evre kapılarının yeniden koşusu; ana deneyde yalnız bir hata payını biraz değiştirirdi.
 - `06` §8 koşul 1'in büyüklük ölçütü (k) pencere ölçümünün önceden yazılmış okuma kuralıyla (eşik δ, K-263) kapanır; §8'e pencere ölçümünün sonucuyla birlikte yazılır.
 - Güncellenen: `04` başlık, §7 · `06` başlık, §9, §10 · `08` başlık, §02 · `12` başlık, §1.
+
+# K-272 · TEMAS KAYBININ TANIMI VE EŞİĞİ — varışlar arası boşluk T'yi aşınca kayıp `boşluk − T`; T ana 5 s, duyarlılık 3,5 s ve 10 s (K-246'nın kaynakları) · `analiz/satir.py::temas_kaybi` · ana deneyin koşum ve analiz hattı kurulacak
+> 10 Aralık · kararım · iki seçenek anlatıldı (ana eşik 5 s · 3,5 s; öneri: 5 s) · mühürden ve ana deneyden önce
+
+- **Tanım (betimleyici, `06` §3):** her İHA'nın telemetrisinin geçide varış anları (doğum + gecikme), ölçüm penceresinde. Yere toplamada geçit dışındaki her düğümün tek telemetri akışı vardır (`sim2/ag/trafik.py`), akış başına = İHA başına. Boşluklar pencerenin iki ucunu da sınır sayar; boşluk T'yi aşarsa temas kaybı başlar, süresi `boşluk − T` (yer istasyonunun "bağlantı yok" dediği süre). Geç varan paket de yaşam belirtisidir. Raporlananlar: İHA başına temas kaybı süresi, en az bir olay yaşayan İHA sayısı, olay sayısı; protokoller arası farklar %95 GA'yla (K-268).
+- **Eşik:** ana 5 s (ArduPilot `FS_GCS_TIMEOUT` = 5 s; MAVLink 1 Hz heartbeat, 4–5 kaçan mesajda kopma), duyarlılık 3,5 s (QGroundControl `_heartbeatMaxElpasedMSecs` = 3 500 ms, yer istasyonu tarafındaki kopma ilanı) ve 10 s (PX4 `COM_DL_LOSS_T` = 10). Değerler depodaki dosyalardan (`protokol_kaynaklari/uygulama_kaynaklari/otopilot/`). Gecikme tavanıyla aynı üçlü (K-246); burada zaman aşımları asıl anlamlarıyla, varışlar arası boşluk olarak kullanılır.
+- **Seçilmeyen yol:** ana eşik 3,5 s. Ölçülen yönde (İHA'dan yer istasyonuna) en doğrudan karşılık QGroundControl'ün değeridir, ama gecikme tavanının ana eşiğinden ayrılırdı; ölçü betimleyici olduğu için üç eşik birlikte raporlanır.
+- **Hesap:** `analiz/satir.py::temas_kaybi` (eşikler `TEMAS_ESIGI_S`, `TEMAS_ESIGI_DUYARLILIK_S`), simülatörün sonuç satırının ham bölümünden; simülatör değişmedi. Testi `tests2/test_analiz.py` (elle hesap, eşikler, ret); analiz testleri 35/35. Küçük test dünyasında gerçek satırla denendi (13 İHA, Babel, karıştırıcılı, 60 s): 3,5 s'de 3 olay, 5 s'de 1 olay ve 1 s kayıp, 10 s'de olay yok.
+- **Görülen teknik eksik:** analiz modülü (`analiz/hucre.py`, `analiz/satir.py`) simülatörün tam sonuç satırıyla (ham bölümü, kapsam, yapılandırma) çalışır; Faz 6 ölçümlerinin aracı (`kalibrasyon/kayip_anatomisi.py`) tam satırı koşu sırasında kurar ama kayda yalnız özet yazar. Ana deneyin verisini analiz tablolarına bağlayan koşum henüz yok. Mühürden önce: ana deneyin koşumu tam satırı saklayacak biçimde hazırlanır, analiz betiği yazılır, küçük bir duman koşusuyla uçtan uca sınanır (`12` §1).
+- Güncellenen: `04` başlık, §7, §10 · `06` başlık, §3, §10 · `12` başlık, §1 · rapor malzemesinin notu (`04-yontem`).
