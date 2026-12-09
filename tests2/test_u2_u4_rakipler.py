@@ -108,7 +108,7 @@ def test_U2_OLSRv2_bag_tutma_suresi_dolunca_iki_atlamadan_rota():
 
 
 # ==========================================================================
-# U2 · Babel — komşu kaybında uygulanabilir yedeğe geçiş, açlık yok
+# U2 · Babel — komşu kaybı: yedek varsa geçiş (açlık yok), yoksa geri çekme
 # ==========================================================================
 def _komsu_hazir(p: Babel, n: int, t: float = 0.0, rx: int = 256) -> None:
     """Komşu n: son 16 Hello alındı (rxcost 256), IHU'su rxcost `rx`

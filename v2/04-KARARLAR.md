@@ -50,7 +50,7 @@
 
 ## 5 · Taban protokoller — AODV · OLSRv2 · Babel (K-242)
 
-Donmuş: `AODV-k` (K-249; önceki `AODV-j`) · `OLSRv2-b` (K-239) · `Babel-a` (K-249). AODV-k ve Babel K-244 kuyruğunda regresyon, U1 (iki desen), evre kapıları ve G1-P'den geçti. U2–U4 AODV'de daha önce, OLSRv2 ve Babel'de 9 Aralık'ta geçti: U2 ve U4 birim testiyle (`tests2/test_u2_u4_rakipler.py`), U3 5.7'nin oranlarıyla (K-263).
+Donmuş: `AODV-k` (K-249; önceki `AODV-j`) · `OLSRv2-b` (K-239) · `Babel-a` (K-249). AODV-k ve Babel K-244 kuyruğunda regresyon, U1 (iki desen), evre kapıları ve G1-P'den geçti. U2–U4 AODV'de daha önce geçti (U3'te "yük yalnız keşifte" beklentisi tutmadı, K-144); OLSRv2 ve Babel'de 9 Aralık'ta: U2 ve U4 birim testiyle (`tests2/test_u2_u4_rakipler.py`), U3 5.7'nin oranlarıyla (K-263).
 
 **Ortak kurallar:**
 - Kaynağına sadık kurulur; parametreler RFC ya da makale varsayılanıdır, hiçbiri senaryoya göre ayarlanmaz.
