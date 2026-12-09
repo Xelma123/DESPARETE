@@ -48,3 +48,4 @@ BAĞLAMIYOR: beş tohumda iz birebir. Saat ofsetinde Babel ve DESPARETE 6'nın p
 
 - `kuyruk_kapasitesi` ve `saat_ofset_araligi_s`: DUYARSIZ kalır, koşulları kapanır. Köken defterinin metni mühürden önce, öteki güncellemelerle birlikte ve regresyonla güncellenir (beklenti §4).
 - `saat_sapma_ppm`: DESPARETE 6'da DUYARLI → karar. Seçenekler: tam pencerede yeniden ölçüm (ana deneyin penceresiyle, DESPARETE ve Babel), kapsam ilanı (sonuçlar 20 ppm'e koşullu, kısa penceredeki duyarlılık raporda), eksen. Karar verilene kadar kayıt DUYARSIZ yazılmaz.
+- **Karar (9 Aralık, K-265):** kapsam ilanı — `saat_sapma_ppm` dünya tanımına geçer, kısa penceredeki duyarlılığı raporda; yeniden ölçülmez.

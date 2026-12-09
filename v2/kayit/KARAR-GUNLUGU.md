@@ -195,8 +195,9 @@ Hangisinin geçerli olduğu **burada** yazılı.
 | K-262 | ÇÖZÜNÜRLÜK — ana deneyin penceresinde çözünürlük δ'nın kendisidir · DUYARSIZ hükümleri δ | 🟢 geçerli |
 | K-263 | FAZ 6'NIN KALAN İŞLERİ — ölçülür: köken defterinin koşullu üç DUYARSIZ kaydı (bugünkü dö | 🟢 geçerli |
 | K-264 | "ÜSTÜN"ÜN SAYISAL KOŞULU — eşik δ (06 §0.4.2 aynen) · 0,05 tasarım hedefi, hükmün yanınd | 🟢 geçerli |
+| K-265 | SAAT SAPMASI — kapsam ilanı: saat_sapma_ppm (20 ppm) dünya tanımına geçer, DESPARETE 6'n | 🟢 geçerli |
 
-**175 kayıt · 9 revize · 166 geçerli**
+**176 kayıt · 9 revize · 167 geçerli**
 
 <!-- INDEKS SONU -->
 
@@ -2382,3 +2383,12 @@ Referans dünya, birincil hücre (`formasyon · yere_toplama · derin_sizma · s
 - **Kod:** `analiz/istatistik.py::hukum` K-189'da, §0.4.5'ten önce yazılmıştı; kapı geçmeyen sayısal üstünlüğü "ayırt edilemedi" sayıyordu ve iki test bunu bekliyordu. §0.4.5'in hükmünü verecek biçimde düzeltildi; testler (`tests2/test_analiz.py`) güncellendi ve genişletildi, analiz testleri 32/32 geçti. Büyük geliştirme ölçümünde ana deney için beklenen hüküm bu durumdu (K-254).
 - **Yön (beyan):** bağlayıcı kural değişmedi; karar mühürden ve ana deneyden önce verildi. K-259'un yeni tohumlarında referans farkı (+0,007) biliniyordu; eşik o sonuçtan değil, 23 Eylül'ün kuralından gelir.
 - Güncellenen: `04` başlık, §8 · `06` başlık, §0.4.6, §9, §10 · `12` başlık, §1 · rapor malzemesinin ilgili notları.
+
+# K-265 · SAAT SAPMASI — kapsam ilanı: `saat_sapma_ppm` (20 ppm) dünya tanımına geçer, DESPARETE 6'nın kısa penceredeki duyarlılığı raporda; yeniden ölçülmez
+> 9 Aralık · kararım · iki seçenek anlatıldı (tam pencerede yeniden ölçüm ~3 sa · kapsam ilanı; öneri: kapsam ilanı) · K-263'ün ölçümünden sonra, mühürden ve ana deneyden önce
+
+- **Karar:** `saat_sapma_ppm` köken defterinde DUYARSIZ'dan DÜNYA TANIMI'na geçer: değer 20 ppm (802.11'in ±25 ppm toleransıyla uyumlu tipik kristal). K-263'ün kısa penceredeki ölçümü (DESPARETE 6'da 10 ppm −0,0250, 40 ppm −0,0342; AODV ve OLSRv2 iz birebir, Babel DUYARSIZ) raporda kapsam sınırı olarak yazılır. Tam pencerede yeniden ölçülmez.
+- **Gerekçe:** ön-kaydın kuralı ve K-262 duyarlı parametre için iki yolu öngörür: tam pencerede yeniden ölçüm ya da kapsam ilanı. Ana deneyin değeri gerçekçi ve kaynaklıdır; açık kalan soru başka bir saat kalitesinde ne olacağıdır. Bulgu kısa pencereden ve 5 tohumdandır; kesinleştirmek projenin ana sorusundan sapan ayrı bir ölçüm (~3 sa) olurdu. Emsal: `gm_hiz_sigma_ms` DUYARLI → DÜNYA TANIMI, ölçülen duyarlılığı raporda (K-225).
+- **Bedeli (beyan):** DESPARETE 6'nın başka bir saat kalitesindeki davranışı açık kalır; sonuçlar 20 ppm'e koşulludur. Gelecek çalışma olarak anılır (`12` §5).
+- Köken defterinin metni (`sim2/yapilandirma/kokenler.py`) mühürden önce, öteki güncellemelerle birlikte ve regresyonla değişir. `kuyruk_kapasitesi` ve `saat_ofset_araligi_s`'nin koşulları K-263'ün ölçümüyle kapanmıştı; `06` §9'un koşullu kayıtlar maddesi böylece kapanır.
+- Güncellenen: `04` başlık, §9 · `06` başlık, §9, §10 · `12` başlık, §1, §5 · K-263'ün `sonuc.md`'si (§6'ya karar satırı).
