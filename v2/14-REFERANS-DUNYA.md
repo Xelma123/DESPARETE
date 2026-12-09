@@ -75,7 +75,7 @@ Yere toplama (birincil): her düğümden geçide telemetri **1 pkt/s × 512 B �
   - RTS varsayılanda kapalı; 512 B'lık çerçeveler kısa sınıftadır.
 - **Boer'den (G2):** Tx↔Rx dönüşleri 10 / 5 µs · ED süresi 15 µs.
 - **Model:**
-  - Yayılım gecikmesi modellenir: 33 km'lik alanda tipik bağ ~9 km → ~30 µs, slottan (20 µs) uzun. ACK zaman aşımı en büyük gecikmeyle genişletildi; slot ve kapsama sınıfı standart kaldı (beyan; duyarlılığı Faz 6).
+  - Yayılım gecikmesi modellenir: 33 km'lik alanda tipik bağ ~9 km → ~30 µs, slottan (20 µs) uzun. ACK zaman aşımı en büyük gecikmeyle genişletildi; slot ve kapsama sınıfı standart kaldı (beyan; duyarlılığı ölçülmedi, K-263).
   - ACK 14 B (alan toplamı; standardın metniyle doğrulanmadı).
 
 ## 7 · Gözlem
@@ -94,5 +94,5 @@ Gerçek telsiz ve otopilotun verdiği gözlem ve protokolün göremedikleri: `05
 |---|---|
 | hava–hava Rician K | doğrudan ölçüm erişilemedi; dolaylı aralık (G10, G11), eksen olarak kullanılır (K-214, K-215); 6 ve 15 dB'de kısa duyarlılık ölçümüyle ölçüldü (K-260, 8 Aralık; `arsiv/teshis/faz6_rician_2026-12-08/sonuc.md`) |
 | telemetri akış hızı | birincil kaynaktan doğrulanmadı (`02` S4) |
-| slot ve kapsama sınıfının yayılım gecikmesine duyarlılığı | Faz 6 |
+| slot ve kapsama sınıfının yayılım gecikmesine duyarlılığı | beyan (K-263): ölçülmedi; etki bütün protokollerin MAC'inde ortak |
 | düğüm sayısının (20 · 60) ve bağ uzunluğunun (alımda ek kayıp 6 · 12 dB) duyarlılığı | ölçüldü (K-259, 8 Aralık; `arsiv/teshis/faz6_duyarlilik_2026-12-02/sonuc.md`) |

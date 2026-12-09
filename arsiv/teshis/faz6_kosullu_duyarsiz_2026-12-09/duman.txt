@@ -1,0 +1,9 @@
+kopya: C:\Users\Xelma123\Desktop\desparete_pls\arsiv\teshis\faz6_kosullu_duyarsiz_2026-12-09\..\faz6_duyarlilik_2026-12-02\kopya
+toplam koşu 4 · 8 işçi · δ 0.0326 · DUMAN (karar girdisi değil)
+değerler: {'kuyruk_kapasitesi×0.5': 25, 'kuyruk_kapasitesi×2.0': 100, 'saat_sapma_ppm×0.5': 10.0, 'saat_sapma_ppm×2.0': 40.0, 'saat_ofset_araligi_s×0.5': 0.25, 'saat_ofset_araligi_s×2.0': 1.0}
+süre 12.6 dk
+
+  aodv       None                       None 1000  pdr 0.5021  kuyruk_tasmasi    0  ttl_olumu    0  12.6 dk
+  olsrv2     None                       None 1000  pdr 0.6786  kuyruk_tasmasi    0  ttl_olumu    0  4.9 dk
+  babel      None                       None 1000  pdr 0.7094  kuyruk_tasmasi    0  ttl_olumu    0  7.6 dk
+  desparete6 None                       None 1000  pdr 0.8485  kuyruk_tasmasi    0  ttl_olumu    0  7.4 dk

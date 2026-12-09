@@ -1,0 +1,87 @@
+{
+ "duman": true,
+ "delta": 0.0326,
+ "tohumlar": [
+  1000
+ ],
+ "degerler": {
+  "kuyruk_kapasitesix0.5": 25,
+  "kuyruk_kapasitesix2.0": 100,
+  "saat_sapma_ppmx0.5": 10.0,
+  "saat_sapma_ppmx2.0": 40.0,
+  "saat_ofset_araligi_sx0.5": 0.25,
+  "saat_ofset_araligi_sx2.0": 1.0
+ },
+ "kosular": [
+  {
+   "gorev": [
+    "aodv",
+    null,
+    null,
+    1000
+   ],
+   "pdr": 0.5020815986677769,
+   "kuyruk_tasmasi": 0,
+   "ttl_olumu": 0,
+   "iz": [
+    782,
+    10594,
+    44425,
+    "0.14138252811817972"
+   ]
+  },
+  {
+   "gorev": [
+    "olsrv2",
+    null,
+    null,
+    1000
+   ],
+   "pdr": 0.678601165695254,
+   "kuyruk_tasmasi": 0,
+   "ttl_olumu": 0,
+   "iz": [
+    918,
+    9417,
+    8048,
+    "0.07832472224867258"
+   ]
+  },
+  {
+   "gorev": [
+    "babel",
+    null,
+    null,
+    1000
+   ],
+   "pdr": 0.7094088259783514,
+   "kuyruk_tasmasi": 0,
+   "ttl_olumu": 0,
+   "iz": [
+    1052,
+    14081,
+    11063,
+    "0.1307764980871702"
+   ]
+  },
+  {
+   "gorev": [
+    "desparete6",
+    null,
+    null,
+    1000
+   ],
+   "pdr": 0.8484596169858452,
+   "kuyruk_tasmasi": 0,
+   "ttl_olumu": 0,
+   "iz": [
+    1227,
+    12790,
+    8735,
+    "0.07470376465458509"
+   ]
+  }
+ ],
+ "kararlar": [],
+ "hata": 0
+}

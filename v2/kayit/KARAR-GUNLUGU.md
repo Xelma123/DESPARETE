@@ -193,8 +193,9 @@ Hangisinin geçerli olduğu **burada** yazılı.
 | K-260 | KEŞİFSEL EKSENLER DARALDI — eşler arası trafik ve hava karıştırıcısı ana deneye girmez · | 🟢 geçerli |
 | K-261 | δ ÖLÇÜMÜNÜN KAPSAMI — yalnız birincil hücre: AODV · OLSRv2 · Babel × 20 tohum (1100–1119 | 🟢 geçerli |
 | K-262 | ÇÖZÜNÜRLÜK — ana deneyin penceresinde çözünürlük δ'nın kendisidir · DUYARSIZ hükümleri δ | 🟢 geçerli |
+| K-263 | FAZ 6'NIN KALAN İŞLERİ — ölçülür: köken defterinin koşullu üç DUYARSIZ kaydı (bugünkü dö | 🟢 geçerli |
 
-**173 kayıt · 9 revize · 164 geçerli**
+**174 kayıt · 9 revize · 165 geçerli**
 
 <!-- INDEKS SONU -->
 
@@ -2335,3 +2336,20 @@ Referans dünya, birincil hücre (`formasyon · yere_toplama · derin_sizma · s
 - **Okuma eki (9 Aralık; `arsiv/teshis/faz6_delta_2026-12-08/sonuc.md` §5):** δ = 0,0326. Dokuz DUYARSIZ parametrenin en büyük |Δ|'sı 0,0118 (`yakalama_esigi_db`); hepsi δ'nın altında, **dokuzu da DUYARSIZ kalır**.
   - Köken defterinin koşullu üç kaydı ayrıca kapanır. `kuyruk_kapasitesi` kendi metninde DESPARETE'nin son hâliyle yeniden ölçülmesini istiyor. `saat_ofset_araligi_s`, `saat_sapma_ppm` ve `kuyruk_kapasitesi` o günün protokolleriyle (AODV-j, AOMDV-f, OLSR) ölçüldü. Bu madde `06` §9'a yazıldı: ölçüm ya da beyan, mühürden önce.
   - Öteki iki koşul bugünkü protokollerde tetiklenmiyor: DESPARETE 6 hız okumuyor, dört protokolün hiçbiri koşum beacon'ını açmıyor.
+
+# K-263 · FAZ 6'NIN KALAN İŞLERİ — ölçülür: köken defterinin koşullu üç DUYARSIZ kaydı (bugünkü dört protokol, eski yöntem) ve pencere üçlüsü (DESPARETE ve Babel, uzun pencere) · birim testiyle: U2 ve U4 (OLSRv2, Babel) · beyan edilir: uzun bağlarda zaman dilimi, yer–hava ortamı, kâhinin 96 sönümleme örneği
+> 9 Aralık · kararım · her iş için "ölç ya da beyan et" önerisi kabul edildi · beklentiler koşudan önce (`arsiv/teshis/faz6_kosullu_duyarsiz_2026-12-09/`, `arsiv/teshis/faz6_pencere_2026-12-09/`)
+
+- **Ölçülenler:**
+  - Köken defterinin koşullu üç kaydı (`kuyruk_kapasitesi`, `saat_sapma_ppm`, `saat_ofset_araligi_s`): eski yöntemle (birincil hücre, kısa pencere, 5 tohum, ×0,5 · ×2), bugünkü dört protokolde; eşik δ (K-262). 140 kısa koşu, ~2,5–3 sa (dumana göre).
+  - Pencere üçlüsü (`06` §8 koşul 1; köken defterinde SINANMAMIŞ üç değer): DESPARETE ve Babel, 1200–1207. Uzun pencere (ısınma 100, ölçüm bitişi 620, koşu bitişi 650 s), K-259'un standart pencereli referansına karşı okunur; köken defterinin DUYARSIZ kuralı, eşik δ. ~6 sa.
+  - Isınma birincil ölçüye tanım gereği girmez: trafik koşunun başından üretilir, karıştırıcı ilk kez 150. saniyede açılır.
+  - AODV ve OLSRv2 pencere ölçümüne girmez: soru ana karşılaştırmanın penceresidir. `04` §10'un "taban protokollerle" notu buna daraldı.
+- **Birim testiyle:** U2 ve U4, OLSRv2 ve Babel için (`06` §4.3; AODV'de geçmişti). U3'ün oranları 5.7'de ölçülmüştü; hükmü U2 ve U4'le birlikte verilir.
+- **Beyan edilenler:**
+  - Uzun bağlarda zaman dilimi (denetim D-11): ~9 km'lik bağda yayılım gecikmesi (~30 µs) 802.11b'nin zaman dilimini (20 µs) aşar. ACK zaman aşımı en büyük gecikmeyle genişletilmişti; zaman dilimi ve kapsama sınıfı standart kaldı (`14` §6). Etki bütün protokollerin MAC'inde ortaktır; ölçülmedi.
+  - Yer–hava ortamı (denetim DD-01, K-242): kanal banliyö (Al-Hourani). Kaynakta açık arazi yok; karıştırıcının gücü zaten aynı engellenen bağ oranına ayarlanır (K-259'un yöntemi). Başka ortam ölçülmedi.
+  - Kâhinin sönümleme örneği (denetim D-15): 48. 6 → 48 örnekte birincil hücrede +0,039, 12 ve 24'te plato ölçülmüştü (`kalibrasyon/kahin.py`); 96 ölçülmedi.
+- **Bedeli:** ~9 sa koşu; iki ölçüm sırayla. U2 ve U4'ün testleri koşular sürerken yazılır.
+- **Yön (beyan):** beyan edilen üç iş ölçülmeden kapanır ve raporda sınır olarak yazılır. Karar mühürden önce, ana deneyin hiçbir sonucu görülmeden verildi.
+- Güncellenen: `04` başlık, §9, §10 · `06` başlık, §9 · `12` başlık, §1, §2, §3 · `14` §6, §9.
