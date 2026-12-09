@@ -200,8 +200,9 @@ Hangisinin geçerli olduğu **burada** yazılı.
 | K-267 | AİLE 3 — ana deneyde yalnız mekanizma kapısının kolu (karistirma_katmani kapalı) · tek t | 🟢 geçerli |
 | K-268 | GÜVEN ARALIĞININ YÖNTEMİ — %95, eşli farkların yüzdelik bootstrap'ı (10 000 yeniden örne | 🟢 geçerli |
 | K-269 | KONTROL YÜKÜNÜN ANA ÖLÇÜSÜ — protokolün kendi kontrol yükünün kanal süresi payı (kendi i | 🟢 geçerli |
+| K-270 | DÖRDÜNCÜ HİPOTEZİN TESTİ VE DURDURMA KURALI — H1.1: AODV ↔ OLSRv2 ve AODV ↔ Babel, Holm  | 🟢 geçerli |
 
-**180 kayıt · 9 revize · 171 geçerli**
+**181 kayıt · 9 revize · 172 geçerli**
 
 <!-- INDEKS SONU -->
 
@@ -2439,3 +2440,13 @@ Referans dünya, birincil hücre (`formasyon · yere_toplama · derin_sizma · s
 - **Hesap:** `analiz/satir.py::kontrol_paylari`: sayaçlardan; onay sayısı `kontrol_cerceve − kontrol_iletim`, onay çerçevesinin süresi dışarıdan verilir (`analiz/` simülatörü içe aktarmaz); payda veri ve kontrol kanal sürelerinin toplamı; koşum beacon'ı gönderen satır reddedilir. Testleri `tests2/test_analiz.py`: elle hesap ve ret; K-259'un referans koşularında payda bütün koşuda toplam gönderim süresine birebir eşit. Analiz testleri 34/34. K-259'un referansında (1200–1207, pencere): DESPARETE protokol %3,83 · onay %3,18 · toplam %7,01; Babel %11,00 · %3,51 · %14,50. Simülatör değişmedi.
 - **Raporda:** düşük kontrol yükü Sonuç ve Tartışma'da ek fayda olarak ele alınır; dayanağı ana deneyin betimleyici sonucu (eşli fark ve %95 GA), hipotez değildir.
 - Güncellenen: `04` başlık, §7 · `06` başlık, §3, §9, §10 · `12` başlık, §1 · rapor malzemesi (`04-yontem`'in notu, `07-sonuc-tartisma`, `destek/11`).
+
+# K-270 · DÖRDÜNCÜ HİPOTEZİN TESTİ VE DURDURMA KURALI — H1.1: AODV ↔ OLSRv2 ve AODV ↔ Babel, Holm m = 2, eşik δ_DiD, mekanizma betimleyici · durdurma: sabit örneklem, ara analiz yok
+> 9 Aralık · kararım · iki madde seçenekleriyle anlatıldı (öneriler kabul edildi) · mühürden ve ana deneyden önce
+
+- **H1.1'in testi (`06` §5.1):** kayıp = ikizin hayalet açık dönemlerindeki `PDR_açık` − birincilin `PDR_açık`'ı (telemetri), protokol başına, tohum tohum (K-258'in tanımı). Karşılaştırmalar AODV ↔ OLSRv2 ve AODV ↔ Babel: kayıpların eşleştirilmiş çift yönlü Wilcoxon'u, Holm m = 2, α = 0,05; OLSRv2 ↔ Babel betimleyici. "Farklı kayıp" hükmü: Holm'dan sonra p < 0,05 **ve** kayıpların ortalama farkının büyüklüğü ≥ δ_DiD (0,0461). Etki büyüklüğü ve %95 GA yazılır (§7, K-268).
+- **Eşiğin gerekçesi:** iki protokolün kayıplarının farkı yapı olarak fark-içinde-farktır ([X − Y]_birincil − [X − Y]_ikiz); K-261 bu yapı için δ_DiD = √2 · δ'yı belirlemişti. "Üstün"deki mantıkla aynı: anlamlı ve yeterince büyük. Geliştirme verisinde (teşhis (c), 1003–1010, birincil, o günün ölçüsü bütün trafik) kayıp AODV 0,136 · OLSRv2 0,313 · Babel 0,265; farklar ~0,18 ve ~0,13, eşiğin çok üstünde (`arsiv/teshis/faz5_2_rakip_cizgisi_2026-11-15/sonuc.md` S3).
+- **Mekanizma betimleyici:** taslağın "kontrol düzlemi davranışı ayrıca gösterilir; desen yoksa sonuca bakılmaz" şartı deseni tanımlamıyordu; sonuçtan sonra yoruma açık kalırdı. Şart kalktı; kayıp anatomisi ve kontrol düzlemi davranışı Bulgular'da gösterilir, Tartışma'da yorumlanır.
+- **Durdurma kuralı (`06` §7): sabit örneklem.** Ana deney 40 tohumla (2000–2039) bir kez koşulur; ara analiz yapılmaz, sonuca göre tohum eklenmez ya da çıkarılmaz. Parça parça koşulursa parçalar arasında yalnız geçerlik denetimi yapılır (hata, korunum, kimlik); hipotezlerin sonucuna bakılmaz. Dış sebeple kesilen koşu aynı tohumla tamamlanır. Geçersiz çıkan koşu (korunum ya da kod hatası) yeniden koşulmaz: simülatör aynı tohumda aynı sonucu verir; tohum eşleriyle birlikte dışlanır, sebebi aranır ve raporlanır (`analiz/satir.py` bunu böyle yapar).
+- **Seçilmeyen yol:** "aralık yeterince daralınca dur" gibi bir kesinlik kuralı; tohum eklemeyi gerektirir, `06` §7'nin "tohum mühürden sonra artırılamaz" hükmüyle çelişir. 10 Eylül'ün göreli kuralı (GA yarı genişliği / nokta tahmini ≤ %10) sıfıra yakın farklarda tanımsızdı (`v2/arsiv/06-ON-KAYIT-2026-09-10.md`); işini mühürden önceki güç hesabı görür (K-261, K-266).
+- Güncellenen: `04` başlık, §8 · `06` başlık, §1, §5.1, §7, §9, §10 · `12` başlık, §1 · rapor malzemesinin notu (`04-yontem`).
