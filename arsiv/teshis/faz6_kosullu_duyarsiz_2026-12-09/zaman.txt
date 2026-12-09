@@ -1,2 +1,4 @@
 duman basla 09.12 17:11:37
 duman bitti 09.12 17:24:26 cikis 0
+olcum basla 09.12 17:30:49
+olcum bitti 09.12 21:05:04 cikis 0

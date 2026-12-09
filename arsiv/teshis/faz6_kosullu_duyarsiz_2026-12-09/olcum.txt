@@ -1,0 +1,173 @@
+kopya: C:\Users\Xelma123\Desktop\desparete_pls\arsiv\teshis\faz6_kosullu_duyarsiz_2026-12-09\..\faz6_duyarlilik_2026-12-02\kopya
+toplam koşu 140 · 8 işçi · δ 0.0326
+değerler: {'kuyruk_kapasitesi×0.5': 25, 'kuyruk_kapasitesi×2.0': 100, 'saat_sapma_ppm×0.5': 10.0, 'saat_sapma_ppm×2.0': 40.0, 'saat_ofset_araligi_s×0.5': 0.25, 'saat_ofset_araligi_s×2.0': 1.0}
+süre 214.2 dk
+
+  aodv       None                       None 1000  pdr 0.5021  kuyruk_tasmasi    0  ttl_olumu    0  21.6 dk
+  aodv       None                       None 1001  pdr 0.6122  kuyruk_tasmasi    0  ttl_olumu    0  21.0 dk
+  aodv       None                       None 1002  pdr 0.6107  kuyruk_tasmasi    0  ttl_olumu    0  19.8 dk
+  aodv       None                       None 1003  pdr 0.4449  kuyruk_tasmasi    0  ttl_olumu    0  18.5 dk
+  aodv       None                       None 1004  pdr 0.5109  kuyruk_tasmasi    0  ttl_olumu    0  21.3 dk
+  olsrv2     None                       None 1000  pdr 0.6786  kuyruk_tasmasi    0  ttl_olumu    0  7.6 dk
+  olsrv2     None                       None 1001  pdr 0.7139  kuyruk_tasmasi   21  ttl_olumu    6  9.2 dk
+  olsrv2     None                       None 1002  pdr 0.7544  kuyruk_tasmasi    0  ttl_olumu    0  7.9 dk
+  olsrv2     None                       None 1003  pdr 0.4766  kuyruk_tasmasi   12  ttl_olumu   10  9.3 dk
+  olsrv2     None                       None 1004  pdr 0.7696  kuyruk_tasmasi    0  ttl_olumu   13  8.8 dk
+  babel      None                       None 1000  pdr 0.7094  kuyruk_tasmasi    0  ttl_olumu    0  12.0 dk
+  babel      None                       None 1001  pdr 0.8432  kuyruk_tasmasi    0  ttl_olumu    0  9.8 dk
+  babel      None                       None 1002  pdr 0.8772  kuyruk_tasmasi    0  ttl_olumu    0  9.6 dk
+  babel      None                       None 1003  pdr 0.6260  kuyruk_tasmasi    0  ttl_olumu    0  10.4 dk
+  babel      None                       None 1004  pdr 0.6970  kuyruk_tasmasi    0  ttl_olumu    0  13.1 dk
+  desparete6 None                       None 1000  pdr 0.8485  kuyruk_tasmasi    0  ttl_olumu    0  11.0 dk
+  desparete6 None                       None 1001  pdr 0.9366  kuyruk_tasmasi    0  ttl_olumu    0  8.2 dk
+  desparete6 None                       None 1002  pdr 0.9307  kuyruk_tasmasi    0  ttl_olumu    0  7.8 dk
+  desparete6 None                       None 1003  pdr 0.7963  kuyruk_tasmasi    0  ttl_olumu    0  10.4 dk
+  desparete6 None                       None 1004  pdr 0.8998  kuyruk_tasmasi    0  ttl_olumu    0  10.3 dk
+  aodv       kuyruk_kapasitesi            25 1000  pdr 0.5021  kuyruk_tasmasi    0  ttl_olumu    0  20.9 dk
+  aodv       kuyruk_kapasitesi            25 1001  pdr 0.6122  kuyruk_tasmasi    0  ttl_olumu    0  20.0 dk
+  aodv       kuyruk_kapasitesi            25 1002  pdr 0.6107  kuyruk_tasmasi    0  ttl_olumu    0  18.7 dk
+  aodv       kuyruk_kapasitesi            25 1003  pdr 0.4449  kuyruk_tasmasi    0  ttl_olumu    0  17.7 dk
+  aodv       kuyruk_kapasitesi            25 1004  pdr 0.5109  kuyruk_tasmasi    0  ttl_olumu    0  20.4 dk
+  aodv       kuyruk_kapasitesi           100 1000  pdr 0.5021  kuyruk_tasmasi    0  ttl_olumu    0  20.7 dk
+  aodv       kuyruk_kapasitesi           100 1001  pdr 0.6122  kuyruk_tasmasi    0  ttl_olumu    0  20.1 dk
+  aodv       kuyruk_kapasitesi           100 1002  pdr 0.6107  kuyruk_tasmasi    0  ttl_olumu    0  19.1 dk
+  aodv       kuyruk_kapasitesi           100 1003  pdr 0.4449  kuyruk_tasmasi    0  ttl_olumu    0  18.4 dk
+  aodv       kuyruk_kapasitesi           100 1004  pdr 0.5109  kuyruk_tasmasi    0  ttl_olumu    0  21.2 dk
+  aodv       saat_sapma_ppm             10.0 1000  pdr 0.5021  kuyruk_tasmasi    0  ttl_olumu    0  21.6 dk
+  aodv       saat_sapma_ppm             10.0 1001  pdr 0.6122  kuyruk_tasmasi    0  ttl_olumu    0  20.9 dk
+  aodv       saat_sapma_ppm             10.0 1002  pdr 0.6107  kuyruk_tasmasi    0  ttl_olumu    0  19.8 dk
+  aodv       saat_sapma_ppm             10.0 1003  pdr 0.4449  kuyruk_tasmasi    0  ttl_olumu    0  18.5 dk
+  aodv       saat_sapma_ppm             10.0 1004  pdr 0.5109  kuyruk_tasmasi    0  ttl_olumu    0  21.4 dk
+  aodv       saat_sapma_ppm             40.0 1000  pdr 0.5021  kuyruk_tasmasi    0  ttl_olumu    0  21.7 dk
+  aodv       saat_sapma_ppm             40.0 1001  pdr 0.6122  kuyruk_tasmasi    0  ttl_olumu    0  20.1 dk
+  aodv       saat_sapma_ppm             40.0 1002  pdr 0.6107  kuyruk_tasmasi    0  ttl_olumu    0  18.5 dk
+  aodv       saat_sapma_ppm             40.0 1003  pdr 0.4449  kuyruk_tasmasi    0  ttl_olumu    0  17.1 dk
+  aodv       saat_sapma_ppm             40.0 1004  pdr 0.5109  kuyruk_tasmasi    0  ttl_olumu    0  19.8 dk
+  aodv       saat_ofset_araligi_s       0.25 1000  pdr 0.5021  kuyruk_tasmasi    0  ttl_olumu    0  20.0 dk
+  aodv       saat_ofset_araligi_s       0.25 1001  pdr 0.6122  kuyruk_tasmasi    0  ttl_olumu    0  19.3 dk
+  aodv       saat_ofset_araligi_s       0.25 1002  pdr 0.6107  kuyruk_tasmasi    0  ttl_olumu    0  18.1 dk
+  aodv       saat_ofset_araligi_s       0.25 1003  pdr 0.4449  kuyruk_tasmasi    0  ttl_olumu    0  17.1 dk
+  aodv       saat_ofset_araligi_s       0.25 1004  pdr 0.5109  kuyruk_tasmasi    0  ttl_olumu    0  19.9 dk
+  aodv       saat_ofset_araligi_s        1.0 1000  pdr 0.5021  kuyruk_tasmasi    0  ttl_olumu    0  19.9 dk
+  aodv       saat_ofset_araligi_s        1.0 1001  pdr 0.6122  kuyruk_tasmasi    0  ttl_olumu    0  19.5 dk
+  aodv       saat_ofset_araligi_s        1.0 1002  pdr 0.6107  kuyruk_tasmasi    0  ttl_olumu    0  18.1 dk
+  aodv       saat_ofset_araligi_s        1.0 1003  pdr 0.4449  kuyruk_tasmasi    0  ttl_olumu    0  16.9 dk
+  aodv       saat_ofset_araligi_s        1.0 1004  pdr 0.5109  kuyruk_tasmasi    0  ttl_olumu    0  19.6 dk
+  olsrv2     kuyruk_kapasitesi            25 1000  pdr 0.6786  kuyruk_tasmasi    0  ttl_olumu    0  7.0 dk
+  olsrv2     kuyruk_kapasitesi            25 1001  pdr 0.7173  kuyruk_tasmasi   36  ttl_olumu    4  8.1 dk
+  olsrv2     kuyruk_kapasitesi            25 1002  pdr 0.7920  kuyruk_tasmasi    9  ttl_olumu    0  7.0 dk
+  olsrv2     kuyruk_kapasitesi            25 1003  pdr 0.5275  kuyruk_tasmasi   51  ttl_olumu    2  7.9 dk
+  olsrv2     kuyruk_kapasitesi            25 1004  pdr 0.7696  kuyruk_tasmasi    0  ttl_olumu   13  8.0 dk
+  olsrv2     kuyruk_kapasitesi           100 1000  pdr 0.6786  kuyruk_tasmasi    0  ttl_olumu    0  7.0 dk
+  olsrv2     kuyruk_kapasitesi           100 1001  pdr 0.7406  kuyruk_tasmasi    0  ttl_olumu    8  8.8 dk
+  olsrv2     kuyruk_kapasitesi           100 1002  pdr 0.7544  kuyruk_tasmasi    0  ttl_olumu    0  7.3 dk
+  olsrv2     kuyruk_kapasitesi           100 1003  pdr 0.5292  kuyruk_tasmasi    0  ttl_olumu   12  9.0 dk
+  olsrv2     kuyruk_kapasitesi           100 1004  pdr 0.7696  kuyruk_tasmasi    0  ttl_olumu   13  7.9 dk
+  olsrv2     saat_sapma_ppm             10.0 1000  pdr 0.6786  kuyruk_tasmasi    0  ttl_olumu    0  7.1 dk
+  olsrv2     saat_sapma_ppm             10.0 1001  pdr 0.7139  kuyruk_tasmasi   21  ttl_olumu    6  8.5 dk
+  olsrv2     saat_sapma_ppm             10.0 1002  pdr 0.7544  kuyruk_tasmasi    0  ttl_olumu    0  7.4 dk
+  olsrv2     saat_sapma_ppm             10.0 1003  pdr 0.4766  kuyruk_tasmasi   12  ttl_olumu   10  8.3 dk
+  olsrv2     saat_sapma_ppm             10.0 1004  pdr 0.7696  kuyruk_tasmasi    0  ttl_olumu   13  8.0 dk
+  olsrv2     saat_sapma_ppm             40.0 1000  pdr 0.6786  kuyruk_tasmasi    0  ttl_olumu    0  7.0 dk
+  olsrv2     saat_sapma_ppm             40.0 1001  pdr 0.7139  kuyruk_tasmasi   21  ttl_olumu    6  8.5 dk
+  olsrv2     saat_sapma_ppm             40.0 1002  pdr 0.7544  kuyruk_tasmasi    0  ttl_olumu    0  7.2 dk
+  olsrv2     saat_sapma_ppm             40.0 1003  pdr 0.4766  kuyruk_tasmasi   12  ttl_olumu   10  8.4 dk
+  olsrv2     saat_sapma_ppm             40.0 1004  pdr 0.7696  kuyruk_tasmasi    0  ttl_olumu   13  7.9 dk
+  olsrv2     saat_ofset_araligi_s       0.25 1000  pdr 0.6786  kuyruk_tasmasi    0  ttl_olumu    0  7.1 dk
+  olsrv2     saat_ofset_araligi_s       0.25 1001  pdr 0.7139  kuyruk_tasmasi   21  ttl_olumu    6  8.5 dk
+  olsrv2     saat_ofset_araligi_s       0.25 1002  pdr 0.7544  kuyruk_tasmasi    0  ttl_olumu    0  7.3 dk
+  olsrv2     saat_ofset_araligi_s       0.25 1003  pdr 0.4766  kuyruk_tasmasi   12  ttl_olumu   10  8.3 dk
+  olsrv2     saat_ofset_araligi_s       0.25 1004  pdr 0.7696  kuyruk_tasmasi    0  ttl_olumu   13  8.0 dk
+  olsrv2     saat_ofset_araligi_s        1.0 1000  pdr 0.6786  kuyruk_tasmasi    0  ttl_olumu    0  7.1 dk
+  olsrv2     saat_ofset_araligi_s        1.0 1001  pdr 0.7139  kuyruk_tasmasi   21  ttl_olumu    6  8.7 dk
+  olsrv2     saat_ofset_araligi_s        1.0 1002  pdr 0.7544  kuyruk_tasmasi    0  ttl_olumu    0  7.4 dk
+  olsrv2     saat_ofset_araligi_s        1.0 1003  pdr 0.4766  kuyruk_tasmasi   12  ttl_olumu   10  8.5 dk
+  olsrv2     saat_ofset_araligi_s        1.0 1004  pdr 0.7696  kuyruk_tasmasi    0  ttl_olumu   13  8.1 dk
+  babel      kuyruk_kapasitesi            25 1000  pdr 0.7094  kuyruk_tasmasi    0  ttl_olumu    0  11.0 dk
+  babel      kuyruk_kapasitesi            25 1001  pdr 0.8432  kuyruk_tasmasi    0  ttl_olumu    0  9.5 dk
+  babel      kuyruk_kapasitesi            25 1002  pdr 0.8772  kuyruk_tasmasi    0  ttl_olumu    0  9.2 dk
+  babel      kuyruk_kapasitesi            25 1003  pdr 0.6260  kuyruk_tasmasi    0  ttl_olumu    0  10.0 dk
+  babel      kuyruk_kapasitesi            25 1004  pdr 0.6970  kuyruk_tasmasi    0  ttl_olumu    0  13.0 dk
+  babel      kuyruk_kapasitesi           100 1000  pdr 0.7094  kuyruk_tasmasi    0  ttl_olumu    0  10.9 dk
+  babel      kuyruk_kapasitesi           100 1001  pdr 0.8432  kuyruk_tasmasi    0  ttl_olumu    0  9.5 dk
+  babel      kuyruk_kapasitesi           100 1002  pdr 0.8772  kuyruk_tasmasi    0  ttl_olumu    0  9.3 dk
+  babel      kuyruk_kapasitesi           100 1003  pdr 0.6260  kuyruk_tasmasi    0  ttl_olumu    0  10.0 dk
+  babel      kuyruk_kapasitesi           100 1004  pdr 0.6970  kuyruk_tasmasi    0  ttl_olumu    0  12.7 dk
+  babel      saat_sapma_ppm             10.0 1000  pdr 0.6978  kuyruk_tasmasi    0  ttl_olumu    0  10.9 dk
+  babel      saat_sapma_ppm             10.0 1001  pdr 0.8324  kuyruk_tasmasi    0  ttl_olumu    0  8.5 dk
+  babel      saat_sapma_ppm             10.0 1002  pdr 0.8755  kuyruk_tasmasi    0  ttl_olumu    0  9.4 dk
+  babel      saat_sapma_ppm             10.0 1003  pdr 0.6018  kuyruk_tasmasi    0  ttl_olumu    0  9.9 dk
+  babel      saat_sapma_ppm             10.0 1004  pdr 0.7279  kuyruk_tasmasi    0  ttl_olumu    0  12.1 dk
+  babel      saat_sapma_ppm             40.0 1000  pdr 0.7027  kuyruk_tasmasi    0  ttl_olumu    0  11.5 dk
+  babel      saat_sapma_ppm             40.0 1001  pdr 0.8432  kuyruk_tasmasi    0  ttl_olumu    0  8.6 dk
+  babel      saat_sapma_ppm             40.0 1002  pdr 0.8613  kuyruk_tasmasi    0  ttl_olumu    0  9.6 dk
+  babel      saat_sapma_ppm             40.0 1003  pdr 0.6386  kuyruk_tasmasi    0  ttl_olumu    0  10.2 dk
+  babel      saat_sapma_ppm             40.0 1004  pdr 0.6928  kuyruk_tasmasi    0  ttl_olumu    0  13.2 dk
+  babel      saat_ofset_araligi_s       0.25 1000  pdr 0.7094  kuyruk_tasmasi    0  ttl_olumu    0  10.8 dk
+  babel      saat_ofset_araligi_s       0.25 1001  pdr 0.8432  kuyruk_tasmasi    0  ttl_olumu    0  9.5 dk
+  babel      saat_ofset_araligi_s       0.25 1002  pdr 0.8772  kuyruk_tasmasi    0  ttl_olumu    0  9.2 dk
+  babel      saat_ofset_araligi_s       0.25 1003  pdr 0.6260  kuyruk_tasmasi    0  ttl_olumu    0  10.1 dk
+  babel      saat_ofset_araligi_s       0.25 1004  pdr 0.6970  kuyruk_tasmasi    0  ttl_olumu    0  12.9 dk
+  babel      saat_ofset_araligi_s        1.0 1000  pdr 0.7094  kuyruk_tasmasi    0  ttl_olumu    0  10.9 dk
+  babel      saat_ofset_araligi_s        1.0 1001  pdr 0.8432  kuyruk_tasmasi    0  ttl_olumu    0  9.4 dk
+  babel      saat_ofset_araligi_s        1.0 1002  pdr 0.8772  kuyruk_tasmasi    0  ttl_olumu    0  9.3 dk
+  babel      saat_ofset_araligi_s        1.0 1003  pdr 0.6260  kuyruk_tasmasi    0  ttl_olumu    0  10.3 dk
+  babel      saat_ofset_araligi_s        1.0 1004  pdr 0.6970  kuyruk_tasmasi    0  ttl_olumu    0  13.6 dk
+  desparete6 kuyruk_kapasitesi            25 1000  pdr 0.8485  kuyruk_tasmasi    0  ttl_olumu    0  11.3 dk
+  desparete6 kuyruk_kapasitesi            25 1001  pdr 0.9366  kuyruk_tasmasi    0  ttl_olumu    0  8.2 dk
+  desparete6 kuyruk_kapasitesi            25 1002  pdr 0.9307  kuyruk_tasmasi    0  ttl_olumu    0  8.2 dk
+  desparete6 kuyruk_kapasitesi            25 1003  pdr 0.7963  kuyruk_tasmasi    0  ttl_olumu    0  11.2 dk
+  desparete6 kuyruk_kapasitesi            25 1004  pdr 0.8998  kuyruk_tasmasi    0  ttl_olumu    0  11.1 dk
+  desparete6 kuyruk_kapasitesi           100 1000  pdr 0.8485  kuyruk_tasmasi    0  ttl_olumu    0  12.1 dk
+  desparete6 kuyruk_kapasitesi           100 1001  pdr 0.9366  kuyruk_tasmasi    0  ttl_olumu    0  8.9 dk
+  desparete6 kuyruk_kapasitesi           100 1002  pdr 0.9307  kuyruk_tasmasi    0  ttl_olumu    0  8.5 dk
+  desparete6 kuyruk_kapasitesi           100 1003  pdr 0.7963  kuyruk_tasmasi    0  ttl_olumu    0  11.3 dk
+  desparete6 kuyruk_kapasitesi           100 1004  pdr 0.8998  kuyruk_tasmasi    0  ttl_olumu    0  11.1 dk
+  desparete6 saat_sapma_ppm             10.0 1000  pdr 0.8460  kuyruk_tasmasi    0  ttl_olumu    0  11.5 dk
+  desparete6 saat_sapma_ppm             10.0 1001  pdr 0.8949  kuyruk_tasmasi    0  ttl_olumu    0  8.7 dk
+  desparete6 saat_sapma_ppm             10.0 1002  pdr 0.9273  kuyruk_tasmasi    0  ttl_olumu    0  8.2 dk
+  desparete6 saat_sapma_ppm             10.0 1003  pdr 0.7579  kuyruk_tasmasi    0  ttl_olumu    0  11.1 dk
+  desparete6 saat_sapma_ppm             10.0 1004  pdr 0.8606  kuyruk_tasmasi    0  ttl_olumu    0  11.4 dk
+  desparete6 saat_sapma_ppm             40.0 1000  pdr 0.8285  kuyruk_tasmasi    0  ttl_olumu    0  11.0 dk
+  desparete6 saat_sapma_ppm             40.0 1001  pdr 0.8874  kuyruk_tasmasi    0  ttl_olumu    0  9.3 dk
+  desparete6 saat_sapma_ppm             40.0 1002  pdr 0.9073  kuyruk_tasmasi    0  ttl_olumu    0  9.8 dk
+  desparete6 saat_sapma_ppm             40.0 1003  pdr 0.7220  kuyruk_tasmasi    0  ttl_olumu    0  11.5 dk
+  desparete6 saat_sapma_ppm             40.0 1004  pdr 0.8957  kuyruk_tasmasi    0  ttl_olumu    0  12.0 dk
+  desparete6 saat_ofset_araligi_s       0.25 1000  pdr 0.8485  kuyruk_tasmasi    0  ttl_olumu    0  12.2 dk
+  desparete6 saat_ofset_araligi_s       0.25 1001  pdr 0.9366  kuyruk_tasmasi    0  ttl_olumu    0  9.0 dk
+  desparete6 saat_ofset_araligi_s       0.25 1002  pdr 0.9307  kuyruk_tasmasi    0  ttl_olumu    0  8.8 dk
+  desparete6 saat_ofset_araligi_s       0.25 1003  pdr 0.7963  kuyruk_tasmasi    0  ttl_olumu    0  11.5 dk
+  desparete6 saat_ofset_araligi_s       0.25 1004  pdr 0.8998  kuyruk_tasmasi    0  ttl_olumu    0  11.2 dk
+  desparete6 saat_ofset_araligi_s        1.0 1000  pdr 0.8485  kuyruk_tasmasi    0  ttl_olumu    0  11.9 dk
+  desparete6 saat_ofset_araligi_s        1.0 1001  pdr 0.9366  kuyruk_tasmasi    0  ttl_olumu    0  8.6 dk
+  desparete6 saat_ofset_araligi_s        1.0 1002  pdr 0.9307  kuyruk_tasmasi    0  ttl_olumu    0  8.3 dk
+  desparete6 saat_ofset_araligi_s        1.0 1003  pdr 0.7963  kuyruk_tasmasi    0  ttl_olumu    0  9.6 dk
+  desparete6 saat_ofset_araligi_s        1.0 1004  pdr 0.8998  kuyruk_tasmasi    0  ttl_olumu    0  8.9 dk
+
+parametre              çarpan protokol        Δ pdr     band iz birebir  karar
+kuyruk_kapasitesi         0.5 aodv          +0.0000   0.0000       True  BAGLAMIYOR
+kuyruk_kapasitesi         2.0 aodv          +0.0000   0.0000       True  BAGLAMIYOR
+saat_sapma_ppm            0.5 aodv          +0.0000   0.0000       True  BAGLAMIYOR
+saat_sapma_ppm            2.0 aodv          +0.0000   0.0000       True  BAGLAMIYOR
+saat_ofset_araligi_s      0.5 aodv          +0.0000   0.0000       True  BAGLAMIYOR
+saat_ofset_araligi_s      2.0 aodv          +0.0000   0.0000       True  BAGLAMIYOR
+kuyruk_kapasitesi         0.5 olsrv2        +0.0184   0.0216      False  DUYARSIZ
+kuyruk_kapasitesi         2.0 olsrv2        +0.0159   0.0211      False  DUYARSIZ
+saat_sapma_ppm            0.5 olsrv2        +0.0000   0.0000       True  BAGLAMIYOR
+saat_sapma_ppm            2.0 olsrv2        +0.0000   0.0000       True  BAGLAMIYOR
+saat_ofset_araligi_s      0.5 olsrv2        +0.0000   0.0000       True  BAGLAMIYOR
+saat_ofset_araligi_s      2.0 olsrv2        +0.0000   0.0000       True  BAGLAMIYOR
+kuyruk_kapasitesi         0.5 babel         +0.0000   0.0000       True  BAGLAMIYOR
+kuyruk_kapasitesi         2.0 babel         +0.0000   0.0000       True  BAGLAMIYOR
+saat_sapma_ppm            0.5 babel         -0.0035   0.0186      False  DUYARSIZ
+saat_sapma_ppm            2.0 babel         -0.0028   0.0093      False  DUYARSIZ
+saat_ofset_araligi_s      0.5 babel         +0.0000   0.0000      False  DUYARSIZ
+saat_ofset_araligi_s      2.0 babel         +0.0000   0.0000      False  DUYARSIZ
+kuyruk_kapasitesi         0.5 desparete6    +0.0000   0.0000       True  BAGLAMIYOR
+kuyruk_kapasitesi         2.0 desparete6    +0.0000   0.0000       True  BAGLAMIYOR
+saat_sapma_ppm            0.5 desparete6    -0.0250   0.0181      False  DUYARLI
+saat_sapma_ppm            2.0 desparete6    -0.0342   0.0247      False  DUYARLI
+saat_ofset_araligi_s      0.5 desparete6    +0.0000   0.0000      False  DUYARSIZ
+saat_ofset_araligi_s      2.0 desparete6    +0.0000   0.0000      False  DUYARSIZ
+
+özet: 24 hüküm · DUYARLI ya da GEÇERSİZ 2
