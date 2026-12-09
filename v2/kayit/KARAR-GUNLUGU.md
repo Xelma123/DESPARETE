@@ -198,8 +198,9 @@ Hangisinin geçerli olduğu **burada** yazılı.
 | K-265 | SAAT SAPMASI — kapsam ilanı: saat_sapma_ppm (20 ppm) dünya tanımına geçer, DESPARETE 6'n | 🟢 geçerli |
 | K-266 | TASARIM HEDEFİ VE TOHUM SAYISI — referans dünyada yeniden değerlendirildi: Δ_hedef = 0,0 | 🟢 geçerli |
 | K-267 | AİLE 3 — ana deneyde yalnız mekanizma kapısının kolu (karistirma_katmani kapalı) · tek t | 🟢 geçerli |
+| K-268 | GÜVEN ARALIĞININ YÖNTEMİ — %95, eşli farkların yüzdelik bootstrap'ı (10 000 yeniden örne | 🟢 geçerli |
 
-**178 kayıt · 9 revize · 169 geçerli**
+**179 kayıt · 9 revize · 170 geçerli**
 
 <!-- INDEKS SONU -->
 
@@ -2418,3 +2419,12 @@ Referans dünya, birincil hücre (`formasyon · yere_toplama · derin_sizma · s
 - **Bedel ve kazanç:** ana deney ~720 → ~640 koşu, kabaca 11–14 sa kısa (DESPARETE'nin birincilde 8 tohumluk adımı 1,09–1,36 sa). Geliştirme ölçümüne göre kapının ana deneyde de geçmemesi beklenir (K-254); bu karar o beklentiyi değiştirmez.
 - `06` §5.3'ün önceki taslağı (kol kendi ablasyonuna karşı; komşuların bildirdiği bilginin permütasyonu, m = 5 null) eski protokolündü; yerine bu test yazıldı.
 - Güncellenen: `04` başlık, §8 · `06` başlık, §1, §5.3, §6, §9, §10 · `12` başlık, §1, §2, §3, §4 · rapor malzemesinin notu (`04-yontem`).
+
+# K-268 · GÜVEN ARALIĞININ YÖNTEMİ — %95, eşli farkların yüzdelik bootstrap'ı (10 000 yeniden örnekleme, sabit tohum), bütün karşılaştırmalarda; K-184'ten beri koddaki yöntem ön-kayda yazıldı
+> 9 Aralık · kararım · iki seçenek anlatıldı (bootstrap · t aralığı; öneri: bootstrap) · mühürden ve ana deneyden önce
+
+- **Karar:** etki büyüklüğü eşleştirilmiş ortalama farktır; güven aralığı %95, eşli farkların yüzdelik bootstrap'ı: 10 000 yeniden örnekleme, sabit tohum (aynı veri aynı aralığı verir). Bütün karşılaştırmalarda aynı yöntem: H2.x, fark-içinde-fark, Aile 1, Aile 3, tasarım hedefine göre yer, betimleyici ölçüler. Gerçekleme `analiz/istatistik.py::ortalama_fark_ga` (K-184, 26 Eylül); kod değişmedi.
+- **Gerekçe:** dağılım varsayımı gerektirmez; kodda var ve sınanmış (`tests2/test_analiz.py`). δ ölçümünün eşli farklarında (n = 20) t aralığıyla neredeyse aynı: AODV − OLSRv2 [−0,142; −0,079] ↔ [−0,145; −0,076] · AODV − Babel [−0,304; −0,252] ↔ [−0,305; −0,249] · OLSRv2 − Babel [−0,213; −0,125] ↔ [−0,215; −0,118]. Bootstrap her uçta 0,002–0,007 dar; 40 tohumda fark küçülür.
+- **Seçilmeyen yol:** t aralığı (ortalama ± t · SD/√n): daha bilinen ve biraz daha geniş; kodun ve testinin değişmesini gerektirirdi.
+- **Beyan:** az tohumda yüzdelik bootstrap aralığı biraz dar kalabilir; 40 tohumda bu fark küçüktür.
+- Güncellenen: `04` başlık, §8 · `06` başlık, §7, §9, §10 · `12` başlık, §1 · rapor malzemesinin notları (`04-yontem`, `destek/11`).
