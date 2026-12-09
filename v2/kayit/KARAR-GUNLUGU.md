@@ -2317,6 +2317,12 @@ Referans dünya, birincil hücre (`formasyon · yere_toplama · derin_sizma · s
 - **Güç yönteminin havuzu (`06` §0.4.3 (1)'in uygulanışı):** üç taban çiftinin kendi ortalamalarından arındırılmış farkları ve DESPARETE − Babel'in 2000–2039 dışındaki tohumlardaki farklarının yalnız yayılımı: büyük geliştirme ölçümü (1003–1010) ve K-259'un referansı (1200–1207). Duyarlılık için yalnız taban çiftleriyle de hesaplanır. Okuma betiği `analiz/istatistik.py`'nin test edilmiş işlevlerini kullanır ve sahte kayıtlarla sınandı.
 - **Bedeli:** 60 koşu, üç partide ~18–20 sa (beklenti §7). Rician ölçümünden sonra başlar.
 - Güncellenen: `04` başlık, §8 · `06` başlık, §0.4.5, §9, §10 · `12` başlık, §1, §2, §3.
+- **Ölçüm eki (9 Aralık; `arsiv/teshis/faz6_delta_2026-12-08/sonuc.md`):** K-259'un dondurulmuş kopyasından (`2d19a47`); üç parti, 60 koşu, hepsi geçerli; 14 sa 5 dk.
+  - Düzeyler (`PDR_açık`, telemetri, 1100–1119): AODV 0,477 · OLSRv2 0,588 · Babel 0,754.
+  - Çiftlerin sapması: AODV − OLSRv2 0,073 · AODV − Babel 0,061 · OLSRv2 − Babel **0,103**.
+  - **δ = 0,0326 · δ_DiD = 0,0461.**
+  - Güç (havuz A): **MDE₈₀ = 0,0365**; güç δ'da 0,734, 0,05'te 0,954. Yalnız taban çiftleriyle MDE₈₀ 0,0425. Tohum kuralı tetiklenmedi: 40 tohum yeterli.
+  - Sonuçtan sonra görülenler (karar girdisi değil): düzeyler geliştirme tohumlarınınkinden ~0,08–0,09 yüksek, eşli farklar kararlı. En gürültülü çift OLSRv2 − Babel; OLSRv2 birkaç tohumda çok düşüyor. En uç tohum çıkarılsa sapma 0,088 olurdu; kural 20 tohumun hepsini kullanır.
 
 # K-262 · ÇÖZÜNÜRLÜK — ana deneyin penceresinde çözünürlük δ'nın kendisidir · DUYARSIZ hükümleri δ'ya karşı yeniden okunur · kâhin çifti tam pencerede koşulmaz (denetim D-03'ün kapanış yolu)
 > 8 Aralık · kararım · iki seçenek bedelleriyle anlatıldı (öneri: δ) · δ ölçülmeden önce
@@ -2326,3 +2332,6 @@ Referans dünya, birincil hücre (`formasyon · yere_toplama · derin_sizma · s
 - **DUYARSIZ'ların okuma kuralı (δ ölçülmeden yazıldı):** dokuz DUYARSIZ parametrenin ölçülmüş en büyük etkisi |Δ| δ'dan küçükse parametre DUYARSIZ kalır. Aşan olursa tam pencerede yeniden ölçülür ya da kapsam ilanına gider (D-03'ün önerisi). Okuma δ'nın sonucuyla birlikte yazılır. Bugün en büyük |Δ| 0,0118 (`yakalama_esigi_db`).
 - **Sınır (beyan):** parametrelerin etkileri kısa pencerede ve kâhinle ölçüldü; bu karar onları yeniden ölçmez. δ kısa pencerenin R'sinden büyük çıkarsa DUYARSIZ kalmak kolaylaşır. Dayanak, δ'nın ana deneyde görülebilen en küçük farkı tanımlamasıdır.
 - Güncellenen: `04` §7, §9 · `06` §9, §10 · `12` başlık, §1, §2, §3.
+- **Okuma eki (9 Aralık; `arsiv/teshis/faz6_delta_2026-12-08/sonuc.md` §5):** δ = 0,0326. Dokuz DUYARSIZ parametrenin en büyük |Δ|'sı 0,0118 (`yakalama_esigi_db`); hepsi δ'nın altında, **dokuzu da DUYARSIZ kalır**.
+  - Köken defterinin koşullu üç kaydı ayrıca kapanır. `kuyruk_kapasitesi` kendi metninde DESPARETE'nin son hâliyle yeniden ölçülmesini istiyor. `saat_ofset_araligi_s`, `saat_sapma_ppm` ve `kuyruk_kapasitesi` o günün protokolleriyle (AODV-j, AOMDV-f, OLSR) ölçüldü. Bu madde `06` §9'a yazıldı: ölçüm ya da beyan, mühürden önce.
+  - Öteki iki koşul bugünkü protokollerde tetiklenmiyor: DESPARETE 6 hız okumuyor, dört protokolün hiçbiri koşum beacon'ını açmıyor.
