@@ -197,8 +197,9 @@ Hangisinin geçerli olduğu **burada** yazılı.
 | K-264 | "ÜSTÜN"ÜN SAYISAL KOŞULU — eşik δ (06 §0.4.2 aynen) · 0,05 tasarım hedefi, hükmün yanınd | 🟢 geçerli |
 | K-265 | SAAT SAPMASI — kapsam ilanı: saat_sapma_ppm (20 ppm) dünya tanımına geçer, DESPARETE 6'n | 🟢 geçerli |
 | K-266 | TASARIM HEDEFİ VE TOHUM SAYISI — referans dünyada yeniden değerlendirildi: Δ_hedef = 0,0 | 🟢 geçerli |
+| K-267 | AİLE 3 — ana deneyde yalnız mekanizma kapısının kolu (karistirma_katmani kapalı) · tek t | 🟢 geçerli |
 
-**177 kayıt · 9 revize · 168 geçerli**
+**178 kayıt · 9 revize · 169 geçerli**
 
 <!-- INDEKS SONU -->
 
@@ -2406,3 +2407,14 @@ Referans dünya, birincil hücre (`formasyon · yere_toplama · derin_sizma · s
 - **Seçilmeyen yol:** hedefi δ'ya indirmek. Tohum kuralı n'yi 51'e çıkarırdı (ana deney kabaca ~130 sa → ~166 sa); yeni tohumlarda farkın küçük çıktığı (K-259, +0,007) görüldükten sonra hedefi düşürmek çıtayı sonuca göre ayarlamak olurdu.
 - **Rolü (K-264'le):** hedef hükme girmez; deneyin büyüklüğünü denetler ve ana deneyde hükmün yanında betimleyici yazılır.
 - Güncellenen: `04` başlık, §8 · `06` başlık, §0.4.4, §9, §10 · `12` başlık, §1 · rapor malzemesi (`destek/11` §1.7, `destek/14`).
+
+# K-267 · AİLE 3 — ana deneyde yalnız mekanizma kapısının kolu (`karistirma_katmani` kapalı) · tek test · alt bayrakların geliştirme ablasyonu betimleyici
+> 9 Aralık · kararım · iki seçenek anlatıldı (yalnız kapı kolu · kapı kolu ve iki alt bayrak; öneri: yalnız kapı kolu) · mühürden ve ana deneyden önce
+
+- **Karar:** Aile 3'te ana deneyde tek kol koşulur: mekanizma kapısının "hepsi kapalı" kolu (`karistirma_katmani` kapalı, genel mekanizmalar açık; `bilesen/00-DIZIN.md`), birincil hücrede, 40 tohum. İkizde koşulmaz (K-247). Katmanın üç alt bayrağı (`alici_bildirimi`, `gonderici_kaniti`, `haric_aralik`) ana deneyde koşulmaz.
+- **Aile 3'ün testi (`06` §5.3):** tam DESPARETE ↔ katman kapalı, `PDR_açık` (telemetri), eşleştirilmiş çift yönlü Wilcoxon, α = 0,05; ailede tek test (m = 1). Kapı, katman kapalıyken teslim anlamlı düşerse geçer (§0.4.5); etki büyüklüğü ve %95 GA yazılır. Hüküm `06` §0.4.6'nın tablosuyla.
+- **Gerekçe:** kapı kolu "üstün" hükmü için zorunludur. Alt bayraklar büyük geliştirme ölçümünde (1003–1010) birincilde ayırt edilemedi: tam − kol bit kapalı +0,007, gönderici kapalı +0,001, hariç kapalı −0,008, yönler karışık; katmanın tamamı −0,001 (`arsiv/teshis/faz5_3_buyuk_olcum_2026-11-28/sonuc.md` K5, §4). Ana deneyde yeni bilgi getirmeleri beklenmez; hangisinin seçileceğinin de dayanağı yoktu. Önceden yazılı düşme sırasının (K-222) ikinci maddesi Aile 3'ün kol sayısıdır.
+- **Raporda:** alt bayrakların ve kapının geliştirme ablasyonu betimleyici, "geliştirme tohumlarında ölçüldü" etiketiyle (K-247'nin genel katkı beyanı).
+- **Bedel ve kazanç:** ana deney ~720 → ~640 koşu, kabaca 11–14 sa kısa (DESPARETE'nin birincilde 8 tohumluk adımı 1,09–1,36 sa). Geliştirme ölçümüne göre kapının ana deneyde de geçmemesi beklenir (K-254); bu karar o beklentiyi değiştirmez.
+- `06` §5.3'ün önceki taslağı (kol kendi ablasyonuna karşı; komşuların bildirdiği bilginin permütasyonu, m = 5 null) eski protokolündü; yerine bu test yazıldı.
+- Güncellenen: `04` başlık, §8 · `06` başlık, §1, §5.3, §6, §9, §10 · `12` başlık, §1, §2, §3, §4 · rapor malzemesinin notu (`04-yontem`).
