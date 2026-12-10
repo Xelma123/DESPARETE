@@ -18,17 +18,17 @@ Bir İHA sürüsünde düğümler birbirinin paketini taşır: telemetri yer ist
 2. Bu çalışmada önerilen **DESPARETE** protokolü, karıştırmayı gerçek bir telsizin ölçebildikleriyle fark edip ondan kaçınarak daha yüksek teslim sağlayabilir mi?
 
 İkinci soru iki ayrı iddia olarak sınanır:
-- **karıştırma altında daha yüksek teslim** (birincil test: karıştırıcının açık dönemlerinde doğan paketlerin teslim oranı);
+- **karıştırma altında daha yüksek teslim** (birincil test: karıştırıcının açık dönemlerinde doğan telemetrinin yer istasyonuna teslim oranı);
 - bu kazancın **karıştırmaya özgü** olması (karıştırıcısız ikiz hücreyle fark-içinde-fark ve mekanizmaların ablasyonu, [`v2/06`](v2/06-ON-KAYIT.md) §0.4.5).
 
 Çalışma bir tasarım projesidir: çözüm kurulur ve kontrollü bir ortamda ölçülür. Önceden ilan edilmiş bir yanlışlanma koşulu tetiklenirse sonuç negatif sonuç olarak raporlanır.
 
-## Durum — 8 Aralık 2026
+## Durum — 10 Aralık 2026
 
 - **Simülatör:** gerçek ölçekli referans dünyada kalibre edildi ve doğrulandı (Faz 4).
 - **Taban protokoller:** AODV, OLSRv2 ve Babel kaynaklarına kural kural sadık yazıldı; kabul testinden ve bağımsız denetimden geçti ve donduruldu (`AODV-k` · `OLSRv2-b` · `Babel-a`). Rakiplerin en güçlüsü Babel.
 - **DESPARETE (Faz 5):** hâkimiyet (5-1) ve araştırma (5-2) tamamlandı; 5-3'te ilk tasarım kodlandı ve ölçüldü. 24 Kasım'da protokol baştan, bileşen bileşen yeniden tasarlandı ([`v2/18`](v2/18-YENI-TASARIM.md)): yedi bileşen onaylandı, tasarım bağımsız denetimden geçti ve 28 Kasım'da dondu. Kodu yazıldı ve sınandı (29 Kasım). Büyük geliştirme ölçümü 29–30 Kasım'da tamamlandı; ardından protokolün geliştirilmesi durdu ve ölçülecek sürüm (DESPARETE 6) kabul denetimlerinden geçip 1 Aralık'ta donduruldu. Faz 5 kapandı.
-- **Şimdi (Faz 6, 2 Aralık'ta açıldı):** ön-kaydın kesinleşmesi. Birincil ölçü yalnız İHA'lardan yer istasyonuna giden telemetri oldu; karşılaştırma protokollerine ilişkin hipotez daraldı. Sürü büyüklüğünün (20 · 60 İHA) ve bağ uzunluğunun (alımda ek kayıp) sonuca etkisi ölçüldü: DESPARETE'nin Babel'e farkı bu dört ayarda sürdü, referans ayarda ise yeni tohumlarla kayboldu (betimleyici; hüküm ana deneyde). Sönümlemenin (Rician K) etkisi de kısa bir ölçümle sınandı: fark 6 ve 15 dB'de sürdü. Sırada karar eşiğinin gürültüsü; ardından ön-kayıt mühürlenecek. Ardından ana deney (Faz 7); rapor ana deney koşarken tamamlanır.
+- **Şimdi (Faz 6, 2 Aralık'ta açıldı):** ön-kaydın kesinleşmesi ve mühür. Ön-kaydın açık kararları verildi: birincil ölçü yalnız İHA'lardan yer istasyonuna giden telemetridir; karşılaştırma protokollerine ilişkin hipotez daraldı; karar eşiği referans dünyada ölçüldü (0,0326) ve 40 tohumun yeterli olduğu görüldü; "üstün" hükmü bu eşikle verilir, 0,05'lik tasarım hedefi yanında betimleyici yazılır; güven aralığı, kontrol yükü, temas kaybı ve durdurma kuralı tanımlandı. Sürü büyüklüğünün (20 · 60 İHA), bağ uzunluğunun (alımda ek kayıp) ve sönümlemenin (Rician K) sonuca etkisi ölçüldü: DESPARETE'nin Babel'e farkı bu altı ayarda sürdü, referans ayarda ise yeni tohumlarla kayboldu (betimleyici; hüküm ana deneyde). Sırada koşu penceresinin uzunluğunu sınayan son ölçümün sonucu, parametre kökenlerinin son güncellemesi, ana deneyin koşum ve analiz hattı, mühürün zaman kanıtı ve yeniden üretilebilirlik paketi ve tam doğrulama var; ardından ön-kayıt mühürlenir. Ardından ana deney (Faz 7); rapor ana deney koşarken tamamlanır.
 - **Teslim:** proje hedefi 19 Aralık 2026 (resmî son başvuru 4 Ocak 2027).
 
 Güncel durum ve plan: [`v2/12-YOL-HARITASI.md`](v2/12-YOL-HARITASI.md).
