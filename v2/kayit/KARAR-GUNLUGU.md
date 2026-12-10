@@ -205,8 +205,10 @@ Hangisinin geçerli olduğu **burada** yazılı.
 | K-272 | TEMAS KAYBININ TANIMI VE EŞİĞİ — varışlar arası boşluk T'yi aşınca kayıp boşluk − T; T a | 🟢 geçerli |
 | K-273 | RSSI VE DİKEY KONUM HATASI — rssi_olcum_sigma_db (2 dB) ve gps_dikey_sigma_m (2 m) DUYAR | 🟢 geçerli |
 | K-274 | GERİ ÇEKİLME SAYIMI KUSURU — düzeltilir ve etkisi ölçülür · pencere sorusu düzeltilmiş k | 🟢 geçerli |
+| K-275 | KÂHİN ANA DENEYDE YALNIZ BİRİNCİL HÜCREDE — betimleyici referans, hiçbir teste girmez ·  | 🟢 geçerli |
+| K-276 | ÖN-KAYDIN AYRINTI VERMEDİĞİ DÖRT YER — mekanizma kapısının "anlamlı düşer"i · dayanıklıl | 🟢 geçerli |
 
-**185 kayıt · 9 revize · 176 geçerli**
+**187 kayıt · 9 revize · 178 geçerli**
 
 <!-- INDEKS SONU -->
 
@@ -2517,3 +2519,26 @@ Referans dünya, birincil hücre (`formasyon · yere_toplama · derin_sizma · s
 - **Bedeli:** ~11 sa hesap (regresyon ~1,3 sa, standart pencere ~3,3 sa, uzun pencere ~6 sa). Düzeltmenin etkisi DUYARLI çıkarsa δ'nın yeniden ölçümü (~14 sa) gündeme gelir.
 - **Yön (beyan):** karar, pencere ölçümünün geçersiz okumasından (BAĞIMSIZ) sonra, mühürden ve ana deneyden önce verildi; ana deneyin hiçbir sonucu görülmedi. Okuma kuralları değişmedi; standart pencerenin referansı düzeltilmiş kodla yeniden koşulur.
 - Güncellenen: `sim2/kosum/dugum.py` · `tests2/test_slot_sayimi.py` · `04` başlık, §2, §9, §10 · `06` başlık, §9, §10 · `12` başlık, §1, §2, §3.
+
+# K-275 · KÂHİN ANA DENEYDE YALNIZ BİRİNCİL HÜCREDE — betimleyici referans, hiçbir teste girmez · ana deney ~640 → 560 koşu
+> 10 Aralık · kararım · üç seçenek anlatıldı (üç hücrede · yalnız birincilde · hiç; öneri: üç hücrede) · mühürden ve ana deneyden önce
+
+- **Karar:** kâhin (ETX kâhini, `kalibrasyon/kahin.py::EnGuvenilirKahin`) ana deneyde yalnız birincil hücrede, 40 tohumla koşulur. Betimleyici referanstır: protokollerin, bağların gerçek kalitesini bilen bir yönlendiriciye göre yerini gösterir; hiçbir hipotez testine girmez. Karıştırıcısız ikizde ve dayanıklılık hücresinde koşulmaz.
+- **Gerekçe:** ön-kaydın testlerinin hiçbiri kâhini kullanmıyor; yalnız bütçe onu üç hücrede sayıyordu. Referansın anlamı karıştırma altındaki birincil hücrededir; ikizde ve dayanıklılık hücresinde ek bilgi vermez.
+- **Seçilmeyen yollar:** üç hücrede (bütçe buna göreydi; ~7–9 sa daha uzun) · hiç (katkının "kâhin referanslı düzenek" kısmını zayıflatırdı).
+- **Bedel ve kazanç:** ana deney ~640 → 560 koşu (birincil 5 kol: dört protokol ve kâhin · ikiz 4 · dayanıklılık 4 · kapı kolu 1; hepsi × 40), kabaca 7–9 sa kısa.
+- Güncellenen: `04` başlık, §8 · `06` başlık, §1, §10 · `12` başlık, §1, §2, §3 · koşum betiğinin planı (`kalibrasyon/ana_deney_kosum.py`; koşum hattının denetimiyle birlikte commit'lenir).
+
+# K-276 · ÖN-KAYDIN AYRINTI VERMEDİĞİ DÖRT YER — mekanizma kapısının "anlamlı düşer"i · dayanıklılık hücresinin testi · ulaşılan güç · gecikmenin kesişim oranı (`06` §0.4.7)
+> 10 Aralık · kararım · dördü koşum ve analiz hattındaki uygulamalarıyla ve alternatifleriyle anlatıldı (öneri: uygulandığı gibi) · mühürden ve ana deneyden önce; ölçüt değişmez
+
+- **Karar** (`06` §0.4.7):
+  1. Mekanizma kapısı, katman kapalıyken teslim anlamlı düşerse geçer: çift yönlü eşleştirilmiş Wilcoxon'da p < 0,05 **ve** ortalama fark (tam − katman kapalı) > 0. Büyüklük eşiği yoktur.
+  2. Dayanıklılık hücresinin ikincil testi H2.x'in hesabıdır: eşleştirilmiş çift yönlü Wilcoxon, üç rakiplik ailede Holm, sayısal koşul δ; mekanizma kapısı sorulmaz.
+  3. Ulaşılan güç (`06` §0.4.2'nin "ayırt edilemedi" satırı): §0.4.3'ün yöntemi (B = 2 000 örneklem, ret p < α/m); gürültü, karşılaştırmanın kendi eşli farklarının ortalamadan arındırılmışı; güç δ'da ve 0,05'te (fark-içinde-farkta ve H1.1'de δ_DiD'de).
+  4. Gecikmenin kesişim oranı (`06` §3): tohum başına iki kolun da teslim ettiği paketler / iki kolun teslimlerinin birleşimi.
+- **Gerekçe:** ön-kayıt bu dört yerde ne yapılacağını yazıyor ama nasıl hesaplanacağını tam yazmıyordu; analiz planı mühürde sabitlenir. Seçilenler ön-kaydın kendi araçlarıdır (Wilcoxon ve δ, §0.4.3'ün güç yöntemi). Kapının yönü "düşer" sözünden gelir. Güç önceden belirlenmiş etki büyüklüklerinde hesaplanır; gözlenen farkta hesaplanan güç yalnız p değerini yineler. Kesişim oranı iki kola simetriktir.
+- **Seçilmeyen yollar:** kapıya ayrıca δ eşiği (ön-kayıtta olmayan, daha katı bir şart) · dayanıklılık hücresinde yalnız betimleme (ön-kayıt "ikincil test" der) · gözlenen farkta güç · kesişim oranının paydası olarak doğan paketler ya da az teslim eden kolun teslimi.
+- **Gerçekleme:** `analiz/ana_deney.py` (başlıktaki "ön-kaydın ayrıntı vermediği dört yer"), `analiz/hucre.py::mekanizma_kapisi`; koşum hattının denetimiyle birlikte commit'lenir.
+- **Yön (beyan):** ana deneyin hiçbir sonucu görülmeden. Kapının geliştirme sonucu (−0,001, K-254) biliniyordu; karar kapının ölçütünü değiştirmez, yalnız yazılı hâle getirir.
+- Güncellenen: `04` başlık, §8 · `06` başlık, §0.4.7, §10 · `12` başlık, §1.
