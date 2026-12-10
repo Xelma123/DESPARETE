@@ -2375,6 +2375,15 @@ Referans dünya, birincil hücre (`formasyon · yere_toplama · derin_sizma · s
   - `saat_sapma_ppm`: AODV ve OLSRv2'de BAĞLAMIYOR, Babel'de DUYARSIZ; DESPARETE 6'da iki çarpanda DUYARLI (10 ppm −0,0250, band 0,0181; 40 ppm −0,0342, band 0,0247, |Δ| δ'nın üstünde). On farkın onu da eksi. Beklentinin kuralıyla bu bir karardır (tam pencerede yeniden ölçüm, kapsam ilanı ya da eksen) ve seçenekleriyle getirilir. Etkinin DESPARETE'nin hangi kuralından geldiği incelenmedi.
   - Öngörü "hiçbir hüküm DUYARLI çıkmaz" tutmadı.
   - Güncellenen: `04` başlık, §9 · `06` başlık, §9 · `12` başlık, §1, §3.
+- **Ölçüm eki: pencere üçlüsü (10 Aralık; `arsiv/teshis/faz6_pencere_2026-12-09/sonuc.md`):** 16 uzun koşu, hata 0; 18 sa 16 dk (beklentinin tahmini ~6 sa).
+  - Okuma betiği önceden yazılmış kuralla BAĞIMSIZ bastı: ortalama D +0,0268 (δ 0,0326, band 0,0308), 6/8 artı. Uzun pencerede fark +0,0338, standartta +0,0070; iki protokolün düzeyi 0,17–0,19 düştü.
+  - **Okumadan sonra görüldü:** uzun koşuların 16'sında da koşu sonunda kuyruklarda 2 000 paket var (40 düğüm × 50); K-259 ve K-260'ın 112 standart koşusunda 0. Taşma sayıları ağın ~512. saniyede durduğunu gösteriyor (hesap).
+  - **Sebep simülatörde:** `sim2/kosum/dugum.py::bekleyen_slotlari_dus` geri çekilmede geçen slotu `floor(boş süre / slot + 1e-9)` ile sayar; bu pay, saat büyüdükçe kayan noktanın çözünürlüğünün altında kalır. 256 s'den önce sayım doğru; 256–512 s arasında bekleyişlerin yaklaşık onda biri bir slot (20 µs) uzun sürer; 512 s'den sonra tek slotluk bekleyiş hiç ilerlemez, düğüm gönderemez. Yazılım kusurudur.
+  - **Yineleme:** küçük test dünyasında (14 düğüm, karıştırıcısız) ağ 510–520. saniyede duruyor. Pay yalnız teşhis betiğinin içinde 1e-6 slota çıkarılınca durma kalkıyor; 256 s'ye kadarki davranış birebir aynı (`durma_teshisi.py`, `durma_teshisi.txt`).
+  - **Sonuç:** ölçüm sorusunu yanıtlayamaz; hüküm kullanılmaz. Pencere üçlüsü SINANMAMIŞ kalır, `06` §8 koşul 1 açık. Hüküm projenin beklediği yöndeydi; geçersizlik yönünden bağımsız bir kusurdan gelir.
+  - **Kapsam:** standart pencerenin koşuları (350 s; δ, K-259, K-260, Faz 5'in büyük ölçümü, ana deneyin planı) durmaya ulaşmaz. 256–350 s arasındaki bir slotluk sapma ise bu koşuların hepsinde vardır ve bütün protokollerde ortaktır; teslim oranına etkisi ölçülmedi. Kısa pencereli ölçümler (50 s'lik koşular) etkilenmez.
+  - **Karar bekliyor:** kusurun ele alınışı ve pencere sorusunun yeniden ölçümü.
+  - Güncellenen: `04` başlık, §2, §9, §10 · `06` başlık, §9 · `12` başlık, §1, §2, §3.
 
 # K-264 · "ÜSTÜN"ÜN SAYISAL KOŞULU — eşik δ (`06` §0.4.2 aynen) · 0,05 tasarım hedefi, hükmün yanında betimleyici · dört hüküm tek tabloda (`06` §0.4.6); hükmü veren kod ön-kayda uyduruldu
 > 9 Aralık · kararım · iki seçenek işleyiş hesabıyla anlatıldı (öneri: δ) · mühürden ve ana deneyden önce

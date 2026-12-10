@@ -1,0 +1,29 @@
+# durma_teshisi.py çıktısı · 10.12.2026 17:47 · HEAD 320ceef
+aritmetik (rastgele 2 000 başlangıç anı × n = 1…63, slot 20 µs):
+  [  64,  128) s: bir slot eksik sayılan bekleyiş   0.0% · tek slotluk bekleyiş ilerlemiyor   0.0%
+  [ 128,  256) s: bir slot eksik sayılan bekleyiş   0.0% · tek slotluk bekleyiş ilerlemiyor   0.0%
+  [ 256,  512) s: bir slot eksik sayılan bekleyiş  11.1% · tek slotluk bekleyiş ilerlemiyor   0.0%
+  [ 512, 1024) s: bir slot eksik sayılan bekleyiş  33.3% · tek slotluk bekleyiş ilerlemiyor 100.0%
+küçük dünya · yamasız (bugünkü kod, 1e-9 slot) · tohum 1000 · koşu 620 s · duvar saati 151 s
+  işlenen olay 22478847 · kuyruk taşması 1039 · koşu sonunda kuyruktaki 200
+  [   0,  128) s: slot sayımı      6768 · bugünkü kodla eksik sayılan         0 ( 0.00%)
+  [ 128,  256) s: slot sayımı      6029 · bugünkü kodla eksik sayılan         0 ( 0.00%)
+  [ 256,  350) s: slot sayımı      4956 · bugünkü kodla eksik sayılan       488 ( 9.85%)
+  [ 350,  512) s: slot sayımı      8458 · bugünkü kodla eksik sayılan       827 ( 9.78%)
+  [ 512,  620) s: slot sayımı  21399906 · bugünkü kodla eksik sayılan  21394297 (99.97%)
+küçük dünya · yamalı (tolerans 1e-6 slot) · tohum 1000 · koşu 620 s · duvar saati 57 s
+  işlenen olay 1191524 · kuyruk taşması 0 · koşu sonunda kuyruktaki 0
+  [   0,  128) s: slot sayımı      6768 · bugünkü kodla eksik sayılan         0 ( 0.00%)
+  [ 128,  256) s: slot sayımı      6029 · bugünkü kodla eksik sayılan         0 ( 0.00%)
+  [ 256,  350) s: slot sayımı      4363 · bugünkü kodla eksik sayılan       490 (11.23%)
+  [ 350,  512) s: slot sayımı      7655 · bugünkü kodla eksik sayılan       800 (10.45%)
+  [ 512,  620) s: slot sayımı      3670 · bugünkü kodla eksik sayılan      1160 (31.61%)
+kayıtlar (8 tohum, 1200–1207): koşu sonunda kuyruktaki · kuyruk taşması (pencerede) · duvar saati (koşu başına ortalama)
+  standart · Babel       kuyrukta [0, 0, 0, 0, 0, 0, 0, 0]
+                         taşma    [0, 0, 132, 0, 0, 0, 0, 588] · duvar 1.32 sa
+  standart · DESPARETE   kuyrukta [0, 0, 0, 0, 0, 0, 0, 0]
+                         taşma    [0, 0, 0, 0, 0, 0, 0, 128] · duvar 1.12 sa
+  uzun · Babel           kuyrukta [2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000]
+                         taşma    [2319, 2313, 2587, 2315, 2313, 2313, 2359, 3520] · duvar 8.70 sa
+  uzun · DESPARETE       kuyrukta [2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000]
+                         taşma    [2332, 2307, 2492, 2311, 2328, 2314, 2315, 2714] · duvar 8.07 sa

@@ -1,0 +1,18 @@
+geçerlik ✓ · uzun pencerede 2 × 8 koşu · pencereler doğru · kod K-259'unkiyle aynı
+
+             Babel   DESP.     fark   (PDR_açık, telemetri; 8 tohumun ortalaması)
+standart     0.670   0.677  +0.0070
+uzun         0.476   0.510  +0.0338
+
+tohum tohum D = (DESP − Babel)uzun − (DESP − Babel)standart:
+  1200:-0.015 1201:+0.112 1202:-0.027 1203:+0.036 1204:+0.008 1205:+0.011 1206:+0.040 1207:+0.051
+
+ort D = +0.0268 · SD 0.0436 · band (2·SD/√8) 0.0308 · %95 GA [-0.0096; +0.0632]
+işaret testi: 6/8 artı · iki yönlü p = 0.289
+eşik δ = 0.0326
+
+HÜKÜM (beklenti §4): BAĞIMSIZ
+
+betimleyici — protokol başına değişim (uzun − standart):
+  Babel      -0.1937 (SD 0.0797)
+  DESPARETE  -0.1669 (SD 0.0508)
