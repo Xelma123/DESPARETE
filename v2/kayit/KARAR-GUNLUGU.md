@@ -204,8 +204,9 @@ Hangisinin geçerli olduğu **burada** yazılı.
 | K-271 | EVRE ÖLÇÜLERİNİN SABİTLERİ — 08'deki gibi kalır (ızgara 1 s, pencere 15 s, α 0,05; hata  | 🟢 geçerli |
 | K-272 | TEMAS KAYBININ TANIMI VE EŞİĞİ — varışlar arası boşluk T'yi aşınca kayıp boşluk − T; T a | 🟢 geçerli |
 | K-273 | RSSI VE DİKEY KONUM HATASI — rssi_olcum_sigma_db (2 dB) ve gps_dikey_sigma_m (2 m) DUYAR | 🟢 geçerli |
+| K-274 | GERİ ÇEKİLME SAYIMI KUSURU — düzeltilir ve etkisi ölçülür · pencere sorusu düzeltilmiş k | 🟢 geçerli |
 
-**184 kayıt · 9 revize · 175 geçerli**
+**185 kayıt · 9 revize · 176 geçerli**
 
 <!-- INDEKS SONU -->
 
@@ -2497,3 +2498,22 @@ Referans dünya, birincil hücre (`formasyon · yere_toplama · derin_sizma · s
 - **Sınama:** `tests2/test_donma.py` ve `tests2/test_yapilandirma.py` 63/63 (yeni dört testle). Mimari denetimi ihlalsiz; D17'de ana deneyin okuması 0; DUYARSIZ kayıtların 11'i de ölçülen |Δ|'yı taşıyor. Tam takım ve regresyon mühürden önceki toplu koşuda.
 - **Sayım:** SINANMAMIŞ 5 → 3 (yalnız pencere üçlüsü; ölçülüyor, K-263) · DUYARSIZ 9 → 11.
 - Güncellenen: `sim2/yapilandirma/kokenler.py` (iki kayıt) · `kalibrasyon/mimari_denetimi.py` (D17) · `tests2/test_donma.py` · `04` başlık, §9 · `05` başlık, §3 · `06` başlık, §9, §10 · `12` başlık, §1, §3 · `14` başlık, §3 · rapor malzemesi (`04-yontem`, `destek/11`, `destek/13`).
+
+# K-274 · GERİ ÇEKİLME SAYIMI KUSURU — düzeltilir ve etkisi ölçülür · pencere sorusu düzeltilmiş kodla yeniden ölçülür · ana deney düzeltilmiş simülatörle koşar
+> 10 Aralık · kararım · iki seçenek anlatıldı (düzelt ve etkisini ölç · düzeltmeden beyan et; öneri: düzelt ve ölç) · K-263'ün pencere ekinden sonra, mühürden ve ana deneyden önce
+
+- **Karar:** simülatörün geri çekilme sayımındaki kayan nokta kusuru (K-263'ün pencere eki) düzeltilir. Düzeltmenin standart penceredeki etkisi ölçülür; pencere sorusu (`06` §8 koşul 1) düzeltilmiş kodla yeniden ölçülür. Ana deney düzeltilmiş simülatörle koşar.
+- **Düzeltme** (`sim2/kosum/dugum.py::gecen_slot_sayisi`): geçen slot sayısı `floor(boş süre / slot + pay)`; pay `max(1e-9, 0,6 · ULP(t) / slot)`. ULP, saatin o andaki kayan nokta çözünürlüğüdür. Bitiş anının yuvarlama hatası en çok ULP'nin yarısıdır; 0,6 bunu %20 payla kapsar. 20 µs'lik slotta 256 s'nin altında eski pay aynen kalır.
+- **Koşudan önceki sınama:**
+  - `tests2/test_slot_sayimi.py`, dört test: kesintisiz bekleyiş her saatte tam sayılır; eski formül 512 s'den sonra kilitleniyordu; 256 s'nin altında eski formülle birebir; 530 s'lik küçük bir koşuda ağ durmaz.
+  - Küçük test dünyasında 250 s'lik iki koşu (karıştırıcısız ve hareketli-karıştırıcılı) eski kodla sayaçlarda ve paket defterinde birebir. 650 s'de durma yok; süre koşu uzunluğuyla orantılı (350 → 650 s'de 1,80 kat).
+  - Tam takım asıl ağaçta, düzeltmeyle: 1 365 passed (`arsiv/teshis/faz6_slot_duzeltme_2026-12-10/tam_takim_k274.txt`); mimari denetimi ihlalsiz.
+- **Ölçüm** (beklenti koşudan önce: `arsiv/teshis/faz6_slot_duzeltme_2026-12-10/beklenti.md`):
+  - Regresyon `k259 ↔ k274`: kısa vakalar kod kimliği ve K-273'ün iki kovası dışında birebir; dört tam uzunluk vakası 256 s'den sonra ayrışabilir, öncesi birebir olmalı. Temiz değilse ölçüm koşuları başlamaz.
+  - Düzeltmenin etkisi: Babel ve DESPARETE, birincil hücre, 1200–1207, standart pencere; düzeltilmiş kod ↔ K-259'un referansı (eski kod). Babel, DESPARETE ve aradaki fark için köken defterinin DUYARSIZ kuralı, eşik δ. Üçü de DUYARSIZ'sa düzeltmeden önceki tam uzunluk ölçümleri (δ, K-259, K-260, Faz 5'in büyük ölçümü) kalır ve etkisi raporda yazılır; değilse bu bir karardır.
+  - Pencere sorusu: aynı tohumlar, uzun pencere (100 · 620 · 650 s), düzeltilmiş kod ↔ düzeltilmiş kodun standart penceresi; K-263'ün okuma kuralı aynen. Yeni geçerlik şartı: her koşunun sonunda kuyrukta 50'den az paket.
+- **Gerekçe:** kusur bir yazılım hatasıdır, modelleme seçimi değildir. 256–350 s arasındaki bir slotluk sapma, bütün tam uzunluk koşularında ölçüm penceresinin son 64 saniyesinde vardı. Bilinen bir hatanın ana deneyde bırakılması savunulamaz. Düzeltme tek fonksiyondur ve 256 s'ye kadar davranışı değiştirmez; eski ölçümlerin geçerliliği varsayımla değil ölçümle gösterilir.
+- **Seçilmeyen yol:** simülatörü değiştirmeden sapmayı beyan etmek ve pencere sorusunu 512 s'den önce biten bir uzun pencereyle (500 s) ölçmek (~5 sa). Daha ucuzdu ve eski sayıları birebir korurdu. Ama bilinen bir hata ana deneyde kalırdı ve uzun pencerenin yarıya yakını sapmalı bölgeye düşerdi: ölçüm, pencerenin etkisini sapmanın etkisinden ayıramazdı.
+- **Bedeli:** ~11 sa hesap (regresyon ~1,3 sa, standart pencere ~3,3 sa, uzun pencere ~6 sa). Düzeltmenin etkisi DUYARLI çıkarsa δ'nın yeniden ölçümü (~14 sa) gündeme gelir.
+- **Yön (beyan):** karar, pencere ölçümünün geçersiz okumasından (BAĞIMSIZ) sonra, mühürden ve ana deneyden önce verildi; ana deneyin hiçbir sonucu görülmedi. Okuma kuralları değişmedi; standart pencerenin referansı düzeltilmiş kodla yeniden koşulur.
+- Güncellenen: `sim2/kosum/dugum.py` · `tests2/test_slot_sayimi.py` · `04` başlık, §2, §9, §10 · `06` başlık, §9, §10 · `12` başlık, §1, §2, §3.

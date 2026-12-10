@@ -82,3 +82,4 @@ Bu bir yazılım kusurudur, modelleme seçimi değildir. Kod `2d19a47`'den beri 
 - **Ölçüm sorusunu yanıtlayamaz.** Okuma betiği önceden yazılmış kuralla BAĞIMSIZ bastı. Ama uzun koşular ~512. saniyeden sonra simülatör kusuruyla durdu; uzun pencere, sorunun istediği "daha uzun bir koşu"yu ölçmedi. Hüküm kullanılmaz. Pencere üçlüsü köken defterinde SINANMAMIŞ kalır; `v2/06` §8 koşul 1 açıktır.
 - Bu karar sonucun yönüne bakılarak verilmedi: hüküm projenin beklediği yöndeydi (BAĞIMSIZ). Kusur iki protokolde ve 16 koşunun hepsinde aynıdır.
 - **Karar bekliyor:** kusurun ele alınışı (düzeltme ve etkisinin ölçümü ya da beyan) ve pencere sorusunun yeniden ölçümü.
+- **Karar (10 Aralık, K-274):** kusur düzeltilir ve standart penceredeki etkisi ölçülür; pencere sorusu düzeltilmiş kodla, bu ölçümün okuma kuralıyla yeniden ölçülür (`../faz6_slot_duzeltme_2026-12-10/`).

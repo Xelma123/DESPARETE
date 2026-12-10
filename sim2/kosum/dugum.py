@@ -52,7 +52,27 @@ from sim2.mac.dcf import Dcf
 from sim2.mac.hiz import Arf
 from sim2.yapilandirma.konfig import HIZLAR_BPS
 
-__all__ = ["Dugum"]
+__all__ = ["Dugum", "gecen_slot_sayisi"]
+
+
+def gecen_slot_sayisi(bos_s: float, slot_s: float, t_s: float) -> int:
+    """Boş geçen süreye sığan TAM slot sayısı, kayan nokta payıyla.
+
+    🔴 K-274 (10 Aralık 2026). Pay eskiden sabit `1e-9` slottu. Kesintisiz bir
+    bekleyişin bitiş anı `t0 + n · slot`, kayan noktada saatin çözünürlüğüne
+    (ULP) yuvarlanır; hatası en çok ULP'nin yarısıdır. Saat büyüdükçe ULP
+    büyür ve sabit pay yetmez oldu: 256 s'den sonra bekleyişlerin yaklaşık
+    onda biri bir slot eksik sayıldı (düğüm fazladan bir slot bekledi), 512
+    s'den sonra tek slotluk bekleyiş hiç ilerlemedi ve ağ durdu
+    (`arsiv/teshis/faz6_pencere_2026-12-09/sonuc.md` §4).
+
+    🔒 Pay artık `max(1e-9, 0,6 · ULP(t) / slot)`. 0,6 en büyük yuvarlama
+    hatasını (ULP/2) %20 payla kapsar. 20 µs'lik slotta 256 s'nin altında
+    0,6 · ULP / slot < 1e-9 olduğu için eski pay AYNEN kalır: davranış 256
+    s'ye kadar birebir (`tests2/test_slot_sayimi.py`).
+    """
+    pay = max(1e-9, 0.6 * math.ulp(t_s) / slot_s)
+    return int(math.floor(bos_s / slot_s + pay))
 
 
 class Dugum:
@@ -563,8 +583,8 @@ class Dugum:
             return
         bos = self._bos_sure_s(self._bekleme_bas_s, t_s)
         if bos > 0.0:
-            self.dcf.slot_gecti(int(math.floor(
-                bos / self.kur.zamanlar.slot_s + 1e-9)))
+            self.dcf.slot_gecti(gecen_slot_sayisi(
+                bos, self.kur.zamanlar.slot_s, t_s))   # K-274
         self._bekleme_bas_s = None
         self._bitis_ani_s = None
 
