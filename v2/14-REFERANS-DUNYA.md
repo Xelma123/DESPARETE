@@ -1,6 +1,6 @@
 # 14 · REFERANS GERÇEK DÜNYA — simülatörün 1:1 karşılığı
 
-> **Durum: onaylandı** (K-169) ve uygulandı (`sim2/kanal/dunya.py::referans_2026`). Alan 33 km (K-188), karıştırıcı referans tabanı 10 W ve birincil hücre `derin_sizma` (K-186). Güncel: 8 Aralık 2026 (§3 ve §9: düğüm sayısının ve bağ uzunluğunun duyarlılığı ölçüldü, K-259 · §2 ve §9: Rician K'nın 6 ve 15 dB'si kısa bir duyarlılık ölçümüyle ölçüldü, K-260); 2 Aralık 2026 (§4: karıştırıcıların ölçülen oranları 33 km'nin ölçümüne düzeltildi, ρ 0,17–0,31; değerler değişmedi · §3 ve §9: düğüm sayısının ve bağ uzunluğunun duyarlılığı Faz 6'da ölçülür, K-259); 30 Kasım 2026 (§1 verici gücünün yasal kaynakları G22–G23; §2 gölgeleme σ'sının kovası köken defteriyle aynı yazıldı; §3 düğüm sayısının kökeni; değerler değişmedi; önceki güncelleme 14 Ekim); eski dünyayla karşılaştırma ve öngörüler `arsiv/14-REFERANS-DUNYA-*.md`.
+> **Durum: onaylandı** (K-169) ve uygulandı (`sim2/kanal/dunya.py::referans_2026`). Alan 33 km (K-188), karıştırıcı referans tabanı 10 W ve birincil hücre `derin_sizma` (K-186). Güncel: 10 Aralık 2026 (§3: dikey konum hatası DUYARSIZ, K-273); 8 Aralık 2026 (§3 ve §9: düğüm sayısının ve bağ uzunluğunun duyarlılığı ölçüldü, K-259 · §2 ve §9: Rician K'nın 6 ve 15 dB'si kısa bir duyarlılık ölçümüyle ölçüldü, K-260); 2 Aralık 2026 (§4: karıştırıcıların ölçülen oranları 33 km'nin ölçümüne düzeltildi, ρ 0,17–0,31; değerler değişmedi · §3 ve §9: düğüm sayısının ve bağ uzunluğunun duyarlılığı Faz 6'da ölçülür, K-259); 30 Kasım 2026 (§1 verici gücünün yasal kaynakları G22–G23; §2 gölgeleme σ'sının kovası köken defteriyle aynı yazıldı; §3 düğüm sayısının kökeni; değerler değişmedi; önceki güncelleme 14 Ekim); eski dünyayla karşılaştırma ve öngörüler `arsiv/14-REFERANS-DUNYA-*.md`.
 > **İlke:** simülatör ve gözlem sözleşmesi gerçek bir İHA sürüsünde olanı modeller. Her sayı ya **kaynaklı** (`02`), ya **betikle hesaplanmış**, ya da **onaylı karar**dır.
 > **Üretici:** `python arsiv/teshis/referans_dunya_2026-09-25/bag_butcesi.py` (çıktı yanında) — yalnız aritmetik, simülasyon yok.
 
@@ -48,7 +48,7 @@
 | alan | **33 km kare**: gölgeleme birimi düzeltildikten sonra ağın kopmadığı en büyük alan (derece 9,67, derin çift %26,9; K-188). Referans telsizle bağ 1 Mb/s'te ~9–10 km; daha küçük alanda sürü tam örgüye yaklaşır (7 km'de derece 37,4). Gerçekçilik önceliğiyle seçildi (K-185); ölçüm `arsiv/teshis/faz4_2026-09-26/a_calisma_noktasi_sonuc.md` | ölçüldü · G9 zarfı (≤ 50 km) |
 | irtifa | **50–300 m AGL** | onaylı (G9 zarfı içinde) |
 | hız | **40–120 km/h** zarfı — bağımsız ve görev kollarında gerçek hızlarla. Formasyon kolunda sürü istasyon tutar, ortak transit modellenmez (`07` §4): yere göre hız yalnız manevra gürültüsü, ölçülen medyan 12 km/h, en çok 42 (birincil hücre, 1003; 15 Ekim 2026, DD-18). Statik kol durağan | onaylı |
-| konum bilgisi | kendi konum ve hızı GPS/INS ile; yatay hata **1,5 m CEP** (σ ≈ 1,3 m/eksen); dikey σ 2 m (kaynaksız, SINANMAMIŞ — `05` §3.3b) · GPS karıştırması kapsam dışı | G7 · karar |
+| konum bilgisi | kendi konum ve hızı GPS/INS ile; yatay hata **1,5 m CEP** (σ ≈ 1,3 m/eksen); dikey σ 2 m (kaynaksız; DUYARSIZ, hiçbir protokol okumuyor — `05` §3.3b, K-273) · GPS karıştırması kapsam dışı | G7 · karar |
 
 ## 4 · Tehdit — karıştırıcılar
 

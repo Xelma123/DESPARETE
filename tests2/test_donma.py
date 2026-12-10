@@ -9,12 +9,16 @@ rakipleri (JarmRout-b · OLSRv2-b) K-239'da eklendi; AODV-k ve Babel-a
 K-249'da (K-244 kuyruğu).
 
 D-16: protokol bir ölçüm alanını okumaya başlarsa mimari denetimi o alanın
-köken kaydını DUYARSIZ bırakmaz.
+köken kaydını DUYARSIZ bırakmaz. K-273: kural ana deneyin protokollerine
+uygulanır; RSSI ve dikey konum hatasının satırı değiştirmediği dört
+protokolde davranıştan da sınanır.
 """
 from __future__ import annotations
 
 import sys
 from pathlib import Path
+
+import pytest
 
 KOK = Path(__file__).resolve().parent.parent
 if str(KOK) not in sys.path:
@@ -68,18 +72,75 @@ def test_TABAN_PROTOKOLLER_DONMUS():
 
 
 def test_OKUNAN_GOZLEM_KOKENI_kapisi_ates_ediyor(tmp_path, monkeypatch):
-    """Bir protokol `kendi_konum` okursa `gps_dikey_sigma_m` DUYARSIZ kalamaz.
-
-    Kayıt bugün SINANMAMIŞ (K-233: JarmRout konum okuyor); kapı kaydın
-    DUYARSIZ hâliyle sınanır, defterin bugünkü durumundan bağımsız."""
+    """Ana deneyin bir protokolü — ya da onun `protokoller/` içinden içe
+    aktardığı bir modül — `kendi_konum` okursa `gps_dikey_sigma_m` DUYARSIZ
+    kalamaz. Ana deney dışındaki eski bir dosyanın okuması bilgi olarak
+    basılır, bulgu sayılmaz; ana deneyin modülü bulunamazsa bulgu (K-273).
+    Kapı kayıtların DUYARSIZ hâliyle sınanır, defterin durumundan bağımsız."""
     from kalibrasyon import mimari_denetimi as M
     from sim2.yapilandirma import kokenler
-    monkeypatch.setitem(kokenler.KOKENLER, "gps_dikey_sigma_m",
-                        ("DUYARSIZ", "sınama"))
-    (tmp_path / "protokoller").mkdir()
-    (tmp_path / "protokoller" / "deneme.py").write_text(
+    for ad in ("gps_dikey_sigma_m", "rssi_olcum_sigma_db"):
+        monkeypatch.setitem(kokenler.KOKENLER, ad, ("DUYARSIZ", "sınama"))
+    p = tmp_path / "protokoller"
+    p.mkdir()
+    (p / "ana.py").write_text(
+        "from protokoller.yardimci import f\n", encoding="utf-8")
+    (p / "yardimci.py").write_text(
         "def f(gozlem):\n    return gozlem.kendi_konum\n", encoding="utf-8")
+    (p / "eski.py").write_text(
+        "def g(rssi_dbm):\n    return rssi_dbm\n", encoding="utf-8")
     monkeypatch.setattr(M, "KOK", tmp_path)
+    monkeypatch.setattr(M, "ANA_DENEY_PROTOKOLLERI", ("ana",))
     monkeypatch.setattr(M, "bulgular", [])
     M.d17_okunan_gozlem_kokenleri()
     assert any("gps_dikey_sigma_m" in b for b in M.bulgular), M.bulgular
+    assert not any("rssi_olcum_sigma_db" in b for b in M.bulgular), M.bulgular
+    monkeypatch.setattr(M, "ANA_DENEY_PROTOKOLLERI", ("ana", "yok"))
+    monkeypatch.setattr(M, "bulgular", [])
+    M.d17_okunan_gozlem_kokenleri()
+    assert any("protokoller/yok.py" in b for b in M.bulgular), M.bulgular
+
+
+# ---------------------------------- K-273 · RSSI ve dikey konum hatası
+@pytest.mark.parametrize("ad", ["aodv", "olsrv2", "babel", "desparete6"])
+def test_K273_RSSI_ve_dikey_konum_hatasi_SATIRI_DEGISTIRMEZ(ad):
+    """`rssi_olcum_sigma_db` ve `gps_dikey_sigma_m` DUYARSIZ'dır (K-273): ana
+    deneyin dört protokolünün hiçbiri `rssi_dbm`'i ve `kendi_konum`u okumaz
+    (D17 bunu kodun yapısından denetler). Burada davranıştan: küçük dünyada
+    (karıştırıcılı, yere toplama, 20 s) iki σ iki katına çıkınca sonuç
+    satırı, koşunun kimliği ve iki σ'nın kendisi dışında birebir aynıdır."""
+    import dataclasses
+    import json
+
+    from protokoller.aodv import AODV
+    from protokoller.babel import Babel
+    from protokoller.desparete6 import Desparete6
+    from protokoller.olsrv2 import OLSRv2
+    from sim2.kosum.kosu import Kosu
+    from sim2.kosum.kurulum import kurulum_yap
+    from sim2.kosum.sonuc import sonuc_satiri
+    from test_kosum import _konfig
+    sinif = {"aodv": AODV, "olsrv2": OLSRv2, "babel": Babel,
+             "desparete6": Desparete6}[ad]
+
+    def satir(k):
+        kur = kurulum_yap(k)
+        fab = ((lambda i: Desparete6(i, k.gecit)) if sinif is Desparete6
+               else sinif)
+        kosu = Kosu(kur, fab)
+        kosu.kostur()
+        s = sonuc_satiri(kur, kosu.dugumler, ad)
+        s.pop("kimlik")
+        return s
+
+    taban = _konfig("statik-surekli", 1000, 20.0,
+                    trafik_deseni="yere_toplama")
+    iki = dataclasses.replace(
+        taban, rssi_olcum_sigma_db=2 * taban.rssi_olcum_sigma_db,
+        gps_dikey_sigma_m=2 * taban.gps_dikey_sigma_m)
+    a, b = satir(taban), satir(iki)
+    for alan in ("rssi_olcum_sigma_db", "gps_dikey_sigma_m"):
+        assert b["konfig"][alan] == 2 * a["konfig"][alan] > 0
+        del a["konfig"][alan], b["konfig"][alan]
+    assert (json.dumps(a, sort_keys=True, default=str)
+            == json.dumps(b, sort_keys=True, default=str))

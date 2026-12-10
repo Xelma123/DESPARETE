@@ -902,24 +902,75 @@ GOZLEM_KOKENLERI: dict[str, tuple[str, ...]] = {
     "olculen_gurultu_w": (),          # ölçüm modeli YOK (D-04) — okunamaz
 }
 
+# K-273 (10 Aralık 2026): kural ANA DENEYİN protokollerine uygulanır — bu
+# modüller ve `protokoller/` içinden (geçişli) içe aktardıkları. Eski
+# protokollerin dosyaları yalnız eski regresyon vakaları için durur; yine
+# taranır, okumaları bilgi olarak basılır, bulgu sayılmaz. (Ekim'de K-233'ün
+# düşürdüğü iki hüküm, rakiplikten çıkmış bir protokolün okumasındandı.)
+ANA_DENEY_PROTOKOLLERI: tuple[str, ...] = ("aodv", "olsrv2", "babel",
+                                           "desparete6")
+
+
+def _ana_deney_dosyalari() -> set[str]:
+    """Ana deneyin protokol modülleri ve `protokoller/` içinden içe
+    aktardıkları, dosya adıyla. Ana modül bulunamazsa BULGU: ad değişince
+    kural sessizce boşa düşmesin."""
+    kok = KOK / "protokoller"
+    bekleyen = [(f"{ad}.py", True) for ad in ANA_DENEY_PROTOKOLLERI]
+    gorulen: set[str] = set()
+    while bekleyen:
+        dosya, ana = bekleyen.pop()
+        if dosya in gorulen:
+            continue
+        if not (kok / dosya).is_file():
+            if ana:
+                bulgular.append(f"okunan gozlem: ana deneyin protokolu "
+                                f"bulunamadi (protokoller/{dosya})")
+            continue
+        gorulen.add(dosya)
+        agac = ast.parse((kok / dosya).read_text(encoding="utf-8"))
+        for n in ast.walk(agac):
+            adlar: list[str] = []
+            if isinstance(n, ast.ImportFrom):
+                if n.level and n.module:              # from .x import y
+                    adlar = [n.module]
+                elif n.level or n.module == "protokoller":
+                    adlar = [a.name for a in n.names]  # from . import x
+                elif n.module and n.module.startswith("protokoller."):
+                    adlar = [n.module.split(".", 1)[1]]
+            elif isinstance(n, ast.Import):
+                adlar = [a.name.split(".", 1)[1] for a in n.names
+                         if a.name.startswith("protokoller.")]
+            bekleyen += [(ad.replace(".", "/") + ".py", False)
+                         for ad in adlar]
+    return gorulen
+
 
 def d17_okunan_gozlem_kokenleri() -> None:
-    basliklar("17 - OKUNAN GOZLEM ALANI -> KOKEN  (D-16 · D-04)")
+    basliklar("17 - OKUNAN GOZLEM ALANI -> KOKEN  (D-16 · D-04 · K-273)")
     from sim2.yapilandirma.kokenler import KOKENLER
+    ana = _ana_deney_dosyalari()
+    print(f"    ana deneyin dosyalari: {len(ana)} "
+          f"({', '.join(ANA_DENEY_PROTOKOLLERI)} ve ice aktardiklari)")
     okunan: dict[str, list[str]] = {}
+    disarida: dict[str, list[str]] = {}
     for yol in sorted((KOK / "protokoller").glob("*.py")):
         agac = ast.parse(yol.read_text(encoding="utf-8"))
+        hedef = okunan if yol.name in ana else disarida
         for n in ast.walk(agac):
             ad = (n.attr if isinstance(n, ast.Attribute)
                   else n.id if isinstance(n, ast.Name)
                   and isinstance(n.ctx, ast.Load) else None)
             if ad in GOZLEM_KOKENLERI:
-                okunan.setdefault(ad, []).append(
+                hedef.setdefault(ad, []).append(
                     f"{yol.name}:{n.lineno}")
     for alan, kayitlar in GOZLEM_KOKENLERI.items():
         yerler = okunan.get(alan, [])
+        disari = disarida.get(alan, [])
         print(f"    {alan:<20} okunuyor: {len(yerler)}"
-              + (f" ({', '.join(yerler[:3])})" if yerler else ""))
+              + (f" ({', '.join(yerler[:3])})" if yerler else "")
+              + (f" · ana deney disi, bilgi: {', '.join(disari[:3])}"
+                 if disari else ""))
         if not yerler:
             continue
         if not kayitlar:

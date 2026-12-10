@@ -352,16 +352,21 @@ KOKENLER: dict[str, tuple[str, str]] = {
     "gps_yatay_cep_m": ("KAYNAK",
         "1,5 m CEP — `02` G7 (Doodle Labs veri sayfası, yerleşik GPS); "
         "`v2/14` §3"),
-    "gps_dikey_sigma_m": ("SINANMAMIS",
-        "2 m (`v2/15` B3, onaylı K-170; kaynak yok). 🔴 11 Ekim 2026 (K-233): "
-        "JarmRout konum okuyor (RREQ'nun P_coord'u; makale 2B, dikey "
-        "kullanılmıyor) → DUYARSIZ hükmü düştü, JarmRout'la yeniden ölçülür. "
-        "Önceki hüküm: hiçbir protokol konum okumuyordu (kodda). Faz 4.4'te ölçüldü: kâhinle ×0,5 · ×2'de "
+    "gps_dikey_sigma_m": ("DUYARSIZ",
+        "2 m (`v2/15` B3, onaylı K-170; kaynak yok). Ana deneyin dört "
+        "protokolünün (AODV-k, OLSRv2-b, Babel-a, DESPARETE 6) hiçbiri kendi "
+        "konumunu okumuyor; değer yalnız gözlemin `kendi_konum` alanına girer "
+        "(`kosum/dugum.py::_gps`). Faz 4.4'te ölçüldü: kâhinle ×0,5 · ×2'de "
         "ve DESPARETE'yle ×2'de |Δ| = 0,0000 (iz birebir). Üretici: `py "
         "-3.11 -u kalibrasyon/duyarlilik.py --dunya referans_2026 birincil "
         "…` ve `kalibrasyon/duyarlilik.py`nin oynatmasıyla "
         "`arsiv/teshis/faz4_4_birincil_2026-10-02/protokol_tarama.py` (2 "
-        "Ekim 2026, K-214). Faz 5'te bir mekanizma okursa yeniden ölçülür"),
+        "Ekim 2026, K-214). 10 Aralık 2026 (K-273): dört protokolde σ ×2'de "
+        "satır birebir (küçük dünya, `tests2/test_donma.py::"
+        "test_K273_RSSI_ve_dikey_konum_hatasi_SATIRI_DEGISTIRMEZ`). 11 "
+        "Ekim'de (K-233) o günün bir rakibi konum okuduğu için SINANMAMIŞ'a "
+        "geçmişti; o rakip çıktı (K-242). Ana deneyin bir protokolü okumaya "
+        "başlarsa mimari denetimi (D17) hükmü düşürür"),
     "gps_hiz_sigma_ms": ("DUYARSIZ",
         "0,1 m/s (`v2/15` B3; kaynak yok). Bugün hiçbir protokol hız "
         "okumuyor. Faz 4.4'te ölçüldü: kâhinle ve DESPARETE'yle |Δ| = "
@@ -372,18 +377,23 @@ KOKENLER: dict[str, tuple[str, str]] = {
         "Ekim 2026, K-214). Faz 5'te bir mekanizma okursa yeniden ölçülür"),
     "gps_tazeleme_s": ("TURETILMIS",
         "1 s — `v2/15` B3 (1 Hz tazeleme), onaylı K-170"),
-    "rssi_olcum_sigma_db": ("SINANMAMIS",
-        "σ 2 dB (`v2/15` B2, onaylı K-170; kaynak yok). 🔴 11 Ekim 2026 "
-        "(K-233): JarmRout RSSI okuyor — bağ kalitesi RSSI örneklerinin "
-        "varyansı (Pu 2018 Eş. 5), ölçüm hatası doğrudan girer → DUYARSIZ "
-        "hükmü düştü; kaynak aranır ve JarmRout'la yeniden ölçülür. Önceki "
-        "hüküm: hiçbir protokol RSSI okumuyordu (DESPARETE'nin kancası argümanı "
-        "kullanmıyor). Faz 4.4'te ölçüldü: kâhinle ve DESPARETE'yle |Δ| = "
-        "0,0000 (iz birebir). Üretici: `py -3.11 -u "
+    "rssi_olcum_sigma_db": ("DUYARSIZ",
+        "σ 2 dB (`v2/15` B2, onaylı K-170; kaynak yok). Ana deneyin dört "
+        "protokolünün (AODV-k, OLSRv2-b, Babel-a, DESPARETE 6) hiçbiri RSSI "
+        "okumuyor: AODV, OLSRv2 ve Babel çerçeve kancasını taşımıyor (RSSI "
+        "hesaplanmaz bile), DESPARETE 6'nın kancası alınan gücü okumuyor (B1 "
+        "§2); değer yalnız bu kancanın argümanına girer "
+        "(`kosum/kontrol.py::cerceve_duyuldu`). Faz 4.4'te ölçüldü: kâhinle "
+        "ve DESPARETE'yle |Δ| = 0,0000 (iz birebir). Üretici: `py -3.11 -u "
         "kalibrasyon/duyarlilik.py --dunya referans_2026 birincil …` ve "
         "`kalibrasyon/duyarlilik.py`nin oynatmasıyla "
         "`arsiv/teshis/faz4_4_birincil_2026-10-02/protokol_tarama.py` (2 "
-        "Ekim 2026, K-214). Faz 5'te bir mekanizma okursa yeniden ölçülür"),
+        "Ekim 2026, K-214). 10 Aralık 2026 (K-273): dört protokolde σ ×2'de "
+        "satır birebir (küçük dünya, `tests2/test_donma.py::"
+        "test_K273_RSSI_ve_dikey_konum_hatasi_SATIRI_DEGISTIRMEZ`). 11 "
+        "Ekim'de (K-233) o günün bir rakibi RSSI okuduğu için SINANMAMIŞ'a "
+        "geçmişti; o rakip çıktı (K-242). Ana deneyin bir protokolü okumaya "
+        "başlarsa mimari denetimi (D17) hükmü düşürür"),
     "yakalama_penceresi_s": ("TURETILMIS",
         "192 µs = önbelge süresi (`onbelge_s`: uzun PLCP önbelgesi 144 µs + "
         "başlık 48 µs, ns-3 `dsss-phy.cc`) — TANIM gereği: alıcı PLCP "

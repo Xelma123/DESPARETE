@@ -203,8 +203,9 @@ Hangisinin geçerli olduğu **burada** yazılı.
 | K-270 | DÖRDÜNCÜ HİPOTEZİN TESTİ VE DURDURMA KURALI — H1.1: AODV ↔ OLSRv2 ve AODV ↔ Babel, Holm  | 🟢 geçerli |
 | K-271 | EVRE ÖLÇÜLERİNİN SABİTLERİ — 08'deki gibi kalır (ızgara 1 s, pencere 15 s, α 0,05; hata  | 🟢 geçerli |
 | K-272 | TEMAS KAYBININ TANIMI VE EŞİĞİ — varışlar arası boşluk T'yi aşınca kayıp boşluk − T; T a | 🟢 geçerli |
+| K-273 | RSSI VE DİKEY KONUM HATASI — rssi_olcum_sigma_db (2 dB) ve gps_dikey_sigma_m (2 m) DUYAR | 🟢 geçerli |
 
-**183 kayıt · 9 revize · 174 geçerli**
+**184 kayıt · 9 revize · 175 geçerli**
 
 <!-- INDEKS SONU -->
 
@@ -2471,3 +2472,19 @@ Referans dünya, birincil hücre (`formasyon · yere_toplama · derin_sizma · s
 - **Hesap:** `analiz/satir.py::temas_kaybi` (eşikler `TEMAS_ESIGI_S`, `TEMAS_ESIGI_DUYARLILIK_S`), simülatörün sonuç satırının ham bölümünden; simülatör değişmedi. Testi `tests2/test_analiz.py` (elle hesap, eşikler, ret); analiz testleri 35/35. Küçük test dünyasında gerçek satırla denendi (13 İHA, Babel, karıştırıcılı, 60 s): 3,5 s'de 3 olay, 5 s'de 1 olay ve 1 s kayıp, 10 s'de olay yok.
 - **Görülen teknik eksik:** analiz modülü (`analiz/hucre.py`, `analiz/satir.py`) simülatörün tam sonuç satırıyla (ham bölümü, kapsam, yapılandırma) çalışır; Faz 6 ölçümlerinin aracı (`kalibrasyon/kayip_anatomisi.py`) tam satırı koşu sırasında kurar ama kayda yalnız özet yazar. Ana deneyin verisini analiz tablolarına bağlayan koşum henüz yok. Mühürden önce: ana deneyin koşumu tam satırı saklayacak biçimde hazırlanır, analiz betiği yazılır, küçük bir duman koşusuyla uçtan uca sınanır (`12` §1).
 - Güncellenen: `04` başlık, §7, §10 · `06` başlık, §3, §10 · `12` başlık, §1 · rapor malzemesinin notu (`04-yontem`).
+
+# K-273 · RSSI VE DİKEY KONUM HATASI — `rssi_olcum_sigma_db` (2 dB) ve `gps_dikey_sigma_m` (2 m) DUYARSIZ'a döner: ana deneyin dört protokolünün hiçbiri bu alanları okumuyor · mimari denetiminin gözlem kuralı ana deneyin protokollerine uygulanır · SINANMAMIŞ 5 → 3
+> 10 Aralık · kararım · üç seçenek anlatıldı (DUYARSIZ'a dönüş · kaynak araması · referans dünyada ölçüm; öneri: DUYARSIZ'a dönüş) · mühürden ve ana deneyden önce
+
+- **Karar:** iki kayıt köken defterinde SINANMAMIŞ'tan DUYARSIZ'a geçer. Değerler (RSSI ölçüm hatası σ 2 dB, kendi konumun dikey hatası σ 2 m) kaynaksızdır ve beyan olarak kalır; sonuca girmedikleri için kaynak aranmaz.
+- **Gerekçe:**
+  - Ana deneyin dört protokolünün (AODV-k, OLSRv2-b, Babel-a, DESPARETE 6) hiçbiri bu alanları okumuyor. AODV, OLSRv2 ve Babel çerçeve kancasını (`cerceve_duyuldu`) taşımıyor; onlar için RSSI hesaplanmaz bile (`sim2/kosum/dugum.py::duyma_kancasi`, `kontrol.py::cerceve_duyuldu`). DESPARETE 6'nın kancası alınan gücü okumuyor (B1 §2). Protokol dosyalarının hiçbiri `kendi_konum`u okumuyor.
+  - Simülatörde iki değer başka bir hesaba girmez: RSSI hatası yalnız kancanın argümanına, dikey hata yalnız gözlemin `kendi_konum` alanına girer (`dugum.py::_gps`). İkisi de durumsuz hash çekimidir; başka çekimleri kaydırmaz.
+  - K-214'ün ölçümü (Faz 4.4, referans dünya, birincil hücre): kâhinle ve DESPARETE'yle |Δ| = 0,0000, iz birebir.
+  - K-242'nin koşulu karşılandı: iki borcun kapanması, DESPARETE'nin RSSI ve konum okuyup okumayacağının belli olmasına bağlanmıştı. DESPARETE 6 dondu (K-256) ve okumuyor. Borçlar K-233'te doğmuştu: o gün karşılaştırmada olan ve K-242'de rakiplikten çıkan protokol iki alanı da okuyordu.
+  - Davranıştan sınama: küçük test dünyasında (karıştırıcılı, yere toplama) dört protokol iki σ iki katına çıkarılarak yeniden koşuldu. Dördünde de sonuç satırı, koşunun kimliği ve iki σ'nın kendisi dışında birebir aynı çıktı: 60 s'lik deneme ve kalıcı test (`tests2/test_donma.py::test_K273_RSSI_ve_dikey_konum_hatasi_SATIRI_DEGISTIRMEZ`, 20 s).
+- **Seçilmeyen yollar:** kaynak araması (telsiz yongalarının RSSI doğruluğu, GPS alıcılarının dikey doğruluğu): araştırma ve indirme ister, sonuca etkisi yoktur. Referans dünyada dört protokolle ölçüm: birkaç saatlik ağır koşu; sonucu yapı gereği bellidir, bilgi katmaz.
+- **Mimari denetimi (D17):** okunan gözlem kuralı ana deneyin protokollerine ve onların `protokoller/` içinden içe aktardığı modüllere uygulanır (`kalibrasyon/mimari_denetimi.py::ANA_DENEY_PROTOKOLLERI`; 16 dosya). Eski protokollerin dosyaları yalnız eski regresyon vakaları için durur; okumaları bilgi olarak basılır, bulgu sayılmaz (bugün iki okuma, ikisi de rakiplikten çıkan protokolde). Ana deneyin bir modülü bulunamazsa bulgudur. Kapının testi buna göre genişletildi: içe aktarılan modüldeki okuma yakalanır, ana deney dışındaki okuma bulgu sayılmaz, eksik modül bulgudur.
+- **Sınama:** `tests2/test_donma.py` ve `tests2/test_yapilandirma.py` 63/63 (yeni dört testle). Mimari denetimi ihlalsiz; D17'de ana deneyin okuması 0; DUYARSIZ kayıtların 11'i de ölçülen |Δ|'yı taşıyor. Tam takım ve regresyon mühürden önceki toplu koşuda.
+- **Sayım:** SINANMAMIŞ 5 → 3 (yalnız pencere üçlüsü; ölçülüyor, K-263) · DUYARSIZ 9 → 11.
+- Güncellenen: `sim2/yapilandirma/kokenler.py` (iki kayıt) · `kalibrasyon/mimari_denetimi.py` (D17) · `tests2/test_donma.py` · `04` başlık, §9 · `05` başlık, §3 · `06` başlık, §9, §10 · `12` başlık, §1, §3 · `14` başlık, §3 · rapor malzemesi (`04-yontem`, `destek/11`, `destek/13`).
