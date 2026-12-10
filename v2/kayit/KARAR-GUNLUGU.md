@@ -208,8 +208,9 @@ Hangisinin geçerli olduğu **burada** yazılı.
 | K-275 | KÂHİN ANA DENEYDE YALNIZ BİRİNCİL HÜCREDE — betimleyici referans, hiçbir teste girmez ·  | 🟢 geçerli |
 | K-276 | ÖN-KAYDIN AYRINTI VERMEDİĞİ DÖRT YER — mekanizma kapısının "anlamlı düşer"i · dayanıklıl | 🟢 geçerli |
 | K-277 | PSR'NİN KAPISI — mevcut testler ve ölçüm aracının bağımsız sayım denetimi kapı sayılır · | 🟢 geçerli |
+| K-278 | MÜHÜRÜN ZAMAN KANITI — GitHub geçmişi yeterli, harici zaman damgası yok · yeniden üretil | 🟢 geçerli |
 
-**188 kayıt · 9 revize · 179 geçerli**
+**189 kayıt · 9 revize · 180 geçerli**
 
 <!-- INDEKS SONU -->
 
@@ -2555,3 +2556,13 @@ Referans dünya, birincil hücre (`formasyon · yere_toplama · derin_sizma · s
   - Ölçüm aracı (`kalibrasyon/kayip_anatomisi.py`) her koşuda payı (`veri_alim_hedefte`) ve paydayı (`mac_deneme`) kancayla bağımsız saydığıyla karşılaştırır; eşitlik bozulursa koşu hata verir. Bu araçla yapılan bütün ölçümlerde tuttu.
 - **Raporda:** PSR betimleyicidir; hiçbir hipotez testine girmez.
 - Güncellenen: `06` başlık, §8, §9, §10 · `04` başlık · `12` başlık, §1.
+
+# K-278 · MÜHÜRÜN ZAMAN KANITI — GitHub geçmişi yeterli, harici zaman damgası yok · yeniden üretilebilirlik: sürüm dosyası, README'de tarif, sonuç dosyalarının özet listesi
+> 10 Aralık · kararım · üç seçenek anlatıldı (etiket ve RFC 3161 zaman damgası · yalnız etiket · OpenTimestamps; öneri: etiket ve RFC 3161) · mühürden ve ana deneyden önce
+
+- **Karar:** ön-kaydın sonuçlardan önce yazıldığının kanıtı GitHub geçmişidir: commit'ler ve uzak depoya itmeler. Harici zaman damgası kullanılmaz. Raporda ön-kaydın ve mühürün bu geçmişteki yeri açıklanır. Mühür commit'i iletisinde açıkça işaretlenir.
+- **Gerekçe:** jüri için yeterli ve açıklanabilir; dış servis ve ek araç gerektirmez. Ölçütün koşudan önce commit'lenip itilmesi zaten projenin kuralıdır (`06` §7, ölçütün önceliği).
+- **Seçilmeyen yollar:** RFC 3161 zaman damgası (ücretsiz bir sunucuya yalnız özet gönderilir; bağımsız tanık) · OpenTimestamps (blok zinciri; paket kurulumu gerekir).
+- **Yeniden üretilebilirlik** (14 Ekim denetiminin DD-15'i, sade hâli): sürümleri sabitleyen `requirements.txt` (Python 3.11.8; numpy 2.4.6, scipy 1.17.1, pytest 8.2.2); README'de temiz kopyadan yeniden üretimin tarifi, mühürde, koşum hattının komutlarıyla; ana deneyin sonuç dosyalarının SHA-256 özet listesi, ana deneyden sonra git'e. Sonuç dosyaları git dışında kalır ve ayrı bir yere yedeklenir.
+- **Sıra:** ana deney, mühür commit'i uzak depoya itildikten sonra başlar.
+- Güncellenen: `04` başlık, §8, §10 · `06` başlık, §9, §10 · `12` başlık, §1 · `requirements.txt`.

@@ -1,0 +1,4 @@
+# DESPARETE — sürümleri sabitlenmiş bağımlılıklar (K-278). Python 3.11.8 (Windows: `py -3.11`).
+numpy==2.4.6
+scipy==1.17.1
+pytest==8.2.2
