@@ -430,26 +430,26 @@ KOKENLER: dict[str, tuple[str, str]] = {
     "saat_senkron": ("TURETILMIS",
         "False; bedava kusursuz senkron yasak — ablasyon için True"),
     "saat_ofset_araligi_s": ("DUYARSIZ",
-        "±0,5 s — saatler senkron değil (`v2/05` §3.2). Faz 4.4'te AODV ve "
-        "AOMDV'de DUYARLI'ydı; sebep AODV'nin başlangıç durumunun yerel "
-        "saatin 0 anına çapalı olmasıydı ve giderildi (`AODV-j`, K-215). "
-        "Yeniden ölçüldü (±0,25 · ±1 s, 5 tohum): AODV-j ve AOMDV-f İZ "
-        "BİREBİR, OLSR birebir (K-214), kâhin birebir → |Δ| = 0,0000. "
-        "Üretici: `kalibrasyon/duyarlilik.py`nin oynatmasıyla "
-        "`arsiv/teshis/faz4_4_birincil_2026-10-02/protokol_tarama.py` (TTL "
-        "32, K-214) ve "
-        "`arsiv/teshis/faz4_4_k215_2026-10-06/protokol_kontrol.py` (TTL 64, "
-        "K-217)"),
-    "saat_sapma_ppm": ("DUYARSIZ",
+        "±0,5 s — saatler senkron değil (`v2/05` §3.2). Ana deneyin dört "
+        "protokolüyle ölçüldü (K-263, 9 Aralık 2026; birincil hücre, kısa "
+        "pencere, 5 tohum, ±0,25 · ±1 s): AODV-k ve OLSRv2-b iz birebir; "
+        "Babel-a ve DESPARETE 6'da pencere PDR'si birebir, |Δ| = 0,0000 (iz "
+        "birebir değil). Kâhin birebir (K-214). Faz 4.4'te AODV'de "
+        "DUYARLI'ydı: başlangıç durumu yerel saatin 0 anına çapalıydı, "
+        "K-215'te giderildi. Üretici: "
+        "`arsiv/teshis/faz6_kosullu_duyarsiz_2026-12-09/kosu.sh` "
+        "(`olcum.py`, `sonuc.md`)"),
+    "saat_sapma_ppm": ("DUNYA_TANIMI",
         "20 ppm kristal (802.11'in ±25 ppm toleransının içinde) — 350 s'de "
-        "≤ 7 ms. Kâhinin zamanlayıcısı yok (iz birebir). Taban "
-        "protokollerle (10 · 40 ppm): AODV ve AOMDV birebir; OLSR en büyük "
-        "|Δ| = 0,0042 (TTL 32) · 0,0035 (TTL 64). Üretici: "
-        "`kalibrasyon/duyarlilik.py`nin oynatmasıyla "
-        "`arsiv/teshis/faz4_4_birincil_2026-10-02/protokol_tarama.py` (TTL "
-        "32, K-214) ve "
-        "`arsiv/teshis/faz4_4_k215_2026-10-06/protokol_kontrol.py` (TTL 64, "
-        "K-217)"),
+        "≤ 7 ms. Kapsam ilanıyla dünya tanımı (K-265, 9 Aralık 2026): "
+        "sonuçlar 20 ppm'e koşulludur, ölçülen duyarlılığı raporda. Ana "
+        "deneyin dört protokolüyle ölçüldü (K-263; birincil hücre, kısa "
+        "pencere, 5 tohum, 10 · 40 ppm): AODV-k ve OLSRv2-b iz birebir; "
+        "Babel-a DUYARSIZ, en büyük |Δ| = 0,0035; DESPARETE 6 DUYARLI (10 "
+        "ppm −0,0250, band 0,0181; 40 ppm −0,0342, band 0,0247). Kâhinin "
+        "zamanlayıcısı yok (iz birebir). Üretici: "
+        "`arsiv/teshis/faz6_kosullu_duyarsiz_2026-12-09/kosu.sh` "
+        "(`olcum.py`, `sonuc.md`)"),
     "paket_bayt": ("DUNYA_TANIMI",
         "512 B telemetri — `v2/14` §5 (onaylı; MAVLink ölçeği `02` G4)"),
     "akis_sayisi": ("TURETILMIS",
@@ -533,14 +533,13 @@ KOKENLER: dict[str, tuple[str, str]] = {
         " hücrede 30 ↔ 60 s ölçülecek (İ-8c)"),
     "kuyruk_kapasitesi": ("DUYARSIZ",
         "50 paket (NS-2 `ifqlen` geleneği; ns-3 MAC kuyruğu 500 · 500 ms, "
-        "`02` G15). Kâhinin kuyruğu 25'e dolmuyor (iz birebir). Taban "
-        "protokollerle (25 · 100): AODV ve AOMDV birebir; OLSR en büyük |Δ| "
-        "= 0,0067 (TTL 32, band 0,0134) · 0,0053 (TTL 64, band 0,0107). "
-        "Üretici: `kalibrasyon/duyarlilik.py`nin oynatmasıyla "
-        "`arsiv/teshis/faz4_4_birincil_2026-10-02/protokol_tarama.py` (TTL "
-        "32, K-214) ve "
-        "`arsiv/teshis/faz4_4_k215_2026-10-06/protokol_kontrol.py` (TTL 64, "
-        "K-217). DESPARETE mühürden önce son hâliyle yeniden"),
+        "`02` G15). Ana deneyin dört protokolüyle ölçüldü (K-263, 9 Aralık "
+        "2026; birincil hücre, kısa pencere, 5 tohum, 25 · 100): AODV-k, "
+        "Babel-a ve DESPARETE 6 iz birebir; OLSRv2-b en büyük |Δ| = 0,0184 "
+        "(×0,5; band 0,0216) < δ 0,0326. Kâhinin kuyruğu 25'e dolmuyor (iz "
+        "birebir). Üretici: "
+        "`arsiv/teshis/faz6_kosullu_duyarsiz_2026-12-09/kosu.sh` "
+        "(`olcum.py`, `sonuc.md`)"),
     "ttl_baslangic": ("KAYNAK",
         "referansta 64 — IP'nin önerilen varsayılan TTL'i: RFC 1700 'IP "
         "TIME TO LIVE PARAMETER' ve ns-3 `Ipv4L3Protocol::DefaultTtl` (`02` "

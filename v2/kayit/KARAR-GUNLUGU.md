@@ -207,8 +207,9 @@ Hangisinin geçerli olduğu **burada** yazılı.
 | K-274 | GERİ ÇEKİLME SAYIMI KUSURU — düzeltilir ve etkisi ölçülür · pencere sorusu düzeltilmiş k | 🟢 geçerli |
 | K-275 | KÂHİN ANA DENEYDE YALNIZ BİRİNCİL HÜCREDE — betimleyici referans, hiçbir teste girmez ·  | 🟢 geçerli |
 | K-276 | ÖN-KAYDIN AYRINTI VERMEDİĞİ DÖRT YER — mekanizma kapısının "anlamlı düşer"i · dayanıklıl | 🟢 geçerli |
+| K-277 | PSR'NİN KAPISI — mevcut testler ve ölçüm aracının bağımsız sayım denetimi kapı sayılır · | 🟢 geçerli |
 
-**187 kayıt · 9 revize · 178 geçerli**
+**188 kayıt · 9 revize · 179 geçerli**
 
 <!-- INDEKS SONU -->
 
@@ -2412,6 +2413,7 @@ Referans dünya, birincil hücre (`formasyon · yere_toplama · derin_sizma · s
 - **Bedeli (beyan):** DESPARETE 6'nın başka bir saat kalitesindeki davranışı açık kalır; sonuçlar 20 ppm'e koşulludur. Gelecek çalışma olarak anılır (`12` §5).
 - Köken defterinin metni (`sim2/yapilandirma/kokenler.py`) mühürden önce, öteki güncellemelerle birlikte ve regresyonla değişir. `kuyruk_kapasitesi` ve `saat_ofset_araligi_s`'nin koşulları K-263'ün ölçümüyle kapanmıştı; `06` §9'un koşullu kayıtlar maddesi böylece kapanır.
 - Güncellenen: `04` başlık, §9 · `06` başlık, §9, §10 · `12` başlık, §1, §5 · K-263'ün `sonuc.md`'si (§6'ya karar satırı).
+- **Uygulama (10 Aralık):** köken defterinde `saat_sapma_ppm` DÜNYA TANIMI'na geçti; `kuyruk_kapasitesi` ve `saat_ofset_araligi_s`'nin gerekçeleri K-263'ün bugünkü dört protokolle ölçümüyle yazıldı. Sayım: DUYARSIZ 11 → 10, DÜNYA TANIMI 24 → 25, SINANMAMIŞ 3 (pencere üçlüsü). Mimari denetimi ihlalsiz (DUYARSIZ'ların 10'u da ölçülen |Δ|'yı taşıyor); `tests2/test_yapilandirma.py` ve `test_donma.py` 63/63. Sonuç satırının köken kovaları bu yüzden `k274`'ten farklı olur; mühürden önceki tam doğrulamada izinli fark olarak ilan edilir.
 
 # K-266 · TASARIM HEDEFİ VE TOHUM SAYISI — referans dünyada yeniden değerlendirildi: Δ_hedef = 0,05 ve n = 40 kalır
 > 9 Aralık · kararım · iki seçenek anlatıldı (öneri: ikisi de kalsın) · `06` §0.4.4'ün öngördüğü değerlendirme; mühürden ve ana deneyden önce
@@ -2542,3 +2544,14 @@ Referans dünya, birincil hücre (`formasyon · yere_toplama · derin_sizma · s
 - **Gerçekleme:** `analiz/ana_deney.py` (başlıktaki "ön-kaydın ayrıntı vermediği dört yer"), `analiz/hucre.py::mekanizma_kapisi`; koşum hattının denetimiyle birlikte commit'lenir.
 - **Yön (beyan):** ana deneyin hiçbir sonucu görülmeden. Kapının geliştirme sonucu (−0,001, K-254) biliniyordu; karar kapının ölçütünü değiştirmez, yalnız yazılı hâle getirir.
 - Güncellenen: `04` başlık, §8 · `06` başlık, §0.4.7, §10 · `12` başlık, §1.
+
+# K-277 · PSR'NİN KAPISI — mevcut testler ve ölçüm aracının bağımsız sayım denetimi kapı sayılır · `06` §8 koşul 2'nin metni güncellendi
+> 10 Aralık · mevcut testlerin incelenmesiyle · mühürden ve ana deneyden önce
+
+- **Sonuç:** `06` §8 koşul 2, 10 Eylül'den beri "PSR için kapı yazılacak" diyordu. PSR'nin (hedef alıcının CRC'den geçirdiği veri iletimi / veri iletim denemesi, K-115) ne ölçtüğünü sınayan dört parça zaten var ve kapı sayılır:
+  - `tests2/test_kosum.py::test_Y1_PSR_ALICI_tarafinda_onay_kaybi_BASARI_onaya_dayali_BASARISIZ`: pay, alıcı tarafında CRC'den geçen veridir; onay kaybolsa da başarı sayılır, yeniden deneme yeniden sayılır, başkasına adresli çerçeve sayılmaz.
+  - `tests2/test_kosum.py::test_Y1_PSR_gercek_trafikte_ONAYA_DAYALI_orandan_BUYUK`: onay kaybı olan gerçek trafikte PSR, onaya dayalı başarı oranından büyüktür.
+  - `tests2/test_cekirdek.py`: pencere oranının (`psr_pencere`) hesabı.
+  - Ölçüm aracı (`kalibrasyon/kayip_anatomisi.py`) her koşuda payı (`veri_alim_hedefte`) ve paydayı (`mac_deneme`) kancayla bağımsız saydığıyla karşılaştırır; eşitlik bozulursa koşu hata verir. Bu araçla yapılan bütün ölçümlerde tuttu.
+- **Raporda:** PSR betimleyicidir; hiçbir hipotez testine girmez.
+- Güncellenen: `06` başlık, §8, §9, §10 · `04` başlık · `12` başlık, §1.
