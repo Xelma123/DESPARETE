@@ -92,16 +92,23 @@ KOKENLER: dict[str, tuple[str, str]] = {
         "eşleştirmenin ekseni"),
     "not_": ("TEDAVI",
         "serbest not; hiçbir davranışa girmez"),
-    "isinma_s": ("SINANMAMIS",
-        "50 s. Isınma ve ölçüm penceresi `06` §8 koşul 1 gereği BİRLİKTE "
-        "taranır (koşu uzunluğundan bağımsızlık) — birincil hücrede, taban "
-        "protokollerle, mühürden önce (Faz 6)"),
-    "olcum_bitis_s": ("SINANMAMIS",
-        "320 s — pencere 270 s; `isinma_s` ile aynı tarama (Faz 6)"),
-    "kosu_bitis_s": ("SINANMAMIS",
-        "350 s — pencereden sonra 30 s boşalma; `isinma_s` ile aynı tarama "
-        "(Faz 6). Eski dünyadaki DUYARSIZ aklaması (8 Eylül) referans dünyada"
-        " geçerli değil"),
+    "isinma_s": ("DUYARSIZ",
+        "50 s. Isınma, ölçüm bitişi ve koşu bitişi `06` §8 koşul 1 gereği "
+        "birlikte tarandı (koşu uzunluğundan bağımsızlık; K-263, K-274): "
+        "birincil hücre, Babel-a ve DESPARETE 6, tohum 1200–1207, uzun "
+        "pencere (100 · 620 · 650 s) ↔ standart (50 · 320 · 350 s), "
+        "düzeltilmiş kodla. DESPARETE − Babel farkının değişimi |Δ| = 0,0207 "
+        "(band 0,0222, δ 0,0326; 6/8 artı) → BAĞIMSIZ. Isınma birincil ölçüye "
+        "girmez (karıştırıcı 150. saniyede açılır). Üretici: "
+        "`arsiv/teshis/faz6_slot_duzeltme_2026-12-10/kosu.sh` (`oku.py`, "
+        "`sonuc.md`)"),
+    "olcum_bitis_s": ("DUYARSIZ",
+        "320 s — pencere 270 s; `isinma_s` ile birlikte tarandı (620 s): "
+        "|Δ| = 0,0207 → BAĞIMSIZ (K-274; gerekçe `isinma_s`te)"),
+    "kosu_bitis_s": ("DUYARSIZ",
+        "350 s — pencereden sonra 30 s boşalma; `isinma_s` ile birlikte "
+        "tarandı (650 s): |Δ| = 0,0207 → BAĞIMSIZ (K-274; gerekçe "
+        "`isinma_s`te)"),
     "dugum_sayisi": ("DUNYA_TANIMI",
         "40 İHA — `v2/14` §3 (onaylı K-169)"),
     "alan_en_m": ("DUNYA_TANIMI",

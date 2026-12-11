@@ -1,0 +1,6 @@
+öncesi denetimi k259 ↔ k274 (sınır 256 s):
+  f-bagimsiz-surekli-dogrudan_komsu-tam: doğum birebir · 256 s'den önce teslim 1586 ↔ 1586 birebir · sonra 289 ↔ 291
+  f-gorev-surekli_darbeli-dogrudan_komsu-tam: doğum birebir · 256 s'den önce teslim 2034 ↔ 2034 birebir · sonra 348 ↔ 346
+  f-statik-surekli-en_guvenilir_kahin-tam: doğum birebir · 256 s'den önce teslim 10186 ↔ 10186 birebir · sonra 2527 ↔ 2535
+  f-statik-yok-dogrudan_komsu-tam: doğum birebir · 256 s'den önce teslim 4091 ↔ 4091 birebir · sonra 1023 ↔ 1023
+SONUÇ: dört vaka da 256 s'den önce birebir

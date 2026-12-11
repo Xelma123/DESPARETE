@@ -2522,6 +2522,11 @@ Referans dünya, birincil hücre (`formasyon · yere_toplama · derin_sizma · s
 - **Bedeli:** ~11 sa hesap (regresyon ~1,3 sa, standart pencere ~3,3 sa, uzun pencere ~6 sa). Düzeltmenin etkisi DUYARLI çıkarsa δ'nın yeniden ölçümü (~14 sa) gündeme gelir.
 - **Yön (beyan):** karar, pencere ölçümünün geçersiz okumasından (BAĞIMSIZ) sonra, mühürden ve ana deneyden önce verildi; ana deneyin hiçbir sonucu görülmedi. Okuma kuralları değişmedi; standart pencerenin referansı düzeltilmiş kodla yeniden koşulur.
 - Güncellenen: `sim2/kosum/dugum.py` · `tests2/test_slot_sayimi.py` · `04` başlık, §2, §9, §10 · `06` başlık, §9, §10 · `12` başlık, §1, §2, §3.
+- **Ölçüm eki (11 Aralık; `arsiv/teshis/faz6_slot_duzeltme_2026-12-10/sonuc.md`):** regresyon `k259 ↔ k274` ölçütle birebir (85/85 kısa vaka; dört tam uzunluk vakası 256 s'den önce birebir); yeni taban `k274`. 32 koşu geçerli, her koşunun sonunda kuyruk boş; uzun pencerenin adımları 3,5–3,8 sa.
+  - Düzeltmenin etkisi (standart pencere, düzeltilmiş ↔ eski kod): Babel −0,0012, DESPARETE +0,0071, aradaki fark +0,0084; üçü de DUYARSIZ (eşik δ). Düzeltmeden önceki tam uzunluk ölçümleri (δ, K-259, K-260, Faz 5'in büyük ölçümü) kalır; raporda etkisiyle yazılır.
+  - Pencere sorusu: fark standart pencerede +0,0154, uzun pencerede +0,0360; ortalama değişim +0,0207 (band 0,0222, δ 0,0326; 6/8 artı) → BAĞIMSIZ. Pencerenin üç değeri köken defterinde DUYARSIZ'a geçti: SINANMAMIŞ 3 → 0, DUYARSIZ 10 → 13. Mimari denetimi ihlalsiz (DUYARSIZ'ların 13'ü de ölçülen |Δ|'yı taşıyor); köken ve donma testleri 63/63.
+  - Sonuçtan sonra görülen: ortalama değişim bandın 0,0015 altında; %95 GA'nın üst ucu δ'nın üstünde. Raporda sınır olarak anılır.
+  - Güncellenen: `sim2/yapilandirma/kokenler.py` (pencere üçlüsü) · `04` başlık, §2, §9, §10 · `06` başlık, §8, §9, §10 · `12` başlık, §1, §2, §3.
 
 # K-275 · KÂHİN ANA DENEYDE YALNIZ BİRİNCİL HÜCREDE — betimleyici referans, hiçbir teste girmez · ana deney ~640 → 560 koşu
 > 10 Aralık · kararım · üç seçenek anlatıldı (üç hücrede · yalnız birincilde · hiç; öneri: üç hücrede) · mühürden ve ana deneyden önce
@@ -2545,6 +2550,7 @@ Referans dünya, birincil hücre (`formasyon · yere_toplama · derin_sizma · s
 - **Gerçekleme:** `analiz/ana_deney.py` (başlıktaki "ön-kaydın ayrıntı vermediği dört yer"), `analiz/hucre.py::mekanizma_kapisi`; koşum hattının denetimiyle birlikte commit'lenir.
 - **Yön (beyan):** ana deneyin hiçbir sonucu görülmeden. Kapının geliştirme sonucu (−0,001, K-254) biliniyordu; karar kapının ölçütünü değiştirmez, yalnız yazılı hâle getirir.
 - Güncellenen: `04` başlık, §8 · `06` başlık, §0.4.7, §10 · `12` başlık, §1.
+- **Ek (10 Aralık, koşum hattının incelemesinden):** beşinci ayrıntı `06` §0.4.7 madde 5'e yazıldı: geçersiz koşunun dışlanması karşılaştırma başınadır; tohum yalnız o koşunun girdiği karşılaştırmalardan düşer, her karşılaştırmanın n'si ve düşen tohumlar raporda yazılır. Gerekçe: eşli testte "eşleriyle birlikte dışlama" çiftin dışlanmasıdır; tohumu bütün karşılaştırmalardan atmak geçerli çiftleri boşa harcar. Gerçekleme `analiz/ana_deney.py`.
 
 # K-277 · PSR'NİN KAPISI — mevcut testler ve ölçüm aracının bağımsız sayım denetimi kapı sayılır · `06` §8 koşul 2'nin metni güncellendi
 > 10 Aralık · mevcut testlerin incelenmesiyle · mühürden ve ana deneyden önce

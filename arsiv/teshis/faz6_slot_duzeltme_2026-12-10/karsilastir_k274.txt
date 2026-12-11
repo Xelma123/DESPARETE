@@ -1,0 +1,16 @@
+REGRESYON KARSILASTIRMASI — k259 (89 satir) ↔ k274 (89 satir)
+  (ilan edilmis degisen vaka) f-bagimsiz-surekli-dogrudan_komsu-tam · 77 alan farkli · gecerli=True
+  (ilan edilmis degisen vaka) f-gorev-surekli_darbeli-dogrudan_komsu-tam · 95 alan farkli · gecerli=True
+  (ilan edilmis degisen vaka) f-statik-surekli-en_guvenilir_kahin-tam · 94 alan farkli · gecerli=True
+  (ilan edilmis degisen vaka) f-statik-yok-dogrudan_komsu-tam · 21 alan farkli · gecerli=True
+
+  bulgusuz vaka : 85/85 (+4 ilan edilmis degisen)
+  (beklenen) kimlik.arac_hash                                 85 vakada farkli
+  (beklenen) kimlik.calisma_kimligi                           85 vakada farkli
+  (beklenen) kimlik.kosu_kimligi                              85 vakada farkli
+  (beklenen) kimlik.protokol_hash                             11 vakada farkli
+  (beklenen) kimlik.zaman_damgasi_utc                         85 vakada farkli
+  (izinli)   teshis.koken_kovalari.DUYARSIZ                   85 vakada farkli
+  (izinli)   teshis.koken_kovalari.SINANMAMIS                 85 vakada farkli
+
+  🟢 BIREBIR (izinli farklar disinda)

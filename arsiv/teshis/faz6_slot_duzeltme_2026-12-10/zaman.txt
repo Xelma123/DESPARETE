@@ -1,0 +1,17 @@
+uret_k274 basla 10.12 19:00:54
+uret_k274 bitti 10.12 20:29:12 cikis 0
+mimari_k274 basla 10.12 20:29:12
+mimari_k274 bitti 10.12 20:29:23 cikis 0
+karsilastir_k274 basla 10.12 20:29:23
+karsilastir_k274 bitti 10.12 20:29:25 cikis 0
+oncesi_k274 basla 10.12 20:29:25
+oncesi_k274 bitti 10.12 20:29:27 cikis 0
+regresyon kuyrugu bitti 10.12 20:29:27
+S_babel basla 10.12 20:29:51
+S_babel bitti 10.12 22:39:56 cikis 0
+S_tam basla 10.12 22:39:56
+S_tam bitti 11.12 00:38:39 cikis 0
+U_babel basla 11.12 00:38:39
+U_babel bitti 11.12 04:06:45 cikis 0
+U_tam basla 11.12 04:06:45
+U_tam bitti 11.12 07:53:59 cikis 0
