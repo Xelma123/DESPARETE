@@ -408,3 +408,130 @@ def test_K272_TEMAS_KAYBI_elle_hesap_esikler_ve_RET():
     bozuk = {**satir, "ham": {**satir["ham"], "akis_siniflari": None}}
     with pytest.raises(AnalizHatasi):
         temas_kaybi(bozuk)
+
+
+# ------------------------------- ana deneyin analizi (10 Aralık 2026)
+def test_YON_HUKMU_hukumun_SAYISAL_YARISI():
+    """`yon_hukmu` = `hukum`un kapı sorulmadan önceki iki koşulu: "lehine"
+    ⇔ üstün ya da fark var (kapısız); "aleyhine" ⇔ aşağı."""
+    from analiz.istatistik import yon_hukmu
+    for p in (0.001, 0.049, 0.05, 0.3):
+        for fark in (-0.1, -0.0326, -0.01, 0.0, 0.02, 0.0326, 0.2):
+            y = yon_hukmu(p, fark, 0.0326)
+            for kapi in (True, False):
+                h = hukum(p, fark, 0.0326, kapi)
+                assert (y == "lehine") == (
+                    h in ("ustun", "fark_var_mekanizmaya_baglanamadi"))
+                assert (y == "aleyhine") == (h == "asagi")
+    with pytest.raises(AnalizHatasi):
+        yon_hukmu(float("nan"), 0.1, 0.0326)
+    with pytest.raises(AnalizHatasi):
+        yon_hukmu(0.01, 0.1, 0.0)
+
+
+def test_K267_MEKANIZMA_KAPISI_anlamli_DUSUS_ister():
+    """Aile 3 (`v2/06` §5.3): kapı, katman kapalıyken teslim ANLAMLI
+    düşerse geçer; anlamlı ama ters yönlü fark ve sıfır fark geçirmez."""
+    from analiz.hucre import mekanizma_kapisi
+    tohumlar = range(2000, 2040)
+    tam = [_satir(t, 0.70 + ((t * 7) % 5) / 100.0) for t in tohumlar]
+    kapali = [_satir(t, 0.70 + ((t * 7) % 5) / 100.0 - 0.03
+                     - ((t * 3) % 4) / 1000.0) for t in tohumlar]
+    k = mekanizma_kapisi(tam, kapali, "metrikler.pdr_pencere")
+    assert k.gecti and k.n == 40 and k.ort_fark > 0.0 and k.p < 0.05
+    assert k.ga_alt <= k.ort_fark <= k.ga_ust
+    ters = mekanizma_kapisi(kapali, tam, "metrikler.pdr_pencere")
+    assert not ters.gecti and ters.p < 0.05 and ters.ort_fark < 0.0
+    ayni = mekanizma_kapisi(tam, [dict(s) for s in tam],
+                            "metrikler.pdr_pencere")
+    assert not ayni.gecti and ayni.yontem == "tum_sifir"
+    eksik = mekanizma_kapisi(tam, kapali[:-1] + [_satir(2039, 0.5,
+                                                        gecerli=False)],
+                             "metrikler.pdr_pencere")
+    assert eksik.n == 39 and eksik.esi_dusen == (2039,)
+    assert eksik.dislanan[0]["tohum"] == 2039
+
+
+def test_K270_AILE1_kayip_farki_HOLM_m2(monkeypatch):
+    """H1.1 (`v2/06` §5.1): kayıp = PDR_açık_ikiz − PDR_açık_birincil;
+    AODV ↔ OLSRv2 ve AODV ↔ Babel testtir (Holm m = 2, eşik δ_DiD),
+    OLSRv2 ↔ Babel betimleyicidir. Kayıp farkı fark-içinde-farkın aynı
+    kesir hesabıyla."""
+    from analiz import hucre as H
+    from analiz.hucre import aile1_tablosu, kayip_dagilimi
+
+    monkeypatch.setattr(H, "donem_sayim",
+                        lambda s, acik=True, cizelge=None, **_: s["turetilen_sayim"])
+    monkeypatch.setattr(H, "donem_pdr", lambda s, acik=True, cizelge=None, **_:
+                        s["turetilen_sayim"][0] / s["turetilen_sayim"][1])
+    tohumlar = range(2000, 2040)
+    g = lambda t: (t * 7) % 5                                   # noqa: E731
+
+    def kol(fn, ikiz=False):
+        return [_did_satiri(t, (fn(t), 997),
+                            cizelge=None if ikiz else (15.0, 15.0),
+                            kurulum="ki" if ikiz else "kb")
+                for t in tohumlar]
+    # Kayıplar: AODV ve Babel ~0,10 (birebir aynı), OLSRv2 ~0,30.
+    B = {"aodv": kol(lambda t: 801 + g(t)),
+         "olsrv2": kol(lambda t: 601 + g(t) + (t * 3) % 4),
+         "babel": kol(lambda t: 801 + g(t))}
+    ikiz = {ad: kol(lambda t: 901 + g(t), ikiz=True) for ad in B}
+    a_o, a_b, o_b = aile1_tablosu(B, ikiz, 0.0461)
+    assert ((a_o.a, a_o.b), (a_b.a, a_b.b), (o_b.a, o_b.b)) == (
+        ("aodv", "olsrv2"), ("aodv", "babel"), ("olsrv2", "babel"))
+    assert a_o.ort < -0.15 and a_o.hukum == "farkli_kayip"
+    assert a_o.p_holm == pytest.approx(min(1.0, 2.0 * a_o.p))
+    assert a_b.ort == 0.0 and a_b.yontem == "tum_sifir"
+    assert a_b.hukum == "ayirt_edilemedi" and a_b.p_holm == 1.0
+    assert o_b.p_holm is None and o_b.hukum is None and o_b.ort > 0.15
+    assert len(a_o.farklar) == 40
+    tohum, kayip, dusen = kayip_dagilimi(B["olsrv2"], ikiz["olsrv2"])
+    assert len(tohum) == 40 and dusen == ()
+    assert sum(kayip) / len(kayip) == pytest.approx(
+        sum((300 - (t * 3) % 4) / 997 for t in tohumlar) / 40)
+
+
+def test_KESIRLE_esli_farklar_BAGLARI_KORUR():
+    """±1/20 ve ±2/20 (paydalar aynı): ondalık çıkarma eşit büyüklükleri son
+    basamakta ayırır (0,04999…93 ↔ 0,05000…44) ve Wilcoxon'un bağlarını
+    bozar (W 16, p 0,776). Kesirle üretilen farklar tam eşittir: W 18,
+    p tam 1,0 (W⁺ = W⁻). Fark-içinde-farkın yolu (DD-08) H2.x, mekanizma
+    kapısı ve dayanıklılıkta da (10 Aralık 2026); ortalama ve GA aynı
+    işlevlerle. Kesir ölçünün aynısı değilse sessiz geçmez."""
+    from fractions import Fraction
+
+    from analiz.hucre import aile2_tablosu, mekanizma_kapisi
+
+    o = (-1, 1, -2, 2, -1, 1, -2, 2)
+
+    def kol(pay):
+        cikti = []
+        for i, t in enumerate(range(2000, 2008)):
+            s = _satir(t, pay(i) / 20)
+            s["sayim"] = (pay(i), 20)
+            cikti.append(s)
+        return cikti
+
+    D, O = kol(lambda i: 12), kol(lambda i: 12 + o[i])
+    kesir = lambda s: Fraction(*s["sayim"])                    # noqa: E731
+    ondalik = aile2_tablosu(D, {"olsrv2": O}, "metrikler.pdr_pencere",
+                            0.0326, True)[0]
+    tam = aile2_tablosu(D, {"olsrv2": O}, "metrikler.pdr_pencere", 0.0326,
+                        True, kesir=kesir)[0]
+    assert ondalik.p < 1.0                     # ondalığın bozduğu bağ
+    assert (tam.p, tam.yontem, tam.hukum) == (1.0, "yaklasik",
+                                              "ayirt_edilemedi")
+    assert tam.farklar == tuple(float(Fraction(-v, 20)) for v in o)
+    assert sorted({abs(f) for f in tam.farklar}) == [0.05, 0.1]
+    assert tam.ort_fark == 0.0 and tam.ga_alt <= 0.0 <= tam.ga_ust
+    kapi = mekanizma_kapisi(D, O, "metrikler.pdr_pencere", kesir=kesir)
+    assert (kapi.p, kapi.gecti) == (1.0, False)
+    # Tam sıfır: aynı sayılar tam sıfır fark, "tum_sifir".
+    sifir = aile2_tablosu(D, {"aodv": kol(lambda i: 12)},
+                          "metrikler.pdr_pencere", 0.0326, True,
+                          kesir=kesir)[0]
+    assert (sifir.yontem, sifir.p) == ("tum_sifir", 1.0)
+    with pytest.raises(AnalizHatasi):         # kesir ölçünün aynısı değil
+        aile2_tablosu(D, {"olsrv2": O}, "metrikler.pdr_pencere", 0.0326,
+                      True, kesir=lambda s: Fraction(1, 3))

@@ -8,6 +8,8 @@
   · δ = 2 · SD_ref / √n — taban protokollerin en gürültülü çiftinden (§0.4.2)
   · hüküm: üstün · fark var, mekanizmaya bağlanamadı · aşağı · ayırt
     edilemedi (§0.4.6'nın birleşik tablosu: §0.4.2 + §0.4.5; K-264)
+  · yön hükmü: hükmün kapısız sayısal yarısı — fark-içinde-fark, H1.1 ve
+    dayanıklılık hücresi gibi kapı sorulmayan testler için
   · güç: gürültü farklarından yeniden örnekleme, B = 2 000, ret p < α/m
     (muhafazakâr), `MDE₈₀` (§0.4.3)
   · güven aralığı: eşleştirilmiş ORTALAMA farkın yüzdelik bootstrap'ı —
@@ -43,8 +45,8 @@ import numpy as np
 from scipy import stats
 
 __all__ = ["AnalizHatasi", "ALFA", "WilcoxonSonucu", "wilcoxon_eslestirilmis", "holm",
-           "delta_esigi", "ortalama_fark_ga", "hukum", "guc_egrisi",
-           "mde80"]
+           "delta_esigi", "ortalama_fark_ga", "hukum", "yon_hukmu",
+           "guc_egrisi", "mde80"]
 
 ALFA: float = 0.05          # `v2/06` §7 — tek α
 KESIN_TAVAN: int = 50       # bu kadar sıfır olmayan farka kadar kesin dağılım
@@ -171,6 +173,28 @@ def hukum(p_holm: float, ort_fark: float, delta: float,
         return "ustun" if mekanizma_kapisi else "fark_var_mekanizmaya_baglanamadi"
     if p_holm < ALFA and ort_fark <= -delta:
         return "asagi"
+    return "ayirt_edilemedi"
+
+
+def yon_hukmu(p_holm: float, ort_fark: float, esik: float) -> str:
+    """Hükmün SAYISAL yarısı — mekanizma kapısı sorulmadan (ana deney
+    analizi, 10 Aralık 2026). `hukum`un ilk iki koşuluyla AYNI:
+
+      lehine          : p_holm < α ve fark ≥ eşik
+      aleyhine        : p_holm < α ve fark ≤ −eşik
+      ayirt_edilemedi : geri kalan her durum
+
+    "lehine" ⇔ `hukum` ∈ {ustun, fark_var_mekanizmaya_baglanamadi};
+    "aleyhine" ⇔ `hukum` = asagi (test sınar). H2.x'in hükmü `hukum`dur;
+    bu işlev kapısız okunan testler içindir: fark-içinde-farkın "anlamlı
+    pozitif"i (eşik δ_DiD, §0.4.5), H1.1'in "farklı kayıp"ı (eşik δ_DiD,
+    §5.1) ve dayanıklılık hücresinin ikincil testi.
+    """
+    dogrula(math.isfinite(p_holm) and esik > 0.0, "geçersiz hüküm girdisi")
+    if p_holm < ALFA and ort_fark >= esik:
+        return "lehine"
+    if p_holm < ALFA and ort_fark <= -esik:
+        return "aleyhine"
     return "ayirt_edilemedi"
 
 
