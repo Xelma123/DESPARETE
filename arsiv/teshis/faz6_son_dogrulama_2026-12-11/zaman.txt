@@ -1,0 +1,11 @@
+duman basla 11.12 23:39:44
+duman bitti 12.12 02:10:27 cikis 0
+analiz basla 12.12 02:10:27
+analiz bitti 12.12 02:10:31 cikis 0
+uret_k278 basla 12.12 02:10:31
+uret_k278 bitti 12.12 03:16:19 cikis 0
+mimari_k278 basla 12.12 03:16:19
+mimari_k278 bitti 12.12 03:16:28 cikis 0
+karsilastir_k278 basla 12.12 03:16:28
+karsilastir_k278 bitti 12.12 03:16:30 cikis 0
+kuyruk bitti 12.12 03:16:30

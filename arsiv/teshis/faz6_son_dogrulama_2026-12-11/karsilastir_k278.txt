@@ -1,0 +1,13 @@
+REGRESYON KARSILASTIRMASI — k274 (89 satir) ↔ k278 (89 satir)
+
+  bulgusuz vaka : 89/89
+  (beklenen) kimlik.arac_hash                                 89 vakada farkli
+  (beklenen) kimlik.calisma_kimligi                           89 vakada farkli
+  (beklenen) kimlik.kosu_kimligi                              89 vakada farkli
+  (beklenen) kimlik.protokol_hash                             12 vakada farkli
+  (beklenen) kimlik.zaman_damgasi_utc                         89 vakada farkli
+  (izinli)   teshis.koken_kovalari.DUNYA_TANIMI               89 vakada farkli
+  (izinli)   teshis.koken_kovalari.DUYARSIZ                   89 vakada farkli
+  (izinli)   teshis.koken_kovalari.SINANMAMIS                 89 vakada farkli
+
+  🟢 BIREBIR (izinli farklar disinda)

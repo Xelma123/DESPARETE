@@ -1,0 +1,72 @@
+==============================================================================
+ANA DENEY KOŞUMU — mod standart · dünya referans_2026 · dizin C:\Users\Xelma123\Desktop\desparete_pls\arsiv\teshis\faz6_son_dogrulama_2026-12-11\kopya\ciktilar2\ana_deney_gelistirme
+  kod kökü C:\Users\Xelma123\Desktop\desparete_pls\arsiv\teshis\faz6_son_dogrulama_2026-12-11\kopya
+  arac_hash 0bf0299640c727a1887fbc4b9a59ceca · işçi 8 · koşu: seçilen 14, bitmiş 0, hata kaydı 0, koşulacak 14
+==============================================================================
+     1/14 dayaniklilik  desparete6             1003 · geçerli · 66.1 dk · satır 0.97 MB · dosya 0.36 MB · kuyrukta 0
+     2/14 ikiz          babel                  1003 · geçerli · 66.1 dk · satır 0.94 MB · dosya 0.37 MB · kuyrukta 0
+     3/14 birincil      desparete6             1003 · geçerli · 69.0 dk · satır 0.97 MB · dosya 0.36 MB · kuyrukta 0
+     4/14 birincil      babel                  1003 · geçerli · 83.6 dk · satır 0.87 MB · dosya 0.35 MB · kuyrukta 0
+     5/14 dayaniklilik  babel                  1003 · geçerli · 84.4 dk · satır 0.88 MB · dosya 0.35 MB · kuyrukta 0
+     6/14 ikiz          desparete6             1003 · geçerli · 49.6 dk · satır 1.03 MB · dosya 0.38 MB · kuyrukta 0
+     7/14 birincil      desparete6_katmansiz   1003 · geçerli · 59.4 dk · satır 0.99 MB · dosya 0.37 MB · kuyrukta 0
+     8/14 birincil      olsrv2                 1003 · geçerli · 58.2 dk · satır 0.75 MB · dosya 0.30 MB · kuyrukta 0
+     9/14 dayaniklilik  aodv                   1003 · geçerli · 131.9 dk · satır 0.64 MB · dosya 0.26 MB · kuyrukta 0
+    10/14 birincil      aodv                   1003 · geçerli · 133.2 dk · satır 0.63 MB · dosya 0.25 MB · kuyrukta 0
+    11/14 ikiz          aodv                   1003 · geçerli · 134.3 dk · satır 0.67 MB · dosya 0.27 MB · kuyrukta 0
+    12/14 dayaniklilik  olsrv2                 1003 · geçerli · 52.6 dk · satır 0.75 MB · dosya 0.30 MB · kuyrukta 0
+    13/14 ikiz          olsrv2                 1003 · geçerli · 52.2 dk · satır 0.83 MB · dosya 0.33 MB · kuyrukta 0
+    14/14 birincil      en_guvenilir_kahin     1003 · geçerli · 34.7 dk · satır 0.87 MB · dosya 0.35 MB · kuyrukta 0
+
+# Ana deney koşumunun geçerlik denetimi
+
+- dizin: `C:\Users\Xelma123\Desktop\desparete_pls\arsiv\teshis\faz6_son_dogrulama_2026-12-11\kopya\ciktilar2\ana_deney_gelistirme`
+- dizinin kimliği: {"mod": "standart", "dunya": "referans_2026", "tohum_turu": "gelistirme"}
+- tohumlar: 1003
+- seçilen koşu: 14 · bitti 14 · hata 0 · bekliyor 0
+- Bu denetim hipotezlerin hiçbir ölçüsünü okumaz (`v2/06` §7, K-270).
+
+## Kapsam ve geçerlik
+
+| hücre | kol | bitti | hata | bekliyor | geçersiz | süre ort. / en çok (sa) | dosya ort. (MB) | satır ort. (MB) | koşu sonu kuyrukta, en çok |
+|---|---|---|---|---|---|---|---|---|---|
+| birincil | aodv | 1 | 0 | 0 | 0 | 2.22 / 2.22 | 0.254 | 0.632 | 0 |
+| birincil | olsrv2 | 1 | 0 | 0 | 0 | 0.97 / 0.97 | 0.302 | 0.747 | 0 |
+| birincil | babel | 1 | 0 | 0 | 0 | 1.39 / 1.39 | 0.347 | 0.869 | 0 |
+| birincil | desparete6 | 1 | 0 | 0 | 0 | 1.15 / 1.15 | 0.359 | 0.970 | 0 |
+| birincil | desparete6_katmansiz | 1 | 0 | 0 | 0 | 0.99 / 0.99 | 0.366 | 0.988 | 0 |
+| birincil | en_guvenilir_kahin | 1 | 0 | 0 | 0 | 0.58 / 0.58 | 0.353 | 0.866 | 0 |
+| ikiz | aodv | 1 | 0 | 0 | 0 | 2.24 / 2.24 | 0.267 | 0.667 | 0 |
+| ikiz | olsrv2 | 1 | 0 | 0 | 0 | 0.87 / 0.87 | 0.334 | 0.828 | 0 |
+| ikiz | babel | 1 | 0 | 0 | 0 | 1.10 / 1.10 | 0.375 | 0.944 | 0 |
+| ikiz | desparete6 | 1 | 0 | 0 | 0 | 0.83 / 0.83 | 0.379 | 1.027 | 0 |
+| dayaniklilik | aodv | 1 | 0 | 0 | 0 | 2.20 / 2.20 | 0.255 | 0.636 | 0 |
+| dayaniklilik | olsrv2 | 1 | 0 | 0 | 0 | 0.88 / 0.88 | 0.304 | 0.753 | 0 |
+| dayaniklilik | babel | 1 | 0 | 0 | 0 | 1.41 / 1.41 | 0.351 | 0.878 | 0 |
+| dayaniklilik | desparete6 | 1 | 0 | 0 | 0 | 1.10 / 1.10 | 0.358 | 0.968 | 0 |
+
+## Kimlik özetleri (her biri tek olmalı)
+
+- arac_hash: 1 değer (0bf0299640c7)
+- mod: 1 değer (standart)
+- dunya: 1 değer (referans_202)
+- olcum_penceresi_s: 1 değer ((50.0, 320.0)
+- karistirici_baslangic_s: 1 değer (150.0)
+- kalibrasyon_hash: 1 değer (a76e6087bd52) — bilgi, kapı değil
+- analiz_hash: 1 değer (014ed7f6d56c) — bilgi, kapı değil
+- protokol_hash, aodv: 1 değer
+- protokol_hash, olsrv2: 1 değer
+- protokol_hash, babel: 1 değer
+- protokol_hash, desparete6: 1 değer
+- protokol_hash, desparete6_katmansiz: 1 değer
+- protokol_hash, en_guvenilir_kahin: 1 değer
+- kurulum_hash, birincil: 1 değer
+- kurulum_hash, ikiz: 1 değer
+- kurulum_hash, dayaniklilik: 1 değer
+- paket evreni (tohum başına, bütün hücre ve kollarda): 1 tohum, farklı olan 0
+
+## Sonuç
+
+Sorun yok: hata kaydı yok, bütün satırlar geçerli, ham denetimi tutuyor, kimlik özetleri tek.
+
+  partinin duvar süresi 2.51 sa · bu partide hata 0

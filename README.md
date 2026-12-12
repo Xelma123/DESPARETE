@@ -23,12 +23,12 @@ Bir İHA sürüsünde düğümler birbirinin paketini taşır: telemetri yer ist
 
 Çalışma bir tasarım projesidir: çözüm kurulur ve kontrollü bir ortamda ölçülür. Önceden ilan edilmiş bir yanlışlanma koşulu tetiklenirse sonuç negatif sonuç olarak raporlanır.
 
-## Durum — 11 Aralık 2026
+## Durum — 12 Aralık 2026
 
 - **Simülatör:** gerçek ölçekli referans dünyada kalibre edildi ve doğrulandı (Faz 4).
 - **Taban protokoller:** AODV, OLSRv2 ve Babel kaynaklarına kural kural sadık yazıldı; kabul testinden ve bağımsız denetimden geçti ve donduruldu (`AODV-k` · `OLSRv2-b` · `Babel-a`). Rakiplerin en güçlüsü Babel.
 - **DESPARETE (Faz 5):** hâkimiyet (5-1) ve araştırma (5-2) tamamlandı; 5-3'te ilk tasarım kodlandı ve ölçüldü. 24 Kasım'da protokol baştan, bileşen bileşen yeniden tasarlandı ([`v2/18`](v2/18-YENI-TASARIM.md)): yedi bileşen onaylandı, tasarım bağımsız denetimden geçti ve 28 Kasım'da dondu. Kodu yazıldı ve sınandı (29 Kasım). Büyük geliştirme ölçümü 29–30 Kasım'da tamamlandı; ardından protokolün geliştirilmesi durdu ve ölçülecek sürüm (DESPARETE 6) kabul denetimlerinden geçip 1 Aralık'ta donduruldu. Faz 5 kapandı.
-- **Şimdi (Faz 6, 2 Aralık'ta açıldı):** ön-kaydın kesinleşmesi ve mühür. Ön-kaydın açık kararları verildi: birincil ölçü yalnız İHA'lardan yer istasyonuna giden telemetridir; karşılaştırma protokollerine ilişkin hipotez daraldı; karar eşiği referans dünyada ölçüldü (0,0326) ve 40 tohumun yeterli olduğu görüldü; "üstün" hükmü bu eşikle verilir, 0,05'lik tasarım hedefi yanında betimleyici yazılır; güven aralığı, kontrol yükü, temas kaybı ve durdurma kuralı tanımlandı. Sürü büyüklüğünün (20 · 60 İHA), bağ uzunluğunun (alımda ek kayıp) ve sönümlemenin (Rician K) sonuca etkisi ölçüldü: DESPARETE'nin Babel'e farkı bu altı ayarda sürdü, referans ayarda ise yeni tohumlarla kayboldu (betimleyici; hüküm ana deneyde). Simülatörde, uzun koşularda ağı durduran bir zamanlama kusuru bulunup düzeltildi; düzeltmenin eski ölçümlere etkisi karar eşiğinin altında kaldı ve sonucun koşu uzunluğundan bağımsız olduğu ölçüldü. Parametre kökenlerinin hepsi gerekçelendi; ana deneyin koşum ve analiz hattı yazıldı. Sırada hattın son denetimi, son regresyon, yeniden üretim tarifi ve Yöntem'in planı var; ardından ön-kayıt mühürlenir. Ardından ana deney (Faz 7); rapor ana deney koşarken tamamlanır.
+- **Şimdi (Faz 6, 2 Aralık'ta açıldı):** ön-kaydın kesinleşmesi ve mühür. Ön-kaydın açık kararları verildi: birincil ölçü yalnız İHA'lardan yer istasyonuna giden telemetridir; karşılaştırma protokollerine ilişkin hipotez daraldı; karar eşiği referans dünyada ölçüldü (0,0326) ve 40 tohumun yeterli olduğu görüldü; "üstün" hükmü bu eşikle verilir, 0,05'lik tasarım hedefi yanında betimleyici yazılır; güven aralığı, kontrol yükü, temas kaybı ve durdurma kuralı tanımlandı. Sürü büyüklüğünün (20 · 60 İHA), bağ uzunluğunun (alımda ek kayıp) ve sönümlemenin (Rician K) sonuca etkisi ölçüldü: DESPARETE'nin Babel'e farkı bu altı ayarda sürdü, referans ayarda ise yeni tohumlarla kayboldu (betimleyici; hüküm ana deneyde). Simülatörde, uzun koşularda ağı durduran bir zamanlama kusuru bulunup düzeltildi; düzeltmenin eski ölçümlere etkisi karar eşiğinin altında kaldı ve sonucun koşu uzunluğundan bağımsız olduğu ölçüldü. Parametre kökenlerinin hepsi gerekçelendi; ana deneyin koşum ve analiz hattı yazıldı, son denetimden ve referans dünyadaki dumandan geçti; simülatörün davranışının değişmediği son regresyonla gösterildi ve yeniden üretim tarifi yazıldı. Sırada ön-kaydın mühürlenmesi var. Ardından ana deney (Faz 7); rapor işi ana deneyle başlar.
 - **Teslim:** proje hedefi 19 Aralık 2026 (resmî son başvuru 4 Ocak 2027).
 
 Güncel durum ve plan: [`v2/12-YOL-HARITASI.md`](v2/12-YOL-HARITASI.md).
@@ -109,16 +109,16 @@ Kodda ayrıca iki önceki sürüm karşılaştırma ve kayıt için durur: ilk t
 
 ## Kurulum ve çalıştırma
 
-Gereksinimler: **Python 3.11**, `numpy`, `scipy`, `pytest` (geliştirme: Python 3.11.8 · numpy 2.4.6 · scipy 1.17.1 · pytest 8.2.2).
+Gereksinimler: **Python 3.11** ve sürümleri [`requirements.txt`](requirements.txt)'te sabitlenmiş `numpy`, `scipy`, `pytest` (geliştirme: Python 3.11.8 · numpy 2.4.6 · scipy 1.17.1 · pytest 8.2.2).
 
 ```bash
-pip install numpy scipy pytest
+pip install -r requirements.txt
 ```
 
 Komutlar depo kökünden çalıştırılır; Windows konsolunda `PYTHONIOENCODING=utf-8` gerekir. Windows'ta birden çok Python kuruluysa `python` yerine `py -3.11` kullanın.
 
 ```bash
-PYTHONIOENCODING=utf-8 python -m pytest tests2 -q            # test takımı, ~15 dk
+PYTHONIOENCODING=utf-8 python -m pytest tests2 -q            # test takımı, ~20 dk
 PYTHONIOENCODING=utf-8 python kalibrasyon/mimari_denetimi.py  # mimari ve parametre kökenleri
 ```
 
@@ -143,6 +143,40 @@ print(satir["korunum"]["gecerli"], satir["metrikler"]["pdr_pencere"])
 ```
 
 Senaryo adı `<hareketlilik kolu>-<karıştırıcı sınıfı>` biçimindedir (ör. `formasyon-surekli`). `Konfig()` doğrudan kullanılırsa eski 1:50 ölçekli geliştirme dünyası kurulur; deneyler referans dünyada koşar. Tam uzunlukta (350 s) bir koşunun süresi protokole göre 1–8 saattir ([`v2/12`](v2/12-YOL-HARITASI.md) §3).
+
+### Ana deneyin yeniden üretimi
+
+Ana deney, ön-kaydın mühür commit'inden koşulur ([`v2/06`](v2/06-ON-KAYIT.md); mühür commit'i iletisinde işaretlidir). Aşağıdaki adımlar onu temiz bir kopyadan yeniden üretir. Simülasyon belirlenimcidir: aynı kod ve aynı tohum, kimlik ve zaman damgası dışında birebir aynı sonuç satırını verir (`tests2/test_ana_deney.py`).
+
+```bash
+git clone https://github.com/Xelma123/DESPARETE.git && cd DESPARETE
+git checkout <mühür commit'i>
+pip install -r requirements.txt
+export PYTHONIOENCODING=utf-8 PYTHONDONTWRITEBYTECODE=1
+python -m pytest tests2 -q                  # isteğe bağlı doğrulama, ~20 dk
+python kalibrasyon/mimari_denetimi.py       # "Yapisal ihlal YOK." basmalı
+```
+
+Uzun koşu, sürerken değişmeyen bir kod kopyasından yapılır; kopyanın commit'le birebir olduğu gösterilir:
+
+```bash
+python arsiv/teshis/faz4_2026-09-26/dondur.py <klasör>/kopya
+python arsiv/teshis/faz4_2026-09-26/kopya_ozet.py <klasör>/kopya <mühür commit'i> > <klasör>/kopya_ozet.txt
+cd <klasör>/kopya
+```
+
+Plan, 14 (senaryo, protokol) çifti × 40 tohum = 560 koşudur (`analiz/ana_deney.py::PLAN`). Koşum parça parça yapılabilir: senaryo, protokol ve tohum alt kümeleri ayrı komutlarla koşulur; biten koşu atlanır, kesilen koşu kaldığı yerden sürer. Ana deney tohumları (2000–2039) `--ana-deney` bayrağı olmadan reddedilir. Parçalar arasında yalnız geçerlik denetimi yapılır; analiz, plan tamamlanınca bir kez yapılır.
+
+```bash
+python -u kalibrasyon/ana_deney_kosum.py plan --tohumlar 2000-2039
+python -u kalibrasyon/ana_deney_kosum.py kos --tohumlar 2000-2039 --ana-deney [--hucreler …] [--kollar …]
+python -u kalibrasyon/ana_deney_kosum.py denetim --tohumlar 2000-2039
+python -I analiz/ana_deney.py analiz --tohumlar 2000-2039 --cikti ../analiz.md
+```
+
+Satırlar kopyanın `ciktilar2/ana_deney/<senaryo>/<protokol>/<tohum>.json.gz` dosyalarına yazılır; analiz, ön-kaydın bütün testlerini ve betimleyicilerini Markdown ve JSON olarak verir. Hata kaydı bırakan bir koşu varsa analiz, sebebi araştırıldıktan sonra `--hatalari-kabul` ile yapılır. 8 işçiyle tek bir kişisel bilgisayarda toplam süre kabaca 90 saattir (dumanın koşu sürelerinden hesap) ([`v2/12`](v2/12-YOL-HARITASI.md) §3).
+
+Ana deneyin sonuç dosyalarının SHA-256 listesi ana deneyden sonra depoya girer; dosyalar git dışında ayrıca saklanır. Arşivlenen dosyaların değişmediği bu listeyle gösterilir. Yeniden koşulan satırların kimlik ve zaman alanları farklı olduğu için dosya özetleri de farklıdır; ölçüler aynıdır, analizin sayıları da aynıdır (güven aralığı ve güç sabit tohumla hesaplanır).
 
 ---
 
