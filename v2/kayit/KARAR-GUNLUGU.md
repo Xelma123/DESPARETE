@@ -209,8 +209,9 @@ Hangisinin geçerli olduğu **burada** yazılı.
 | K-276 | ÖN-KAYDIN AYRINTI VERMEDİĞİ DÖRT YER — mekanizma kapısının "anlamlı düşer"i · dayanıklıl | 🟢 geçerli |
 | K-277 | PSR'NİN KAPISI — mevcut testler ve ölçüm aracının bağımsız sayım denetimi kapı sayılır · | 🟢 geçerli |
 | K-278 | MÜHÜRÜN ZAMAN KANITI — GitHub geçmişi yeterli, harici zaman damgası yok · yeniden üretil | 🟢 geçerli |
+| K-279 | ÖN-KAYIT MÜHÜRLENDİ — Faz 6 kapandı, Faz 7 açıldı · 06 §9'un bütün maddeleri kapandı · m | 🟢 geçerli |
 
-**189 kayıt · 9 revize · 180 geçerli**
+**190 kayıt · 9 revize · 181 geçerli**
 
 <!-- INDEKS SONU -->
 
@@ -2572,3 +2573,11 @@ Referans dünya, birincil hücre (`formasyon · yere_toplama · derin_sizma · s
 - **Yeniden üretilebilirlik** (14 Ekim denetiminin DD-15'i, sade hâli): sürümleri sabitleyen `requirements.txt` (Python 3.11.8; numpy 2.4.6, scipy 1.17.1, pytest 8.2.2); README'de temiz kopyadan yeniden üretimin tarifi, mühürde, koşum hattının komutlarıyla; ana deneyin sonuç dosyalarının SHA-256 özet listesi, ana deneyden sonra git'e. Sonuç dosyaları git dışında kalır ve ayrı bir yere yedeklenir.
 - **Sıra:** ana deney, mühür commit'i uzak depoya itildikten sonra başlar.
 - Güncellenen: `04` başlık, §8, §10 · `06` başlık, §9, §10 · `12` başlık, §1 · `requirements.txt`.
+
+# K-279 · ÖN-KAYIT MÜHÜRLENDİ — Faz 6 kapandı, Faz 7 açıldı · `06` §9'un bütün maddeleri kapandı · mühür commit'i iletisinde işaretli, zaman kanıtı GitHub geçmişi (K-278)
+> 14 Aralık · kararım · mühürden önceki son doğrulamadan sonra (`arsiv/teshis/faz6_son_dogrulama_2026-12-11/sonuc.md`) · ana deneyden önce
+
+- **Karar:** ön-kayıt (`06`) bu hâliyle mühürlendi; durumu "taslak"tan "mühürlendi"ye geçti. Bağlayıcı olanlar: hipotezler (§0.4, §1, §5) · eşikler (δ = 0,0326, δ_DiD = 0,0461; tasarım hedefi 0,05 betimleyici) · hüküm tablosu (§0.4.6) ve hesaplanış ayrıntıları (§0.4.7) · istatistik planı ve durdurma kuralı (§7) · birincil hücre ve birincil ölçü · parametreler (taban protokollerin kaynak varsayılanları, DESPARETE 6'nın donmuş değerleri) · tohumlar (40; 2000–2039) · ana deneyin planı (560 koşu; `analiz/ana_deney.py::PLAN`).
+- **Mühürden önce kapananlar:** `06` §9'un bütün maddeleri; köken defteri (SINANMAMIŞ 0, duyarlılık borcu 0); koşum ve analiz hattının son denetimi (`7f9812d`) ve referans dünyadaki dumanı; son regresyon (`k274 ↔ k278` birebir); mimari denetimi ihlalsiz; tam takım mühürlenen kodda 1398 passed (`arsiv/teshis/faz6_son_dogrulama_2026-12-11/tam_takim_muhur.txt`); README'de yeniden üretim tarifi.
+- **Bundan sonra:** mühürden sonraki her değişiklik `06` §10'a tarihiyle yazılır ve ilgili hipotez keşifsel etiketlenir. Ana deney, mühür commit'i uzak depoya itildikten sonra (K-278) ve parça planım konuşulunca, o commit'in dondurulmuş kopyasından koşulur; parçalar arasında yalnız geçerlik denetimi yapılır (K-270). Rapor işi ana deneyle başlar.
+- Güncellenen: `04` başlık, §8, §10 · `06` başlık, §5, §9, §10 · `12` başlık, §1, §2 · README.
