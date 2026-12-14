@@ -1,0 +1,5 @@
+==============================================================================
+ANA DENEY KOŞUMU — mod standart · dünya referans_2026 · dizin C:\Users\Xelma123\Desktop\desparete_pls\arsiv\teshis\faz7_ana_deney_2026-12-14\kopya\ciktilar2\ana_deney
+  kod kökü C:\Users\Xelma123\Desktop\desparete_pls\arsiv\teshis\faz7_ana_deney_2026-12-14\kopya
+  arac_hash 0bf0299640c727a1887fbc4b9a59ceca · işçi 8 · koşu: seçilen 560, bitmiş 0, hata kaydı 0, koşulacak 560
+==============================================================================

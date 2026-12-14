@@ -1,1 +1,2 @@
 ana_deney basla 14.12 22:46:52
+ana_deney bitti 14.12 22:50:58 cikis 1
