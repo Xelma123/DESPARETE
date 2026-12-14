@@ -147,11 +147,11 @@ Senaryo adı `<hareketlilik kolu>-<karıştırıcı sınıfı>` biçimindedir (�
 
 ### Ana deneyin yeniden üretimi
 
-Ana deney, ön-kaydın mühür commit'inden koşulur ([`v2/06`](v2/06-ON-KAYIT.md); mühür commit'i iletisinde işaretlidir). Aşağıdaki adımlar onu temiz bir kopyadan yeniden üretir. Simülasyon belirlenimcidir: aynı kod ve aynı tohum, kimlik ve zaman damgası dışında birebir aynı sonuç satırını verir (`tests2/test_ana_deney.py`).
+Ana deney, ön-kaydın mühür commit'inden koşulur: `cd173c1` (14 Aralık 2026; iletisi "MÜHÜR" ile başlar; [`v2/06`](v2/06-ON-KAYIT.md)). Aşağıdaki adımlar onu temiz bir kopyadan yeniden üretir. Simülasyon belirlenimcidir: aynı kod ve aynı tohum, kimlik ve zaman damgası dışında birebir aynı sonuç satırını verir (`tests2/test_ana_deney.py`).
 
 ```bash
 git clone https://github.com/Xelma123/DESPARETE.git && cd DESPARETE
-git checkout <mühür commit'i>
+git checkout cd173c1
 pip install -r requirements.txt
 export PYTHONIOENCODING=utf-8 PYTHONDONTWRITEBYTECODE=1
 python -m pytest tests2 -q                  # isteğe bağlı doğrulama, ~20 dk
@@ -162,7 +162,7 @@ Uzun koşu, sürerken değişmeyen bir kod kopyasından yapılır; kopyanın com
 
 ```bash
 python arsiv/teshis/faz4_2026-09-26/dondur.py <klasör>/kopya
-python arsiv/teshis/faz4_2026-09-26/kopya_ozet.py <klasör>/kopya <mühür commit'i> > <klasör>/kopya_ozet.txt
+python arsiv/teshis/faz4_2026-09-26/kopya_ozet.py <klasör>/kopya cd173c1 > <klasör>/kopya_ozet.txt
 cd <klasör>/kopya
 ```
 
