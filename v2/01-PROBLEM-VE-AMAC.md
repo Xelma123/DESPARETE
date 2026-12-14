@@ -1,6 +1,6 @@
 # 01 · PROBLEM, AMAÇ VE KAPSAM
 
-> Projenin ne olduğu ve neyi başarı sayacağı. Durum ve takvim `12` · kararlar `04`. Güncel: 30 Kasım 2026 (§8'in beyanına bağ uzunluğunun üst sınır olduğu eklendi, kaynaklar `02` G20 ve G21; 29 Kasım: yarışma alanı düzeltildi); önceki sürümler `arsiv/01-PROBLEM-VE-AMAC-*.md`.
+> Projenin ne olduğu ve neyi başarı sayacağı. Durum ve takvim `12` · kararlar `04`. Güncel: 14 Aralık 2026 (§6: rapor işi ana deneyle); 30 Kasım 2026 (§8'in beyanına bağ uzunluğunun üst sınır olduğu eklendi, kaynaklar `02` G20 ve G21; 29 Kasım: yarışma alanı düzeltildi); önceki sürümler `arsiv/01-PROBLEM-VE-AMAC-*.md`.
 
 ---
 
@@ -90,7 +90,7 @@ Tek geçerli plan **Faz 0–7** (`12`):
 
 | kısıt | değer |
 |---|---|
-| süre | hedef 19 Aralık 2026 (resmî son başvuru 4 Ocak 2027); rapor hazırlığı 29 Kasım'dan, büyük ölçümle birlikte (`12` §1.4) |
+| süre | hedef 19 Aralık 2026 (resmî son başvuru 4 Ocak 2027); Amaç ve Giriş'in taslağı 3 Aralık'tan; rapor işinin geri kalanı ana deneyle birlikte (`12` §1.2) |
 | platform | Windows, kişisel bilgisayar, tek makine |
 | donanım | yok |
 | anlaşılabilirlik | jüri önünde savunulamayacak hiçbir yöntem ya da iddia kullanılmaz |

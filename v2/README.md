@@ -1,6 +1,6 @@
 # v2 — PROJE BELGELERİ
 
-> Her bilgi tek yerde. Durum yalnız `12`de, geçerli kararlar yalnız `04`te; DESPARETE'nin güncel tasarımı `18`de ve `bilesen/`de (24 Kasım'dan beri yeniden tasarım, K-253); `17` ve `kural/` önceki tasarımdır (kodu `protokoller/desparete5*.py`), 28 Kasım'da `arsiv/`e taşındı (`04` §6); güncel tasarımın kodu `protokoller/desparete6*.py`. Güncel: 29 Kasım 2026. Önceki hâller `arsiv/`de (git'te izlenir).
+> Her bilgi tek yerde. Durum yalnız `12`de, geçerli kararlar yalnız `04`te; DESPARETE'nin güncel tasarımı `18`de ve `bilesen/`de (24 Kasım'dan beri yeniden tasarım, K-253); `17` ve `kural/` önceki tasarımdır (kodu `protokoller/desparete5*.py`), 28 Kasım'da `arsiv/`e taşındı (`04` §6); güncel tasarımın kodu `protokoller/desparete6*.py`. Güncel: 14 Aralık 2026 (ön-kayıt mühürlendi). Önceki hâller `arsiv/`de (git'te izlenir).
 >
 > Belgeler bilgi kaydıdır, doğruluğun kanıtı değildir: bir iddia kodla, ölçümle ya da birincil kaynakla sınanır. Belge ile kod çelişirse hangisinin yanlış olduğu ölçülerek bulunur (`03` §1).
 
@@ -11,7 +11,7 @@
 | 03 | `03-YONTEM-KURALLARI.md` | bilimsel ilkeler · bu projede görülen hata sınıfları · doğrulama seviyeleri |
 | 04 | `04-KARARLAR.md` | **bugün geçerli bütün kararlar**, konu konu; açık kararlar §10 |
 | 05 | `05-GOZLEM-PENCERESI.md` | protokolün görebildiği her şey — sözleşme |
-| 06 | `06-ON-KAYIT.md` | ön-kayıt taslağı: aileler · tohumlar · metrikler · uygunluk · eşik · istatistik |
+| 06 | `06-ON-KAYIT.md` | ön-kayıt (14 Aralık'ta mühürlendi, K-279): aileler · tohumlar · metrikler · uygunluk · eşik · istatistik |
 | 07 | `07-SIMULATOR-TASARIMI.md` | simülatörün katmanları ve bugünkü modeli |
 | 08 | `08-EVRE-METRIKLERI.md` | şok · toparlanma · tespit gecikmesi metrikleri ve kapıları |
 | 09 | `09-LI-REPLIKASYONU.md` | aletin dış çapası: ön-kayıt ve sonuç |
