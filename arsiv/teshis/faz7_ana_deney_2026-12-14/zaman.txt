@@ -1,3 +1,5 @@
 ana_deney basla 14.12 22:46:52
 ana_deney bitti 14.12 22:50:58 cikis 1
 ana_deney basla 14.12 23:27:53
+ana_deney kesildi 15.12 01:59:19 · Windows Update'in planlı yeniden başlatması (Sistem olayı 1074, MoUsoCoreWorker; güncelleme duraklatması 14.12 00:16'da bitmişti) · biten koşu 0, hata kaydı 0, yarım dosya yok; aynı komutla yeniden başlatılır (v2/06 §7)
+ana_deney basla 15.12 06:07:17
