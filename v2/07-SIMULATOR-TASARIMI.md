@@ -60,7 +60,7 @@ Bir paketin yolu: trafik üretir → düğüm kuyruğa alır → protokol sonrak
 | hedef koruma | 2 | sabit, yer |
 | hava eşlik | 1 | 200 km/h, kuzeye; karıştırılmış evrenin ortasında merkezden geçer |
 
-Her ailede toplam ortalama güç eşit (referans taban 10 W). Yer karıştırıcısı 3 m'de, düğüme yer–hava kanalıyla ulaşır. İki etki: uzakta alıcı SINR'ı, yakında ED-CCA ile vericinin susması ("kanal erişim kilidi"). Karıştırıcı bir açılma anında (ölçüm penceresinin ortasında) devreye girer; evre metrikleri bu sayede tanımlıdır. **Protokol karıştırıcıyı görmez.**
+Her ailede toplam ortalama güç eşit (referans taban 10 W). Yer karıştırıcısı 3 m'de, düğüme yer–hava kanalıyla ulaşır. İki etki: uzakta alıcı SINR'ı, yakında ED-CCA ile vericinin susması ("kanal erişim kilidi"). Karıştırıcı 150. saniyede devreye girer (ölçüm penceresi 50–320 s; öncesi 100 s'lik temiz dönem); evre metrikleri bu sayede tanımlıdır. **Protokol karıştırıcıyı görmez.**
 
 ## 6 · Trafik
 

@@ -168,4 +168,4 @@ Donmuş: `AODV-k` (K-249; önceki `AODV-j`) · `OLSRv2-b` (K-239) · `Babel-a` (
 
 | konu | gereken | ne zaman |
 |---|---|---|
-| — | açık karar yok: ön-kayıt mühürlendi (14 Aralık, K-279); ana deneyi parça parça koşma planı Faz 7'nin başında konuşulur | — |
+| — | açık karar yok: ön-kayıt mühürlendi (14 Aralık, K-279); ana deney tek komutla koşuyor; parça planından 14 Aralık'ta vazgeçtim | — |
