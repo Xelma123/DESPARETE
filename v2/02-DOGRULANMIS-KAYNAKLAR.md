@@ -124,7 +124,7 @@ Kopya `protokol_kaynaklari/rfc3561_aodv.txt`.
 - Hava–hava Rician K için yalnız "yüksekliğe bağlı" deniyor, sayı yok.
 
 **G11 · Yer–hava kanal taraması** ✓ Khawaja, Guvenc, Matolak, Fiebig, Schneckenburger, *"A Survey of Air-to-Ground Propagation Channel Modeling for Unmanned Aerial Vehicles"*, arXiv:1801.01656 (IEEE COMST 2019) — K faktörü bölümü okundu.
-- Rician K: alçak irtifa yer–hava 2–5 dB, (−5)–10 dB, ağaçlıkta 2–10 dB.
+- Rician K, yer–hava: havaalanı çevresinde (−5)–10 dB (sabit kanat, 914 m), ağaçlıkta 2–5 ve 2–10 dB.
 - Güçlü görüş hattında ortalama L bandı ~12 dB, C bandı 27,4–31,3 dB. K yükseklik açısıyla artar.
 
 **G12 · ns-3 (uygulama kaynağı)** ~ ns-3-dev `src/wifi` (GPL-2.0), 25 Eylül 2026. Dosyalar standarda atıf veriyor:

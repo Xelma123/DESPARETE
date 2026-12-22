@@ -10,7 +10,7 @@
 
 | büyüklük | değer | köken |
 |---|---|---|
-| bant · kanal | 2,4 GHz ISM · kanal 6 (2 437 MHz) · 22 MHz | G2 |
+| bant · kanal | 2,4 GHz ISM · kanal 6 (2 437 MHz) · 22 MHz | G2 · genişlik G1 |
 | hızlar | 1 (DBPSK) · 2 (DQPSK) · 5,5 · 11 Mb/s (CCK); önbelge + başlık 192 bit, hep 1 Mb/s | G1, G2 |
 | hata modeli | Eb/N0 = SNR·22 (1 Mb/s) · SNR·11 (2 Mb/s) · CCK Pursley–Royster; gürültü 22 MHz'de | G1 (CMU ölçümüyle karşılaştırılmış) |
 | gürültü | NF 7 dB → **−93,6 dBm** | G1 · betik |
@@ -35,7 +35,7 @@
 |---|---|---|
 | hava–hava yol kaybı | serbest uzay, α = 2 (iki-ışın kırılma mesafesi 100 m irtifada ~325 km) | fizik · ölçümler 1,92–2,6, 802.11a'da 2,03 (G10) · G8 aynı varsayım |
 | gölgeleme | log-normal, σ 3 dB, 2,5 km'lik hücrede korelasyonlu | σ ve hücre DÜNYA TANIMI (kaynaksız; hücrenin ölçülen duyarlılığı K-220). σ eski dünyada "ölçülmüş" sayılıyordu: PER'in geçiş bandıyla (3,44 dB) aynı mertebede olduğu denetlenmişti, bir ölçümden alınmamıştı (`arsiv/kokenler-2026-09-30-eski-dunya.py`). Niteliksel dayanak: yer–hava gölgelemesi irtifayla azalır, ~100 m'de yayılım serbest uzaya yaklaşır (G10) |
-| hızlı sönümleme | Rician, **K referans 10 dB, aralık 6–15 dB**. DUYARLI ölçüldü → **eksen** (K-215: birincil test 10 dB; 6 ve 15 dB'de K-259'un biçiminde kısa bir duyarlılık ölçümü, K-260; DESPARETE'nin Babel'e farkı iki ayarda da sürdü, 8 Aralık) · Doppler gerçek hızdan. Hava–hava için doğrudan ölçüm erişilemedi. Dolaylı kanıt: alçak irtifa yer–hava 2–10 dB, güçlü görüş hattı ~12 dB (L bandı) – ~30 dB (C bandı); hava–hava bağında yer saçılması daha azdır | G11 (dolaylı) · `02` S1 |
+| hızlı sönümleme | Rician, **K referans 10 dB, aralık 6–15 dB**. DUYARLI ölçüldü → **eksen** (K-215: birincil test 10 dB; 6 ve 15 dB'de K-259'un biçiminde kısa bir duyarlılık ölçümü, K-260; DESPARETE'nin Babel'e farkı iki ayarda da sürdü, 8 Aralık) · Doppler gerçek hızdan. Hava–hava için doğrudan ölçüm erişilemedi. Dolaylı kanıt: yer–hava ölçümlerinde ağaçlıkta 2–10 dB, havaalanı çevresinde −5–10 dB, güçlü görüş hattı ~12 dB (L bandı) – ~30 dB (C bandı); hava–hava bağında yer saçılması daha azdır | G11 (dolaylı) · `02` S1 |
 | **yer–hava** (yerdeki karıştırıcı → İHA) | Al-Hourani: PL = FSPL + η; P(LoS, θ) = 1/(1 + a·exp(−b[θ − a])); **banliyö** parametreleri (η_LoS 0,1 · η_NLoS 21 dB). Makalede açık kırsal yok; en yakını banliyö (beyan) | G6 |
 | yayılım gecikmesi | d / c | fizik |
 
