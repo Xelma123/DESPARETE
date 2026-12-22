@@ -1,6 +1,6 @@
-# 16 · KAYNAKÇA — rapor için (IEEE biçimi)
+# 16 · KAYNAK LİSTESİ (IEEE biçimi)
 
-> **Güncel:** 30 Kasım 2026 ([70] Shi vd. ve [71] Brown eklendi: sahada ölçülmüş İHA Wi-Fi menzilleri, `01` §8'in beyanı; [72] AB ve [73] BTK: 2,4 GHz'te 100 mW e.i.r.p. sınırının yasal kaynakları; 29 Kasım: [14] Bianchi açıldı, künyesi tamamlandı; 19 Kasım: [68] CTP ve [69] 4B eklendi). Projede kullanılan bütün kaynakların rapora girecek biçimi. Doğrulama ayrıntısı `v2/02`de (sütundaki kimlik), dosya kopyaları ve SHA-256'lar `protokol_kaynaklari/README.md`de.
+> **Güncel:** 22 Aralık 2026. Projede kullanılan bütün kaynaklar. Raporun kaynakçası ayrıdır: APA 7 biçimindedir ve yalnız raporda anılan kaynakları içerir (`rapor/00-PLAN.md`; git dışı). Doğrulama ayrıntısı `v2/02`de (sütundaki kimlik), dosya kopyaları ve SHA-256'lar `protokol_kaynaklari/README.md`de.
 > **Kural (`02`):** açılıp okunmamış bir kaynak rapora giremez. Durum sütunu:
 > - ✓ açıldı, okundu (tamamı ya da ilgili bölüm);
 > - ~ kısmen, ya da iddia kaynağın söylediğinden farklı;
@@ -8,7 +8,7 @@
 > - uyg. uygulama kaynağı (standardı uygulayan açık kod);
 > - ○ henüz açılmadı → rapora girmeden açılmalı.
 >
-> Yeni bir kaynak `02`ye girdiğinde buraya da eklenir. Numaralar raporda metin içi atıf ([n]) olarak kullanılır; rapor yazılırken sıra, ilk atıf sırasına göre yeniden düzenlenebilir.
+> Yeni bir kaynak `02`ye girdiğinde buraya da eklenir. Numaralar yalnız bu listenin içindedir.
 
 ## Protokoller ve yönlendirme
 
@@ -74,7 +74,7 @@
 | [24] | K. Pelechrinis, I. Broustis, S. V. Krishnamurthy, C. Gkantsidis, (karıştırmada hız uyarlaması ve güç kontrolü deneyleri). | G5 | ↪ [22]'nin [79]–[80]'i; künye tamamlanmalı |
 | [25] | J. Watling, N. Reynolds, "Meatgrinder: Russian Tactics in the Second Year of Its Invasion of Ukraine," RUSI, May 2023. | A1 | ✓ (s. 4) |
 | [26] | V. Andreika, "Lessons from Ukraine," *Military Review*. | A2 | ~ (anlam kayması; `02` A2) |
-| [27] | M. Deo, M. Schuß, M. Baddeley, C. A. Boano, "Robust Wi-Fi Mesh Networking with SPIDERMAN," TU Graz. | A6 | ✓ |
+| [27] | S. Deo, M. Schuß, M. Baddeley, C. A. Boano, "Robust Wi-Fi Mesh Networking with SPIDERMAN," poster, EWSN 2023. | A6 | ✓ |
 | [28] | Y. Kütük, "UAS (Unmanned Aircraft Systems): The Force Multiplier for Law Enforcement Agencies and the Potential Contributor to Stability Policing," NATO SPCoE, 2025 (NATO ATP-3.3.8.1 Ed. B'den aktarır). | G9 | ✓ (§1.4.3) |
 | [29] | Mahalakshmi, Ranjitha Kumari, (İHA hız sınıfları), *IJRTE*, vol. 8, no. 5. | A5a | ✓ künye tamamlanmalı |
 | [30] | Doodle Labs, "Smart Radio RM-2450 Datasheet," Dec. 2021. | G7 | ✓ |
@@ -118,4 +118,4 @@
 | [72] | European Commission, "Commission Implementing Decision (EU) 2019/1345 of 2 August 2019 amending Decision 2006/771/EC updating harmonised technical conditions in the area of radio spectrum use for short-range devices," *Official Journal of the European Union*, L 212, p. 53, 2019. [Online]. Available: https://eur-lex.europa.eu/eli/dec_impl/2019/1345/oj | G22 | ✓ (ek, satır 57c) |
 | [73] | Bilgi Teknolojileri ve İletişim Kurumu, "Frekans Tahsisinden Muaf Telsiz Cihaz ve Sistemlerine İlişkin Teknik Ölçütler," Kurul kararı 2022/K-SYD/245, 23 Eylül 2022. [Online]. Available: https://www.btk.gov.tr/s3/web-btk-site/7708c26c-5161-4919-8b3d-daa31d4ac8fb/2026/07/b02b513d-09b2-4035-bc04-64f59d02f707.pdf | G23 | ✓ (Madde 5, Tablo 3) |
 
-**Açık işler (rapor yazımından önce):** ○ işaretlilerin açılması · künyesi eksiklerin (yazar listesi, yer, yıl, sayfa) kaynaktan tamamlanması · ↪ işaretliler için raporda "… aktarıldığı gibi" dili ya da kaynağın kendisine erişim.
+**Not:** ○ işaretli kaynaklar açılmadı, ↪ işaretliler yalnız aktarandan biliniyor; ikisi de raporda kaynak olarak kullanılmaz.

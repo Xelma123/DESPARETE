@@ -1,6 +1,6 @@
 # Protokol kaynakları — birincil belgeler
 
-Taban protokollerin ve simülatörün dayandığı **birincil belgeler** ve uygulama kaynakları. Her belgenin künyesi, nereden alındığı, özeti (SHA-256) ve hangi denetimlerden geçtiği aşağıdadır. Doğrulanmış kaynakların listesi ve projedeki kullanımları `v2/02-DOGRULANMIS-KAYNAKLAR.md`de, rapor künyeleri `v2/16-KAYNAKCA.md`dedir. Güncel: 21 Ekim 2026.
+Taban protokollerin ve simülatörün dayandığı **birincil belgeler** ve uygulama kaynakları. Her belgenin künyesi, nereden alındığı, özeti (SHA-256) ve hangi denetimlerden geçtiği aşağıdadır. Doğrulanmış kaynakların listesi ve projedeki kullanımları `v2/02-DOGRULANMIS-KAYNAKLAR.md`de, künyeleri `v2/16-KAYNAKCA.md`dedir. Güncel: 21 Ekim 2026.
 
 **Kural:** bir belge buraya, gerçek olduğu ve içinde gömülü talimat benzeri bir metin ya da etkin içerik olmadığı denetlendikten sonra girer. Okunan kapsam (tamamı ya da kullanılan bölümler) kaynak başına `v2/02`de yazılır.
 

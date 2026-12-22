@@ -1,6 +1,6 @@
 # 08 · EVRE METRİKLERİ — dört metrik, sıfır serbest parametre
 
-> **Durum: uygulandı** (kapılar K-105 · tek α K-123 · çizelgeli karıştırıcı K-209 · kayıtlı muafiyet K-239). Güncel 10 Aralık 2026 (§02: bugünkü rakiplerde pencerenin beyanı, K-271); 1 Aralık 2026 (G1-P'nin M4 maddesinde DESPARETE 6'nın kayıtlı muafiyeti, K-256); 29 Kasım (yalnız bugünkü rakip kümesi); tarihçe ve eski ölçüm planı `v2/arsiv/08-EVRE-METRIKLERI-*.md`. Bölüm numaraları kodda atıflı, korunur. Kod `sim2/olcum/evre.py` · kapılar `python -u kalibrasyon/evre_metrikleri_kapilari.py` · tek α kapısı `python -u kalibrasyon/anlamlilik_sabitleri.py`.
+> **Durum: uygulandı** (kapılar K-105 · tek α K-123 · çizelgeli karıştırıcı K-209 · kayıtlı muafiyet K-239). Güncel 10 Aralık 2026; tarihçe ve eski ölçüm planı `v2/arsiv/08-EVRE-METRIKLERI-*.md`. Bölüm numaraları kodda atıflı, korunur. Kod `sim2/olcum/evre.py` · kapılar `python -u kalibrasyon/evre_metrikleri_kapilari.py` · tek α kapısı `python -u kalibrasyon/anlamlilik_sabitleri.py`.
 > `T_j` parametredir; ısınma ve ölçüm penceresi birlikte taranır (`06` §8 koşul 1). Çizelgeli karıştırıcıda §08 geçerlidir; sürekli karıştırıcıda tek basamaklı tanım.
 
 ---

@@ -23,14 +23,14 @@ Bir İHA sürüsünde düğümler birbirinin paketini taşır: telemetri yer ist
 
 Çalışma bir tasarım projesidir: çözüm kurulur ve kontrollü bir ortamda ölçülür. Önceden ilan edilmiş bir yanlışlanma koşulu tetiklenirse sonuç negatif sonuç olarak raporlanır.
 
-## Durum — 14 Aralık 2026
+## Durum — 22 Aralık 2026
 
-- **Simülatör:** gerçek ölçekli referans dünyada kalibre edildi ve doğrulandı (Faz 4).
-- **Taban protokoller:** AODV, OLSRv2 ve Babel kaynaklarına kural kural sadık yazıldı; kabul testinden ve bağımsız denetimden geçti ve donduruldu (`AODV-k` · `OLSRv2-b` · `Babel-a`). Rakiplerin en güçlüsü Babel.
-- **DESPARETE (Faz 5):** hâkimiyet (5-1) ve araştırma (5-2) tamamlandı; 5-3'te ilk tasarım kodlandı ve ölçüldü. 24 Kasım'da protokol baştan, bileşen bileşen yeniden tasarlandı ([`v2/18`](v2/18-YENI-TASARIM.md)): yedi bileşen onaylandı, tasarım bağımsız denetimden geçti ve 28 Kasım'da dondu. Kodu yazıldı ve sınandı (29 Kasım). Büyük geliştirme ölçümü 29–30 Kasım'da tamamlandı; ardından protokolün geliştirilmesi durdu ve ölçülecek sürüm (DESPARETE 6) kabul denetimlerinden geçip 1 Aralık'ta donduruldu. Faz 5 kapandı.
-- **Faz 6 (2–14 Aralık):** ön-kaydın kesinleşmesi ve mühür. Ön-kaydın açık kararları verildi: birincil ölçü yalnız İHA'lardan yer istasyonuna giden telemetridir; karşılaştırma protokollerine ilişkin hipotez daraldı; karar eşiği referans dünyada ölçüldü (0,0326) ve 40 tohumun yeterli olduğu görüldü; "üstün" hükmü bu eşikle verilir, 0,05'lik tasarım hedefi yanında betimleyici yazılır; güven aralığı, kontrol yükü, temas kaybı ve durdurma kuralı tanımlandı. Sürü büyüklüğünün (20 · 60 İHA), bağ uzunluğunun (alımda ek kayıp) ve sönümlemenin (Rician K) sonuca etkisi ölçüldü: DESPARETE'nin Babel'e farkı bu altı ayarda sürdü, referans ayarda ise yeni tohumlarla kayboldu (betimleyici; hüküm ana deneyde). Simülatörde, uzun koşularda ağı durduran bir zamanlama kusuru bulunup düzeltildi; düzeltmenin eski ölçümlere etkisi karar eşiğinin altında kaldı ve sonucun koşu uzunluğundan bağımsız olduğu ölçüldü. Parametre kökenlerinin hepsi gerekçelendi; ana deneyin koşum ve analiz hattı yazıldı, son denetimden ve referans dünyadaki dumandan geçti; simülatörün davranışının değişmediği son regresyonla gösterildi ve yeniden üretim tarifi yazıldı. Ön-kayıt 14 Aralık'ta mühürlendi.
-- **Şimdi (Faz 7):** ana deney 19 Aralık'ta bitti: mühür commit'inin dondurulmuş kopyasından 560 koşu, 94,6 saat, hepsi geçerli. Sonuçları ve ön-kaydın hükümleri [`v2/12`](v2/12-YOL-HARITASI.md) §1'de. Rapor yazılıyor.
-- **Teslim:** proje hedefi 19 Aralık 2026 (resmî son başvuru 4 Ocak 2027).
+- **Simülatör:** gerçek ölçekli referans dünyada kalibre edildi ve doğrulandı.
+- **Karşılaştırma protokolleri:** AODV, OLSRv2 ve Babel kaynaklarına kural kural sadık yazıldı, kabul denetiminden geçti ve donduruldu (`AODV-k` · `OLSRv2-b` · `Babel-a`).
+- **DESPARETE:** tasarımı 28 Kasım'da, ölçülen sürümü (DESPARETE 6) 1 Aralık'ta donduruldu.
+- **Ön-kayıt:** hipotezler, karar eşiği (0,0326) ve analiz planı 14 Aralık'ta, ana deney başlamadan mühürlendi ([`v2/06`](v2/06-ON-KAYIT.md)).
+- **Ana deney:** 15–19 Aralık'ta mühür commit'inin dondurulmuş kopyasından koşturuldu; 560 koşunun hepsi geçerli. Karıştırıcı açıkken telemetrinin teslim oranı DESPARETE'de 0,768, Babel'de 0,738, OLSRv2'de 0,563, AODV'de 0,456. DESPARETE'nin AODV ve OLSRv2'ye farkı eşiği geçti; Babel'e farkı (0,030) geçmedi ve önceden yazılan kurala göre "ayırt edilemedi" sayıldı. Karıştırmaya karşı mekanizmalar kapatıldığında teslim düşmedi; kazanç bu mekanizmalara bağlanamadı. Hükümlerin tamamı [`v2/12`](v2/12-YOL-HARITASI.md) §1.1'de.
+- **Şimdi:** rapor yazılıyor. Resmî son başvuru 4 Ocak 2027.
 
 Güncel durum ve plan: [`v2/12-YOL-HARITASI.md`](v2/12-YOL-HARITASI.md).
 
@@ -79,7 +79,7 @@ Doğrulama dört seviyededir: analitik karşılaştırma, korunum kontrolleri, i
 
 Protokoller birincil kaynaklarına kural kural sadık yazıldı; parametreler kaynak varsayılanıdır ve hiçbiri senaryoya göre ayarlanmaz. Modellenmeyen özellikler ve belirsiz noktalardaki seçimler her protokolün beyan tablosunda gerekçesiyle durur: [`aodv_bicim.py`](protokoller/aodv_bicim.py) · [`olsrv2_bicim.py`](protokoller/olsrv2_bicim.py) · [`babel_bicim.py`](protokoller/babel_bicim.py).
 
-Kabul kapısı (U1): karıştırıcısız kollarda protokolün teslim oranı aynı dünyada koşan bir kâhine oranlanır ([`v2/04`](v2/04-KARARLAR.md) §5). Üçüncü rakip Babel, bağ kalitesine (ETX) bakan proaktif bir uzaklık-vektörü protokolüdür; rakiplerin en güçlüsüdür.
+Kabul kapısı (U1): karıştırıcısız kollarda protokolün teslim oranı aynı dünyada koşan bir kâhine oranlanır ([`v2/04`](v2/04-KARARLAR.md) §5). Bağ kalitesine (ETX) bakan proaktif bir uzaklık-vektörü protokolü olan Babel, rakiplerin en güçlüsüdür.
 
 ## DESPARETE
 
@@ -99,7 +99,7 @@ Kodda ayrıca iki önceki sürüm karşılaştırma ve kayıt için durur: ilk t
 
 ## Yöntem
 
-- **Ön-kayıt.** Hipotezler, eşiklerin türetme formülleri ve analiz planı sonuç görülmeden yazılır. Ana deney tohumlarıyla (2000–2039) mühürden önce hiçbir protokol koşulmaz ([`v2/06`](v2/06-ON-KAYIT.md)).
+- **Ön-kayıt.** Hipotezler, eşiklerin türetme formülleri ve analiz planı sonuç görülmeden yazılır. Ana deney tohumlarıyla (2000–2039) mühürden önce hiçbir protokol koşulmadı ([`v2/06`](v2/06-ON-KAYIT.md)).
 - **İstatistik.** Ana deney 40 tohumdur; eşleştirilmiş, çift yönlü Wilcoxon testi ve aile içinde Holm düzeltmesi kullanılır. Sonuçlar etki büyüklüğü ve güven aralığıyla verilir.
 - **Metrikler** üçlü sunulur: teslim · gecikme · kontrol yükü. Ayrıca karıştırmaya tepki ölçülür: şok derinliği, toparlanma süresi, tespit gecikmesi.
 - **Ablasyon.** Önerilen protokolün mekanizmaları ayrı yapılandırma bayraklarıyla açılıp kapanır; bir kazancın hangi mekanizmadan geldiği ölçülür.
@@ -143,11 +143,11 @@ satir = sonuc_satiri(kur, kosu.dugumler, "aodv")
 print(satir["korunum"]["gecerli"], satir["metrikler"]["pdr_pencere"])
 ```
 
-Senaryo adı `<hareketlilik kolu>-<karıştırıcı sınıfı>` biçimindedir (ör. `formasyon-surekli`). `Konfig()` doğrudan kullanılırsa eski 1:50 ölçekli geliştirme dünyası kurulur; deneyler referans dünyada koşar. Tam uzunlukta (350 s) bir koşunun süresi protokole göre 1–8 saattir ([`v2/12`](v2/12-YOL-HARITASI.md) §3).
+Senaryo adı `<hareketlilik kolu>-<karıştırıcı sınıfı>` biçimindedir (ör. `formasyon-surekli`). `Konfig()` doğrudan kullanılırsa eski 1:50 ölçekli geliştirme dünyası kurulur; deneyler referans dünyada koşar. Sekiz koşu birlikte sürerken tam uzunlukta (350 s) bir koşu protokole göre ortalama 45–160 dakika sürer ([`v2/12`](v2/12-YOL-HARITASI.md) §3).
 
 ### Ana deneyin yeniden üretimi
 
-Ana deney, ön-kaydın mühür commit'inden koşulur: `cd173c1` (14 Aralık 2026; iletisi "MÜHÜR" ile başlar; [`v2/06`](v2/06-ON-KAYIT.md)). Aşağıdaki adımlar onu temiz bir kopyadan yeniden üretir. Simülasyon belirlenimcidir: aynı kod ve aynı tohum, kimlik ve zaman damgası dışında birebir aynı sonuç satırını verir (`tests2/test_ana_deney.py`).
+Ana deney, ön-kaydın mühür commit'inden koşuldu: `cd173c1` (14 Aralık 2026; iletisi "MÜHÜR" ile başlar; [`v2/06`](v2/06-ON-KAYIT.md)). Aşağıdaki adımlar onu temiz bir kopyadan yeniden üretir. Simülasyon belirlenimcidir: aynı kod ve aynı tohum, kimlik ve zaman damgası dışında birebir aynı sonuç satırını verir (`tests2/test_ana_deney.py`).
 
 ```bash
 git clone https://github.com/Xelma123/DESPARETE.git && cd DESPARETE
@@ -175,7 +175,7 @@ python -u kalibrasyon/ana_deney_kosum.py denetim --tohumlar 2000-2039
 python -I analiz/ana_deney.py analiz --tohumlar 2000-2039 --cikti ../analiz.md
 ```
 
-Satırlar kopyanın `ciktilar2/ana_deney/<senaryo>/<protokol>/<tohum>.json.gz` dosyalarına yazılır; analiz, ön-kaydın bütün testlerini ve betimleyicilerini Markdown ve JSON olarak verir. Hata kaydı bırakan bir koşu varsa analiz, sebebi araştırıldıktan sonra `--hatalari-kabul` ile yapılır. 8 işçiyle tek bir kişisel bilgisayarda toplam süre kabaca 90 saattir (dumanın koşu sürelerinden hesap) ([`v2/12`](v2/12-YOL-HARITASI.md) §3).
+Satırlar kopyanın `ciktilar2/ana_deney/<senaryo>/<protokol>/<tohum>.json.gz` dosyalarına yazılır; analiz, ön-kaydın bütün testlerini ve betimleyicilerini Markdown ve JSON olarak verir. Hata kaydı bırakan bir koşu varsa analiz, sebebi araştırıldıktan sonra `--hatalari-kabul` ile yapılır. Ana deney 8 işçiyle, tek bir kişisel bilgisayarda 94,6 saat sürdü ([`v2/12`](v2/12-YOL-HARITASI.md) §3).
 
 Ana deneyin sonuç dosyalarının SHA-256 listesi `arsiv/teshis/faz7_ana_deney_2026-12-14/sonuclar_sha256.txt`'tedir; dosyalar git dışında ayrıca saklanır. Arşivlenen dosyaların değişmediği bu listeyle gösterilir. Yeniden koşulan satırların kimlik ve zaman alanları farklı olduğu için dosya özetleri de farklıdır; ölçüler aynıdır, analizin sayıları da aynıdır (güven aralığı ve güç sabit tohumla hesaplanır).
 

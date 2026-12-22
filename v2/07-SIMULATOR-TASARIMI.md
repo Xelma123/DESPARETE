@@ -1,10 +1,10 @@
 # 07 · SİMÜLATÖR — `sim2/` ne, nasıl çalışır
 
-> Bugünkü simülatörün anlatımı. Referans dünyanın sayıları ve kaynakları `14`de, kararlar `04`te. Güncel: 2 Aralık 2026 (§8: birincil metrik yalnız telemetri, satırda sınıf başına dönem oranları, K-257); önceki 13 Ekim 2026. Eski dünyanın tabloları, yapım planı ve koddaki eski `§` atıfları: `arsiv/07-SIMULATOR-TASARIMI-2026-09-28-temizlik.md`.
+> Bugünkü simülatörün anlatımı. Referans dünyanın sayıları ve kaynakları `14`de, kararlar `04`te. Güncel: 22 Aralık 2026. Eski dünyanın tabloları, yapım planı ve koddaki eski `§` atıfları: `arsiv/07-SIMULATOR-TASARIMI-2026-09-28-temizlik.md`.
 
 ## 1 · Ne ölçüyor, neden kendi simülatörü
 
-Soru: karıştırma altında bir yönlendirme protokolü taban protokollere (AODV · OLSRv2 · üçüncü rakip, `04` §1) göre hangi metrikte ne kadar farklı davranır? Hazır bir simülatör yerine proje kendi simülatörünü yazdı; amaç her varsayımın görünür ve sınanabilir olması. Bunun karşılığı aletin kendisinin doğrulanmasıdır:
+Soru: karıştırma altında bir yönlendirme protokolü taban protokollere (AODV · OLSRv2 · Babel, `04` §1) göre hangi metrikte ne kadar farklı davranır? Hazır bir simülatör yerine proje kendi simülatörünü yazdı; amaç her varsayımın görünür ve sınanabilir olması. Bunun karşılığı aletin kendisinin doğrulanmasıdır:
 
 | sınav | durum |
 |---|---|
@@ -64,7 +64,7 @@ Her ailede toplam ortalama güç eşit (referans taban 10 W). Yer karıştırıc
 
 ## 6 · Trafik
 
-Yere toplama (birincil): geçit düğüm 0, batı kenarının ortasında sabit röle İHA; her düğümden geçide telemetri 1 pkt/s × 512 B + geçitten 4 düğüme komut 0,25 pkt/s. Eşler arası (keşifsel): 10 akış CBR. Beyanlar: geçidin yere bağı ideal · tek geçit · CBR basitleştirmedir. Ana deney aleti deseni açıkça verir (`Konfig` varsayılanı eşler arası).
+Yere toplama (birincil): geçit düğüm 0, batı kenarının ortasında sabit röle İHA; her düğümden geçide telemetri 1 pkt/s × 512 B + geçitten 4 düğüme komut 0,25 pkt/s. Eşler arası (simülatörde var, ana deneye girmedi, K-260): 10 akış CBR. Beyanlar: geçidin yere bağı ideal · tek geçit · CBR basitleştirmedir. Ana deney aleti deseni açıkça verir (`Konfig` varsayılanı eşler arası).
 
 ## 7 · Protokol yüzeyi ve kâhinler
 
@@ -77,7 +77,7 @@ PDR (doğum kohortu; tüm koşu ve ölçüm penceresi; telemetri/komut ayrı; ko
 
 ## 9 · Parametre disiplini ve kapsam
 
-- **Köken defteri** (`sim2/yapilandirma/kokenler.py`): her `Konfig` alanı ve modül sabiti sekiz kovadan birinde, gerekçesi referans dünyanın değeriyle (K-203); kayıtsız alan kurulumu durdurur, mimari denetimi sayar. Mühürden önce SINANMAMIŞ = 0 ve duyarlılık borcu boş ya da eksen/kapsam ilanı.
+- **Köken defteri** (`sim2/yapilandirma/kokenler.py`): her `Konfig` alanı ve modül sabiti sekiz kovadan birinde, gerekçesi referans dünyanın değeriyle (K-203); kayıtsız alan kurulumu durdurur, mimari denetimi sayar. Mühürde SINANMAMIŞ 0'dı ve duyarlılık borcu boştu (`04` §9).
 - **Kapsam beyanı** (`kapsam.py`): her sonuç satırı modellenmeyenleri ve sonucu hangi yöne çektiklerini kendi konfiginden yazar (çoklu kanal · RTS/CTS · arazi/engel · patlamalı trafik · hava–hava kanalının ayrı modeli · karıştırıcının akıllı hedef takibi).
 
 ## 10 · Simülatörü değiştirirken

@@ -1,6 +1,6 @@
 # 14 · REFERANS GERÇEK DÜNYA — simülatörün 1:1 karşılığı
 
-> **Durum: onaylandı** (K-169) ve uygulandı (`sim2/kanal/dunya.py::referans_2026`). Alan 33 km (K-188), karıştırıcı referans tabanı 10 W ve birincil hücre `derin_sizma` (K-186). Güncel: 10 Aralık 2026 (§3: dikey konum hatası DUYARSIZ, K-273); 8 Aralık 2026 (§3 ve §9: düğüm sayısının ve bağ uzunluğunun duyarlılığı ölçüldü, K-259 · §2 ve §9: Rician K'nın 6 ve 15 dB'si kısa bir duyarlılık ölçümüyle ölçüldü, K-260); 2 Aralık 2026 (§4: karıştırıcıların ölçülen oranları 33 km'nin ölçümüne düzeltildi, ρ 0,17–0,31; değerler değişmedi · §3 ve §9: düğüm sayısının ve bağ uzunluğunun duyarlılığı Faz 6'da ölçülür, K-259); 30 Kasım 2026 (§1 verici gücünün yasal kaynakları G22–G23; §2 gölgeleme σ'sının kovası köken defteriyle aynı yazıldı; §3 düğüm sayısının kökeni; değerler değişmedi; önceki güncelleme 14 Ekim); eski dünyayla karşılaştırma ve öngörüler `arsiv/14-REFERANS-DUNYA-*.md`.
+> **Durum: onaylandı** (K-169) ve uygulandı (`sim2/kanal/dunya.py::referans_2026`). Alan 33 km (K-188), karıştırıcı referans tabanı 10 W ve birincil hücre `derin_sizma` (K-186). Güncel: 22 Aralık 2026; eski dünyayla karşılaştırma ve öngörüler `arsiv/14-REFERANS-DUNYA-*.md`.
 > **İlke:** simülatör ve gözlem sözleşmesi gerçek bir İHA sürüsünde olanı modeller. Her sayı ya **kaynaklı** (`02`), ya **betikle hesaplanmış**, ya da **onaylı karar**dır.
 > **Üretici:** `python arsiv/teshis/referans_dunya_2026-09-25/bag_butcesi.py` (çıktı yanında) — yalnız aritmetik, simülasyon yok.
 
@@ -52,9 +52,9 @@
 
 ## 4 · Tehdit — karıştırıcılar
 
-**Bağ bütçesi** (betik; serbest uzay, 2 Mb/s, işlem kazancı dâhil, düğüm EIRP 20 dBm): 1 km'lik bir bağı 1 W'lık karıştırıcı **3,7 km**'den, 10 W'lık **11,7 km**'den, 50 W'lık **26,1 km**'den keser. Yerdeki karıştırıcıda bu mesafeler geçerli değildir: yer–hava kanalı (banliyö) küçük yükselme açılarında çoğunlukla görüş hattı dışıdır ve ~21 dB ek kayıp getirir; birincil hücrenin kısmi karıştırma rejimi büyük ölçüde bu kayıptan doğar. Açık arazide aynı güç sürünün çoğunu karartır (denetim DD-01; ortam duyarlılığı Faz 6, K-242).
+**Bağ bütçesi** (betik; serbest uzay, 2 Mb/s, işlem kazancı dâhil, düğüm EIRP 20 dBm): 1 km'lik bir bağı 1 W'lık karıştırıcı **3,7 km**'den, 10 W'lık **11,7 km**'den, 50 W'lık **26,1 km**'den keser. Yerdeki karıştırıcıda bu mesafeler geçerli değildir: yer–hava kanalı (banliyö) küçük yükselme açılarında çoğunlukla görüş hattı dışıdır ve ~21 dB ek kayıp getirir; birincil hücrenin kısmi karıştırma rejimi büyük ölçüde bu kayıptan doğar. Açık arazide aynı güç sürünün çoğunu karartır (denetim DD-01, K-242); başka bir ortamın etkisi ölçülmedi, beyan edilir (K-263).
 
-**Rejim sınırı:** onlarca watt'lık bir karıştırıcı birkaç kilometrelik sürünün tamamını karartır. Orada hiçbir yönlendirme protokolü teslimi kurtaramaz; kurtaran frekans çevikliği ya da hareket olur (ikisi kapsam dışı). Yönlendirmenin fark yaratabileceği rejim, etki alanı sürüden küçük karıştırıcılardır: düşük güçlü, İHA taşıyıcılı, uzaktaki ya da yer–hava kaybıyla zayıflayan. Birincil hücre bu rejimde kurulur ("kısmi karıştırma", ρ ölçütü). Güçlü uç, güç taramasıyla rejimin sınırını gösteren keşifsel eksendir (H1.2 dirseği).
+**Rejim sınırı:** onlarca watt'lık bir karıştırıcı birkaç kilometrelik sürünün tamamını karartır. Orada hiçbir yönlendirme protokolü teslimi kurtaramaz; kurtaran frekans çevikliği ya da hareket olur (ikisi kapsam dışı). Yönlendirmenin fark yaratabileceği rejim, etki alanı sürüden küçük karıştırıcılardır: düşük güçlü, İHA taşıyıcılı, uzaktaki ya da yer–hava kaybıyla zayıflayan. Birincil hücre bu rejimde kurulur ("kısmi karıştırma", ρ ölçütü). Güç taraması ana deneye girmedi, gelecek çalışmadır (K-258).
 
 | | değer | köken |
 |---|---|---|
@@ -65,7 +65,7 @@
 
 ## 5 · Trafik
 
-Yere toplama (birincil): her düğümden geçide telemetri **1 pkt/s × 512 B ≈ 4,1 kb/s** (MAVLink ölçeğinde: mesaj 8–263 B, yaşam sinyali ~1 Hz — G4; akış hızı `02` S4) + geçitten 4 düğüme komut 0,25 pkt/s. Eşler arası keşifsel. Trafik yoğunluğu ayrı bir eksendir (tıkanıklık, karıştırmadan bağımsız).
+Yere toplama (birincil): her düğümden geçide telemetri **1 pkt/s × 512 B ≈ 4,1 kb/s** (MAVLink ölçeğinde: mesaj 8–263 B, yaşam sinyali ~1 Hz — G4; akış hızı `02` S4) + geçitten 4 düğüme komut 0,25 pkt/s. Eşler arası trafik ana deneye girmedi (K-260). Trafik yoğunluğu ayrı bir eksendir (tıkanıklık, karıştırmadan bağımsız).
 
 ## 6 · MAC zamanlaması
 

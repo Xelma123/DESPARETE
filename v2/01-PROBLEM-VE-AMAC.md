@@ -1,6 +1,6 @@
 # 01 · PROBLEM, AMAÇ VE KAPSAM
 
-> Projenin ne olduğu ve neyi başarı sayacağı. Durum ve takvim `12` · kararlar `04`. Güncel: 14 Aralık 2026 (§6: rapor işi ana deneyle); 30 Kasım 2026 (§8'in beyanına bağ uzunluğunun üst sınır olduğu eklendi, kaynaklar `02` G20 ve G21; 29 Kasım: yarışma alanı düzeltildi); önceki sürümler `arsiv/01-PROBLEM-VE-AMAC-*.md`.
+> Projenin ne olduğu ve neyi başarı sayacağı. Durum ve takvim `12` · kararlar `04`. Güncel: 22 Aralık 2026; önceki sürümler `arsiv/01-PROBLEM-VE-AMAC-*.md`.
 
 ---
 
@@ -9,7 +9,7 @@
 | | |
 |---|---|
 | yarışma | TÜBİTAK 2204-A Lise Öğrencileri Araştırma Projeleri · Yazılım / Havacılık ve Uzay |
-| teslim | proje hedefi **19 Aralık 2026** · resmî son başvuru 4 Ocak 2027, 17:30 (TÜBİTAK 2204-A sayfası) |
+| teslim | resmî son başvuru 4 Ocak 2027, 17:30 (TÜBİTAK 2204-A sayfası) |
 | konu | karıştırma (jamming) altındaki taktik İHA mesh ağlarında yönlendirme |
 | ürün | bu çalışmada önerilen protokol **DESPARETE** |
 | kıyas tabanı | AODV · OLSRv2 (K-229) · Babel (K-242): reaktif, bağ durumu ve bağ kalitesine bakan proaktif uzaklık-vektörü protokolü; üçü donmuş (K-249) |
@@ -28,7 +28,7 @@ Sürüde düğümler birbirinin paketini taşır. Karıştırıcı bağ kalitesi
 | 2024'te FPV'lerin %60–80'i karıştırıldı | tahmin | "karıştırıldı", "hedefe ulaşamadı" değil |
 | tek kanallı mesh (BATMAN-adv) karıştırmada bağlantıyı tamamen yitiriyor | deneysel (SPIDERMAN) | tek kanal kırılganlığı |
 | çok atlamalı 802.11 zincirinde verim tek atlamanın ~1/7'si | yayımlanmış (Li vd.) | aletin dış çapası (`09`) |
-| "AODV/OLSR karıştırmada < %50 PDR" | birincil kaynak yok | iddia edilmez; projenin ölçeceği şey |
+| "AODV/OLSR karıştırmada < %50 PDR" | birincil kaynak yok | iddia edilmez; projenin ölçtüğü şey (`12` §1.1) |
 
 **Literatürdeki iki boşluk** (tarama `protokol_kaynaklari/literatur_taramasi_2026-08-31/`, ikinci el):
 - **A** — değişen karıştırma şiddetinde taban protokollerin PDR ve gecikme düşüşü, gerçekçi kanalda ve taktik ölçekte. En yakın çalışma Pu 2018, OLSR ve DSR'nin PDR'sini karıştırıcı sayısına göre raporluyor; ama 1 km²'lik alanda, sönümlemesiz iki-ışın kanalla, sabit ve sürekli karıştırıcılarla (OMNeT++). Gerçekçi kanal, taktik ölçek, hareketli ve çizelgeli karıştırıcı yok.
@@ -90,7 +90,7 @@ Tek geçerli plan **Faz 0–7** (`12`):
 
 | kısıt | değer |
 |---|---|
-| süre | hedef 19 Aralık 2026 (resmî son başvuru 4 Ocak 2027); Amaç ve Giriş'in taslağı 3 Aralık'tan; rapor işinin geri kalanı ana deneyle birlikte (`12` §1.2) |
+| süre | resmî son başvuru 4 Ocak 2027 |
 | platform | Windows, kişisel bilgisayar, tek makine |
 | donanım | yok |
 | anlaşılabilirlik | jüri önünde savunulamayacak hiçbir yöntem ya da iddia kullanılmaz |
@@ -106,6 +106,8 @@ Bir kısıt, gerekçesi ölçümle çürütülürse tarihli bir kararla değişt
 | negatif sonuç | ana hipotez reddedilir; hangi koşulda ne kadar başarısız olduğu nicel gösterilir |
 | hedef | ön-kayıtlı eşiği geçen, ablasyonla ayrıştırılmış kazanç |
 | üstün | kazanç + hangi bilgi kanalından geldiğinin ölçülmesi |
+
+Ana deneyin bu ölçütlere göre sonucu `12` §1.1'de.
 
 Raporlanabilirlik için dört koşul birden (`06` §8): koşu uzunluğundan bağımsızlık · metriğin ne ölçtüğü doğrulanmış · taraflar arasında gizli asimetri yok · üreten kodun regresyon testi var.
 

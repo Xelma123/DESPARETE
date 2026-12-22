@@ -1,7 +1,7 @@
 # 02 — DOĞRULANMIŞ KAYNAKLAR
 
 > Güncel: 30 Kasım 2026 (G20 sahada ölçülmüş İHA Wi-Fi menzilleri, G21 küçük İHA'larla 802.11b deney ağı, G22 ve G23 AB'nin ve Türkiye'nin 2,4 GHz güç sınırı eklendi; 29 Kasım: C7 Bianchi; 19 Kasım: F18 CTP ve F19 4B). Önceki sürümler `arsiv/02-DOGRULANMIS-KAYNAKLAR-*.md`, `arsiv/10-LITERATUR-KOD-KARSILASTIRMA-*.md`.
-> Buradaki her kaynak açılıp okunmuş ve iddiayı destekleyip desteklemediği kontrol edilmiştir. **Kural:** bulunamayan bir atıf rapora giremez; yapay zekâ aracının verdiği hiçbir atıf, kaynak fiilen açılmadan kullanılmaz; rapora girecek her sayı için birincil kaynak açılır. İkinci el tarama (`protokol_kaynaklari/literatur_taramasi_2026-08-31/`) bunun yerini almaz (§L). Dosya kopyaları ve SHA-256'lar `protokol_kaynaklari/README.md`de, rapor künyeleri `16`da.
+> Buradaki her kaynak açılıp okunmuş ve iddiayı destekleyip desteklemediği kontrol edilmiştir. **Kural:** bulunamayan bir atıf rapora giremez; yapay zekâ aracının verdiği hiçbir atıf, kaynak fiilen açılmadan kullanılmaz; rapora girecek her sayı için birincil kaynak açılır. İkinci el tarama (`protokol_kaynaklari/literatur_taramasi_2026-08-31/`) bunun yerini almaz (§L). Dosya kopyaları ve SHA-256'lar `protokol_kaynaklari/README.md`de, künyeler `16`da.
 > **İşaretler:** ✓ doğrulandı · ~ kısmen ya da ilgili bölüm · ✗ bulunamadı / yeniden doğrulanamadı · ○ ertelendi.
 
 ---
@@ -91,7 +91,7 @@ Kopya `protokol_kaynaklari/rfc3561_aodv.txt`.
 - Slot 20 µs · Tx→Rx 10 µs, Rx→Tx 5 µs · duyarlılık −80 dBm (FER 0,08, 1024 B).
 - Önbelge + başlık 192 bit, her zaman 1 Mb/s DBPSK.
 
-**G3 · Babel — RFC 8966** ✓ Chroboczek & Schinazi, Ocak 2021, Standards Track — §1–§4 ve Ek A–B okundu (K-244; üçüncü rakip, hakemi babeld 1.14). Uygulanabilirlik mesafesi (§2.4: bildirilen metrik FD'den kesin küçükse kabul) · sıra numaralı rotalar (§2.5) · açlıkta hedefe sıra isteği (§2.6). DESPARETE'nin DFSN + FD'si bu ailededir.
+**G3 · Babel — RFC 8966** ✓ Chroboczek & Schinazi, Ocak 2021, Standards Track — §1–§4 ve Ek A–B okundu (K-244; karşılaştırma protokolü, hakemi babeld 1.14). Uygulanabilirlik mesafesi (§2.4: bildirilen metrik FD'den kesin küçükse kabul) · sıra numaralı rotalar (§2.5) · açlıkta hedefe sıra isteği (§2.6). DESPARETE'nin DFSN + FD'si bu ailededir.
 
 **G4 · MAVLink** ✓ Koubâa vd., arXiv:1906.10641, 2019. Mesaj 8–263 B (v1; v2'de + 13 B imza), yaşam sinyali ~1 Hz; telemetri telsizleri +20…+30 dBm.
 
