@@ -1,30 +1,21 @@
-"""
-EVRE METRİKLERİNİN DOĞRULAMA KAPILARI — adım ⑤, `08-EVRE-METRIKLERI.md` §05.
+"""Evre metriklerinin doğrulama denetimleri (`v2/08` §05).
 
 Üretici:
     PYTHONIOENCODING=utf-8 python -u kalibrasyon/evre_metrikleri_kapilari.py
 
-🔴 NEDEN VAR
-============
-Bu projede bir ölçüm aleti, ölçtüğü şey kadar sınanır. Evre metrikleri
-protokolleri ayırt etmek için kullanılacak; kullanılmadan ÖNCE kendilerinin
-doğru şeyi ölçtüğü gösterilmelidir.
+    G1    boş kol: karıştırıcısız kolda metrikler susuyor mu
+    G1-P  aynısı gerçek protokollerle (`1p`, K-196)
+    G2    tekdüzelik: şok derinliği karıştırıcı şiddetiyle artıyor mu
+    G3    ızgara fazı: sonuç örnekleme fazına bağlı mı
+    G4    bulanıklık: doğum anına göre kovalama geçerli mi
 
-    G1 · BOŞ KOL      karıştırıcısız kolda metrikler SUSUYOR mu
-    G1-P              aynısı GERÇEK protokollerle (`1p`, K-196)
-    G2 · TEKDÜZELİK   şok derinliği ŞİDDETLE artıyor mu
-    G3 · IZGARA FAZI  sonuç örnekleme fazına bağlı mı
-    G4 · BULANIKLIK   doğum-anına-göre kovalama geçerli mi
+G1'in tespit maddesi (M4) kâhinle sınanamaz, çünkü kâhin kopma beyan etmez; o
+madde G1-P'dedir. Gerçek protokollerin kayıpları ve beyanları zamanda
+kümelendiği için hata payı buna göre yapıldı (K-196).
 
-⚠️ G1'in tespit maddesi kâhinle KOŞAMAZ: kâhin hiç kopma beyan etmiyor.
-M4'ün boş kol kapısı G1-P'dedir — gerçek protokol kayıpları ve beyanları
-zamanda kümelendiği için K-193'te orada ilk kez KALDI ve hata payı
-kümelenmeye dayanıklı yapıldı (K-196). G1-P ~20 dk (8 koşu, 8 işçi).
-
-🔒 KÂHİN KULLANILIYOR, koşum aleti değil. Sebep: kâhin karıştırıcısız statik
-kolda PDR 1,000 veriyor, yani "şok derinliği sıfır olmalı" iddiası ORADA
-keskin. Aptal bir koşum aletiyle PDR zaten 0,1–0,4 olurdu ve sıfırdan sapma
-metriğin mi yoksa protokolün mü olduğu ayırt edilemezdi.
+G1-G4 kâhinle koşar: kâhin karıştırıcısız statik kolda PDR 1,000 verdiği için
+"şok derinliği sıfır olmalı" ölçütü orada keskindir. Çizelgeli hücrenin
+denetimleri 1c, 2c ve 3c'dir (K-209).
 """
 
 from __future__ import annotations
@@ -74,19 +65,14 @@ def _baslik(metin: str) -> None:
     print("=" * 78)
 
 
-# ==========================================================================
 def g1_bos_kol() -> bool:
-    """Karıştırıcısız kolda metrikler susuyor mu?
-
-    🔴 Bir metrik, karıştırıcı YOKKEN bir şok gösteriyorsa karıştırmayı
-    değil BAŞKA bir şeyi ölçüyordur. Bu kapı, geri kalan her sayının
-    okunabilir olup olmadığını belirler.
-    """
+    """Karıştırıcısız kolda metrikler susuyor mu. Karıştırıcı yokken şok
+    gösteren bir metrik karıştırmayı ölçmüyordur."""
     _baslik("G1 - BOS KOL  (statik-yok, en guvenilir kahin)")
     print("  OLCUT (KOL DUZEYINDE): ortalama sok_derinligi 0'dan 2 SE icinde")
     print("         her tohumda toparlanma_suresi = 0 · tespit SANSURLU")
     print()
-    print("  🔴 VERDIKT TOHUM BASINA DEGIL, KOL ORTALAMASINDA VERILIR.")
+    print("  VERDIKT TOHUM BASINA DEGIL, KOL ORTALAMASINDA VERILIR.")
     print("     Tohum basina 2 SE testi TANIM GEREGI tohumlarin ~%5'inde")
     print("     kalir; uc tohumda en az birinin kalma olasiligi ~%14. Yani")
     print("     tohum basina bir kapi, DOGRU bir metrigi rastgele reddeder.")
@@ -114,32 +100,26 @@ def g1_bos_kol() -> bool:
     hepsi = icinde and zaman_ok
     print(f"\n  KOL ORTALAMASI  sok_derinligi {ort:+.6f}  "
           f"2 SE {2.0 * ort_se:.6f}  "
-          f"{'ICINDE' if icinde else '🔴 DISINDA'}")
+          f"{'ICINDE' if icinde else 'DISINDA'}")
     print(f"  zaman metrikleri (her tohumda) : "
-          f"{'TAMAM' if zaman_ok else '🔴 KIRIK'}")
+          f"{'TAMAM' if zaman_ok else 'KIRIK'}")
     print(f"\n  G1 : {'GECTI' if hepsi else 'KALDI'}")
-    print("  ⚠️ TESPIT SUTUNU BOS YERE GECIYOR: kahin hic kopma BEYAN")
+    print("  TESPIT SUTUNU BOS YERE GECIYOR: kahin hic kopma BEYAN")
     print("     ETMIYOR, metrik tanim geregi None doner. M4'un bos kol kapisi")
     print("     gercek protokollerle G1-P'de (`1p`).")
     return hepsi
 
 
-# ==========================================================================
-# G1-P · BOŞ KOL, GERÇEK PROTOKOLLER (K-196)
-# ==========================================================================
-# Rakip kümesi AODV · OLSRv2 · Babel (K-242 · K-244). K-196'nın ölçtüğü küme
-# Faz 4'ün rakipleriydi (AODV · OLSR · AOMDV · DESPARETE; kaydedilen sonuç
-# `v2/08` §05). Küme değişirse kapı yeniden koşulur. Faz 5.7 (30 Kasım 2026):
-# DESPARETE, ölçülecek sürüm olan DESPARETE 6'nın tam sürümüyle koşar
-# (önceki `desparete` v0.4.1'di, K-249'un kuyruğu).
+# --- G1-P: boş kol, gerçek protokoller (K-196) ---
+# Protokol kümesi: AODV, OLSRv2, Babel (K-242, K-244) ve DESPARETE 6'nın tam
+# sürümü. Küme değişirse yeniden koşulur.
 G1P_PROTOKOLLER: tuple[str, ...] = ("aodv", "olsrv2", "babel", "desparete6")
 G1P_TOHUMLAR: tuple[int, ...] = (1000, 1001)
 
 
 class _EskiEvreler(Evreler):
-    """🔒 YALNIZ KARŞILAŞTIRMA: K-196 öncesi kural — SE yalnız
-    Agresti–Caffo, M4 boş hipotezi Poisson. Tam kovalı temiz evrede eski
-    modülle birebir (ortalama aynı, varyans = ortalama → Poisson)."""
+    """K-196 öncesi kural, yalnız karşılaştırma için: SE yalnız Agresti-Caffo,
+    M4 boş hipotezi Poisson."""
 
     def _kume_se(self):
         return None
@@ -150,7 +130,7 @@ class _EskiEvreler(Evreler):
 
 
 def _g1p_is(is_) -> dict:
-    """Havuz işçisi — bir (protokol, tohum) koşusu; aynı defterlerden hem
+    """Havuz işçisi: bir (protokol, tohum) koşusu; aynı defterlerden hem
     bugünkü hem eski kural."""
     from kalibrasyon.aodv_uygunluk import _fabrika
 
@@ -182,15 +162,15 @@ def _g1p_is(is_) -> dict:
 
 
 def g1p_bos_kol_protokoller(isci: int = 8) -> bool:
-    """Karıştırıcısız kolda metrikler GERÇEK protokollerle de susuyor mu?
+    """Karıştırıcısız kolda metrikler gerçek protokollerle de susuyor mu
+    (K-193, K-196).
 
-    🔴 K-193'ün yan bulgusu: G1 kâhinle geçmişti (kayıplar bağımsız), ama
-    OLSR'da M4 3/3 tohumda "tespit" etti. Ölçüt koşudan ÖNCE yazıldı
+    Ölçüt koşudan önce yazıldı
     (`arsiv/teshis/evre_g1p_2026-09-28/beklenti.md`):
+
         M4  yanlış tespit (sansürsüz)            ≤ 1 / 8 koşu
         M3  toparlanma_suresi ≠ 0                ≤ 1 / 8 koşu
         M1  kol ortalaması 2 SE dışında          ≤ 1 / 4 protokol
-    Aynı defterlerden K-196 öncesi kural da basılır (yalnız karşılaştırma).
     """
     from multiprocessing import Pool
 
@@ -216,11 +196,13 @@ def g1p_bos_kol_protokoller(isci: int = 8) -> bool:
 
 
 def _g1p_hukum(sonuc: list[dict]) -> bool:
-    """G1-P'nin hükmü bir koşu kaydından (canlı koşuda ve `hukum` kipinde
-    aynı kod). K-256 (1 Aralık 2026): M4 maddesinde `EVRE_YORUMLANAMAZ`ın
-    `"G1P_M4"` kaydı uygulanır; kayıtlı protokolün tespitleri sayılmaz,
-    satırı basılır. Ölü kayıt (kayıtlı protokolde artık tespit yok) kapıyı
-    kırmızı yakar."""
+    """G1-P'nin hükmü bir koşu kaydından; canlı koşuda ve `hukum` kipinde aynı
+    kod.
+
+    M4 maddesinde `EVRE_YORUMLANAMAZ`ın `"G1P_M4"` kaydı uygulanır: kayıtlı
+    protokolün tespitleri sayılmaz, satırı basılır. Kayıtlı protokolde artık
+    tespit yoksa kayıt geçersizdir ve denetim kalır (K-256).
+    """
     protokoller = list(dict.fromkeys(r["protokol"] for r in sonuc))
     muaf = _muaf("G1P_M4")
     tespitli = [r for r in sonuc if r["tespit"] is not None]
@@ -249,11 +231,11 @@ def _g1p_hukum(sonuc: list[dict]) -> bool:
         bunlar = [f"{r['tohum']} ({r['tespit']:.0f} s)" for r in tespitli
                   if r["protokol"] == p]
         if bunlar:
-            print(f"  🟡 M4 tespiti KAYITLI (EVRE_YORUMLANAMAZ): {p} "
+            print(f"  M4 tespiti KAYITLI (EVRE_YORUMLANAMAZ): {p} "
                   f"{', '.join(bunlar)} — {EVRE_YORUMLANAMAZ[p]['G1P_M4']}")
         else:
             olu = True
-            print(f"  🔴 {p}: G1P_M4 kaydi OLU — protokolde artik tespit yok;"
+            print(f"  {p}: G1P_M4 kaydi OLU — protokolde artik tespit yok;"
                   f" kayit kaldirilmali (muafiyet bayatligini gizleyemez)")
     print(f"  M3 toparlanma≠0  : {top}/{n}   (eski kural {top_eski}/{n})")
     print(f"  M1 2 SE disinda  : {disinda}/{len(protokoller)}   "
@@ -263,20 +245,17 @@ def _g1p_hukum(sonuc: list[dict]) -> bool:
     return hepsi
 
 
-# ==========================================================================
 def g2_tekduzelik() -> bool:
-    """Şok derinliği karıştırıcı şiddetiyle tekdüze artıyor mu?
+    """Şok derinliği karıştırıcı şiddetiyle tekdüze artıyor mu.
 
-    ⚠️ KISA PENCERE KULLANILIR ve bu beyan edilir: sorulan şey çalışma
-    noktasındaki bir DEĞER değil, bir SIRALAMA. Tam uzunluk koşular dört
-    güç × üç tohumda saatler sürerdi ve sıralamayı değiştirmezdi.
-        ısınma 20 · açılma 80 · ölçüm sonu 110 · koşu sonu 130
-    TEMİZ 60 s · ŞOK 15 s (tam pencere) · TOPARLANMA 15 s
+    Sorulan şey bir sıralama olduğu için kısa pencere kullanılır: ısınma 20,
+    açılma 80, ölçüm sonu 110, koşu sonu 130 s (temiz 60 s, şok 15 s,
+    toparlanma 15 s).
     """
     _baslik("G2 - TEKDUZELIK  (sok derinligi siddetle artiyor mu)")
     print("  OLCUT: hicbir DUSUS, iki noktanin BIRLESIK 2 SE'sini asmayacak")
     print()
-    print("  🔴 ILK YAZDIGIM OLCUT 'KESIN MONOTON ARTIS' IDI — ve o olcut")
+    print("  ILK YAZDIGIM OLCUT 'KESIN MONOTON ARTIS' IDI — ve o olcut")
     print("     SINANAMAZ. Iki noktanin gercek degeri de sifirsa (zayif")
     print("     karistiricida oyle), gurultu yuzunden ~%50 olasilikla dusus")
     print("     gorunur; yani DOGRU bir metrik yarisi yarisina kalirdi.")
@@ -309,7 +288,7 @@ def g2_tekduzelik() -> bool:
             elif -fark <= bant:
                 karar = "fark YOK (gurultu)"
             else:
-                karar = "🔴 GERCEK DUSUS"
+                karar = "GERCEK DUSUS"
                 hepsi = False
             print(f"  {guc:>9.1f} {ort:>30.5f} {se:>9.5f} "
                   f"{fark:>+16.5f} {karar:>18}")
@@ -320,19 +299,13 @@ def g2_tekduzelik() -> bool:
         onceki, onceki_se = ort, se
     print(f"\n  G2 : {'GECTI' if hepsi else 'KALDI'}")
     if not hepsi:
-        print("  🔴 Olcum hatasini ASAN bir dusus var — metrik 'sok")
+        print("  Olcum hatasini ASAN bir dusus var — metrik 'sok")
         print("     derinligi' adini hak etmiyor.")
     return hepsi
 
 
-# ==========================================================================
 def g3_izgara_fazi() -> bool:
-    """Izgarayı yarım adım kaydır — kararlar değişiyor mu?
-
-    🔒 Bu kapı doğrudan 8 Eylül dersinden geliyor: ρ'nun üç sabit örnekleme
-    anı darbe periyoduyla ÖRTÜŞÜYORDU ve bu sonradan fark edilmişti. Aynı
-    hatayı bu sefer yapıdan önce sınıyoruz.
-    """
+    """Izgara yarım adım kaydırılınca kararlar değişiyor mu."""
     _baslik("G3 - IZGARA FAZI  (yarim adim kaydir, karar degismesin)")
     print("  OLCUT: hicbir karar kendi hata payindan fazla degismeyecek\n")
     print(f"  {'tohum':>6} {'sok_der':>10} {'kaydirilmis':>12} "
@@ -353,13 +326,11 @@ def g3_izgara_fazi() -> bool:
     return hepsi
 
 
-# ==========================================================================
 def g4_bulaniklik() -> bool:
-    """Doğum anına göre kovalamanın bulanıklığı bir ızgara adımını aşıyor mu?
+    """Doğum anına göre kovalamanın bulanıklığı bir ızgara adımını aşıyor mu.
 
-    🔴 Bugün geçmesi bir GARANTİ DEĞİLDİR: koşum aletleri rota beklemez.
-    Gerçek bir AODV rota keşfi sırasında paketi kuyrukta tutar ve p99'u
-    saniyelere çıkabilir. Bu kapı HER KOLDA, HER PROTOKOLLE yeniden koşar.
+    Gerçek bir protokol rota keşfi sırasında paketi kuyrukta tuttuğu için p99
+    saniyelere çıkabilir; denetim her protokolle yeniden koşulur.
     """
     _baslik("G4 - BULANIKLIK  (gecikme p99 / izgara adimi)")
     print("  OLCUT: oran < 1 — yoksa evre atfetme kurali yeniden yazilmali\n")
@@ -377,25 +348,17 @@ def g4_bulaniklik() -> bool:
     return hepsi
 
 
-# ==========================================================================
-# G1ç · G2ç · G4ç — ÇİZELGELİ KARIŞTIRICI (K-209, `v2/08` §08)
-# ==========================================================================
-# Rakip kümesi AODV · OLSRv2 · Babel (K-242; Faz 4b'de üçüncüsü JarmRout'tu,
-# K-229 · K-236); metrikler bu protokollere uygulanacağı için çizelgeli
-# kapılar onlarla koşar. Faz 5.7 (30 Kasım 2026): DESPARETE 6'nın tam sürümü
-# (önceki `desparete` v0.4.1'di).
+# --- G1ç, G2ç, G4ç: çizelgeli karıştırıcı (K-209, `v2/08` §08) ---
+# Protokol kümesi G1-P'ninkiyle aynıdır.
 CIZ_PROTOKOLLER: tuple[str, ...] = ("aodv", "olsrv2", "babel", "desparete6")
 CIZ_TOHUMLAR: tuple[int, ...] = (1003, 1004)
 
-# 🔒 K-239 · EVRE METRİKLERİ YORUMLANAMAYAN PROTOKOL (`v2/08` §08). G1ç'nin
-# kuralı D'si iki tohumda 2 SE dışında kalan protokolün M2'sini "yorumlanamaz
-# (ÖNCE referansı durağan değil)" diye yazar; G4ç'de `p99 ≥ açık süre` olan
-# protokolün evre atfı bulanıktır. Kayıtlı protokol o maddenin hükmünün
-# DIŞINDA kalır, satırı basılır ve etiketlenir; öteki maddeler onu saymaya
-# devam eder. Girme şartı U1'in açıklanmış hücreleriyle aynı: sebep ÖLÇÜLMÜŞ,
-# kusur izleri dışlanmış. Ölü kayıt: kayıtlı protokol o maddeyi artık
-# sağlıyorsa kapı KIRMIZI yanar (muafiyet kendi bayatlığını gizleyemez).
-# Koşumda ölçülmeyen protokolün kaydı ölü sayılmaz.
+# Evre metrikleri yorumlanamayan protokol (`v2/08` §08, K-239). G1ç'de D'si iki
+# tohumda 2 SE dışında kalan protokolün M2'si "yorumlanamaz" yazılır; G4ç'de
+# `p99 ≥ açık süre` olan protokolün evre atfı bulanıktır. Kayıtlı protokol o
+# maddenin hükmüne girmez, satırı etiketlenerek basılır. Kayıt için sebep
+# ölçülmüş ve kusur dışlanmış olmalıdır. Kayıtlı protokol o maddeyi artık
+# sağlıyorsa denetim kalır; ölçülmeyen protokolün kaydı bunun dışındadır.
 EVRE_YORUMLANAMAZ: dict[str, dict[str, str]] = {
     "jarmrout": {
         "G1c": ("JarmRout-b · K-239: D iki tohumda 2 SE disinda, isaretler "
@@ -412,9 +375,8 @@ EVRE_YORUMLANAMAZ: dict[str, dict[str, str]] = {
                 "uzar (p99 26-27 s), ortak tamponun omru 30 s (K-238). "
                 "arsiv/teshis/faz4b_kapi_teshis_2026-10-13/"),
     },
-    # K-256 (1 Aralık 2026): G1-P'nin M4 maddesi. Kayıtlı protokolün tespit
-    # gecikmesi "yorumlanamaz" diye raporlanır; öteki evre metrikleri ve
-    # `PDR_açık` bu kayıttan etkilenmez.
+    # K-256: G1-P'nin M4 maddesi. Tespit gecikmesi "yorumlanamaz" diye
+    # raporlanır; öteki evre metrikleri ve `PDR_açık` etkilenmez.
     "desparete6": {
         "G1P_M4": ("DESPARETE 6 · K-256: statik-yok 1000'de 292-293 s "
                    "kovasinda 8 kopma beyani (esik 5); sekizi de ardili "
@@ -427,24 +389,22 @@ EVRE_YORUMLANAMAZ: dict[str, dict[str, str]] = {
                    "arsiv/teshis/faz5_7_g1p_teshis_2026-12-01/"),
     },
 }
-# 🔒 DD-12 (JARM-3) · KAYIT ÖLÇÜLDÜĞÜ KODA BAĞLI: protokol → (dosya, özet).
-# Özet `tests2/test_donma.py`deki donmuş özet; kod değişirse kayıt geçersiz
-# olur ve kapı protokolü yeniden yargılar. JarmRout K-242'den beri rakip
-# değil: kaydı Faz 4b'nin kaydıdır, yeniden koşulursa yeniden ölçülür.
+# Kayıt ölçüldüğü koda bağlıdır (DD-12): protokol → (dosya, özet). Özetler
+# `tests2/test_donma.py`deki donmuş özetlerdir; kod değişirse kayıt uygulanmaz.
+# JarmRout karşılaştırmada değildir (K-242).
 EVRE_YORUMLANAMAZ_KOD: dict[str, tuple] = {
-    "jarmrout": ("jarmrout.py", "569dcc17f51a0607cef3d01a7f1753f1"),
-    # K-256: DESPARETE 6'nın dokuz dosyası (`tests2/test_donma.py`'deki
-    # donmuş özetler; 5.7'nin kopyasıyla birebir).
+    "jarmrout": ("jarmrout.py", "59c82c60eb72eae9f3cea660935df8de"),
+    # K-256: DESPARETE 6'nın dokuz dosyası.
     "desparete6": (
-        ("desparete6.py", "342f0f4fe0096f818207a213a1aa0a99"),
-        ("desparete6_bag.py", "cf55831a8a0bb0f85ad8a4a442b3acf3"),
-        ("desparete6_bekletme.py", "90cf3ba89aaec5e1c2b86e01746eefba"),
-        ("desparete6_bicim.py", "926f2e4486e7372b7c99d8346fed6492"),
-        ("desparete6_iletim.py", "5ac528c6dfab79296be0d4379638941f"),
-        ("desparete6_kanit.py", "cf513dfd9b83d0ab73df211d69d32b30"),
-        ("desparete6_komsu.py", "f268c4fa5e7d8b5252610accb6216bc2"),
-        ("desparete6_kontrol.py", "1e3a965ff83115abcaa65ac2f85d35fb"),
-        ("desparete6_yol.py", "50b8b590b11b085a2e887badc32b9d1d"),
+        ("desparete6.py", "73c5bcbd1a5d0ca712b2941cf750068f"),
+        ("desparete6_bag.py", "5c27077abb4a953380c6963f2efe404b"),
+        ("desparete6_bekletme.py", "bf85dc0d125d62101d7784edc235758b"),
+        ("desparete6_bicim.py", "b2f06ab5194cff976677a46fcd71cb4a"),
+        ("desparete6_iletim.py", "5c7bbf494314d566a9484a4dfe749381"),
+        ("desparete6_kanit.py", "84e3a5811b5d7d43c23f79a31be504b3"),
+        ("desparete6_komsu.py", "96b2f225e3c94ac0a6ae5d912b328054"),
+        ("desparete6_kontrol.py", "1c880a1fcaf84c2f18353c98e28e507c"),
+        ("desparete6_yol.py", "2d76c3cdc96fc2c94c9049e011ad6592"),
     ),
 }
 
@@ -463,7 +423,7 @@ def _muaf(madde: str) -> set[str]:
         degisen = [d for d, h in ciftler
                    if dosya_hash(KOK / "protokoller" / d) != h]
         if degisen:
-            print(f"  🔴 {p}: EVRE_YORUMLANAMAZ kaydi baska bir kodun "
+            print(f"  {p}: EVRE_YORUMLANAMAZ kaydi baska bir kodun "
                   f"({', '.join(degisen)} ozeti degisti) — kayit uygulanmaz")
             continue
         cikti.add(p)
@@ -472,10 +432,8 @@ def _muaf(madde: str) -> set[str]:
 
 def _d_se(e: Evreler, temiz: float, n_t: int, sessiz: float,
           n_s: int) -> float:
-    """`D = PDR(sessiz) − PDR(TEMİZ)`in hata payı — K-196'nın kuralı, GERÇEK
-    pencere uzunluğuyla: `max(Agresti–Caffo, s_L · √(L/T_s + L/T))`.
-    M1'in `√(1 + L/T)`i tek bir `L` penceresi içindir (`L/L = 1`); sessiz
-    dönemlerin birleşimi `T_s` saniyedir."""
+    """`D = PDR(sessiz) − PDR(TEMİZ)`in hata payı (K-196): `max(Agresti-Caffo,
+    s_L · √(L/T_s + L/T))`. Sessiz dönemlerin birleşimi `T_s` saniyedir."""
     kume = e._kume_se()
     se = e._se(temiz, n_t, sessiz, n_s)
     if kume is None:
@@ -488,7 +446,8 @@ def _d_se(e: Evreler, temiz: float, n_t: int, sessiz: float,
 
 def _ciz_is(is_) -> dict:
     """Havuz işçisi: (senaryo, protokol, tohum, ek) → çizelgeli evre özeti.
-    Karıştırıcısız kolda çizelge HAYALETTİR (`tehdit_acik_s`, `_sessiz_s`)."""
+    Karıştırıcısız kolda çizelge yalnız zaman dilimlerini verir
+    (`tehdit_acik_s`, `_sessiz_s`)."""
     from kalibrasyon.aodv_uygunluk import _fabrika
     from sim2.kosum.sonuc import karistirici_cizelgesi
 
@@ -546,14 +505,19 @@ def _ciz_tablo(sonuc: list[dict]) -> None:
 
 
 def g1c_bos_kol_cizelge(isci: int = 8) -> bool:
-    """G1ç — birincil hücrenin hareketliliğinde (formasyon · yere toplama)
-    karıştırıcısız kol, HAYALET çizelgeyle. Ölçüt koşudan ÖNCE yazıldı
-    (`v2/08` §08, `arsiv/teshis/evre_cizelge_2026-10-01/beklenti.md`):
-        M4  yanlış tespit (ilk açık dönemde)          ≤ 1 / 8 koşu
-        M1  kol ortalaması 2 SE dışında              ≤ 1 / 4 protokol
-        D   iki tohumda da 2 SE dışında kalan protokol YOK
-    D'de kalan protokolün M2'si "yorumlanamaz (ÖNCE referansı durağan
-    değil)" — düzeltilmiş sayı üretilmez."""
+    """G1ç: birincil hücrenin hareketliliğinde (formasyon, yere toplama)
+    karıştırıcısız kol, birincilin çizelgesiyle.
+
+    Ölçüt koşudan önce yazıldı (`v2/08` §08,
+    `arsiv/teshis/evre_cizelge_2026-10-01/beklenti.md`):
+
+        M4  yanlış tespit (ilk açık dönemde)     ≤ 1 / 8 koşu
+        M1  kol ortalaması 2 SE dışında          ≤ 1 / 4 protokol
+        D   iki tohumda da 2 SE dışında kalan protokol yok
+
+    D'de kalan protokolün M2'si "yorumlanamaz" yazılır (önce referansı durağan
+    değil).
+    """
     from multiprocessing import Pool
 
     _baslik("G1c - BOS KOL, HAYALET CIZELGE  (formasyon-yok, yere toplama)")
@@ -568,7 +532,7 @@ def g1c_bos_kol_cizelge(isci: int = 8) -> bool:
 
 
 def _g1c_hukum(sonuc: list[dict]) -> bool:
-    """G1ç'nin hükmü — koşum da `hukum` kipi de buradan geçer."""
+    """G1ç'nin hükmü; koşum da `hukum` kipi de buradan geçer."""
     _ciz_tablo(sonuc)
     protokoller = list(dict.fromkeys(r["protokol"] for r in sonuc))
     muaf = _muaf("G1c")
@@ -592,10 +556,10 @@ def _g1c_hukum(sonuc: list[dict]) -> bool:
     print(f"  M1 2 SE disinda  : {disinda}/{len(protokoller)}")
     print(f"  D iki tohumda disarida (M2 yorumlanamaz): {yorumlanamaz or 'yok'}")
     for p in kayitli:
-        print(f"  🟡 D disarida, KAYITLI (EVRE_YORUMLANAMAZ): {p} — "
+        print(f"  D disarida, KAYITLI (EVRE_YORUMLANAMAZ): {p} — "
               f"{EVRE_YORUMLANAMAZ[p]['G1c']}")
     if olu:
-        print(f"  🔴 OLU KAYIT — D artik iki tohumda disarida degil, kayit "
+        print(f"  OLU KAYIT — D artik iki tohumda disarida degil, kayit "
               f"silinmeli: {olu}")
     hepsi = tespit <= 1 and disinda <= 1 and not yorumlanamaz and not olu
     print(f"\n  G1c : {'GECTI' if hepsi else 'KALDI'}")
@@ -621,13 +585,12 @@ def _g3c_is(tohum: int) -> dict:
 
 
 def g3c_izgara_fazi_cizelge(isci: int = 8) -> bool:
-    """G3ç — G3'ün referans dünya karşılığı (Faz 4.5, 8 Ekim 2026).
+    """G3ç: G3'ün referans dünya karşılığı.
 
-    🔒 G3 eski çekirdek hücrede (`statik-surekli`) koşar; referans dünyada
-    o hücre tabandadır (kâhin PDR ~0,03, K-206): M1 ≈ 1 olur, Agresti–Caffo
-    SE'si çöker ve 0,005'lik fark "karar değişti" sayılır. Aynı soru
-    birincil hücrede (çizelgeli karıştırıcı, kâhin, `CIZ_TOHUMLAR`): ızgara
-    yarım adım kayınca M1 kendi 2 SE'sinden fazla değişmemeli."""
+    G3'ün hücresi (`statik-surekli`) referans dünyada tabandadır (kâhin PDR
+    ~0,03, K-206) ve SE çöker. Aynı soru birincil hücrede sorulur: ızgara yarım
+    adım kayınca M1 kendi 2 SE'sinden fazla değişmemelidir.
+    """
     from multiprocessing import Pool
 
     _baslik("G3c - IZGARA FAZI, BIRINCIL HUCRE  (kahin, yarim adim)")
@@ -649,13 +612,16 @@ def g3c_izgara_fazi_cizelge(isci: int = 8) -> bool:
 
 
 def g2c_kahin_ve_bulaniklik(isci: int = 8) -> bool:
-    """G2ç + G4ç — birincil hücre (formasyon · yere toplama · derin sızma).
-    G2ç (kâhin): M1 kol ortalamasında 2 SE dışında (karıştırıcı etkili) ve
-    D, kâhinin AYNI tohumdaki karıştırıcısız (hayalet çizelgeli) koşusunun
-    D'sine göre 2 SE içinde (grafiği geçişte yenilenen kâhin sessizde anında
-    temiz; formasyonun kendi zaman kayması iki kolda ortak — K-212, öğrenci
-    K-215). SE iki koşununkinin karelerinin toplamının kökü.
-    G4ç (her kol): `p99 < açık süre`; 1 s profili `p99 ≥ 1 s` ise "bulanık"."""
+    """G2ç ve G4ç: birincil hücre (formasyon, yere toplama, derin sızma).
+
+    G2ç (kâhin): M1 kol ortalamasında 2 SE dışında olmalı (karıştırıcı etkili)
+    ve D, kâhinin aynı tohumdaki karıştırıcısız koşusunun D'sine göre 2 SE
+    içinde kalmalıdır (K-212, K-215). SE iki koşununkinin karelerinin
+    toplamının köküdür.
+
+    G4ç (her kol): `p99 < açık süre`; `p99 ≥ 1 s` ise 1 s profili "bulanık"
+    yazılır.
+    """
     from multiprocessing import Pool
 
     _baslik("G2c + G4c - BIRINCIL HUCRE  (formasyon-surekli, derin sizma)")
@@ -674,7 +640,7 @@ def g2c_kahin_ve_bulaniklik(isci: int = 8) -> bool:
 
 
 def _g2c_hukum(hepsi_: list[dict]) -> bool:
-    """G2ç + G4ç'nin hükmü — koşum da `hukum` kipi de buradan geçer."""
+    """G2ç ve G4ç'nin hükmü; koşum da `hukum` kipi de buradan geçer."""
     sonuc = [r for r in hepsi_ if r["senaryo"] == "formasyon-surekli"]
     bos = {r["tohum"]: r for r in hepsi_ if r["senaryo"] == "formasyon-yok"}
     _ciz_tablo(sonuc)
@@ -712,10 +678,10 @@ def _g2c_hukum(hepsi_: list[dict]) -> bool:
           f"{'EVET' if g4 else 'HAYIR'} · disarida: {disarida or 'yok'} · "
           f"1 s profili bulanik: {bulanik or 'yok'}")
     for p in kayitli:
-        print(f"  🟡 p99 >= acik sure, KAYITLI (EVRE_YORUMLANAMAZ): {p} — "
+        print(f"  p99 >= acik sure, KAYITLI (EVRE_YORUMLANAMAZ): {p} — "
               f"{EVRE_YORUMLANAMAZ[p]['G4c']}")
     if olu:
-        print(f"  🔴 OLU KAYIT — p99 artik acik sureden kisa, kayit "
+        print(f"  OLU KAYIT — p99 artik acik sureden kisa, kayit "
               f"silinmeli: {olu}")
     hepsi = etkili and temiz_doner and g4 and not olu
     print(f"\n  G2c + G4c : {'GECTI' if hepsi else 'KALDI'}")
@@ -723,10 +689,9 @@ def _g2c_hukum(hepsi_: list[dict]) -> bool:
 
 
 def hukum(yollar: list[str]) -> bool:
-    """Kayıtlı çizelgeli kapı çıktılarına (`KAYIT` satırı) BUGÜNKÜ hükmü
-    uygular — ölçmez. Simülasyon deterministik: kayıt listesi ya da kural
-    değişince saatlik koşu tekrarlanmaz (`aodv_uygunluk.py hukum` emsali).
-    Kapı kayıttan anlaşılır: birincil hücre satırı varsa G2ç + G4ç."""
+    """Kayıtlı denetim çıktılarına (`KAYIT` satırı) bugünkü hükmü uygular,
+    ölçüm yapmaz. Hangi denetim olduğu kayıttan anlaşılır: birincil hücre
+    satırı varsa G2ç ve G4ç."""
     import json
     hepsi = True
     for yol in yollar:
@@ -749,11 +714,11 @@ if __name__ == "__main__":
                "2": g2_tekduzelik, "3": g3_izgara_fazi, "4": g4_bulaniklik,
                "1c": g1c_bos_kol_cizelge, "2c": g2c_kahin_ve_bulaniklik,
                "3c": g3c_izgara_fazi_cizelge}
-    # Çizelgeli kapılar (1c, 2c; ~3 sa) yalnız adıyla çağrılır.
-    # `hukum <cikti.txt> ...` kayıtlı çizelgeli kapı çıktısını yeniden hükmeder.
+    # Çizelgeli denetimler (1c, 2c; ~3 sa) yalnız adıyla çağrılır. `hukum
+    # <cikti.txt> ...` kayıtlı çıktıyı yeniden hükmeder.
     if sys.argv[1:2] == ["hukum"]:
         if not hukum(sys.argv[2:]):
-            raise SystemExit("🔴 EVRE METRIKLERI KAPISI KALDI — yukarisi "
+            raise SystemExit("EVRE METRIKLERI KAPISI KALDI — yukarisi "
                              "okunmali")
         raise SystemExit(0)
     secim = sys.argv[1:] or ["1", "1p", "2", "3", "4"]
@@ -763,14 +728,9 @@ if __name__ == "__main__":
     sonuc = {s: KAPILAR[s]() for s in secim}
     _baslik("SONUC")
     for s, gecti in sonuc.items():
-        print(f"  G{s} : {'GECTI' if gecti else '🔴 KALDI'}")
-    print("\n  🔒 Dordu de gecmeden evre metrikleri bir SONUC icin")
+        print(f"  G{s} : {'GECTI' if gecti else 'KALDI'}")
+    print("\n  Dordu de gecmeden evre metrikleri bir SONUC icin")
     print("     kullanilmaz. Kosulmayan kapi 'gecti' sayilmaz.")
-    # 🔒 VERDİKT ÇIKIŞ KODUNDA — 16 Eylül 2026.
-    # Bu alet 50–70 dakika koşuyor ve verdikti yalnız SON SATIRDA basıyordu;
-    # süreç kalan bir kapıda bile 0 ile çıkıyordu. O uzunlukta bir çıktının
-    # içindeki tek satırlık `KALDI`, Aşama 2–4 boyunca onlarca kez koşulacak
-    # bir listede eninde sonunda kaçırılır. Projenin dersinin ikizi:
-    # OKUNMAYAN KAPI DA KAPI DEĞİLDİR.
+    # Sonuç çıkış kodundadır.
     if not all(sonuc.values()):
-        raise SystemExit("🔴 EVRE METRIKLERI KAPISI KALDI — yukarisi okunmali")
+        raise SystemExit("EVRE METRIKLERI KAPISI KALDI — yukarisi okunmali")

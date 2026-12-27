@@ -1,26 +1,23 @@
-"""
-JarmRout — C. Pu, *"Jamming-Resilient Multipath Routing Protocol for Flying
-Ad Hoc Networks"*, IEEE Access 6:68472–68486, 2018.
+"""JarmRout: C. Pu, "Jamming-Resilient Multipath Routing Protocol for Flying Ad
+Hoc Networks", IEEE Access 6:68472-68486, 2018.
 
-Makaleye HARFİYEN sadık gerçekleme (K-229 · K-231). Kuralların makaledeki
-yeri J1–J13 (`arsiv/teshis/jarmrout_2026-10-11/tasarim.md`); biçimler,
-sabitler ve makaleye göre her fark ile her DSR dolgusu `jarmrout_bicim.py`nin
-beyan tablosunda.
+Kuralların makaledeki yeri J1-J13 ile anılır
+(`arsiv/teshis/jarmrout_2026-10-11/tasarim.md`). Biçimler, sabitler ve makaleye
+göre farklar `jarmrout_bicim.py` başlığındadır (K-229, K-231).
 
-🔒 KÂHİN ERİŞİMİ YOK
-Yalnız `sim2/gozlem/`i içe aktarır. Bağ kalitesi kendi telsizinin çerçeve
+Modül yalnız `sim2/gozlem/`i içe aktarır: bağ kalitesi kendi telsizinin çerçeve
 başına RSSI'ından (`cerceve_duyuldu`), yük kendi kanal meşgul süresinden ve
-kuyruğundan, konum kendi GPS/INS'inden; komşunun konumu RREQ'da ödenerek
-gelir.
+kuyruğundan, konum kendi GPS/INS'inden gelir. Komşunun konumu RREQ'da taşınır.
 
-🔒 AKIŞ (makale §III.E · Şekil 4)
-  · Kaynak: rota yoksa RREQ yayınlar (J1); RREP'lerdeki tam rotaları
-    önbelleğe alır ve AYNI veri paketini iki yoldan gönderir (J8, §VI.B) —
-    simülatörün kopya defteri (K-231) ve kaynak rotası (K-232).
-  · Ara düğüm: RREQ'ya bağ kalitesini ve yükünü işler, kendini ve konumunu
-    ekler, yeniden yayınlar (J3 · J4); önbellekten RREP vermez (J5); veriyi
-    başlıktaki kaynak rotasıyla iletir (J13); iletemezse kaynağa RERR (J9).
-  · Hedef: ilk RREQ'dan sonra `t_wait` boyunca düğüm-ayrık yolları kaydeder
+Akış (makale §III.E, Şekil 4):
+
+  - Kaynak: rota yoksa RREQ yayınlar (J1). RREP'lerdeki tam rotaları önbelleğe
+    alır ve aynı veri paketini iki yoldan gönderir (J8, §VI.B; K-231, K-232).
+  - Ara düğüm: RREQ'ya bağ kalitesini ve yükünü işler, kendini ve konumunu
+    ekler, yeniden yayınlar (J3, J4). Önbellekten RREP vermez (J5). Veriyi
+    başlıktaki kaynak rotasıyla iletir (J13); iletemezse kaynağa RERR gönderir
+    (J9).
+  - Hedef: ilk RREQ'dan sonra `t_wait` boyunca düğüm-ayrık yolları kaydeder
     (J6), sonra çift önceliği en küçük iki yolu seçip iki RREP yollar (J7).
 """
 
@@ -44,21 +41,18 @@ __all__ = ["JarmRout", "bag_kalitesi", "yol_uzakligi", "cift_onceligi",
            "trafik_yuku"]
 
 _KESIF, _TWAIT, _TAMPON = "kesif:", "twait:", "tampon"
-# Gerçekleme ayrıntısı (protokol sabiti değil): rota kurulunca bekleyen
-# paketleri yeniden sordurmak için kısa uyandırma (K-135; simülatörün alt
-# sınırı bir slot). DSR'de karşılığı "Send Buffer hemen boşaltılır".
+# Rota kurulunca bekleyen paketleri yeniden sordurmak için kısa uyandırma
+# (K-135). DSR'de karşılığı Send Buffer'ın hemen boşaltılmasıdır.
 _TAMPON_YOKLAMA_S = 1e-3
 _SIRA_MOD = 1 << 16                         # pkt_seq 16 bit (Şekil 2)
 _ISTEK_TABLOSU_ID = 16                      # RFC 4728 §9 RequestTableIds
 _KONUM_TAVAN = (1 << KONUM_BIT) - 1
 
 
-# ======================================================================
-# MAKALENİN DENKLEMLERİ — saf fonksiyonlar, makalenin örnekleriyle sınanır
-# ======================================================================
+# --- makalenin denklemleri ---
 def bag_kalitesi(ornekler) -> float:
-    """Eş. 5 — RSSI örneklerinin varyansı: E(X²) − E(X)². Küçük = kararlı.
-    Örnek yoksa 0 (makale tanımlamıyor; seçim, beyanlı)."""
+    """RSSI örneklerinin varyansı (Eş. 5): E(X²) − E(X)². Küçük değer kararlı
+    bağdır. Örnek yoksa 0 (makale tanımlamaz)."""
     n = len(ornekler)
     if n == 0:
         return 0.0
@@ -67,20 +61,21 @@ def bag_kalitesi(ornekler) -> float:
 
 
 def trafik_yuku(t_busy: float, q_buf: float) -> float:
-    """Eş. 8 — TL = γ·T_busy + (1 − γ)·Q_buf + (T_busy + Q_buf)·ε;
-    T_busy milisaniye, Q_buf paket (Tablo 2). γ = 0,5 · ε = 0,02 Tablo 2'den
-    çözüldü."""
+    """Trafik yükü (Eş. 8): TL = γ·T_busy + (1 − γ)·Q_buf + (T_busy + Q_buf)·ε.
+
+    T_busy milisaniye, Q_buf paket. γ = 0,5 ve ε = 0,02, Tablo 2'den çözüldü.
+    """
     g, e = YUK_KANAL_AGIRLIGI, YUK_DUZELTME
     return g * t_busy + (1.0 - g) * q_buf + (t_busy + q_buf) * e
 
 
 def yol_uzakligi(p: tuple, q: tuple) -> float | None:
-    """Eş. 9–12 — iki yolun ara düğümlerinin (x, y) konumlarından mekânsal
-    uzaklık. Bir yolun ara düğümü yoksa tanımsız (`None`; size(p) = 0)."""
+    """İki yolun ara düğümlerinin (x, y) konumlarından mekânsal uzaklık (Eş.
+    9-12). Bir yolun ara düğümü yoksa `None`."""
     if not p or not q:
         return None
 
-    def dugum_yol(i, yol):                              # Eş. 9 · 10
+    def dugum_yol(i, yol):                              # Eş. 9, 10
         return min(math.hypot(i[0] - j[0], i[1] - j[1]) for j in yol)
 
     def yol_yol(a, b):                                  # Eş. 11
@@ -91,12 +86,13 @@ def yol_uzakligi(p: tuple, q: tuple) -> float | None:
 
 def cift_onceligi(lq_p: float, lq_q: float, tl_p: float, tl_q: float,
                   uzaklik: float | None) -> float:
-    """Eş. 13 — P = α(Lq_p + Lq_q) + β(Tl_p + Tl_q) + γ·e^(1/Υ(p,q)).
+    """Çift önceliği (Eş. 13): P = α(Lq_p + Lq_q) + β(Tl_p + Tl_q) +
+    γ·e^(1/Υ(p,q)).
 
-    🔴 Üs 1/Υ'dur: Şekil 3'ün örneği (7,4638 · 6,8831 · 7,7095) ancak böyle
-    tutar (PDF'in metni bozuk çıkıyor). Uzaklık büyüdükçe terim γ'ya iner,
-    küçüldükçe büyür — uzak yollar yeğlenir. Υ tanımsızsa (ara düğümsüz yol)
-    Υ = ∞ sayılır, terim γ (seçim, beyanlı); Υ = 0 sonsuz cezadır."""
+    Üssün 1/Υ olduğu Şekil 3'ün örneğinden (7,4638; 6,8831; 7,7095) doğrulandı.
+    Uzaklık büyüdükçe terim γ'ya iner, uzak yollar yeğlenir. Υ tanımsızsa (ara
+    düğümsüz yol) terim γ'dır; Υ = 0 sonsuz cezadır.
+    """
     if uzaklik is None:
         uzam = 1.0
     elif uzaklik <= 0.0:
@@ -108,12 +104,12 @@ def cift_onceligi(lq_p: float, lq_q: float, tl_p: float, tl_q: float,
 
 
 def _f32(x: float) -> float:
-    """32 bitlik alana yazılan değer (Şekil 2: L_qt · T_ld 4 bayt)."""
+    """32 bitlik alana yazılan değer (Şekil 2: L_qt, T_ld 4 bayt)."""
     return struct.unpack("f", struct.pack("f", float(x)))[0]
 
 
 class JarmRout:
-    """JarmRout — Pu 2018. Kaynak yönlendirmeli, iki düğüm-ayrık yollu."""
+    """JarmRout (Pu 2018): kaynak yönlendirmeli, iki düğüm-ayrık yollu."""
 
     ad = "jarmrout"
     kosum_beaconi = False               # HELLO yok (DSR gibi)
@@ -138,7 +134,7 @@ class JarmRout:
         self.kimlik = kimlik
         # Komşu → son N_RSSI RSSI örneği (J10, Tablo 1).
         self._rssi: dict[int, deque] = {}
-        # Eş. 6 · 7 süzgeçleri ve son ölçüm anı.
+        # Eş. 6 ve 7'nin süzgeçleri ve son ölçüm anı.
         self._t_busy = 0.0
         self._q_buf = 0.0
         self._son_t: float | None = None
@@ -150,12 +146,12 @@ class JarmRout:
         self._hedef_kayit: dict[tuple[int, int], list | None] = {}
         # Kaynak: hedef → [(ara düğümler, son geçerlilik)] (en çok iki).
         self._rotalar: dict[int, list[tuple[tuple[int, ...], float]]] = {}
-        # Kaynak: hedef → [deneme, periyot] (RFC 4728 §8.2 · §4.3).
+        # Kaynak: hedef → [deneme, periyot] (RFC 4728 §8.2, §4.3).
         self._kesif: dict[int, list] = {}
-        # Sonraki atlama → son gönderilen paketin (S, D, rota) — RERR'in
+        # Sonraki atlama → son gönderilen paketin (S, D, rota) bilgisi; RERR'in
         # kime ve hangi yoldan döneceği (J9).
         self._son_iletim: dict[int, tuple[int, int, tuple[int, ...]]] = {}
-        # 🔒 ÖLÇÜM DURUMU — karara GİRMEZ (beyan kanalı, K-139).
+        # Ölçüm durumu, karara girmez (K-139).
         self._kopuk: dict[int, set[int]] = {}
         self._beyan: list = []
         self._sayac: dict[str, int] = {
@@ -165,29 +161,25 @@ class JarmRout:
             "kesif_basarisiz": 0, "rotasiz_paket": 0, "yol_silinen": 0,
         }
 
-    # ==================================================================
-    # GÖZLEM — RSSI ve yük (J10 · J11)
-    # ==================================================================
+    # --- gözlem: RSSI ve yük (J10, J11) ---
     def cerceve_duyuldu(self, gozlem: Gozlem, gonderen: int, tur: str,
                         hedef, rssi_dbm: int, paket) -> None:
-        """Çözülen her çerçevenin RSSI'ı göndereninin örneklerine (J10)."""
+        """Çözülen her çerçevenin RSSI'ını göndereninin örneklerine ekler
+        (J10)."""
         d = self._rssi.get(gonderen)
         if d is None:
             d = self._rssi[gonderen] = deque(maxlen=N_RSSI)
         d.append(float(rssi_dbm))
 
     def _yuk_guncelle(self, gozlem: Gozlem) -> None:
-        """Eş. 6 · 7 — ortamın meşgul süresi ve kuyruk uzunluğu süzgeçleri.
+        """Ortamın meşgul süresi ve kuyruk uzunluğu süzgeçleri (Eş. 6, 7).
 
-        🔒 Yalnız düğümün KENDİ ortama erişiminde güncellenir (makale: "the
-        measurement from the most recent medium access"): kuyruk başındaki
-        veri iletim kararı ve ürettiği ya da ilettiği her kontrol çerçevesi.
-        Alım erişim değildir (K-234: RREQ selinde birkaç ms arayla gelen
-        kopyalar ölçümü sıfıra çekiyordu).
-
-        Makalenin ölçümü erişimdeki NAV, birimi milisaniye (Tablo 2:
-        T_busy ≈ 7 ms). Simülatörde RTS/CTS yok; karşılığı önceki erişimden
-        bu yana CCA'nın meşgul kaldığı süre, ms (beyanlı sapma)."""
+        Yalnız düğümün kendi ortam erişiminde güncellenir (makale: "the
+        measurement from the most recent medium access"): kuyruk başındaki veri
+        iletim kararı ve ürettiği ya da ilettiği kontrol çerçevesi. Alım erişim
+        sayılmaz (K-234). NAV'ın yerine önceki erişimden bu yana CCA'nın meşgul
+        kaldığı süre (ms) kullanılır (`jarmrout_bicim.py`).
+        """
         t = float(gozlem.saat_s)
         m = gozlem.mesgul_sure_s
         if self._son_mesgul is not None and m is not None:
@@ -199,21 +191,19 @@ class JarmRout:
         self._son_t, self._son_mesgul = t, m
 
     def _erisimse_guncelle(self, gozlem: Gozlem, niyet: tuple) -> tuple:
-        """Niyet bir kontrol çerçevesi gönderiyorsa bu bir erişimdir."""
+        """Niyet bir kontrol çerçevesi gönderiyorsa bu bir ortam erişimidir."""
         if any(isinstance(n, KontrolIstegi) for n in niyet):
             self._yuk_guncelle(gozlem)
         return niyet
 
-    # ==================================================================
-    # VERİ — J1 · J8 · J13
-    # ==================================================================
+    # --- veri: J1, J8, J13 ---
     def sonraki_atlama(self, gozlem: Gozlem) -> Karar:
         p = gozlem.paket
         if p is None:
             return Karar()
         simdi = float(gozlem.saat_s)
         if p.kaynak != self.kimlik:
-            # J13 — başlıktaki kaynak rotası.
+            # J13: başlıktaki kaynak rotası.
             if self.kimlik not in p.rota:
                 self._sayac["rotasiz_paket"] += 1
                 return Karar()
@@ -224,7 +214,7 @@ class JarmRout:
             return Karar(sonraki=j)
         rotalar = self._gecerli_rotalar(p.hedef, simdi)
         if not rotalar:
-            # J1 — rota yok: tampona, keşif başlar (yoksa).
+            # J1: rota yok; paket tampona, keşif başlar.
             return Karar(beklet=True, niyetler=self._erisimse_guncelle(
                 gozlem, self._kesif_baslat(p.hedef, simdi)))
         self._yuk_guncelle(gozlem)                      # veri erişimi
@@ -235,7 +225,7 @@ class JarmRout:
             y = rotalar[1]
             k = y[0] if y else p.hedef
             if k != j:
-                # J8 · §VI.B — AYNI paket ikinci yoldan da (kopya, K-231).
+                # J8, §VI.B: aynı paket ikinci yoldan da gider (kopya, K-231).
                 self._son_iletim[k] = (p.kaynak, p.hedef, y)
                 return Karar(sonraki=j, rota=x, kopyalar=(k,),
                              kopya_rotalari=(y,))
@@ -247,9 +237,7 @@ class JarmRout:
             self._rotalar.pop(hedef, None)
         return lst
 
-    # ==================================================================
-    # KEŞİF — J1 · J2 (RFC 4728 §8.2 · §9 yeniden deneme)
-    # ==================================================================
+    # --- keşif: J1, J2 (RFC 4728 §8.2, §9 yeniden deneme) ---
     def _kesif_baslat(self, hedef: int, simdi: float) -> tuple:
         if hedef in self._kesif:
             return ()
@@ -280,9 +268,7 @@ class JarmRout:
             d = self._istek[kaynak] = deque(maxlen=_ISTEK_TABLOSU_ID)
         d.append((sira, c_hop))
 
-    # ==================================================================
-    # ZAMANLAYICILAR
-    # ==================================================================
+    # --- zamanlayıcılar ---
     def zamanlayicilar(self) -> dict:
         return {}
 
@@ -311,16 +297,15 @@ class JarmRout:
                                            self._yol_sec(kaynak, sira))
         return ()                                    # _TAMPON
 
-    # ==================================================================
-    # KONTROL — J3–J9
-    # ==================================================================
+    # --- kontrol: J3-J9 ---
     def kontrol_alindi(self, gozlem: Gozlem, gonderen: int, bicim: str,
                        yuk, yayin: bool) -> tuple:
         simdi = float(gozlem.saat_s)
         y = dict(yuk)
         if bicim == "RREQ":
-            # TL, süzgeçlerin bugünkü hâlinden (makale: "its current traffic
-            # load"); yeniden yayın yeni erişimdir, ölçümü ondan sonra girer.
+            # TL süzgeçlerin o anki değerinden hesaplanır (makale: "its current
+            # traffic load"); yeniden yayın yeni bir erişimdir, ölçümü sonra
+            # girer.
             niyet = self._rreq_isle(gozlem, gonderen, y)
         elif bicim == "RREP":
             niyet = self._rrep_isle(y, simdi)
@@ -333,7 +318,7 @@ class JarmRout:
     def _rreq_isle(self, gozlem: Gozlem, gonderen: int, y: dict) -> tuple:
         kaynak, hedef, sira = y["kaynak"], y["hedef"], y["pkt_seq"]
         if kaynak == self.kimlik or self.kimlik in y["h_route"]:
-            # Kendi isteği · rota kaydında kendisi var (RFC 4728 §8.2.2).
+            # Kendi isteği ya da rota kaydında kendisi var (RFC 4728 §8.2.2).
             self._sayac["rreq_atilan"] += 1
             return ()
         if hedef == self.kimlik:
@@ -344,7 +329,7 @@ class JarmRout:
         elif y["c_hop"] > c_onceki:
             self._sayac["rreq_atilan"] += 1                         # J4
             return ()
-        # C_hop 8 bit (Şekil 2) · RFC 4728 §9 DiscoveryHopLimit 255.
+        # C_hop 8 bit (Şekil 2); RFC 4728 §9 DiscoveryHopLimit 255.
         if y["c_hop"] >= 255:
             self._sayac["rreq_atilan"] += 1
             return ()
@@ -384,7 +369,8 @@ class JarmRout:
         return ()
 
     def _yol_sec(self, kaynak: int, sira: int) -> tuple:
-        """J7 — `t_wait` doldu: çift önceliği en küçük iki yol (Eş. 13)."""
+        """`t_wait` doldu: çift önceliği en küçük iki yolu seçer (J7, Eş. 13).
+        """
         kayit = self._hedef_kayit.get((kaynak, sira))
         self._hedef_kayit[(kaynak, sira)] = None
         if not kayit:
@@ -456,7 +442,7 @@ class JarmRout:
         return donus[i + 1] if i + 1 < len(donus) else kaynak
 
     def _bagi_sil(self, u: int, v: int) -> None:
-        """J9 — kaynak, kopan bağı (u → v) içeren her yolu siler."""
+        """Kaynak, kopan bağı (u → v) içeren her yolu siler (J9)."""
         for hedef, lst in list(self._rotalar.items()):
             kalan = []
             for rota, son in lst:
@@ -471,9 +457,7 @@ class JarmRout:
             else:
                 del self._rotalar[hedef]
 
-    # ==================================================================
-    # BAĞ KOPMASI — J9
-    # ==================================================================
+    # --- bağ kopması: J9 ---
     def iletim_basarisiz(self, gozlem: Gozlem, hedef: int | None,
                          tur: str) -> tuple:
         if tur != "veri" or hedef is None:
@@ -500,20 +484,16 @@ class JarmRout:
             "hata_hedefi": kaynak, "ulasilamaz": hedef,
             "kaynak_rota_secenek": 0, "donus": donus}),)
 
-    # ==================================================================
-    # BEACON — yok (koşum beacon'ı kapalı, HELLO yok)
-    # ==================================================================
+    # --- beacon: yok (koşum beacon'ı kapalı, HELLO yok) ---
     def beacon_yuku(self, gozlem: Gozlem) -> dict:
         return {}
 
     def beacon_alindi(self, gozlem: Gozlem, komsu: int, yuk) -> None:
         return None
 
-    # ==================================================================
-    # TEŞHİS
-    # ==================================================================
+    # --- teşhis ---
     def teshis(self, dugum: int) -> dict:
-        """🔴 Yalnız sonuç satırına; karara GİRMEZ."""
+        """Yalnız sonuç satırına yazılır."""
         return {**self._sayac,
                 "rota_hedefi": len(self._rotalar),
                 "suren_kesif": len(self._kesif)}

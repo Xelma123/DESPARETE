@@ -1,19 +1,17 @@
-"""
-DESPARETE 6 · B3 · bağın durumu (`v2/bilesen/B3-BAG-DURUMU.md`; kural
-numaraları kâğıdındır).
+"""DESPARETE 6, B3: bağın durumu (`v2/bilesen/B3-BAG-DURUMU.md`; kural
+numaraları belgenindir).
 
-B3 her komşu bağı için iki şey verir: durum (OLAĞAN · SON ÇARE · KULLANILMAZ)
-ve maliyet (beklenen deneme sayısı, ETX; tamsayısı × 64). Maliyet yalnız
-burada hesaplanır (`18` §1.4 sözleşme 3). Yolu seçmez: o iş B4'ün.
+B3 her komşu bağı için durum (olağan, son çare, kullanılmaz) ve maliyet
+(beklenen deneme sayısı, ETX; tamsayısı × 64) verir. Maliyet yalnız burada
+hesaplanır (`18` §1.4 sözleşme 3); yolu B4 seçer.
 
-- **Çekirdek (genel):** maliyet selamdan, eşikle düşürme yok (kural 1–3);
-  "veri yok" güvenlik ağı (kural 7, `veri_yok`).
-- **Karıştırma eki:** B2'nin kanıtıyla SON ÇARE (kural 5–6, 8) ve hariç
-  aralık (kural 9–10); karıştırma katmanının bayrak grubuyla kapanır (§10).
+  - Çekirdek: maliyet selamdan, eşikle düşürme yok (kural 1-3); veri yok
+    güvenlik ağı (kural 7, `veri_yok`).
+  - Karıştırma eki: B2'nin kanıtıyla son çare (kural 5, 6, 8) ve hariç aralık
+    (kural 9, 10); karıştırma katmanıyla birlikte kapanır (§10).
 
-🔒 Yalnız B1'i ve B2'yi okur (sözleşme 1); gözlem sözleşmesinin hiçbir
-alanını doğrudan okumaz. Durum her niyetli kancada kanıttan yeniden
-hesaplanır; geçmişe bağlı bir histerezisi yoktur (§4).
+Yalnız B1'i ve B2'yi okur. Durum her niyetli kancada kanıttan yeniden
+hesaplanır (§4).
 """
 
 from __future__ import annotations
@@ -60,10 +58,10 @@ class BagDurumu:
         self.gecit = gecit
         self._bag: dict[int, _Bag] = {}
         self._son_olay_no = 0
-        # Kanca başına "durum değişti" olayları (kural 4); bir sonraki
-        # kancanın başında boşalır (§3).
+        # Kanca başına "durum değişti" olayları (kural 4); sonraki kancanın
+        # başında boşalır.
         self.degisenler: list[int] = []
-        # Ölçümde sayılacak tanı (§13); süreler saniye.
+        # Tanı sayaçları (§13); süreler saniye.
         self.sayac: dict[str, float] = {
             "olagan_son_care": 0, "son_care_olagan": 0, "kullanilmaz_giris": 0,
             "kullanilmaz_cikis": 0, "bildirim_dogdu": 0, "gonderici_dogdu": 0,
@@ -71,17 +69,19 @@ class BagDurumu:
             "sure_son_care": 0.0, "sure_bildirim": 0.0, "sure_gonderici": 0.0,
             "sure_veri_yok": 0.0}
 
-    # ==================================================================
-    # Kanca
-    # ==================================================================
+    # --- kanca ---
     def kanca_basi(self) -> None:
         self.degisenler.clear()
 
     def guncelle(self, t: float, b1: KomsuTablosu,
                  b2: KaristirmaKaniti) -> None:
-        """Kural 11: her niyetli kancada, B2'den sonra ve B4'ten önce; önce
-        maliyet (kural 1–2), sonra sebepler (kural 5–8), sonra durum (kural
-        4). Yeni ve silinen komşu olayıyla (B1) kayıt açılır ve silinir."""
+        """Her niyetli kancada, B2'den sonra ve B4'ten önce çağrılır (kural
+        11).
+
+        Önce maliyet (kural 1, 2), sonra sebepler (kural 5-8), sonra durum
+        (kural 4). Kayıtlar B1'in yeni ve silinen komşu olaylarıyla açılır ve
+        silinir.
+        """
         d, b = self.d, self.b
         self._b1_olaylari(b1)
         kendi = b2.kendi_araliklar() if b.katman_etkin else ()
@@ -91,11 +91,11 @@ class BagDurumu:
             if bag is None:
                 bag = self._bag[j] = _Bag(b1.tazelik(j).ilk_t)
             self._sureleri_yaz(bag, t)
-            # A · maliyet (kural 1–2, hariç aralıkla kural 9)
+            # Maliyet (kural 1, 2; hariç aralıkla kural 9)
             olcu = b1.selam_olcusu(j, t, self.haric_listesi(j, b2, kendi_kes))
             bag.E = INF if olcu.n_s < d.ORNEK_EN_AZ else olcu.E_selam
             bag.M = maliyet_tamsayi(bag.E, d.MALIYET_BIRIM)
-            # B · sebepler (kural 5–8)
+            # Sebepler (kural 5-8)
             sebepler = set()
             if b.katman_etkin:
                 kat = []
@@ -129,14 +129,12 @@ class BagDurumu:
                 bag.durum_t = t
                 self.degisenler.append(j)
 
-    # ==================================================================
-    # Çıktılar (kural 12)
-    # ==================================================================
+    # --- çıktılar (kural 12) ---
     def komsu_kumesi(self) -> tuple[int, ...]:
         return tuple(sorted(self._bag))
 
     def durum(self, j: int) -> str:
-        """Kaydı olmayan komşu KULLANILMAZ'dır."""
+        """Bağın durumu; kaydı olmayan komşu kullanılmazdır."""
         bag = self._bag.get(j)
         return KULLANILMAZ if bag is None else bag.durum
 
@@ -155,10 +153,12 @@ class BagDurumu:
 
     def haric_listesi(self, j: int, b2: KaristirmaKaniti,
                       kendi_kes=None) -> tuple[tuple[float, float], ...]:
-        """Kural 9: j'nin ölçüsü için hariç aralıklar. Kendi aralıklarım ve
-        j'nin bildirim aralıkları (başlangıcı `BILDIRIM_PAYI_S` öne çekilerek);
-        her aralık en çok `HARIC_UST_S`. Grup ya da `haric_aralik` kapalıyken
-        boş."""
+        """j'nin ölçüsü için hariç aralıklar (kural 9).
+
+        Kendi aralıklarım ve j'nin bildirim aralıkları (başlangıcı
+        `BILDIRIM_PAYI_S` öne çekilir); her aralık en çok `HARIC_UST_S`. Grup
+        ya da `haric_aralik` kapalıyken boş.
+        """
         if not self.b.haric_etkin:
             return ()
         if kendi_kes is None:
@@ -170,25 +170,26 @@ class BagDurumu:
 
     def oran_listesi(self, t: float, b1: KomsuTablosu,
                      b2: KaristirmaKaniti) -> tuple[tuple[int, float], ...]:
-        """Kural 10: komşulara bildirilecek oranlar, yalnız kendi
+        """Komşulara bildirilecek oranlar (kural 10): yalnız kendi
         aralıklarımla ve aynı üst süreyle; karıştırma eki kapalıyken ham."""
         haric = self._kes(b2.kendi_araliklar()) if self.b.haric_etkin else ()
         return b1.oran_listesi(t, haric)
 
-    # ==================================================================
-    # İç işler
-    # ==================================================================
+    # --- iç işler ---
     def _kes(self, araliklar) -> tuple[tuple[float, float], ...]:
-        """Üst süre (kural 9): [b, s] yerine [b, min(s, b + HARIC_UST_S)].
-        Kesilen aralıkların tanısı B2'nin aralıklarından sayılır (kabuk)."""
+        """Aralıkların süresini sınırlar (kural 9): [b, s] yerine [b, min(s, b
+        + HARIC_UST_S)]."""
         return ust_ile_kes(araliklar, self.d.HARIC_UST_S)
 
     def _gonderici(self, j: int, t: float, b1: KomsuTablosu,
                    b2: KaristirmaKaniti, kendi) -> bool:
-        """Kural 6: geçerli bir gönderici olayı (anı e) var; e'den sonra j'ye
-        giden bütün veri kayıtları tam denemeli (kendi aralıklarıma düşenler
-        sayılmaz) ve şimdi − max(e, bu kayıtların en yenisi) ≤ `KANIT_OMUR_S`.
-        Başarılı bir çerçeve sebebi hemen kaldırır."""
+        """Gönderici sebebi (kural 6).
+
+        Geçerli bir gönderici olayı (anı e) olmalı; e'den sonra j'ye giden
+        bütün veri kayıtları tam denemeli olmalı (kendi aralıklarıma düşenler
+        sayılmaz) ve şimdi − max(e, bu kayıtların en yenisi) ≤ `KANIT_OMUR_S`
+        olmalıdır. Başarılı bir çerçeve sebebi hemen kaldırır.
+        """
         e, _ = b2.gonderici_olayi(j)
         if e is None:
             return False
@@ -202,9 +203,12 @@ class BagDurumu:
         return t - son <= self.d.KANIT_OMUR_S
 
     def _veri_yok(self, j: int, t: float, b1: KomsuTablosu, kendi) -> bool:
-        """Kural 7: son `VERI_PENCERE_S` içinde, kendi aralıklarım dışında en
-        az `VERI_YOK_N` kayıt; son `VERI_YOK_N`'inin hepsi vazgeçme; en
-        yenisinden beri en çok `KANIT_OMUR_S`."""
+        """Veri yok sebebi (kural 7).
+
+        Son `VERI_PENCERE_S` içinde, kendi aralıklarım dışında en az
+        `VERI_YOK_N` kayıt olmalı; son `VERI_YOK_N` kaydın hepsi vazgeçme
+        olmalı ve en yenisinden beri en çok `KANIT_OMUR_S` geçmiş olmalıdır.
+        """
         d = self.d
         alt = t - d.VERI_PENCERE_S
         kayitlar = [r for r in b1.veri_kayitlari(j)
@@ -216,7 +220,7 @@ class BagDurumu:
                 and t - son[-1].an <= d.KANIT_OMUR_S)
 
     def _sureleri_yaz(self, bag: _Bag, t: float) -> None:
-        """Tanı: SON ÇARE'de, sebebe göre geçen süre."""
+        """Son çarede geçen süreyi sebebe göre yazar (tanı)."""
         dt = t - bag.son_t
         if dt > 0 and bag.durum == SON_CARE:
             self.sayac["sure_son_care"] += dt

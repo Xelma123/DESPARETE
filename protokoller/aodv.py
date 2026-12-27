@@ -1,56 +1,27 @@
-"""
-AODV — RFC 3561'e sadık gerçekleme (`AODV-k`: kara liste K-194 · sıra
-numarası kuralları §6.2/§6.7/§6.11, K-205 · sadakat denetimi H1–H11, K-208 ·
-(ii)'nin RERR'i öncül süzmesiz, K-210 · başlangıç durumu yerel saatten
-bağımsız, K-215 · yayın titreşimi, §6.2 önceki atlama, MY_ROUTE_TIMEOUT,
-başarısız keşfin tamponu, K-242 · karşılıksız RREP ve tek öncüle tek-yayın
-RERR, K-244 · `arsiv/teshis/aodv_sadakat_2026-09-30/denetim.md` ·
-`arsiv/teshis/aodv_sadakat_2026-10-14/denetim.md`).
+"""AODV (RFC 3561), `AODV-k` sürümü.
 
-🔒 KÂHİN ERİŞİMİ YOK
-====================
-Bu modül yalnız `sim2/gozlem/`i içe aktarır. Konum, topoloji, `Konfig`, kanal,
-karıştırıcı — hiçbiri görünmez; içe aktarma grafiği testi bunu bağlar. Bildiği
-her şey ya aldığı bir mesajdan ya kendi donanımının ölçtüğünden gelir
-(`v2/05` §2).
+RFC'den sapmalar ve ns-3'ün izlendiği yerler `aodv_bicim.py` başlığındadır.
+Denetim kayıtları: `arsiv/teshis/aodv_sadakat_2026-09-30/denetim.md`,
+`arsiv/teshis/aodv_sadakat_2026-10-14/denetim.md`.
 
-🔒 PARAMETRELER RFC VARSAYILANIDIR, SEÇİLMEDİ
-=============================================
-Hepsi `aodv_bicim.py`de ve hepsi RFC 3561 §10'un bastığı değer. `06` §4.4'ün
-sadakat protokolü: *"hiçbir parametre senaryoya göre değiştirilmez"*. Bu
-dosyada ayarlanabilir tek bir sayı yoktur.
+Modül yalnız `sim2/gozlem/`i içe aktarır; bildiği her şey aldığı mesajlardan ve
+kendi donanımının ölçümlerinden gelir (`v2/05` §2). Parametreler RFC
+varsayılanlarıdır (`06` §4.4).
 
-🔴 KENDİ HELLO'SUNU GÖNDERİR — ve bu bir STRAW-MAN'İ KAPATIR
-============================================================
-`kosum_beaconi = False`: koşum düzeyindeki 1 s'lik beacon bu protokolde hiç
-çizelgelenmez, komşuluk AODV'nin kendi HELLO'sundan kurulur (`13` §03.8).
+Düğüm kendi HELLO'sunu gönderir (`kosum_beaconi = False`, `13` §03.8): AODV 1
+s, OLSR 2 s aralıkla, her biri kendi RFC'sindeki hızda. Bu yüzden komşu tablosu
+`gozlem.komsular`dan değil `kontrol_alindi`den kurulur.
 
-`02` §R3 bunu bir straw-man RİSKİ olarak kaydetmişti: koşum beacon'ı 1 s ve o
-tam olarak AODV'nin `HELLO_INTERVAL`ı, ama OLSR'ın RFC'si 2 s diyor — yani
-ortak beacon OLSR'ı kendi RFC'sinin İKİ KATI hızda koşturuyor ve kontrol
-yükünü şişiriyordu. Her protokol kendi HELLO'sunu kendi RFC hızında
-gönderince o asimetri **yapısal olarak** kapanır: AODV 1 s öder, OLSR 2 s.
+Rota beklerken paketler tamponlanır (RFC 3561 §6.3, `Karar(beklet=True)`);
+tamponun sınırlarını simülatör uygular.
 
-⚠️ Bedeli açık: komşu tablosu artık `gozlem.komsular`dan GELMEZ (o liste boş
-kalır ve satırda beyan edilir). AODV komşularını `kontrol_alindi`den kendisi
-kurar — RFC'nin zaten söylediği şey.
+Zamanlayıcılar:
 
-🔴 ROTA BEKLERKEN PAKET DÜŞMEZ
-==============================
-RFC 3561 §6.3 rota keşfi sırasında paketlerin tamponlanmasını ŞART koşar.
-`Karar(beklet=True)` tam bunu yapar (K-131); tamponun iki tavanı da
-simülatörde (ns-3 değerleri, K-198) ve satırda beyanlı.
+    hello   1,0 s   §6.9, `HELLO_INTERVAL`
+    bakim   1,0 s   rota ve komşu ömrü süpürmesi (RFC ayrı periyot vermez)
 
-🔒 ÜÇ ZAMANLAYICI, HEPSİ RFC'DEN
-=================================
-    hello   1,0 s   — §6.9, `HELLO_INTERVAL`
-    bakim   1,0 s   — rota ömrü ve komşu ömrü süpürmesi; ızgara `HELLO`nunki
-                      (RFC ayrı bir periyot tanımlamıyor, süpürme bir
-                      GERÇEKLEME ayrıntısıdır ve en hızlı olayla hizalandı)
-
-Keşif zaman aşımları periyodik DEĞİL, `Uyandirma` ile isteğe bağlıdır
-(§6.3'ün `RING_TRAVERSAL_TIME`ı); periyodik bir süpürmeye bağlansalardı
-zamanlama ızgaraya yuvarlanır ve RFC'nin ölçüsü bozulurdu.
+Keşif zaman aşımları periyodik değildir, `Uyandirma` ile kurulur (§6.3,
+`RING_TRAVERSAL_TIME`).
 """
 
 from __future__ import annotations
@@ -72,53 +43,48 @@ from protokoller.aodv_bicim import (
 
 __all__ = ["AODV", "Rota"]
 
-# 32 bitlik alanların taşmaması için sıra numarası ve RREQ kimliği burada
-# sarmalanır. RFC §6.1 sıra numaralarını işaretli 32 bit sayar ve sarma
-# karşılaştırmasını tarif eder; bu koşularda sayılar binleri geçmiyor, yani
-# sarma hiç tetiklenmiyor — ama alan genişliğini aşan bir değer `KontrolIstegi`
-# tarafından REDDEDİLİR ve koşu durur, o yüzden sınır burada tutuluyor.
+# Sıra numarası ve RREQ kimliği 32 bitte sarmalanır (RFC §6.1). Alanı aşan
+# değeri `KontrolIstegi` reddeder.
 _ALAN_32 = (1 << 32) - 1
 
 
 @dataclass(slots=True)
 class Rota:
-    """RFC 3561 §6.2 · rota tablosu girdisi.
+    """Rota tablosu girdisi (RFC 3561 §6.2).
 
-    🔒 `gecerli=False` bir girdiyi SİLMEZ. RFC §6.11: geçersiz bir girdi
-    `DELETE_PERIOD` boyunca tutulur, çünkü taşıdığı SIRA NUMARASI hâlâ
-    değerlidir — silinirse düğüm bayat bir rotayı taze sanıp geri kabul eder.
+    Geçersiz girdi hemen silinmez: `DELETE_PERIOD` boyunca tutulur, çünkü sıra
+    numarası bayat rotaların yeniden kabul edilmesini önler (§6.11).
     """
 
     sonraki: int
     atlama: int
     hedef_sira: int
     gecerli: bool = True
-    son_gecerli_s: float = 0.0          # ömrün bittiği AN (yerel saat)
+    son_gecerli_s: float = 0.0          # ömrün bittiği an (yerel saat)
     silme_s: float = 0.0                # geçersizken silinme anı
     oncular: set[int] = field(default_factory=set)
 
 
 @dataclass(slots=True)
 class _Kesif:
-    """Süren bir rota keşfi — §6.3."""
+    """Süren bir rota keşfi (§6.3)."""
 
     deneme: int
     ttl: int
     baslangic_s: float
-    # 🔒 Zamanlayıcı İPTAL EDİLEMEZ; biten bir keşfin eski zaman aşımı aynı
-    # hedefin YENİ keşfini erken ilerletmesin diye etiket nesli taşır
-    # (ns-3 zamanlayıcıyı iptal eder, K-208 H11).
+    # Zamanlayıcı iptal edilemez; biten bir keşfin zaman aşımı aynı hedefin
+    # yeni keşfini ilerletmesin diye etiket nesli taşınır (K-208).
     nesil: int = 0
-    # K-242: bu keşif sürerken tampona alınan kendi paketlerinin sırası —
-    # keşif başarısız olursa §6.3 gereği düşürülürler.
+    # Bu keşif sürerken tampona alınan kendi paketlerinin sırası; keşif
+    # başarısız olursa düşürülürler (§6.3, K-242).
     bekletilen: set = field(default_factory=set)
 
 
 class AODV:
-    """Ad hoc On-Demand Distance Vector — RFC 3561."""
+    """Ad hoc On-Demand Distance Vector (RFC 3561)."""
 
     ad = "aodv"
-    # 🔒 `13` §03.8 — kendi HELLO'sunu gönderir, koşum beacon'ını kapatır.
+    # Kendi HELLO'sunu gönderir, koşum beacon'ını kapatır (`13` §03.8).
     kosum_beaconi = False
 
     __slots__ = ("kimlik", "_sira", "_rreq_kimlik", "_rota", "_komsu",
@@ -129,45 +95,38 @@ class AODV:
 
     def __init__(self, kimlik: int) -> None:
         self.kimlik = kimlik
-        # RFC §6.1 — kendi sıra numarası; 1'den başlar (0 "bilinmiyor" demek).
+        # Kendi sıra numarası (§6.1). 1'den başlar, 0 "bilinmiyor" demektir.
         self._sira = 1
         self._rreq_kimlik = 0
         self._rota: dict[int, Rota] = {}
-        # Komşu → son HELLO'nun duyulduğu an. `gozlem.komsular` BOŞ kalır.
+        # Komşu → son HELLO'nun duyulduğu an.
         self._komsu: dict[int, float] = {}
-        # (kaynak, rreq_kimlik) → görülme anı. §6.5 tekrar bastırma.
+        # (kaynak, rreq_kimlik) → görülme anı; tekrar bastırma (§6.5).
         self._gorulen_rreq: dict[tuple[int, int], float] = {}
         self._kesif: dict[int, _Kesif] = {}
         self._kesif_nesli = 0
-        # K-242 · §6.3: başarısız keşfin tampondaki paketleri
-        # `(hedef, kaynak_sira)` — yeniden sorulduklarında düşer.
+        # Başarısız keşfin tampondaki paketleri `(hedef, kaynak_sira)`; yeniden
+        # sorulduklarında düşerler (§6.3, K-242).
         self._dusurulecek: set[tuple[int, int]] = set()
-        # §6.9 — HELLO yalnız son aralıkta BAŞKA bir yayın yapılmadıysa.
-        # §10 hız sınırları: (pencere başı, o pencerede gönderilen).
-        # 🔴 K-215: başlangıç "hiç olmadı" (−∞). Yerel saatin 0 anına çapalı
-        # başlangıç (−1 · [0, 0]) saat ofseti negatif düğümü açılışta |ofset|
-        # s HELLO'suz bırakıyor, ilk "saniye"yi 1 + |ofset| s uzatıyordu —
-        # sonuç saat ofsetine bağlıydı (Faz 4.4).
+        # HELLO yalnız son aralıkta başka yayın yapılmadıysa gönderilir (§6.9).
+        # Hız sınırları (§10): (pencere başı, o pencerede gönderilen).
+        # Başlangıç −∞'dur, sonuç saat ofsetine bağlı olmaz (K-215).
         self._son_yayin_s = -math.inf
         self._rreq_pencere: list[float] = [-math.inf, 0.0]
         self._rerr_pencere: list[float] = [-math.inf, 0.0]
-        # 🔒 ÖLÇÜM DURUMU — karara GİRMEZ (19 Eylül 2026, `04` K-139).
-        # Kopan komşu → o bağ koptuğunda onun üzerinden geçen hedefler.
-        # Bu hedeflerden birine rota yeniden kurulunca `rota_kuruldu(komşu)`
-        # beyan edilir ve defter Δ'yı kapatır.
+        # Ölçüm durumu, karara girmez (K-139). Kopan komşu → o bağ koptuğunda
+        # üzerinden geçen hedefler. Bu hedeflerden birine rota yeniden
+        # kurulunca `rota_kuruldu(komşu)` beyan edilir ve defter Δ'yı kapatır.
         self._kopuk: dict[int, set[int]] = {}
-        # Rota kuran yardımcılar kanca değil; beyanlarını burada biriktirir,
+        # Rota kuran yardımcılar beyanlarını burada biriktirir,
         # `kontrol_alindi` boşaltır.
         self._bekleyen_beyan: list = []
-        # 🔒 §6.8 KARA LİSTE (K-194): RREP'i bağ katmanında onaylanmayan
-        # komşu → listeden çıkış anı. Listedeki komşunun RREQ'leri YOK
-        # SAYILIR — tek yönlü bir bağ üzerinden gelen ilk RREQ, çift yönlü
-        # bir yoldan gelecek sonrakini bastırmasın diye.
+        # Kara liste (§6.8, K-194): RREP'i bağ katmanında onaylanmayan komşu →
+        # listeden çıkış anı. Listedeki komşunun RREQ'leri yok sayılır.
         self._kara_liste: dict[int, float] = {}
-        # 🔒 K-244: tek-yayın kontrol mesajlarının türü, komşu başına
-        # gönderim sırasıyla ("rrep" · "rerr"). `iletim_sonucu` (K-151) her
-        # tek-yayın kontrol çerçevesinin sonucunu bildirir ve sıradakini
-        # eşler; `iletim_basarisiz` kara listeyi yalnız RREP'te kurar (§6.8).
+        # Unicast kontrol mesajlarının türü ("rrep", "rerr"), komşu başına
+        # gönderim sırasıyla (K-244). `iletim_sonucu` sıradakini eşler;
+        # `iletim_basarisiz` kara listeyi yalnız RREP'te kurar (§6.8).
         self._tek_yayin: dict[int, list[str]] = {}
         self._son_sonuc: str | None = None
         self._sayac: dict[str, int] = {
@@ -182,9 +141,7 @@ class AODV:
             "rerr_tek_yayin": 0,
         }
 
-    # ==================================================================
-    # YARDIMCILAR
-    # ==================================================================
+    # --- yardımcılar ---
     def _taze_mi(self, r: Rota, simdi_s: float) -> bool:
         return r.gecerli and r.son_gecerli_s > simdi_s
 
@@ -197,12 +154,10 @@ class AODV:
 
     def _hiz_sinirli_mi(self, pencere: list[float], sinir: int,
                         simdi_s: float) -> bool:
-        """RFC §10 · `RREQ_RATELIMIT` ve `RERR_RATELIMIT` — saniyede en çok n.
+        """`RREQ_RATELIMIT` ve `RERR_RATELIMIT` (RFC §10): saniyede en çok n.
 
-        🔒 Kayan değil SABİT bir saniye penceresi: RFC *"per second"* diyor ve
-        kayan pencere düğüm başına bir zaman damgası listesi gerektirirdi.
-        Fark, sınırın tam kenarındaki bir yayının bir sonraki saniyeye
-        kaymasıdır; sayılıyor (`hiz_siniri_engelledi`) ve beyan ediliyor.
+        Sabit bir saniyelik pencere kullanılır. Engellenenler
+        `hiz_siniri_engelledi` ile sayılır.
         """
         if simdi_s - pencere[0] >= 1.0:
             pencere[0] = simdi_s
@@ -214,7 +169,7 @@ class AODV:
         return False
 
     def _rreq_kur(self, hedef: int, ttl: int, simdi_s: float) -> KontrolIstegi:
-        """§6.3 · RREQ üretimi — kendi sırası artar, RREQ kimliği artar."""
+        """RREQ üretimi (§6.3): kendi sırası ve RREQ kimliği artar."""
         self._rreq_kimlik = (self._rreq_kimlik + 1) & _ALAN_32
         self._sira_artir()
         bilinen = self._rota.get(hedef)
@@ -224,8 +179,8 @@ class AODV:
         self._sayac["rreq_uretilen"] += 1
         return KontrolIstegi.kur(None, RREQ, jitter_s=YAYIN_TITRESIMI_S, yuk={
             "tip": TIP_RREQ,
-            # 🔒 K-244 · §6.3: G bayrağı (ns-3 `GratuitousReply` varsayılanı
-            # açık) · U bayrağı hedefin sırası bilinmiyorsa.
+            # G bayrağı (§6.3, ns-3 `GratuitousReply` varsayılanı) ve hedefin
+            # sırası bilinmiyorsa U bayrağı.
             "bayraklar": BAYRAK_G | (BAYRAK_U if hedef_sira == SONSUZ_SIRA
                                      else 0),
             "ayrilmis": 0,
@@ -241,8 +196,8 @@ class AODV:
     def _rrep_kur(self, hedef_adres: int, hedef_sira: int, atlama: int,
                   kaynak: int, omur_s: float,
                   sonraki: int | None) -> KontrolIstegi:
-        """§5.2 · RREP. `sonraki=None` ise YAYIN (HELLO, §6.9) ve titreşimli
-        (K-242, ns-3 `SendHello`); unicast RREP titreşimsiz (ns-3 ile aynı)."""
+        """RREP (§5.2). `sonraki=None` ise yayındır (HELLO, §6.9) ve
+        titreşimlidir; unicast RREP titreşimsizdir (ns-3 ile aynı)."""
         if sonraki is not None:
             self._tek_yayin.setdefault(sonraki, []).append("rrep")
         return KontrolIstegi.kur(
@@ -259,68 +214,45 @@ class AODV:
             "omur_ms": int(omur_s * 1000.0),
         })
 
-    # ==================================================================
-    # KANCA · sonraki_atlama
-    # ==================================================================
+    # --- kanca: sonraki_atlama ---
     def sonraki_atlama(self, gozlem: Gozlem) -> Karar:
-        """Rota varsa gönder; yoksa BEKLET ve keşfi başlat (§6.3 · §6.11)."""
+        """Rota varsa gönderir, yoksa paketi bekletir ve keşfi başlatır (§6.3,
+        §6.11)."""
         if gozlem.paket is None:
             return Karar()
         simdi = float(gozlem.saat_s)
         hedef = gozlem.paket.hedef
         if ((hedef, gozlem.paket.kaynak_sira) in self._dusurulecek
                 and gozlem.paket.kaynak == self.kimlik):
-            # 🔒 K-242 · §6.3: *"all data packets destined for the
-            # corresponding destination SHOULD be dropped from the buffer"*
-            # (ns-3 `DropPacketWithDst`). Sebep `hedef_yok`.
+            # §6.3: keşfi başarısız olan hedefin tampondaki paketleri düşürülür
+            # (ns-3 `DropPacketWithDst`). Sebep `hedef_yok`tur.
             self._dusurulecek.discard((hedef, gozlem.paket.kaynak_sira))
             self._sayac["kesif_basarisiz_dusen"] += 1
             return Karar(sonraki=None)
         r = self._rota_al(hedef, simdi)
         if r is not None and r.sonraki in self._komsu:
-            # §6.2 — kullanılan rotanın ömrü tazelenir.
+            # §6.2: kullanılan rotanın ömrü tazelenir.
             r.son_gecerli_s = max(r.son_gecerli_s,
                                   simdi + ACTIVE_ROUTE_TIMEOUT_S)
-            # 🔴 RFC 3561 §6.9, BİRİNCİL BELGEDEN (17 Eylül 2026):
-            #   "...for that neighbor does not receive any packets (Hello
-            #    messages or otherwise) for more than ALLOWED_HELLO_LOSS *
-            #    HELLO_INTERVAL milliseconds, the node SHOULD assume that
-            #    the link to this neighbor is currently lost."
-            # 🔒 "ANY PACKETS — OR OTHERWISE". İlk yazımda komşuluğu YALNIZ
-            # kontrol mesajları tazeliyordu (`kontrol_alindi`) ve bu, veri
-            # taşıyan bir bağı HELLO'su çakıştığı an ölü ilan ediyordu.
-            # Bedeli ÖLÇÜLDÜ — `statik-yok/1002`, topolojinin hiç
-            # değişmediği bir koşuda:
-            #     komsu_zaman_asimi 7 671 · rerr_uretilen 11 961
-            #     rreq_bastirilan 96 992 · iletim_basarisiz 1 450
-            # Statik bir ağda tek bir komşunun bile kaybolmaması gerekirdi.
-            # Doğan şey bir GERİ BESLEMEYDİ: sahte kopma → RERR → yeniden
-            # keşif → RREQ seli → daha çok çarpışma → daha çok sahte kopma.
-            # 🔒 Paketi X'e devretmek bir TEMAS kanıtıdır: MAC ya onaylar
-            # (yani X'ten bir çerçeve gelir — §6.9'un saydığı şey) ya da
-            # vazgeçer, ve vazgeçerse `iletim_basarisiz` komşuyu ZATEN aynı
-            # anda düşürür. Yani bu tazeleme ölü bir bağı ayakta tutamaz.
+            # §6.9: komşudan `ALLOWED_HELLO_LOSS * HELLO_INTERVAL` boyunca
+            # hiçbir paket ("Hello messages or otherwise") alınmazsa bağ koptu
+            # sayılır. Paketi komşuya devretmek de temas sayılır: MAC ya onay
+            # alır ya da vazgeçer, vazgeçerse `iletim_basarisiz` komşuyu zaten
+            # düşürür. Yalnız kontrol mesajlarıyla tazelemek, HELLO'su çakışan
+            # sağlam bağları ölü gösteriyordu.
             self._komsu[r.sonraki] = simdi
-            # 🔴 RFC 3561 §6.2, BİRİNCİL BELGEDEN (17 Eylül 2026):
-            #   "Each time a route is used to forward a data packet, its
-            #    Active Route Lifetime field of the SOURCE, destination and
-            #    the next hop on the path to the destination is updated to
-            #    be no less than the current time plus ACTIVE_ROUTE_TIMEOUT."
-            # 🔒 Hedefin ömrü yukarıda tazelendi; sonraki atlamanın ve
-            # KAYNAĞIN ömrü de tazelenmeli. Kaynağa giden girdi RREQ'in ters
-            # rotasıdır ve RERR ile RREP onun üzerinden döner — süresi
-            # dolarsa kopma haberi kaynağa ULAŞAMAZ.
+            # §6.2: veri iletilirken kaynağın, hedefin ve sonraki atlamanın
+            # girdilerinin ömrü tazelenir. Kaynağa giden girdi RERR ve RREP'in
+            # dönüş yoludur.
             for komsu_hedef in (r.sonraki, gozlem.paket.kaynak):
                 rk = self._rota.get(komsu_hedef)
                 if rk is not None and rk.gecerli:
                     rk.son_gecerli_s = max(rk.son_gecerli_s,
                                            simdi + ACTIVE_ROUTE_TIMEOUT_S)
-            # 🔒 K-242 (DD-04) · §6.2'nin devamı: *"the Active Route Lifetime
-            # for the previous hop, along the reverse path back to the IP
-            # source, is also updated"* — önceki atlama, kaynağa giden
-            # girdinin sonraki atlamasıdır (ns-3 `toOrigin.GetNextHop()`).
-            # Komşuluğu da tazelenir (ns-3 `m_nb.Update`; §6.9 "any
-            # packets"), ama yalnız zaten komşuysa: ölü komşu diriltilmez.
+            # §6.2: önceki atlamanın ömrü de tazelenir (K-242). Önceki atlama,
+            # kaynağa giden girdinin sonraki atlamasıdır (ns-3
+            # `toOrigin.GetNextHop()`). Komşuluk yalnız zaten komşuysa
+            # tazelenir.
             ters = self._rota.get(gozlem.paket.kaynak)
             if ters is not None and ters.gecerli:
                 onceki = ters.sonraki
@@ -334,22 +266,17 @@ class AODV:
 
         eski = self._rota.get(hedef)
         if eski is not None and not eski.gecerli:
-            # §6.11: *"If a data packet is received for an invalid route, the
-            # Lifetime field is updated to current time plus DELETE_PERIOD."*
+            # §6.11: geçersiz rotaya veri gelirse silme anı `şimdi +
+            # DELETE_PERIOD` olur.
             eski.silme_s = simdi + DELETE_PERIOD_S
         if gozlem.paket.kaynak != self.kimlik:
-            # 🔒 §6.11 (ii) — ARA DÜĞÜMÜN ETKİN ROTASI YOK: RERR (öncülü
-            # varsa) ve paket DÜŞER; keşif kaynağın işidir. Düşme sebebi
-            # rota VARDIYSA `rota_gecersiz` (K-134), hiç yoksa `hedef_yok`.
-            # 🔴 K-208 H8: süresi dolmuş (ya da sonraki atlaması artık komşu
-            # olmayan) geçerli girdide ve girdisiz hedefte ara düğüm paketi
-            # tamponlayıp KENDİSİ keşif başlatıyordu — RFC'de yok.
-            # 🔴 K-210: (ii)'nin RERR'i ÖNCÜL LİSTESİNE BAKMADAN gider. RFC'nin
-            # süzme cümlesi küçük harf ("The RERR should contain … non-empty
-            # precursor list") — normatif değil; ns-2 ve ns-3 bu durumda süzmez.
-            # Süzülünce, ters yoldan öğrenilmiş rotayla gönderen (öncül değil)
-            # hiç haber almıyor ve akış kara deliğe düşüyordu (AOMDV, eşler
-            # arası statik 1001: 1 225 paket). (i)'nin süzmesi (K-143) kalır.
+            # §6.11 (ii): ara düğümün etkin rotası yoksa RERR gönderilir ve
+            # paket düşer; keşfi kaynak yapar (K-208). Düşme sebebi rota
+            # vardıysa `rota_gecersiz`, hiç yoksa `hedef_yok`tur (K-134). Bu
+            # RERR öncül listesine bakmadan gider (K-210): RFC'nin süzme
+            # cümlesi normatif değildir, ns-2 ve ns-3 de bu durumda süzmez.
+            # Süzülseydi, ters yoldan öğrenilmiş rotayla gönderen düğüm hiç
+            # haber almazdı. (i)'de süzme uygulanır (K-143).
             if eski is None:
                 return Karar(sonraki=None, niyetler=self._rerr_kur(
                     (hedef,), simdi, oncul_suz=False,
@@ -362,7 +289,7 @@ class AODV:
                          beyan=(Beyan("rota_gecersiz", komsu=hedef),),
                          niyetler=niyet)
 
-        # 🔒 KAYNAK: rota yok → paket TAMPONA, keşif başlar (§6.3).
+        # Kaynakta rota yok: paket tampona gider, keşif başlar (§6.3).
         niyetler: tuple = ()
         if hedef not in self._kesif:
             niyetler = self._kesif_baslat(hedef, simdi)
@@ -371,15 +298,15 @@ class AODV:
         return Karar(beklet=True, niyetler=niyetler)
 
     def _son_atlama(self, r) -> int | None:
-        """Girdinin son bilinen atlama sayısı (§6.4); AOMDV'de yolu kalmayan
+        """Girdinin son bilinen atlama sayısı (§6.4). AOMDV'de yolu kalmayan
         geçersiz girdi bunu bilmez."""
         return r.atlama
 
     def _kesif_baslat(self, hedef: int, simdi_s: float) -> tuple:
-        """§6.3 + §6.4 · genişleyen halka araması ile RREQ.
+        """Genişleyen halka aramasıyla RREQ (§6.3, §6.4).
 
-        🔒 §6.4 (K-208 H7): geçersiz bir girdi varsa ilk TTL *"the Hop Count
-        plus TTL_INCREMENT"* (ns-3 `SendRequest` ile aynı); yoksa `TTL_START`.
+        Geçersiz bir girdi varsa ilk TTL "the Hop Count plus TTL_INCREMENT",
+        yoksa `TTL_START`tır.
         """
         bilinen = self._rota.get(hedef)
         atlama = None if bilinen is None else self._son_atlama(bilinen)
@@ -394,13 +321,9 @@ class AODV:
     def _kesif_gonder(self, hedef: int, simdi_s: float) -> tuple:
         """Süren keşfin RREQ'ini gönderir ve zaman aşımını kurar.
 
-        🔒 §10 `RREQ_RATELIMIT` aşılırsa RREQ ERTELENİR (ns-3 `SendRequest`:
-        pencere dolunca yeniden dener). 🔴 K-208 H10: ilk yazımda ilk keşif
-        bırakılıyor, yeniden denemede ise zamanlayıcı kurulmadan dönülüyordu;
-        keşif kaydı silinmediği için o hedefe bir daha keşif başlamıyordu.
-        🔒 Bekleme §6.3–§6.4: halkada `RING_TRAVERSAL_TIME`; ağ çapında
-        `NET_TRAVERSAL_TIME`, her ek denemede iki katı (ilk bekleme tek kat —
-        K-208 H11, ns-3 ile aynı; ilk yazım iki katından başlıyordu).
+        `RREQ_RATELIMIT` aşılırsa RREQ ertelenir (ns-3 `SendRequest`). Bekleme
+        (§6.3, §6.4): halkada `RING_TRAVERSAL_TIME`; ağ çapında
+        `NET_TRAVERSAL_TIME`, her ek denemede iki katı.
         """
         k = self._kesif[hedef]
         if self._hiz_sinirli_mi(self._rreq_pencere, RREQ_RATELIMIT, simdi_s):
@@ -415,30 +338,19 @@ class AODV:
     def _rerr_kur(self, hedefler: tuple[int, ...], simdi_s: float,
                   oncul_suz: bool = True,
                   veri_kaynagi: int | None = None) -> tuple:
-        """§6.11 · RERR — ulaşılamaz hedefler ve sıra numaraları.
+        """RERR (§6.11): ulaşılamaz hedefler ve sıra numaraları.
 
-        🔴 RFC 3561 §6.11, BİRİNCİL BELGEDEN (19 Eylül 2026, `04` K-143):
-          *"The RERR should contain those destinations that are part of the
-           created list of unreachable destinations and have a non-empty
-           precursor list."*
-        Öncülü olmayan bir hedef için RERR GÖNDERİLMEZ: kimse o hedefe bu
-        düğüm üzerinden gitmiyorsa kopmayı duyurmanın alıcısı yoktur. İlk
-        yazımda etkilenen rota varsa her zaman yayın yapılıyordu; öncül
-        listeleri tutuluyordu ama KULLANILMIYORDU. Statik ağda bile keşif
-        susmuyordu (U3 oranı 1,854): boştaki bir komşunun zaman aşımı
-        gereksiz bir RERR yayıyor, onu duyan komşular rotalarını
-        geçersizleştiriyor, yeniden keşif başlıyordu.
-        🔒 Süzme hız sınırından ÖNCE: öncülsüz bir aday, `RERR_RATELIMIT`
-        penceresinden boşuna bir hak tüketmemeli.
+        Öncülü olmayan hedef için RERR gönderilmez (K-143): "...have a
+        non-empty precursor list". Süzme hız sınırından önce yapılır.
 
-        🔒 K-244 · İLETİM BİÇİMİ (§6.11: *"MAY be either broadcast (if there
-        are many precursors), unicast (if there is only 1 precursor)"*;
-        hakem ns-3 `SendRerrMessage` · `SendRerrWhenNoRouteToForward`):
-          · (i) · (iii): öncüllerin birleşimi tek komşuysa ve ona geçerli
-            tek atlamalı rota varsa TEK-YAYIN, yoksa gönderilmez; birden
-            çok öncülden en az birine geçerli rota varsa YAYIN.
-          · (ii) (`veri_kaynagi` verilir): veri kaynağına geçerli rota varsa
-            onun sonraki atlamasına TEK-YAYIN, yoksa YAYIN.
+        İletim biçimi (§6.11, ns-3 `SendRerrMessage` ve
+        `SendRerrWhenNoRouteToForward`; K-244):
+
+          - (i), (iii): öncüllerin birleşimi tek komşuysa ve ona geçerli tek
+            atlamalı rota varsa unicast, yoksa gönderilmez. Birden çok öncülden
+            en az birine geçerli rota varsa yayın.
+          - (ii) (`veri_kaynagi` verilir): veri kaynağına geçerli rota varsa
+            onun sonraki atlamasına unicast, yoksa yayın.
         """
         onculu = (tuple(h for h in hedefler
                         if h in self._rota and self._rota[h].oncular)
@@ -473,8 +385,8 @@ class AODV:
         else:
             self._sayac["rerr_tek_yayin"] += 1
             self._tek_yayin.setdefault(alici, []).append("rerr")
-        # K-242 (DD-04): titreşim, ns-3 `SendRerrMessage` ile aynı (yayın da
-        # tek-yayın da `GetInteger(0, 10)` ms).
+        # Titreşim ns-3 `SendRerrMessage` ile aynıdır, unicast'ta da uygulanır
+        # (K-242).
         return (KontrolIstegi.kur(alici, RERR, jitter_s=YAYIN_TITRESIMI_S, yuk={
             "tip": TIP_RERR,
             "bayraklar": 0,
@@ -484,18 +396,14 @@ class AODV:
             "ulasilamaz_sira": siralar,
         }),)
 
-    # ==================================================================
-    # KANCA · beacon (koşum beacon'ı KAPALI — bu kancalar boş)
-    # ==================================================================
+    # --- kanca: beacon (koşum beacon'ı kapalı, kancalar boş) ---
     def beacon_yuku(self, gozlem: Gozlem) -> dict:
         return {}
 
     def beacon_alindi(self, gozlem: Gozlem, komsu: int, yuk) -> None:
         return None
 
-    # ==================================================================
-    # KANCA · zamanlayıcılar
-    # ==================================================================
+    # --- kanca: zamanlayıcılar ---
     def zamanlayicilar(self) -> dict:
         return {"hello": HELLO_INTERVAL_S, "bakim": HELLO_INTERVAL_S}
 
@@ -506,12 +414,10 @@ class AODV:
         return self._bakim(simdi)
 
     def _hello(self, simdi_s: float) -> tuple:
-        """§6.9 · HELLO = TTL 1 olan, hedefi kendisi olan bir RREP.
+        """HELLO (§6.9): TTL'i 1 olan, hedefi kendisi olan bir RREP.
 
-        🔒 RFC: *"yalnız son `HELLO_INTERVAL` içinde BAŞKA bir yayın
-        göndermediyse"*. Bu koşul gerçek bir tasarruftur — RREQ yayını zaten
-        komşulara varlığını duyurur — ve uygulanmazsa AODV'nin kontrol yükü
-        olduğundan yüksek ölçülürdü.
+        Yalnız son `HELLO_INTERVAL` içinde başka yayın gönderilmediyse
+        gönderilir; RREQ yayını da komşulara varlığını duyurur.
         """
         if simdi_s - self._son_yayin_s < HELLO_INTERVAL_S:
             return ()
@@ -522,7 +428,7 @@ class AODV:
             omur_s=ALLOWED_HELLO_LOSS * HELLO_INTERVAL_S, sonraki=None),)
 
     def _bakim(self, simdi_s: float) -> tuple:
-        """Komşu ömrü ve rota ömrü süpürmesi (§6.2 · §6.9 · §6.11)."""
+        """Komşu ömrü ve rota ömrü süpürmesi (§6.2, §6.9, §6.11)."""
         niyetler: list = []
         omur = ALLOWED_HELLO_LOSS * HELLO_INTERVAL_S
         kayip = [n for n, t in self._komsu.items() if simdi_s - t > omur]
@@ -530,17 +436,15 @@ class AODV:
             del self._komsu[n]
             self._sayac["komsu_zaman_asimi"] += 1
             niyetler.extend(self._bag_koptu(n, simdi_s))
-        # §6.11 — süresi dolan geçerli rotalar geçersizleşir; `DELETE_PERIOD`
-        # dolunca girdi silinir (sıra numarası o ana kadar korunur).
-        # 🔒 K-208 H9: ömür dolması RERR durumu DEĞİLDİR (§6.11 madde 1 sırayı
-        # yalnız (i)–(iii)'te değiştirir; ns-3 `Purge` de dokunmaz). İlk yazımda
-        # burada da artıyordu: yerel sıra hedefin gerçek sırasını geçebiliyordu.
+        # §6.11: süresi dolan geçerli rotalar geçersizleşir, `DELETE_PERIOD`
+        # dolunca silinir. Ömür dolması RERR durumu değildir, sıra numarası
+        # artmaz (K-208).
         for hedef, r in list(self._rota.items()):
             if r.gecerli and r.son_gecerli_s <= simdi_s:
                 self._gecersizlestir(r, simdi_s, suresi_doldu=True)
             elif not r.gecerli and r.silme_s <= simdi_s:
                 del self._rota[hedef]
-        # §6.5 — tekrar bastırma kayıtları `PATH_DISCOVERY_TIME` yaşar.
+        # §6.5: tekrar bastırma kayıtları `PATH_DISCOVERY_TIME` yaşar.
         for anahtar, t in list(self._gorulen_rreq.items()):
             if simdi_s - t > PATH_DISCOVERY_TIME_S:
                 del self._gorulen_rreq[anahtar]
@@ -549,12 +453,11 @@ class AODV:
     def _gecersizlestir(self, r: Rota, simdi_s: float,
                         rerr_sira: int | None = None,
                         suresi_doldu: bool = False) -> None:
-        """§6.11 · geçersizleştirme — girdi SİLİNMEZ.
+        """Geçersizleştirme (§6.11); girdi silinmez.
 
-        🔒 Madde 1: sıra numarası, *"if it exists and is valid"*, yerel
-        kopmada bir ARTAR, RERR ile öğrenilen kopmada RERR'den KOPYALANIR.
-        Bilinmeyen sıra (`SONSUZ_SIRA`, komşu rotası §6.2) bilinmeyen kalır:
-        artırılsaydı hedefin hiç söylemediği bir sıra uydurulurdu (K-205).
+        Sıra numarası biliniyorsa yerel kopmada bir artar, RERR ile öğrenilen
+        kopmada RERR'den kopyalanır. Bilinmeyen sıra (`SONSUZ_SIRA`) bilinmeyen
+        kalır (K-205).
         """
         r.gecerli = False
         if r.hedef_sira != SONSUZ_SIRA and not suresi_doldu:
@@ -566,23 +469,15 @@ class AODV:
         self._sayac["rota_gecersizlestirilen"] += 1
 
     def _bag_koptu(self, komsu: int, simdi_s: float) -> tuple:
-        """Bir komşu kayboldu: onu sonraki atlama yapan rotalar düşer.
-
-        🔒 BEYAN BURADAN GELİYOR ve bu K-134'ün sebebidir: kopma burada
-        öğrenilir, veri gönderme kararında değil. Kanalın açılmasından önce
-        kuyruğu boş bir düğüm bunu hiç bildiremezdi.
-        """
+        """Bir komşu kayboldu: onu sonraki atlama yapan rotalar düşer. Kopma
+        beyanı da buradan gelir (K-134)."""
         etkilenen = tuple(h for h, r in self._rota.items()
                           if r.sonraki == komsu and r.gecerli)
         for h in etkilenen:
             self._gecersizlestir(self._rota[h], simdi_s)
-        # 🔴 KOPMA YALNIZ ETKİN ROTA TAŞIYAN BİR BAĞDA BEYAN EDİLİR (K-139).
-        # RFC 3561 §6.11 bağ kopmasını *"etkin bir rotanın sonraki
-        # atlaması"* için tanımlar. Önceden her komşu kaybı beyan ediliyordu —
-        # §6.9'un HELLO bastırması yüzünden boştaki komşuların tablodan düşmesi
-        # dâhil. Ölçüldü: `statik-yok`ta, topoloji hiç değişmezken, 50 s'de
-        # **1 082** kopma; `bagimsiz-yok`ta algılama duyarlılığı **430**.
-        # Davranış değişmedi: RERR zaten yalnız `etkilenen` doluysa gidiyordu.
+        # Kopma yalnız etkin rota taşıyan bağda beyan edilir (§6.11, K-139).
+        # Boştaki komşunun HELLO bastırması yüzünden tablodan düşmesi kopma
+        # sayılmaz.
         if not etkilenen:
             return ()
         self._kopuk.setdefault(komsu, set()).update(etkilenen)
@@ -590,13 +485,11 @@ class AODV:
         return beyanlar + self._rerr_kur(etkilenen, simdi_s)
 
     def _kurtarma(self, hedef: int) -> None:
-        """Bir hedefe rota GEÇERLİ olarak kuruldu — bekleyen bir kopmayı kapatır mı?
+        """Bir hedefe geçerli rota kuruldu; bekleyen bir kopmayı kapatıyorsa
+        beyan eder.
 
-        🔒 Δ'nın anahtarı `(düğüm, KOPAN KOMŞU)`dur, rotanın hedefi değil:
-        `olcum/rota_olaylari.py` `rota_etkilendi`yi *"kopma beyan edilen ayrı
-        BAĞ sayısı"* diye tanımlıyor ve `algilama_duyarliligi` paydasını
-        fiziksel BAĞ kopmalarından alıyor. İlk kurtarılan hedef Δ'yı kapatır —
-        defter zaten yalnız ilk `rota_kuruldu`yu sayıyor.
+        Δ'nın anahtarı `(düğüm, kopan komşu)`dur, rotanın hedefi değil
+        (`olcum/rota_olaylari.py`). İlk kurtarılan hedef Δ'yı kapatır.
         """
         for komsu in [k for k, h in self._kopuk.items() if hedef in h]:
             del self._kopuk[komsu]
@@ -607,13 +500,10 @@ class AODV:
         self._bekleyen_beyan.clear()
         return cikti
 
-    # ==================================================================
-    # KANCA · uyandı (keşif zaman aşımları)
-    # ==================================================================
+    # --- kanca: uyandi (keşif zaman aşımları) ---
     def uyandi(self, gozlem: Gozlem, etiket: str) -> tuple:
-        # 🔒 "tampon" etiketi bir İŞ YAPMAZ: tek amacı simülatörün bekleyen
-        # paketleri yeniden sormasıdır (`kosum/kontrol.py`, K-135). Protokol
-        # burada hiçbir şey döndürmez.
+        # "tampon" etiketi yalnız simülatörün bekleyen paketleri yeniden
+        # sormasını sağlar (`kosum/kontrol.py`, K-135).
         tur, _, geri = etiket.partition(":")
         if tur not in ("kesif", "kesif_ertele"):
             return ()
@@ -622,13 +512,13 @@ class AODV:
         k = self._kesif.get(hedef)
         simdi = float(gozlem.saat_s)
         if k is None or (nesil_s and int(nesil_s) != k.nesil):
-            return ()                  # keşif bitmiş ya da bu eski bir nesil
+            return ()                  # keşif bitmiş ya da eski nesil
         if self._rota_al(hedef, simdi) is not None:
             del self._kesif[hedef]
             return ()
         if tur == "kesif_ertele":
             return self._kesif_gonder(hedef, simdi)   # aynı adımı yeniden dene
-        # §6.4 — genişleyen halka: TTL eşiği aşınca NET_DIAMETER'a atla.
+        # §6.4, genişleyen halka: TTL eşiği aşınca NET_DIAMETER'a geçilir.
         if k.ttl < TTL_THRESHOLD:
             k.ttl = min(k.ttl + TTL_INCREMENT, TTL_THRESHOLD)
         else:
@@ -637,34 +527,25 @@ class AODV:
         if k.deneme > RREQ_RETRIES:
             del self._kesif[hedef]
             self._sayac["kesif_basarisiz"] += 1
-            # 🔒 K-242 · §6.3: *"all data packets destined for the
-            # corresponding destination SHOULD be dropped from the buffer"*
-            # (ns-3 `RouteRequestTimerExpire` → `DropPacketWithDst`). Eski
-            # yorum ("paketleri protokol silmez, tamponun süre tavanı alır")
-            # RFC'yi yanlış okuyordu: paketler tamponda kalıyor, yeniden
-            # sorulunca hemen yeni bir keşif başlatıyordu. Simülatör bu
-            # uyandırmadan sonra tamponu yeniden sorar; işaretli paketler
-            # `sonraki_atlama`da düşer.
+            # §6.3: keşfi başarısız olan hedefin tampondaki paketleri düşürülür
+            # (ns-3 `RouteRequestTimerExpire`, `DropPacketWithDst`; K-242).
+            # Simülatör bu uyandırmadan sonra tamponu yeniden sorar, işaretli
+            # paketler `sonraki_atlama`da düşer.
             self._dusurulecek |= {(hedef, s) for s in k.bekletilen}
             return ()
         return self._kesif_gonder(hedef, simdi)
 
-    # ==================================================================
-    # KANCA · kontrol mesajı alındı
-    # ==================================================================
+    # --- kanca: kontrol mesajı alındı ---
     def kontrol_alindi(self, gozlem: Gozlem, gonderen: int, bicim: str,
                        yuk, yayin: bool) -> tuple:
         simdi = float(gozlem.saat_s)
         y = dict(yuk)
-        # 🔒 §6.8 (K-194): *"A node ignores all RREQs received from any node
-        # in its blacklist set."* Yok sayılan RREQ alınmamış gibidir — komşu
-        # kanıtı, ters rota ve iletme de doğmaz (o bağın bu yönü çalışmıyor).
+        # §6.8: kara listedeki komşunun RREQ'i hiç alınmamış gibi işlenir
+        # (K-194).
         if bicim == "RREQ" and self._kara_listede(gonderen, simdi):
             self._sayac["rreq_kara_listeden"] += 1
             return self._beyan_bosalt()
-        # 🔒 Her alınan kontrol mesajı komşuluğun KANITIDIR (§6.9): mesaj
-        # geldiyse bağ o an çalışıyordu. Komşu tablosu buradan dolar —
-        # `gozlem.komsular` boştur, çünkü koşum beacon'ı kapalı.
+        # Alınan her kontrol mesajı komşuluğu tazeler (§6.9).
         self._komsu[gonderen] = simdi
         self._komsu_rotasi(gonderen, simdi)
         if bicim == "RREQ":
@@ -673,20 +554,16 @@ class AODV:
             niyet = self._rrep_isle(gonderen, y, simdi)
         else:
             niyet = self._rerr_isle(gonderen, y, simdi)
-        # 🔒 Rota kuran üç yardımcının biriktirdiği kurtarma beyanları.
-        # Üçü de YALNIZ bu kancadan erişiliyor, dolayısıyla tek boşaltma
-        # noktası burası. Beyanlar sona eklenir: niyetlerin sırası (ve
-        # dolayısıyla titreşim çekimlerinin sırası) değişmez.
+        # Rota kuran yardımcıların biriktirdiği kurtarma beyanları sona
+        # eklenir; niyetlerin sırası değişmez.
         return niyet + self._beyan_bosalt()
 
     def _komsu_rotasi(self, komsu: int, simdi_s: float) -> None:
-        """Bir atlamalık rota — §6.2, `ACTIVE_ROUTE_TIMEOUT` ömürlü.
+        """Bir atlamalık rota (§6.2), `ACTIVE_ROUTE_TIMEOUT` ömürlü.
 
-        🔒 §6.2 · §6.5 · §6.7: önceki atlamaya rota *"without a valid
-        sequence number"* kurulur (ns-3 `UpdateRouteToNeighbor`: vSeqNo
-        false, seqNo 0). Eski sıra taşınsaydı, yerelde artırılmış bir sıra
-        (§6.11) hedefin gerçek sırasını geçer ve hedefin kendi RREP'i
-        §6.7'de bayat sayılırdı (AOMDV'de 22 Eylül'de ölçülen tuzak, K-205).
+        Önceki atlamaya rota geçerli sıra numarası olmadan kurulur (§6.2, §6.5,
+        §6.7; ns-3 `UpdateRouteToNeighbor`). Eski sıra taşınsaydı, yerelde
+        artırılmış bir sıra hedefin kendi RREP'ini bayat gösterirdi (K-205).
         """
         r = self._rota.get(komsu)
         if r is None or not r.gecerli or r.atlama > 1:
@@ -701,14 +578,12 @@ class AODV:
 
     def _ters_rota(self, kaynak: int, kaynak_sira: int, atlama: int,
                    sonraki: int, simdi_s: float) -> None:
-        """§6.5 · RREQ'in kaynağına doğru TERS rota — oluşturulur ya da
-        güncellenir (tekrar olmayan her RREQ'te; ns-3 `RecvRequest` ile aynı).
+        """RREQ'in kaynağına doğru ters rota (§6.5); tekrar olmayan her RREQ'te
+        oluşturulur ya da güncellenir.
 
-        🔒 (1) sıra *"copied if greater than the existing value"* · (2) sıra
-        geçerli · (3) sonraki atlama gönderen · (4) atlama RREQ'ten · (5) ömür
-        `max(mevcut, şimdi + 2·NET_TRAVERSAL_TIME − 2·atlama·NODE_TRAVERSAL_TIME)`.
-        🔴 K-208 H2: ilk yazımda güncelleme koşullu, ömür tabanı RFC'de olmayan
-        `ACTIVE_ROUTE_TIMEOUT`tu ve mevcut ömür kısalabiliyordu.
+        Sıra büyükse kopyalanır, sonraki atlama gönderendir, atlama RREQ'ten
+        alınır, ömür `max(mevcut, şimdi + 2·NET_TRAVERSAL_TIME −
+        2·atlama·NODE_TRAVERSAL_TIME)` olur.
         """
         r = self._rota.get(kaynak)
         sira = (kaynak_sira if r is None or r.hedef_sira == SONSUZ_SIRA
@@ -723,10 +598,10 @@ class AODV:
         self._kurtarma(kaynak)
 
     def _rreq_isle(self, gonderen: int, y: dict, simdi_s: float) -> tuple:
-        """§6.5 · RREQ işleme."""
-        # 🔒 K-208 H1 · §6.5 ilk cümle: önceki atlamaya rota *"without a valid
-        # sequence number"* (ns-3 `RecvRequest`: `toNeighbor.SetValidSeqNo
-        # (false)`). Rota `kontrol_alindi`de kuruldu; burada sırası düşer.
+        """RREQ işleme (§6.5)."""
+        # §6.5: önceki atlamaya rota geçerli sıra numarası olmadan kurulur
+        # (ns-3 `toNeighbor.SetValidSeqNo(false)`). Rota `kontrol_alindi`de
+        # kuruldu, burada sırası düşürülür (K-208).
         onceki = self._rota.get(gonderen)
         if onceki is not None and onceki.atlama == 1 \
                 and onceki.sonraki == gonderen:
@@ -741,7 +616,7 @@ class AODV:
 
         hedef = y["hedef"]
         if hedef == self.kimlik:
-            # §6.6.1 — hedefin kendisi RREP üretir.
+            # §6.6.1: hedefin kendisi RREP üretir.
             if y["hedef_sira"] == self._sira + 1:
                 self._sira_artir()
             self._sayac["rrep_uretilen"] += 1
@@ -754,10 +629,9 @@ class AODV:
         bilinmiyor = y["hedef_sira"] == SONSUZ_SIRA          # U bayrağı
         if (r is not None and r.hedef_sira != SONSUZ_SIRA
                 and (bilinmiyor or r.hedef_sira >= y["hedef_sira"])):
-            # §6.6.2 — etkin rotası ve GEÇERLİ, yeterince büyük sırası olan
-            # ARA düğüm RREP üretir. 🔒 K-208 H4: U bayraklı RREQ'e de (ns-3
-            # hakem) ve iki öncül: ileri rotaya gönderen, TERS rotaya hedefe
-            # doğru sonraki atlama.
+            # §6.6.2: etkin rotası ve yeterince büyük, geçerli sırası olan ara
+            # düğüm RREP üretir, U bayraklı RREQ'e de (ns-3). Öncüller: ileri
+            # rotaya gönderen, ters rotaya hedefe doğru sonraki atlama (K-208).
             r.oncular.add(gonderen)
             ters = self._rota.get(kaynak)
             if ters is not None:
@@ -768,12 +642,10 @@ class AODV:
                 kaynak=kaynak, omur_s=max(0.0, r.son_gecerli_s - simdi_s),
                 sonraki=gonderen),)
             if y["bayraklar"] & BAYRAK_G and ters is not None:
-                # 🔒 K-244 · §6.6.3 (MUST, G bayrağı kuruluysa): hedefe
-                # KARŞILIKSIZ RREP — hedef sanki kaynağa RREQ göndermiş gibi.
-                # Alanlar RFC'nin listesi: atlama kaynağa giden girdiden,
-                # hedef = kaynak, sıra RREQ'in kaynak sırası, kaynak = RREQ'in
-                # hedefi, ömür kaynağa giden girdinin kalan ömrü (ns-3
-                # `SendReplyByIntermediateNode`).
+                # §6.6.3: G bayrağı kuruluysa hedefe karşılıksız RREP
+                # gönderilir (K-244, ns-3 `SendReplyByIntermediateNode`).
+                # Atlama ve ömür kaynağa giden girdiden, hedef = RREQ'in
+                # kaynağı, sıra RREQ'in kaynak sırası, kaynak = RREQ'in hedefi.
                 self._sayac["rrep_karsiliksiz"] += 1
                 yanit += (self._rrep_kur(
                     hedef_adres=kaynak, hedef_sira=y["kaynak_sira"],
@@ -785,9 +657,9 @@ class AODV:
         ttl = y["ttl"] - 1
         if ttl <= 0:
             return ()
-        # 🔒 K-208 H3 · §6.5: iletilen RREQ'in hedef sırası *"set to the
-        # maximum of"* gelen değer ile bu düğümün bildiği GEÇERLİ sıra; düğüm
-        # kendi değerini DEĞİŞTİRMEZ.
+        # §6.5: iletilen RREQ'in hedef sırası, gelen değer ile bu düğümün
+        # bildiği geçerli sıranın büyüğüdür; düğümün kendi değeri değişmez
+        # (K-208).
         bildigi = self._rota.get(hedef)
         yeni = dict(y, atlama=atlama, ttl=ttl)
         if bildigi is not None and bildigi.hedef_sira != SONSUZ_SIRA and (
@@ -800,17 +672,14 @@ class AODV:
                                   jitter_s=YAYIN_TITRESIMI_S),)
 
     def _rrep_isle(self, gonderen: int, y: dict, simdi_s: float) -> tuple:
-        """§6.7 · RREP işleme. HELLO da buraya gelir (§6.9).
+        """RREP işleme (§6.7); HELLO da buraya gelir (§6.9).
 
-        🔒 HELLO AYIRACI `kaynak == hedef` — RFC §6.9'un tanımı: HELLO, düğümün KENDİSİ hakkında
-        yayınladığı bir RREP'tir — yani `kaynak == hedef == gönderen`. Gerçek
-        bir RREP'te `kaynak` RREQ'i başlatan düğümdür ve hedeften farklıdır.
+        HELLO, düğümün kendisi hakkında yayınladığı RREP'tir: `kaynak == hedef
+        == gönderen`. Gerçek RREP'te `kaynak` RREQ'i başlatan düğümdür.
         """
-        # 🔒 HELLO: iletilmez (§6.9). Ayıraç `kaynak == hedef`.
-        # 🔒 K-208 H6 · §6.9: komşuya etkin rota, ömür ≥ `ALLOWED_HELLO_LOSS ×
-        # HELLO_INTERVAL`, sıra *"MUST … the latest Destination Sequence
-        # Number from the Hello"* (ns-3 `ProcessHello`). Rota
-        # `kontrol_alindi`de kuruldu; burada sırası ve ömrü yazılır.
+        # HELLO iletilmez. §6.9: komşuya etkin rota, ömür ≥ `ALLOWED_HELLO_LOSS
+        # × HELLO_INTERVAL`, sıra HELLO'dan alınır (ns-3 `ProcessHello`). Rota
+        # `kontrol_alindi`de kuruldu, burada sırası ve ömrü yazılır (K-208).
         if y["kaynak"] == y["hedef"]:
             k = self._rota.get(gonderen)
             if k is not None and k.gecerli and k.atlama == 1:
@@ -824,64 +693,49 @@ class AODV:
         omur = simdi_s + y["omur_ms"] / 1000.0
 
         r = self._rota.get(hedef)
-        # 🔴 §6.7 (i)–(iv), BİRİNCİL BELGEDEN ve ns-3 `RecvReply` ile aynı:
-        # sıra bilinmiyor · daha büyük · EŞİT ve rota etkin değil · EŞİT ve
-        # daha az atlama. İlk yazımda *"rota geçersizse her RREP"* kabul
-        # ediliyordu — daha KÜÇÜK sıralı, yani bu düğümün kopmasından önceki
-        # bir yolu anlatan bayat RREP dâhil. Ölçüldü (30 Eylül, statik-yok
-        # 1000): 331 bayat kabul, döngülü 77 paketin 61'inde döngüyü kuran
-        # buydu; TTL düşüşü 42 (K-205, `arsiv/teshis/u1_2026-09-29/aciklama/`).
+        # §6.7 (i)-(iv), ns-3 `RecvReply` ile aynı: sıra bilinmiyor; daha
+        # büyük; eşit ve rota etkin değil; eşit ve daha az atlama. Rota
+        # geçersiz olsa da daha küçük sıralı (bayat) RREP kabul edilmez, yoksa
+        # döngü oluşur (K-205, `arsiv/teshis/u1_2026-09-29/aciklama/`).
         daha_iyi = (r is None
                     or r.hedef_sira == SONSUZ_SIRA                  # (i)
                     or hedef_sira > r.hedef_sira                    # (ii)
                     or (hedef_sira == r.hedef_sira
-                        and (not r.gecerli or atlama < r.atlama)))  # (iii)·(iv)
+                        and (not r.gecerli or atlama < r.atlama)))  # (iii-iv)
         if daha_iyi:
             self._rota[hedef] = Rota(
                 sonraki=gonderen, atlama=atlama, hedef_sira=hedef_sira,
                 son_gecerli_s=omur,
                 oncular=(r.oncular if r else set()))
             self._kurtarma(hedef)
-            # ⚠️ ARA DÜĞÜMDE DE rota kuruldu: burada bekleyen paketler de
-            # artık gönderilebilir olabilir. Uyandırma aşağıda, iletme
-            # dalında ekleniyor.
-        # 🔴 K-208 H5: reddedilen RREP mevcut rotanın ömrünü UZATMAZ (ilk
-        # yazımda uzatıyordu; RFC'de ve ns-3'te yok).
+            # Ara düğümde de rota kuruldu; bekleyen paketler için uyandırma
+            # aşağıda, iletme dalında eklenir.
+        # Reddedilen RREP mevcut rotanın ömrünü uzatmaz (K-208).
 
         kaynak = y["kaynak"]
         if kaynak == self.kimlik:
-            # 🔒 Keşif yalnız kullanılabilir bir rota VARSA biter: reddedilen
-            # (bayat) bir RREP keşfi "başarılı" sayıp kapatsaydı tampondaki
-            # paketler rotasız beklerdi (AOMDV'de 22 Eylül'de ölçüldü).
+            # Keşif yalnız kullanılabilir bir rota varsa biter; bayat bir RREP
+            # keşfi kapatırsa tampondaki paketler rotasız beklerdi.
             if (hedef in self._kesif
                     and self._rota_al(hedef, simdi_s) is not None):
                 del self._kesif[hedef]
                 self._sayac["kesif_basarili"] += 1
             if not daha_iyi:
                 return ()
-            # 🔒 TAMPONU YENİDEN SORDURAN ŞEY BU UYANDIRMADIR (K-135).
-            # Simülatör "rota bulundu mu" diye tahmin etmez; bilen taraf
-            # protokoldür ve bir `Uyandirma` döndürerek söyler. `Beyan`a
-            # bağlanmadı: beyan YALNIZ ölçüme gider ve bir eyleme bağlanamaz.
-            # 🔴 `rota_kuruldu(hedef)` BURADAN KALKTI (K-139): anahtarı
-            # HEDEFTİ ve kopmanın anahtarı KOMŞU olduğu için Δ neredeyse hiç
-            # kapanmıyordu (bagimsiz-yok: 789 kopma anahtarına karşı 9 kurulum
-            # anahtarı, 6'sı ortak). Kurtarma artık `_kurtarma` ile, rota
-            # kurulan HER yerde, kopan komşu anahtarıyla beyan ediliyor.
+            # Tamponu bu uyandırma yeniden sordurur (K-135). Kurtarma beyanı
+            # burada değil `_kurtarma`dadır: Δ'nın anahtarı hedef değil kopan
+            # komşudur (K-139).
             return (Uyandirma(NODE_TRAVERSAL_TIME_S, "tampon"),)
-        # 🔒 K-208 H5 · §6.7: RREP yalnız ileri rota *"created or updated"*
-        # ise iletilir (ns-3 koşulsuz iletir — RFC'den sapma, alınmadı).
-        # Kabul edilmeyen bir RREP'i iletmek, bu düğümün KULLANMADIĞI bir yolu
-        # aşağıya duyurmaktı.
+        # §6.7: RREP yalnız ileri rota oluşturulduysa ya da güncellendiyse
+        # iletilir (K-208). ns-3 koşulsuz iletir, bu alınmadı.
         if not daha_iyi:
             return ()
         geri = self._rota_al(kaynak, simdi_s)
         if geri is None:
             return ()
-        # §6.7: ileri rotanın öncülüne kaynağa doğru sonraki atlama · ters
-        # rotanın ömrü `max(mevcut, şimdi + ACTIVE_ROUTE_TIMEOUT)` · hedefe
-        # doğru sonraki atlamanın (gönderen) girdisinin öncülüne kaynağa
-        # doğru sonraki atlama.
+        # §6.7: ileri rotanın öncülüne kaynağa doğru sonraki atlama eklenir;
+        # ters rotanın ömrü `max(mevcut, şimdi + ACTIVE_ROUTE_TIMEOUT)` olur;
+        # gönderenin girdisinin öncülüne kaynağa doğru sonraki atlama eklenir.
         self._rota[hedef].oncular.add(geri.sonraki)
         geri.son_gecerli_s = max(geri.son_gecerli_s,
                                  simdi_s + ACTIVE_ROUTE_TIMEOUT_S)
@@ -896,7 +750,7 @@ class AODV:
         return (iletim, Uyandirma(NODE_TRAVERSAL_TIME_S, "tampon"))
 
     def _rerr_isle(self, gonderen: int, y: dict, simdi_s: float) -> tuple:
-        """§6.11 · RERR işleme — etkilenen rotalar geçersizleşir."""
+        """RERR işleme (§6.11): etkilenen rotalar geçersizleşir."""
         ulasilamaz = y["ulasilamaz"]
         etkilenen: list[int] = []
         for h, sira in zip(ulasilamaz, y["ulasilamaz_sira"], strict=True):
@@ -906,21 +760,19 @@ class AODV:
                 etkilenen.append(h)
         if not etkilenen:
             return ()
-        # 🔴 RERR bir KOPMA BEYANI DEĞİLDİR (K-139). Uzaktaki bir bağın
-        # kopmasının haberidir; bu düğümün kendi bağı sağlam. Önceden her
-        # ulaşılamaz HEDEF bir `kopma` sayılıyordu ve algılama duyarlılığı
-        # (fiziksel BAĞ kopmalarına oran) bu yüzden şişiyordu.
+        # RERR kopma beyanı üretmez (K-139); uzaktaki bir bağın haberidir, bu
+        # düğümün kendi bağı sağlamdır.
         return self._rerr_kur(tuple(etkilenen), simdi_s)
 
-    # ==================================================================
-    # KANCA · iletim başarısız
-    # ==================================================================
+    # --- kanca: iletim sonucu ve başarısızlık ---
     def iletim_sonucu(self, gozlem: Gozlem, hedef: int, basarili: bool,
                       tekrar: int, tur: str) -> None:
-        """K-151 · K-244 — sonuçlanan tek-yayın kontrol çerçevesinin türü:
-        o komşuya gönderilenlerin sıradaki. Eşleme kayarsa (kontrol kuyruğu
-        taşması, titreşimin sırayı değiştirmesi) tür bilinmez ve RREP
-        sayılır — K-244'ten önceki davranış."""
+        """Sonuçlanan unicast kontrol çerçevesinin türünü gönderim sırasından
+        bulur (K-244).
+
+        Eşleme kayarsa (kontrol kuyruğu taşması, titreşimin sırayı
+        değiştirmesi) tür bilinmez ve RREP sayılır.
+        """
         if tur != "kontrol":
             return None
         sira = self._tek_yayin.get(hedef)
@@ -931,21 +783,16 @@ class AODV:
 
     def iletim_basarisiz(self, gozlem: Gozlem, hedef: int | None,
                          tur: str) -> tuple:
-        """§6.11 · MAC vazgeçti = bağ koptu. Kopmanın ÖĞRENİLDİĞİ yer.
-
-        🔒 Kanca (`13` R3) ve beyan kanalı (K-134) olmadan AODV bir kopmayı
-        ne öğrenebilir ne söyleyebilirdi.
-        """
+        """MAC vazgeçti, bağ koptu (§6.11)."""
         if hedef is None:
             return ()
         simdi = float(gozlem.saat_s)
         if tur == "kontrol":
             tur_mesaj = self._son_sonuc or "rrep"
             self._son_sonuc = None
-            # 🔒 §6.8 (K-194 · K-244): *"its transmission of a RREP message
-            # has failed"* — karşılıksız RREP dâhil; bağ katmanı onayının
-            # gelmemesiyle sezilir (RFC'nin izin verdiği yol). Tek-yayın
-            # RERR'in başarısızlığı yalnız bağ kopmasıdır.
+            # §6.8: RREP'in iletimi başarısız oldu, karşılıksız RREP dâhil
+            # (K-194, K-244). Unicast RERR'in başarısızlığı yalnız bağ
+            # kopmasıdır.
             if tur_mesaj == "rrep":
                 self._kara_liste[hedef] = simdi + BLACKLIST_TIMEOUT_S
                 self._sayac["kara_liste_eklenen"] += 1
@@ -953,7 +800,8 @@ class AODV:
         return self._bag_koptu(hedef, simdi)
 
     def _kara_listede(self, komsu: int, simdi_s: float) -> bool:
-        """§6.8 — `BLACKLIST_TIMEOUT` dolmadıysa listede; dolmuşsa çıkarılır."""
+        """`BLACKLIST_TIMEOUT` dolmadıysa listededir, dolmuşsa çıkarılır
+        (§6.8)."""
         bitis = self._kara_liste.get(komsu)
         if bitis is None:
             return False
@@ -962,11 +810,9 @@ class AODV:
             return False
         return True
 
-    # ==================================================================
-    # KANCA · teşhis
-    # ==================================================================
+    # --- kanca: teşhis ---
     def teshis(self, dugum: int) -> dict:
-        """🔴 Yalnız sonuç satırına; karara GİRMEZ."""
+        """Yalnız sonuç satırına yazılır."""
         gecerli = sum(1 for r in self._rota.values() if r.gecerli)
         return {**self._sayac,
                 "rota_girdisi": len(self._rota),

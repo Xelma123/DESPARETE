@@ -1,61 +1,40 @@
-"""
-DESPARETE · komşu yaşam döngüsü — saf, zamanı dışarıdan alan durum makinesi.
+"""DESPARETE v0.4: komşu yaşam döngüsü; zamanı dışarıdan alan saf durum
+makinesi.
 
-Kaynak: `arsiv/DESPARETE_TASARIM_PAKETI_v0.1_2026-09-22/` — `10` (model) ·
-`20` §5 (zamanlayıcılar) · `21` §2.1 (sayılar) · `22` §4 (geçişler) · `23` §3
-(algoritma). Kararlar: `v2/04` K-150 · K-152 · K-154.
+Kaynak `arsiv/DESPARETE_TASARIM_PAKETI_v0.1_2026-09-22/`: `10` (model), `20` §5
+(zamanlayıcılar), `21` §2.1 (sayılar), `22` §4 (geçişler), `23` §3 (algoritma).
+Kararlar: `v2/04` K-150, K-152, K-154.
 
-🔒 NEDEN SAF
-============
-Her geçiş bir ANDA ve bir KANITLA olur; ikisi de dışarıdan verilir. Bu modül
-simülatörden hiçbir şey içe aktarmaz, zamanlayıcı KURMAZ — yalnız son
-tarihleri tutar ve istenince "şu komşuya şu an uyandır" der. Böylece her
-geçiş birim testle, saniyesi saniyesine sınanır (`tests2/test_desparete.py`);
-simülatöre bağlama `desparete.py`nin işidir.
+Modül simülatörden hiçbir şey içe aktarmaz ve zamanlayıcı kurmaz; son tarihleri
+tutar, simülatöre bağlamayı `desparete.py` yapar.
 
-🔒 DURUMLAR — `22` §4
-=====================
-    UNQUALIFIED → ACTIVE → STALE / SUSPECT → EXPIRED
+Durumlar (`22` §4): UNQUALIFIED → ACTIVE → STALE / SUSPECT → EXPIRED
 
-  · İleri yönlü (forwarding-grade) kanıt: `i → j` unicast'inin MAC onayı ya
-    da `i`nin başlattığı PROBE'a eşleşen PROBE_REPLY (`23` §3.1). ACTIVE
-    kurar ve bütün tazelik sürelerini yeniden başlatır.
-  · Pasif duyma ve gelen PROBE kanıt DEĞİLDİR — yalnız aday açar.
-  · ACTIVE → STALE: `T_fresh` doldu. ACTIVE → SUSPECT: sert bağ hatası
-    (MAC vazgeçti). İkisinde de komşu HEMEN aday olmaktan çıkar.
-  · Hata oturumu (en çok iki PROBE) yalnız bir alan o komşuyu doğrulamaya
-    İHTİYAÇ duyuyorsa açılır (`23` §3.2: *"if a field needs verification"*) —
-    ihtiyacı soran `gerekli_mi` geri çağrısıdır: komşu bir iletilebilir
-    alanın ardılıysa evet (`desparete.py`, K-155).
-  · ACTIVE sınırını geçen her komşu `degisenleri_al()` ile bildirilir; alanlar
-    bunu kendi yeniden hesaplamalarından ÖNCE öğrenir (`22` §3).
-  · EXPIRED kayıt tablodan SİLİNİR; eski ölçüm ve ilan canlanmaz. Yeni
-    kanıtla yeniden UNQUALIFIED başlar.
-  · Doğrulama oturumu (K-158): CAUTION'a giren alanın ACTIVE ardılına en
-    çok iki PROBE (`20` §5 `T_probe_start`: *"CAUTION/PROTECT'te ek
-    doğrulama ihtiyacı"*). Yanıtsız biterse komşu DÜŞÜRÜLMEZ — `22` §4
-    ACTIVE için yanıtsızlığa geçiş tanımlamaz; `T_fresh` karar verir.
-    Açık bir oturum varsa yenisi açılmaz.
+  - İleri yönlü kanıt, `i → j` tek alıcılı çerçevesinin MAC onayı ya da `i`nin
+    başlattığı PROBE'a eşleşen PROBE_REPLY'dir (`23` §3.1). Komşuyu ACTIVE
+    yapar ve tazelik sürelerini yeniden başlatır.
+  - Pasif duyma ve gelen PROBE kanıt değildir, yalnız aday açar.
+  - ACTIVE → STALE: `T_fresh` doldu. ACTIVE → SUSPECT: MAC vazgeçti. İkisinde
+    de komşu hemen aday olmaktan çıkar.
+  - Hata oturumu (en çok iki PROBE) yalnız bir alan o komşuyu doğrulamaya
+    ihtiyaç duyuyorsa açılır (`23` §3.2, `gerekli_mi`; K-155).
+  - ACTIVE sınırını geçen her komşu `degisenleri_al()` ile bildirilir; alanlar
+    bunu kendi yeniden hesaplamalarından önce öğrenir (`22` §3).
+  - EXPIRED kayıt tablodan silinir; yeni kanıtla UNQUALIFIED'dan başlar.
+  - Doğrulama oturumu (K-158): CAUTION'a giren alanın ACTIVE ardılına en çok
+    iki PROBE (`20` §5). Yanıtsız biterse komşu düşürülmez, `T_fresh` karar
+    verir. Açık bir oturum varsa yenisi açılmaz.
 
-🔒 ADAYIN HIZ SINIRI — ajan seçimi (K-154)
-==========================================
-`23` §3.1 adaylığı *"rate-limited bootstrap girdisi"* diye tanımlar ama
-sayı vermez. Seçilen: bir komşu için yeni nitelik oturumu, bir öncekinin
-başlangıcından en az `T_retention` (5 s) sonra açılabilir. Yeni sabit yok;
-duyulup da doğrulanamayan bir komşuya giden PROBE, 5 s'de en çok iki.
+Aday hız sınırı (K-154): bir komşu için yeni nitelik oturumu, öncekinin
+başlangıcından en az `T_retention` (5 s) sonra açılabilir (`23` §3.1 sayı
+vermez).
 
-🔒 M0.1 YALNIZ ACTIVE KOMŞUDA
-=============================
-`35` §3.1: uygun sonuç, `i`nin ACTIVE `j`ye yaptığı hedefli unicast
-denemesidir. ACTIVE olmayan komşuya giden denemenin sonucu ölçüme GİRMEZ —
-nitelik PROBE'unun onayı komşuyu ACTIVE yapar ama kendisi bir örnek değildir.
+M0.1 yalnız ACTIVE komşuda ölçülür (`35` §3.1): ACTIVE olmayan komşuya giden
+denemenin sonucu ölçüme girmez.
 
-🔒 ZAMAN PAYI — gerçekleme ayrıntısı, protokol sabiti değil
-===========================================================
-Uyandırmalar simülatörün küresel zamanında kurulur; protokol düğümün kendi
-saatini görür (ofset + sapma, `sim2/cekirdek/saat.py`). 20 ppm σ'lık sapma,
-en uzun zamanlayıcıda (≤ 10 s) 5σ'da bile 1 ms'nin altında kalır. Bu yüzden
-son tarihi `ZAMAN_PAYI_S` (1 ms) içinde olan olay dolmuş sayılır.
+Son tarihi `ZAMAN_PAYI_S` (1 ms) içinde olan olay dolmuş sayılır. Uyandırmalar
+küresel zamanda kurulur, protokol ise kendi saatini görür; 20 ppm sapma en uzun
+zamanlayıcıda (≤ 10 s) 1 ms'nin altında kalır.
 """
 
 from __future__ import annotations
@@ -84,7 +63,8 @@ _OLCUM = "olcum"                      # K-163 V7: nitelik sonrası ilk örnek
 
 @dataclass(frozen=True, slots=True)
 class ProbeIstegi:
-    """"`komsu`ya şu sırayla bir PROBE gönder" — protokol çerçeveyi kurar."""
+    """`komsu`ya verilen sırayla bir PROBE gönderme isteği; çerçeveyi protokol
+    kurar."""
 
     komsu: int
     sira: int
@@ -126,8 +106,8 @@ class KomsuTablosu:
     """Bir düğümün bütün doğrudan komşuları.
 
     `sira_al` her kontrol mesajının Control Sender Block sırasını verir
-    (düğümün TEK sayacı — PROBE'lar da ondan çeker). `gerekli_mi(j)`, bir
-    alanın `j`yi doğrulamaya ihtiyacı var mı diye sorar.
+    (düğümün tek sayacı). `gerekli_mi(j)`, bir alanın `j`yi doğrulamaya
+    ihtiyacı olup olmadığını söyler.
     """
 
     __slots__ = ("_sira_al", "_gerekli_mi", "_bosta", "_bosta_filtre",
@@ -138,14 +118,14 @@ class KomsuTablosu:
         self._sira_al = sira_al
         self._gerekli_mi = gerekli_mi
         self._bosta = bosta_sondalama       # ablasyon bayrağı (K-159)
-        # K-165 V2+: `(j, t) → bool` — boşta PROBE yalnız gerekli komşuya.
+        # K-165 V2+: `(j, t) → bool`; boşta PROBE yalnız gerekli komşuya gider.
         self._bosta_filtre = bosta_filtre
         self._kayit: dict[int, Komsu] = {}
         self._son_nitelik: dict[int, float] = {}
         # j → kurulmuş en erken uyandırmanın anı (tekrarı önlemek için)
         self._planli: dict[int, float] = {}
-        # 🔒 ACTIVE'e giren ya da çıkan komşular — alanlar bunu, KENDİ
-        # yeniden hesaplamalarından ÖNCE öğrenmeli (`22` §3 adım 3 → 4).
+        # ACTIVE'e giren ya da çıkan komşular; alanlar bunu kendi yeniden
+        # hesaplamalarından önce öğrenmelidir (`22` §3).
         self._degisen: list[tuple[int, str]] = []
         self.sayac: dict[str, int] = {
             "aday_acilan": 0, "aday_hiz_siniri": 0,
@@ -157,7 +137,7 @@ class KomsuTablosu:
             "yanit_fazla": 0, "olcum_sonuc": 0, "olcum_disi_sonuc": 0,
         }
 
-    # ------------------------------------------------------------ okuma
+    # --- okuma ---
     def durum(self, j: int) -> str:
         k = self._kayit.get(j)
         return EXPIRED if k is None else k.durum
@@ -173,11 +153,12 @@ class KomsuTablosu:
         return len(self._kayit)
 
     def degisenleri_al(self) -> list[tuple[int, str]]:
-        """Son çağrıdan beri ACTIVE sınırını geçen komşular `(j, yeni durum)`."""
+        """Son çağrıdan beri ACTIVE sınırını geçen komşular: `(j, yeni durum)`.
+        """
         cikti, self._degisen = self._degisen, []
         return cikti
 
-    # --------------------------------------------------------- kanıtlar
+    # --- kanıtlar ---
     def aday(self, j: int, t: float) -> list[ProbeIstegi]:
         """Doğrudan duyulan komşu (`23` §3.1 `EnsureUnqualifiedPeer`)."""
         if j in self._kayit:
@@ -209,7 +190,8 @@ class KomsuTablosu:
         k.oturum = None
 
     def sonuc(self, j: int, t: float, basarili: bool, tekrar: int) -> None:
-        """MAC'in unicast sonucu. Önce ölçüm (yalnız ACTIVE), sonra kanıt."""
+        """MAC'in tek alıcılı gönderim sonucu. Önce ölçüm (yalnız ACTIVE),
+        sonra kanıt."""
         k = self._kayit.get(j)
         if k is not None and k.durum == ACTIVE:
             k.olcum.sonuc(t, basarili, tekrar)
@@ -223,9 +205,8 @@ class KomsuTablosu:
         """Eşleşen PROBE_REPLY kanıttır; eşleşmeyen yok sayılır."""
         k = self._kayit.get(j)
         if k is None or k.oturum is None or k.oturum.sira != sira:
-            # 🔎 Oturum PROBE'un MAC onayıyla zaten kapanmışsa yanıt FAZLADIR
-            # (kanıt önce geldi) — ayrı sayılır, çünkü simülatörde her
-            # onaylı PROBE'un yanıtı böyledir (K-155 §4).
+            # Oturum PROBE'un MAC onayıyla zaten kapanmışsa yanıt fazladır;
+            # ayrı sayılır (K-155 §4).
             fazla = k is not None and k.oturum is None and k.durum == ACTIVE
             self.sayac["yanit_fazla" if fazla else "yanit_eslesmeyen"] += 1
             return False
@@ -234,7 +215,7 @@ class KomsuTablosu:
         return True
 
     def bag_hatasi(self, j: int, t: float) -> list[ProbeIstegi]:
-        """MAC `j`ye giden bir unicast'ten vazgeçti — sert bağ hatası."""
+        """MAC `j`ye giden tek alıcılı bir çerçeveden vazgeçti."""
         k = self._kayit.get(j)
         if k is None or k.durum != ACTIVE:
             return []
@@ -256,16 +237,15 @@ class KomsuTablosu:
         return [self._oturum_ac(j, _DOGRULAMA, t)]
 
     def olcum(self, j: int, t: float) -> list[ProbeIstegi]:
-        """K-163 V7: yeni ACTIVE komşuya TEK ölçüm PROBE'u — onayı ACTIVE
-        iken geldiği için M0.1'in ilk örneğidir. Örneği olan ya da açık
-        oturumu olan komşuya açılmaz."""
+        """K-163 V7: yeni ACTIVE komşuya tek ölçüm PROBE'u; onayı M0.1'in ilk
+        örneğidir. Örneği olan ya da açık oturumu olan komşuya açılmaz."""
         k = self._kayit.get(j)
         if k is None or k.durum != ACTIVE or k.oturum is not None \
                 or (k.son_olcum is not None and k.son_olcum.q is not None):
             return []
         return [self._oturum_ac(j, _OLCUM, t)]
 
-    # ------------------------------------------------------ zamanlayıcı
+    # --- zamanlayıcı ---
     def zaman(self, j: int, t: float) -> list[ProbeIstegi]:
         """`j`nin dolmuş son tarihlerini işler."""
         if self._planli.get(j, float("inf")) <= t + ZAMAN_PAYI_S:
@@ -285,7 +265,7 @@ class KomsuTablosu:
                 elif o.deneme < N_PROBE:
                     o.sonraki_deneme = o.yanit_son + T_PROBE_ARA_S
                 elif o.tur == _DOGRULAMA:
-                    k.oturum = None           # ACTIVE düşmez; T_fresh karar verir
+                    k.oturum = None  # ACTIVE düşmez; T_fresh karar verir
                 else:
                     return self._bitir(j, k)
         if k.durum == ACTIVE:
@@ -309,10 +289,10 @@ class KomsuTablosu:
     def uyandirmalar(self, t: float) -> list[tuple[int, float]]:
         """Kurulması gereken uyandırmalar: `(j, gecikme_s)`.
 
-        Bir komşu için daha erken bir uyandırma zaten kurulmuşsa yenisi
-        kurulmaz; kurulan uyandırma dolunca kalan son tarihler için bir kez
-        daha kurulur. Böylece bekleyen uyandırma sayısı komşu başına küçük
-        kalır (simülatörün düğüm başına tavanı 256).
+        Bir komşu için daha erken bir uyandırma kuruluysa yenisi kurulmaz; o
+        dolunca kalan son tarihler için bir kez daha kurulur. Böylece bekleyen
+        uyandırma sayısı simülatörün düğüm başına tavanının (256) altında
+        kalır.
         """
         cikti = []
         for j in sorted(self._kayit):
@@ -327,11 +307,11 @@ class KomsuTablosu:
         return cikti
 
     def epoch(self, t: float) -> None:
-        """`T_metric_epoch`: her kaydın M0.1 ölçümü kapanır (`35` §6)."""
+        """Her kaydın M0.1 ölçümünü kapatır (`T_metric_epoch`, `35` §6)."""
         for k in self._kayit.values():
             k.son_olcum = k.olcum.epoch(t)
 
-    # ------------------------------------------------------------ içsel
+    # --- içsel ---
     def _gecis(self, k: Komsu, yeni: str, j: int | None = None) -> None:
         eski, k.durum = k.durum, yeni
         self.sayac["gecis_" + yeni.lower()] += 1
@@ -343,8 +323,8 @@ class KomsuTablosu:
         if tur == _HATA and k.durum == STALE:
             self._gecis(k, SUSPECT, j)        # `22` §4.2: STALE → SUSPECT
         sira = self._sira_al()
-        # İlk deneme `J_PROBE` titreşimiyle kuyruğa girer — `T_probe_start`
-        # üst sınırı. Yanıt süresi en geç gönderimden itibaren işler.
+        # İlk deneme `J_PROBE` titreşimiyle kuyruğa girer (`T_probe_start` üst
+        # sınırı). Yanıt süresi en geç gönderimden itibaren işler.
         k.oturum = _Oturum(tur=tur, deneme=1, sira=sira,
                            yanit_son=t + J_PROBE_S + T_PROBE_REPLY_S)
         self.sayac["probe_" + tur] += 1

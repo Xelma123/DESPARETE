@@ -1,23 +1,17 @@
-"""
-DESPARETE 5 · karıştırma kanıtı, kendi durumum — KK-03 A (kural 1–4; T-5 ·
-T-6 · T-8 · T-10). Bağa ait kanıt (KK-03 B) `desparete5_bag.py`dedir.
+"""DESPARETE 5: kendi karıştırılma durumum (KK-03 A, kural 1-4; T-5, T-6, T-8,
+T-10). Bağa ait kanıt (KK-03 B) `desparete5_bag.py`dedir.
 
-Saf modül. Saniyelik zamanlayıcıda bir kez `saniye(t, mesgul, cozulen, s)`
-çağrılır: `mesgul` kanalın meşgul kaldığı toplam süre (`mesgul_sure_s`,
-802.11k sayacı), `cozulen` çözülen çerçeve sayacı (`alinan_cerceve`), `s`
-bağ tablosunun selam kaybı payı. Açık kurallar, eğitilmiş sınıflandırıcı yok
-(T-8).
+Saniyelik zamanlayıcıda bir kez `saniye(t, mesgul, cozulen, s)` çağrılır:
+`mesgul` kanalın meşgul kaldığı toplam süre (`mesgul_sure_s`), `cozulen`
+çözülen çerçeve sayacı (`alinan_cerceve`), `s` bağ tablosunun selam kaybı payı.
 
-🔒 KAYNAK (KK-03/4; Y-3)
-ED alanında girişim işaretinin iki koşulu da her saniye sağlanır (çözülen
-çerçeve düşer, selamlar gelmez). "Son görülen işaret" kuralı aynı saniyede
-tanımsız kalırdı ve kaynak girişime dönerdi. Bu yüzden: ED işareti görülen
-saniyede kaynak ED'dir; kaynak girişime yalnız ED işaretinin olmadığı bir
-saniyede geçer.
+Kaynak (KK-03/4, Y-3): ED alanında girişim işaretinin iki koşulu da her saniye
+sağlanır. Bu yüzden ED işareti görülen saniyede kaynak ED'dir; kaynak girişime
+yalnız ED işaretinin olmadığı bir saniyede geçer.
 
-🔒 ÜST SÜRE (KK-01/13; Y-6, 18 Kasım)
-Durum `KENDI_UST_SURE` (30 s) sürünce DONDURMA biter (`dondurma` False olur);
-bit ve "gönderemezken selam kurulmaz" durum sürdükçe sürer.
+Üst süre (KK-01/13, Y-6): durum `KENDI_UST_SURE` sürünce dondurma biter
+(`dondurma` False olur); bit ve gönderemezken selam kurulmaması durum sürdükçe
+sürer.
 """
 
 from __future__ import annotations
@@ -34,7 +28,8 @@ _INF = math.inf
 
 
 class KendiDurum:
-    """KK-03/1–4. `saniye` olayları döndürür; durum alanlardan okunur."""
+    """Kendi durumum (KK-03/1-4). `saniye` olayları döndürür; durum alanlardan
+    okunur."""
 
     __slots__ = ("d", "b", "karistiriliyorum", "kaynak", "giris_t",
                  "dondurma", "_isaretli_ardisik", "_isaretsiz_ardisik",
@@ -48,9 +43,9 @@ class KendiDurum:
         self.giris_t = _INF
         self.dondurma = False             # KK-01/13 yürürlükte
         self._isaretli_ardisik = 0        # girişim işaretli ardışık saniye
-        self._isaretsiz_ardisik = 0       # durumdayken işaretsiz ardışık saniye
+        self._isaretsiz_ardisik = 0  # durumdayken işaretsiz ardışık saniye
         self._onceki: tuple[float, float, int] | None = None
-        # c̄: son ORTALAMA_SANIYE işaretsiz saniyenin çözülen çerçevesi
+        # c̄: son `ORTALAMA_SANIYE` işaretsiz saniyenin çözülen çerçevesi
         self._c_gecmis: deque = deque(maxlen=degerler.ORTALAMA_SANIYE)
         self.sayac = {"isaret_ed": 0, "isaret_girisim": 0, "giris_ed": 0,
                       "giris_girisim": 0, "cikis": 0, "ust_sure": 0,
@@ -58,7 +53,7 @@ class KendiDurum:
 
     @property
     def gonderemez(self) -> bool:
-        """KK-02/5: kendi ED kaynaklı durumum — kanal meşgul, gönderemem."""
+        """Kendi ED kaynaklı durumum: kanal meşgul, gönderemem (KK-02/5)."""
         return self.karistiriliyorum and self.kaynak == ED
 
     @property
@@ -68,8 +63,9 @@ class KendiDurum:
 
     def saniye(self, t: float, mesgul: float | None, cozulen: int,
                s: float | None) -> set[str]:
-        """Döner: olaylar — "basladi" · "bitti" · "dondurma_bitti" ·
-        "ed_bitti" (gönderemez durumundan çıkış; selam hemen)."""
+        """Bir saniyeyi işler. Dönen olaylar: "basladi", "bitti",
+        "dondurma_bitti", "ed_bitti" (gönderemez durumundan çıkış; selam hemen
+        gider)."""
         olay: set[str] = set()
         if not self.b.karistirma_durumu:
             return olay

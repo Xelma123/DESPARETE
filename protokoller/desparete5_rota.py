@@ -1,22 +1,19 @@
-"""
-DESPARETE 5 · rota seçimi, döngüsüzlük, açlık — KK-04 (T-11 · T-12 · T-13 ·
-T-14 · T-15).
+"""DESPARETE 5: rota seçimi, döngüsüzlük, açlık (KK-04; T-11 … T-15); `egim`
+bayrağı kapalıyken kullanılır.
 
-Saf modül. Tek hedef geçittir. Bağların durumu ve maliyeti KK-01'in tablosundan
-(`BagTablosu`) okunur; bu modül komşuların ilanlarını, uygulanabilirlik
-uzaklığını (FD), ardılı, yok saymayı, açlıktaki tur isteğini ve iletilen
-istekleri tutar.
+Tek hedef geçittir. Bağların durumu ve maliyeti `BagTablosu`ndan okunur; bu
+modül komşuların ilanlarını, uygulanabilirlik uzaklığını (FD), ardılı, yok
+saymayı, açlıktaki tur isteğini ve iletilen istekleri tutar.
 
-🔒 DÖNGÜSÜZLÜK (RFC 8966 §3.5.1, §3.7.3)
-Uygulanabilirlik her seçimde güncel FD ile hesaplanır, saklanmaz (B-9).
-∞ ilan (geri çekme) her zaman uygulanabilirdir (B-1). FD, bu turda İLAN
-ETTİĞİM sonlu maliyetlerin en küçüğüdür: hesapladığım değil, gönderdiğim
-(T-12); selam kurulurken `ilan_edildi` ile güncellenir.
+Döngüsüzlük (RFC 8966 §3.5.1, §3.7.3): uygulanabilirlik her seçimde güncel FD
+ile hesaplanır, saklanmaz (B-9). ∞ ilan (geri çekme) her zaman uygulanabilirdir
+(B-1). FD, bu turda ilan ettiğim sonlu maliyetlerin en küçüğüdür (T-12); selam
+kurulurken `ilan_edildi` ile güncellenir.
 
-🔒 TUR YALNIZ İSTEKLE VE YALNIZ GEÇİTTE ARTAR (T-13; KK-04/10)
-Geçidin turu 1'den başlar. Açlıkta istenen tur `FD.tur + 1`'dir; isteği
-karşılayabilen ilk düğüm hemen selam gönderir, karşılayamayan ardılına iletir
-ve yanıtı istek yolundan geri yaymak için kaydı `ISTEK_ANIMSA` tutar.
+Tur yalnız istekle ve yalnız geçitte artar (T-13, KK-04/10). Geçidin turu 1'den
+başlar. Açlıkta istenen tur `FD.tur + 1`dir; isteği karşılayabilen ilk düğüm
+hemen selam gönderir, karşılayamayan ardılına iletir ve kaydı `ISTEK_ANIMSA`
+tutar.
 """
 
 from __future__ import annotations
@@ -57,13 +54,13 @@ class Rota:
         self.tur_gecit = 1                       # KK-04/10
         self.ilanlar: dict[int, tuple[int, int]] = {}   # j → (tur, C)
         self.ardil: int | None = None
-        self.kabul: tuple[int, int] | None = None       # ardılın kabul edilen ilanı
+        self.kabul: tuple[int, int] | None = None  # ardılın kabul edilen ilanı
         self.C = 0 if self.gecit_mi else SONSUZ
         self.fd: tuple[int, int] | None = None
         self.son_ilan_C: int | None = None
         self.yoksay_bitis = _INF                 # KK-04/7
         self.aclik: _Aclik | None = None
-        # İletilen istekler (KK-04/9): istenen tur → [kaydın bitişi, son iletim]
+        # KK-04/9, iletilen istekler: istenen tur → [kaydın bitişi, son iletim]
         self.iletilen: dict[int, list[float]] = {}
         self.giden: list[tuple[int | None, int, int]] = []  # (hedef, istenen, kalan)
         self.olay = False                        # hemen selam (KK-02/3)
@@ -73,16 +70,13 @@ class Rota:
             "yoksay_doldu": 0, "aclik_istegi": 0, "yoksay_istegi": 0,
             "istek_yanitlanan": 0, "istek_iletilen": 0,
             "istek_bastirilan": 0, "istek_karsilandi": 0, "tur_artirildi": 0,
-            # Tanı (KK-00 tanı kaydı; karara girmez): açlıktan çıkış sayısı
-            # ve açlıkta geçen toplam süre — tur isteğinin gidiş-dönüşünün
-            # üst sınırı.
+            # Tanı: açlıktan çıkış sayısı ve açlıkta geçen toplam süre (tur
+            # isteğinin gidiş-dönüşünün üst sınırı).
             "aclik_bitti": 0, "aclik_sure_ms": 0,
         }
         self._aclik_t: float | None = None
 
-    # ------------------------------------------------------------------
-    # KK-04/1 · uygulanabilirlik
-    # ------------------------------------------------------------------
+    # --- uygulanabilirlik: KK-04/1 ---
     def uygulanabilir(self, tur: int, C: int) -> bool:
         if C >= SONSUZ:
             return True                          # geri çekme (RFC §3.5.1)
@@ -91,9 +85,7 @@ class Rota:
         fd_tur, fd_C = self.fd
         return sira_buyuk(tur, fd_tur) or (tur == fd_tur and C < fd_C)
 
-    # ------------------------------------------------------------------
-    # İlan alınınca — KK-02/6 · KK-04/7
-    # ------------------------------------------------------------------
+    # --- ilan alınınca: KK-02/6, KK-04/7 ---
     def ilan_al(self, j: int, t: float, tur: int, C: int) -> None:
         self.ilanlar[j] = (tur, C)
         if self.gecit_mi or j != self.ardil:
@@ -107,9 +99,9 @@ class Rota:
             self.kabul = (tur, C)
             self.yoksay_bitis = _INF
         else:
-            # Sonlu ve uygulanamaz: yok sayılır, ardıl son kabul edilen
-            # ilanla kalır; ilk yok saymada ardıla tek alıcılı tur isteği
-            # (RFC §3.5.3, §3.8.2.2). Sonraki yok saymalar süreyi yenilemez.
+            # Sonlu ve uygulanamaz: yok sayılır, ardıl son kabul edilen ilanla
+            # kalır. İlk yok saymada ardıla tek alıcılı tur isteği gider (RFC
+            # 8966 §3.5.3, §3.8.2.2); sonrakiler süreyi yenilemez.
             self.sayac["uygulanamaz_yoksayilan"] += 1
             if self.yoksay_bitis == _INF:
                 self.yoksay_bitis = t + self.d.ISTEK_ARA_S
@@ -117,16 +109,14 @@ class Rota:
                 self.sayac["yoksay_istegi"] += 1
 
     def _istenen(self) -> int:
-        """İstenen tur: FD'nin turunun bir fazlası (RFC §3.8.2.1)."""
+        """İstenen tur: FD'nin turunun bir fazlası (RFC 8966 §3.8.2.1)."""
         return sira_artir(self.fd[0] if self.fd is not None else 0)
 
-    # ------------------------------------------------------------------
-    # Seçim — KK-04/2–5, 8
-    # ------------------------------------------------------------------
+    # --- seçim: KK-04/2-5, 8 ---
     def sec(self, t: float, baglar, kendi_donuk: bool) -> None:
-        """`baglar`: KK-01'in tablosu (`kullanilir_mi`, `maliyet`, `etx`,
-        `durum`). `kendi_donuk`: kendi "karıştırılıyorum" dondurmam
-        sürüyor (KK-04/8: istek gitmez)."""
+        """Ardılı seçer. `baglar`: `BagTablosu` (`kullanilir_mi`, `maliyet`,
+        `etx`, `durum`). `kendi_donuk`: kendi karıştırılma dondurmam sürüyor;
+        istek gitmez (KK-04/8)."""
         if self.gecit_mi:
             return
         for j in [j for j in self.ilanlar if baglar.durum(j) is None]:
@@ -146,7 +136,8 @@ class Rota:
         eski = self.ardil
 
         def anahtar(j: int) -> tuple:
-            # Eşit maliyette: mevcut ardıl, düşük ETX, küçük adres (KK-04/3).
+            # Eşit maliyette sırayla mevcut ardıl, düşük ETX, küçük adres
+            # (KK-04/3).
             m, e, _, _ = aday[j]
             return (m, 0 if j == eski else 1, e, j)
 
@@ -185,8 +176,8 @@ class Rota:
         self._iletilenleri_karsila()
 
     def _aclik_kosulu(self, baglar) -> bool:
-        """KK-04/8: en az bir OLAĞAN komşunun sonlu ama uygulanamaz ilanı
-        varsa yeni tur yardım eder; yoksa istek gitmez."""
+        """En az bir olağan komşunun sonlu ama uygulanamaz ilanı varsa yeni tur
+        yardım eder; yoksa istek gitmez (KK-04/8)."""
         return any(baglar.kullanilir_mi(j) and C < SONSUZ
                    and not self.uygulanabilir(tur, C)
                    for j, (tur, C) in sorted(self.ilanlar.items()))
@@ -200,9 +191,9 @@ class Rota:
             self._aclik_baslat(t)
 
     def _aclik_baslat(self, t: float) -> None:
-        """İstek hemen çok-yayınla; `ISTEK_YINELEME` kez daha 0,5 s arayla
-        (Babel'in "en çok üç kez yeniden gönderilir"i); açlık sürerse dizi
-        `ISTEK_ARA`'da yinelenir."""
+        """İstek hemen çoklu yayınla gider, `ISTEK_YINELEME` kez daha 0,5 s
+        arayla yinelenir; açlık sürerse dizi `ISTEK_ARA`da bir baştan başlar.
+        """
         d = self.d
         self.aclik = _Aclik(istenen=self._istenen(), kalan=d.ISTEK_YINELEME,
                             sonraki_t=t + d.ISTEK_YINELEME_ARA_S,
@@ -211,16 +202,14 @@ class Rota:
         self.sayac["aclik_istegi"] += 1
 
     def kendi_bitti(self, t: float, baglar) -> None:
-        """KK-04/8: kendi karıştırılmamdan çıkınca açlık sürüyorsa istek
-        hemen gider."""
+        """Kendi karıştırılmamdan çıkınca açlık sürüyorsa istek hemen gider
+        (KK-04/8)."""
         self.sec(t, baglar, kendi_donuk=False)
 
-    # ------------------------------------------------------------------
-    # İlan değeri ve FD — KK-04/6
-    # ------------------------------------------------------------------
+    # --- ilan değeri ve FD: KK-04/6 ---
     def ilan(self) -> tuple[int, int]:
-        """Selamın (tur, maliyet) alanları. Rotası olmayan düğüm ∞ ilan eder
-        ve daha yeni bir tur ilan etmez: tur alanı FD'nin turu (Y-8)."""
+        """Selamın (tur, maliyet) alanları. Rotası olmayan düğüm ∞ ilan eder ve
+        daha yeni bir tur ilan etmez; tur alanı FD'nin turudur (Y-8)."""
         if self.gecit_mi:
             return self.tur_gecit, 0
         if self.ardil is not None:
@@ -228,8 +217,8 @@ class Rota:
         return (self.fd[0] if self.fd is not None else 0), SONSUZ
 
     def ilan_edildi(self, tur: int, C: int, t: float | None = None) -> None:
-        """Selam kurulurken: FD ilan edilen (nicemlenmiş) değerle güncellenir
-        (KK-02/7). `t` eğimin arayüzü içindir (KK-04/14), burada kullanılmaz."""
+        """Selam kurulurken FD ilan edilen (nicemlenmiş) değerle güncellenir
+        (KK-02/7). `t` eğimin arayüzü içindir, burada kullanılmaz."""
         self.son_ilan_C = C
         if C >= SONSUZ or self.gecit_mi:
             return
@@ -238,9 +227,7 @@ class Rota:
         elif tur == self.fd[0] and C < self.fd[1]:
             self.fd = (tur, C)
 
-    # ------------------------------------------------------------------
-    # Tur isteği — KK-04/9
-    # ------------------------------------------------------------------
+    # --- tur isteği: KK-04/9 ---
     def istek_al(self, g: int, t: float, istenen: int, kalan: int) -> None:
         d = self.d
         if self.gecit_mi:
@@ -255,7 +242,7 @@ class Rota:
             self.sayac["istek_yanitlanan"] += 1
             return
         if self.ardil is None or self.ardil == g or kalan < 2:
-            return            # bu tasarımın basitleştirmesi (B-16)
+            return            # RFC'ye göre basitleştirme (B-16)
         kayit = self.iletilen.get(istenen)
         if kayit is not None and t - kayit[1] < d.ISTEK_TEKRAR_S:
             kayit[0] = t + d.ISTEK_ANIMSA_S     # Y-11: kayıt tazelenir
@@ -266,23 +253,22 @@ class Rota:
         self.sayac["istek_iletilen"] += 1
 
     def _karsilar(self, istenen: int) -> bool:
-        """Seçili rotamın turu ≥ istenen ve maliyetim sonlu. Yalnız duyduğum
-        ama rotamın dayanmadığı bir tur yanıt sayılmaz."""
+        """Seçili rotamın turu istenene eşit ya da ondan yeni ve maliyetim
+        sonlu mu. Yalnız duyduğum ama rotamın dayanmadığı bir tur yanıt
+        sayılmaz."""
         return (self.ardil is not None and self.C < SONSUZ
                 and not sira_buyuk(istenen, self.kabul[0]))
 
     def _iletilenleri_karsila(self) -> None:
-        """Tutulan bir istek varken seçili rotamın turu ≥ istenen olursa
-        hemen selam ve kayıt silinir: yanıt istek yolundan geri yayılır."""
+        """Tutulan bir istek varken seçili rotamın turu yeterli olursa hemen
+        selam gider ve kayıt silinir; yanıt istek yolundan geri yayılır."""
         for istenen in sorted(self.iletilen):
             if self._karsilar(istenen):
                 del self.iletilen[istenen]
                 self.olay = True
                 self.sayac["istek_karsilandi"] += 1
 
-    # ------------------------------------------------------------------
-    # Zaman olayları
-    # ------------------------------------------------------------------
+    # --- zaman olayları ---
     def zaman_isle(self, t: float, baglar, kendi_donuk: bool) -> None:
         d = self.d
         if self.yoksay_bitis <= t:
@@ -318,7 +304,6 @@ class Rota:
             en = min(en, bitis)
         return en
 
-    # ------------------------------------------------------------------
     def istekleri_al(self) -> list[tuple[int | None, int, int]]:
         g, self.giden = self.giden, []
         return g

@@ -1,19 +1,17 @@
-"""
-DESPARETE 6 · B2 · karıştırma kanıtı (`v2/bilesen/B2-KARISTIRMA-KANITI.md`;
-kural numaraları kâğıdındır). Kuralların ve eşiklerin kaynağı teşhis
-ölçümüdür (`arsiv/teshis/faz5_3_b2_isaretler_2026-11-24/`).
+"""DESPARETE 6, B2: karıştırma kanıtı (`v2/bilesen/B2-KARISTIRMA-KANITI.md`;
+kural numaraları belgenindir). Kurallar ve eşikler teşhis ölçümünden seçildi
+(`arsiv/teshis/faz5_3_b2_isaretler_2026-11-24/`).
 
-B2 iki soruyu cevaplar: ben karıştırılıyor muyum (kendi durumum: yok ·
-girişim · kanal kilidi) ve hangi komşumla bağım karıştırılıyor (komşunun
-selamındaki bit ve ona gönderdiğim verinin sonucu). Karar vermez: bağın
-durumu B3'ün, yol B4'ündür (`18` §1.4 sözleşme 3).
+B2 iki soruyu cevaplar: ben karıştırılıyor muyum (yok, girişim, kanal kilidi)
+ve hangi komşumla bağım karıştırılıyor (komşunun selamındaki bit ve ona
+gönderdiğim verinin sonucu). Karar vermez; bağın durumu B3'ün, yol B4'ündür.
 
-🔒 Yalnız B1'i okur (sözleşme 1): komşu kümesi ve olayları, ham selam
-örnekleri, `son_selam_t`, veri kayıtları. Gözlemden yalnız `mesgul_sure_s` ve
-`alinan_cerceve` sayaçlarını ve selamın bitini alır (kabuk verir).
+Yalnız B1'i okur: komşu kümesi ve olayları, ham selam örnekleri, `son_selam_t`,
+veri kayıtları. `mesgul_sure_s`, `alinan_cerceve` ve selamın bitini kabuk
+verir.
 
-🔒 Bütünü karıştırma katmanıdır: `karistirma_katmani` kapalıyken hiçbir kural
-çalışmaz; durum hep "yok", bit hep 0, aralık ve kanıt yok (§10).
+`karistirma_katmani` kapalıyken hiçbir kural çalışmaz: durum hep "yok", bit hep
+0'dır (§10).
 """
 
 from __future__ import annotations
@@ -29,10 +27,12 @@ YOK, GIRISIM, KILIT = "yok", "girisim", "kanal_kilidi"
 
 
 class Isaretler:
-    """Kural 2 ve 4–6'nın saf makinesi: bir saniyenin `m`, `c`, `s`'sinden
-    iki işaret ve iki alt durum. Zamanı ve simülatörü bilmez. Ölçülen kuralla
-    eşdeğerliği §13 madde 17'de sınanır (teşhisin `isaret.py`'si: `g_isareti`
-    ve `durum`)."""
+    """Kural 2 ve 4-6: bir saniyenin `m`, `c`, `s` değerlerinden iki işaret ve
+    iki alt durum.
+
+    Zamanı ve simülatörü bilmez. Teşhisin `isaret.py`siyle eşdeğerliği testle
+    denetlenir (§13 madde 17).
+    """
 
     __slots__ = ("d", "_gecmis", "ardisik_var", "ardisik_yok", "girisim",
                  "kilit")
@@ -46,13 +46,13 @@ class Isaretler:
         self.kilit = False            # kanal kilidi alt durumu
 
     def cbar(self) -> float | None:
-        """Kural 4: son `CBAR_SANIYE` işaretsiz saniyenin `c` ortalaması."""
+        """Son `CBAR_SANIYE` işaretsiz saniyenin `c` ortalaması (kural 4)."""
         return sum(self._gecmis) / len(self._gecmis) if self._gecmis else None
 
     def adim(self, m: float, c: float,
              s: float | None) -> tuple[bool, bool, float | None]:
-        """Bir saniye sonu: (kanal kilidi işareti, girişim işareti, o
-        saniyenin işaretinden önce okunan c̄)."""
+        """Bir saniye sonu: (kanal kilidi işareti, girişim işareti, işaretten
+        önce okunan c̄)."""
         d = self.d
         cbar = self.cbar()                                  # kural 4
         kilit_is = m >= d.ED_ESIK                           # kural 2
@@ -75,7 +75,7 @@ class Isaretler:
 
 
 class _KomsuKaniti:
-    """Komşu j başına (§3)."""
+    """Komşu j başına kanıt (§3)."""
 
     __slots__ = ("kb", "kb_t", "bildirim", "sayim", "son_no", "olaylar")
 
@@ -109,29 +109,27 @@ class KaristirmaKaniti:
         self._son_olay_no = 0
         self.bit = False
         self.bit_degisti = False
-        # Son işaretler (kural 17): yalnız tanı, hiçbir kararın girdisi değil.
+        # Son işaretler (kural 17); yalnız tanı.
         self.son: tuple | None = None
         self.sayac: dict[str, int] = {
             "kilit_giris": 0, "girisim_giris": 0, "aralik": 0,
             "bit_degisim": 0, "bildirim_araligi": 0, "gonderici_olayi": 0,
             "atlanan_saniye": 0}
 
-    # ==================================================================
-    # Kancalar (kabuk çağırır; sıra kural 18)
-    # ==================================================================
+    # --- kancalar (kabuk çağırır; sıra kural 18) ---
     def kanca_basi(self) -> None:
-        """"Bit değişti" olayı bir sonraki kancanın başında boşalır (§3)."""
+        """"Bit değişti" olayı sonraki kancanın başında boşalır (§3)."""
         self.bit_degisti = False
 
     def saniye(self, t: float, mesgul_sure_s: float | None,
                alinan_cerceve: int, b1: KomsuTablosu) -> None:
-        """Kural 1 ve 3; sonra kural 4–9 (`saniye_adimi`)."""
+        """Kural 1 ve 3; ardından kural 4-9 (`saniye_adimi`)."""
         if not self.b.katman_etkin:
             return
         self._b1_olaylari(b1)
         if self._onceki is None or mesgul_sure_s is None:
             self._onceki = (mesgul_sure_s, alinan_cerceve, t)
-            return                                      # ilk saniye: yalnız okunur
+            return  # ilk saniye: yalnız okunur
         m0, a0, t0 = self._onceki
         self._onceki = (mesgul_sure_s, alinan_cerceve, t)
         if m0 is None or mesgul_sure_s < m0 or alinan_cerceve < a0 \
@@ -145,7 +143,7 @@ class KaristirmaKaniti:
 
     def saniye_adimi(self, t0: float, t: float, m: float, c: float,
                      s: float | None) -> None:
-        """Kural 4–9: (t0, t] saniyesinin işaretleri, alt durumlar, kendi
+        """Kural 4-9: (t0, t] saniyesinin işaretleri, alt durumlar, kendi
         durumum, aralıklar ve bit."""
         if not self.b.katman_etkin:
             return
@@ -187,13 +185,14 @@ class KaristirmaKaniti:
             self.sayac["bit_degisim"] += 1
 
     def selam_al(self, j: int, t: float, bit: bool, b1: KomsuTablosu) -> None:
-        """Kural 10: j'nin selamı geldi (B1 selamı işledikten sonra)."""
+        """j'nin selamı geldi (kural 10); B1 selamı işledikten sonra çağrılır.
+        """
         if not self.b.katman_etkin:
             return
         self._b1_olaylari(b1)
         k = self._komsu_al(j)
         if not self.b.bit_etkin:
-            return                                      # bit okunmaz, kb 0 kalır
+            return  # bit okunmaz, kb 0 kalır
         if bit and k.kb != 1:
             k.bildirim.append([t, INF])
             self.sayac["bildirim_araligi"] += 1
@@ -203,8 +202,8 @@ class KaristirmaKaniti:
         k.kb_t = t
 
     def kayitlari_isle(self, b1: KomsuTablosu) -> None:
-        """Kural 12: yeni veri kayıtları, zaman sırasıyla ve her biri bir kez;
-        B1'in silinen komşu olayıyla budama (her niyetli kancada)."""
+        """Yeni veri kayıtlarını zaman sırasıyla ve bir kez işler (kural 12);
+        B1'in silinen komşu olayıyla budar."""
         if not self.b.katman_etkin:
             return
         self._b1_olaylari(b1)
@@ -223,12 +222,10 @@ class KaristirmaKaniti:
                     k.olaylar.append(r.an)
                     self.sayac["gonderici_olayi"] += 1
 
-    # ==================================================================
-    # Çıktılar (kural 14–17)
-    # ==================================================================
+    # --- çıktılar (kural 14-17) ---
     def selam_kaybi(self, t: float, b1: KomsuTablosu) -> float | None:
-        """Kural 3: tanıdık komşuların (şimdi − `KAYIP_PENCERE_S`, şimdi]
-        içindeki ham örneklerinde sıfırların payı."""
+        """Tanıdık komşuların (şimdi − `KAYIP_PENCERE_S`, şimdi] içindeki ham
+        örneklerinde sıfırların payı (kural 3)."""
         d = self.d
         alt = t - d.TANIDIK_S
         gelen = kacan = 0
@@ -243,11 +240,11 @@ class KaristirmaKaniti:
         return kacan / toplam if toplam else None
 
     def kendi_araliklar(self) -> tuple[tuple[float, float], ...]:
-        """Kural 8 ve 14; sürmekteki aralığın bitişi ∞."""
+        """Kendi aralıklarım (kural 8, 14); sürmekteki aralığın bitişi ∞."""
         return tuple((b, s) for b, s in self._araliklar)
 
     def bildirim(self, j: int) -> tuple[int, float | None]:
-        """Kural 15: (`kb`, `kb_t`)."""
+        """(`kb`, `kb_t`) (kural 15)."""
         k = self._komsu.get(j)
         if k is None or k.kb is None:
             return 0, None
@@ -258,9 +255,12 @@ class KaristirmaKaniti:
         return () if k is None else tuple((b, s) for b, s in k.bildirim)
 
     def gonderici_olayi(self, j: int) -> tuple[float | None, int]:
-        """Kural 13 ve 15: (en yeni geçerli gönderici olayının anı, geçerli
-        olayların sayısı). Anı kendi aralıklarımdan birine düşen olay
-        "kendimle açıklandı" sayılır ve çıktıda yer almaz."""
+        """(En yeni geçerli gönderici olayının anı, geçerli olayların sayısı)
+        (kural 13, 15).
+
+        Anı kendi aralıklarımdan birine düşen olay kendimle açıklanmış sayılır
+        ve çıktıda yer almaz.
+        """
         k = self._komsu.get(j)
         if k is None:
             return None, 0
@@ -268,17 +268,16 @@ class KaristirmaKaniti:
         return (gecerli[-1] if gecerli else None), len(gecerli)
 
     def aciklanan_olay_sayisi(self) -> int:
-        """Tanı (§13): kendi aralığımla açıklanan gönderici olayları."""
+        """Kendi aralığımla açıklanan gönderici olaylarının sayısı (tanı, §13).
+        """
         return sum(1 for k in self._komsu.values() for e in k.olaylar
                    if aralikta(e, self._araliklar))
 
-    # ==================================================================
-    # İç işler
-    # ==================================================================
+    # --- iç işler ---
     def _aralik_ac(self, bas: float) -> None:
-        """Kural 8: önceki aralıkla çakışan ya da bitişik aralık onunla
-        birleşir. Kural 12'nin son maddesi: aralık açılınca (geriye dönük
-        açılan dâhil) göndericinin bütün sayımları sıfırlanır."""
+        """Yeni aralık açar (kural 8); önceki aralıkla çakışan ya da bitişik
+        aralık onunla birleşir. Aralık açılınca göndericinin bütün sayımları
+        sıfırlanır (kural 12)."""
         if self._araliklar and bas <= self._araliklar[-1][1]:
             self._araliklar[-1][1] = INF
         else:
@@ -294,9 +293,9 @@ class KaristirmaKaniti:
         return k
 
     def _b1_olaylari(self, b1: KomsuTablosu) -> None:
-        """B1'in olaylarını oluşma sırasıyla bir kez işler: silinen komşunun
-        bütün kayıtları gider (kural 11); yeniden gelen komşunun kaydı ilk
-        okumada boş açılır."""
+        """B1'in olaylarını oluşma sırasıyla bir kez işler. Silinen komşunun
+        kayıtları gider (kural 11); yeniden gelen komşunun kaydı ilk okumada
+        boş açılır."""
         for no, tur, j in b1.olaylar(self._son_olay_no):
             self._son_olay_no = no
             if tur == SILINEN:

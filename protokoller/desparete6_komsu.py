@@ -1,20 +1,16 @@
-"""
-DESPARETE 6 · B1 · komşu ve bağın ölçüsü (`v2/bilesen/B1-KOMSU-VE-BAG.md`;
-kural numaraları kâğıdındır).
+"""DESPARETE 6, B1: komşu ve bağın ölçüsü (`v2/bilesen/B1-KOMSU-VE-BAG.md`;
+kural numaraları belgenindir).
 
 B1 komşuların kim olduğunu, her bağın iki yönde ve veri için ne kadar iyi
-olduğunu ve bu bilgilerin tazeliğini ölçer. Karar vermez: bağın kullanılıp
+olduğunu ve bu bilgilerin tazeliğini ölçer. Karar vermez; bağın kullanılıp
 kullanılmayacağı ve maliyeti B3'ündür (`18` §1.4 sözleşme 3).
 
-🔒 B1 en alttadır, hiçbir bileşenin durumunu okumaz. Durumunu yalnız kabuk
-(`desparete6`) gözlemle değiştirir: `zaman_isle`, `selam_al`, `veri_sonucu`,
-`cerceve_duyuldu`, `olaylari_bosalt`. Öteki bileşenler yalnız okuma
-yöntemlerini çağırır (sözleşme 1–2).
+Hiçbir bileşenin durumunu okumaz. Durumunu yalnız kabuk (`desparete6`)
+değiştirir: `zaman_isle`, `selam_al`, `veri_sonucu`, `cerceve_duyuldu`,
+`olaylari_bosalt`. Öteki bileşenler yalnız okuma yöntemlerini çağırır.
 
-🔒 Selam örnekleri ZAMAN SIRASIYLA tutulur (ileri sarmanın sıfırları geçmişe
-yazılır; kural 4). "En yeni", "en eski" ve "son örnekler" zamana göredir; B2
-teşhisinin sayımı da böyleydi (`arsiv/teshis/faz5_3_b2_isaretler_2026-11-24/
-isaret.py`, `bag_simule`).
+Selam örnekleri zaman sırasıyla tutulur (ileri sarmanın sıfırları geçmişe
+yazılır; kural 4). "En yeni", "en eski" ve "son örnekler" zamana göredir.
 """
 
 from __future__ import annotations
@@ -31,23 +27,24 @@ __all__ = ["YENI", "SILINEN", "VeriKaydi", "SelamOlcusu", "VeriOlcusu",
 
 YENI, SILINEN = "yeni", "silinen"          # kural 18'in olay türleri
 
-_ZAMAN_ASIMI, _SILME = 0, 1                # kural 20: aynı anda önce zaman aşımı
+_ZAMAN_ASIMI, _SILME = 0, 1  # kural 20: aynı anda önce zaman aşımı
 
 
 @dataclass(frozen=True, slots=True)
 class VeriKaydi:
-    """Kural 8'in kaydı. `no` komşu başına artan sıradır: okuyan (B2 kural
-    12) her kaydı bir kez ve sırasıyla işler."""
+    """Veri çerçevesi sonucu (kural 8). `no` komşu başına artan sıradır; okuyan
+    her kaydı bir kez ve sırasıyla işler."""
 
     no: int
     an: float
-    deneme: int          # `tekrar + 1`, 1–7; vazgeçmede 7
+    deneme: int          # `tekrar + 1`, 1-7; vazgeçmede 7
     onay: bool
 
 
 @dataclass(frozen=True, slots=True)
 class SelamOlcusu:
-    """Kural 11–13 (hariç aralıkla); tazelikten `n_s` ve `d_f_t` (kural 15)."""
+    """Selam ölçüsü (kural 11-13, hariç aralıkla); tazelikten `n_s` ve `d_f_t`
+    (kural 15)."""
 
     d_r: float | None
     n_s: int
@@ -58,7 +55,7 @@ class SelamOlcusu:
 
 @dataclass(frozen=True, slots=True)
 class VeriOlcusu:
-    """Kural 14 (hariç aralıkla)."""
+    """Veri ölçüsü (kural 14, hariç aralıkla)."""
 
     n_v: int
     D: int
@@ -69,7 +66,7 @@ class VeriOlcusu:
 
 @dataclass(frozen=True, slots=True)
 class Tazelik:
-    """Kural 15'in anları (sayılar ölçülerin içinde)."""
+    """Son duyulma, selam ve veri anları (kural 15)."""
 
     ilk_t: float
     son_duyulma_t: float
@@ -102,8 +99,7 @@ def _an(o: tuple) -> float:
 
 class KomsuTablosu:
     """B1. Komşu tablosu en çok 255 kayıt tutar: selamdaki adres 8 bittir ve
-    düğüm kimliği 256'dan küçüktür (kabuk denetler); bir düğüm kendisinin
-    komşusu olmadığı için sınır aşılamaz (§3)."""
+    düğüm kimliği 256'dan küçüktür (kabuk denetler)."""
 
     __slots__ = ("d", "_k", "_olaylar", "_olay_no", "sayac")
 
@@ -112,18 +108,16 @@ class KomsuTablosu:
         self._k: dict[int, _Komsu] = {}
         self._olaylar: list[tuple[int, str, int]] = []
         self._olay_no = 0
-        # Ölçümde sayılacak tanı (§13)
+        # Tanı sayaçları (§13)
         self.sayac: dict[str, int] = {
             "kayda_giris": 0, "silme": 0, "yeniden_baslama": 0,
             "geri_alinan_sifir": 0, "ileri_sarilan_sifir": 0,
             "zaman_asimi_sifir": 0}
 
-    # ==================================================================
-    # Gözlem — yalnız kabuk çağırır
-    # ==================================================================
+    # --- gözlem: yalnız kabuk çağırır ---
     def zaman_isle(self, t: float) -> None:
-        """Kural 20: o ana kadar gelmiş zaman olayları (kural 3, 5) kendi
-        anlarının sırasıyla; aynı anda önce zaman aşımı, sonra silme;
+        """O ana kadar gelmiş zaman olaylarını (kural 3, 5) kendi anlarının
+        sırasıyla işler (kural 20). Aynı anda önce zaman aşımı, sonra silme;
         komşular arasında küçük adres önce."""
         T_SILME = self.d.T_SILME
         while self._k:
@@ -143,8 +137,8 @@ class KomsuTablosu:
 
     def selam_al(self, j: int, t: float, sira: int, aralik: float,
                  oran: float | None) -> None:
-        """Kural 1, 2, 4, 7. `oran`: j'nin benim için bildirdiği oran; beni
-        listelemiyorsa `None` ("bilinmiyor"; iletiyi B6 çözer)."""
+        """Selamı işler (kural 1, 2, 4, 7). `oran`: j'nin benim için bildirdiği
+        oran; beni listelemiyorsa `None`."""
         d = self.d
         a = max(float(aralik), d.ARALIK_EN_AZ)
         k = self._k.get(j)
@@ -179,9 +173,11 @@ class KomsuTablosu:
 
     def veri_sonucu(self, j: int, t: float, basarili: bool, tekrar: int,
                     tur: str) -> None:
-        """Kural 2 (kendi çerçeveme gelen onay varlık kanıtıdır, her türde)
-        ve kural 8–9 (yalnız tür `veri`). Kayıtta olmayan komşunun sonucu
-        yazılmaz."""
+        """Veri çerçevesinin sonucu (kural 2, 8, 9).
+
+        Kendi çerçeveme gelen onay her türde varlık kanıtıdır; kayıt yalnız tür
+        `veri` için tutulur. Kayıtta olmayan komşunun sonucu yazılmaz.
+        """
         k = self._k.get(j)
         if k is None:
             return
@@ -194,9 +190,12 @@ class KomsuTablosu:
         self._veri_buda(k, t)
 
     def cerceve_duyuldu(self, j: int, t: float, tur: str) -> None:
-        """Kural 2: j'den çözülen veri ve kontrol çerçevesi (bana ya da
-        başkasına adresli). Onaylar okunmaz: gerçek 802.11 onayı verici adresi
-        taşımaz (§2). Kayıtta olmayan göndericinin çerçevesi yok sayılır."""
+        """j'den çözülen veri ya da kontrol çerçevesi, bana ya da başkasına
+        adresli (kural 2).
+
+        Onaylar okunmaz, gerçek 802.11 onayı verici adresi taşımaz (§2).
+        Kayıtta olmayan göndericinin çerçevesi yok sayılır.
+        """
         if tur not in ("veri", "kontrol"):
             return
         k = self._k.get(j)
@@ -204,13 +203,11 @@ class KomsuTablosu:
             k.son_duyulma_t = t
 
     def olaylari_bosalt(self) -> None:
-        """Kural 18: niyetli kancanın sonunda, olay sırasının 7. adımından
-        sonra."""
+        """Olay listesini boşaltır (kural 18); niyetli kancanın sonunda, 7.
+        adımdan sonra."""
         self._olaylar.clear()
 
-    # ==================================================================
-    # Okuma — öteki bileşenler
-    # ==================================================================
+    # --- okuma: öteki bileşenler ---
     def komsu_kumesi(self) -> tuple[int, ...]:
         return tuple(sorted(self._k))
 
@@ -232,8 +229,8 @@ class KomsuTablosu:
         return () if k is None else tuple(k.ornekler)
 
     def selam_sayimi(self, j: int, bas: float, son: float) -> tuple[int, int]:
-        """Anı (bas, son] içindeki ham örneklerden (gelen, kaçan); hariç
-        aralık uygulanmaz (B2 kural 3)."""
+        """Anı (bas, son] içindeki ham örneklerden (gelen, kaçan); hariç aralık
+        uygulanmaz (B2 kural 3)."""
         k = self._k.get(j)
         if k is None:
             return 0, 0
@@ -252,8 +249,8 @@ class KomsuTablosu:
 
     def selam_olcusu(self, j: int, t: float,
                      haric=()) -> SelamOlcusu | None:
-        """Kural 10–13. Hesap en yeni örnekten geriye yapılır; gereken sayıda
-        sayılan örnek bulununca durur (kural 10)."""
+        """Selam ölçüsü (kural 10-13). Hesap en yeni örnekten geriye yapılır,
+        yeterli örnek bulununca durur."""
         k = self._k.get(j)
         if k is None:
             return None
@@ -279,8 +276,8 @@ class KomsuTablosu:
         return SelamOlcusu(d_r, n, d_f, d_f_t, E)
 
     def veri_olcusu(self, j: int, t: float, haric=()) -> VeriOlcusu | None:
-        """Kural 14: `VERI_PENCERE_S` içindeki, hariç olmayan en yeni
-        `VERI_PENCERE` kayıt."""
+        """Veri ölçüsü (kural 14): `VERI_PENCERE_S` içindeki, hariç olmayan en
+        yeni `VERI_PENCERE` kayıt."""
         k = self._k.get(j)
         if k is None:
             return None
@@ -308,8 +305,8 @@ class KomsuTablosu:
                        k.veri[-1].an if k.veri else None)
 
     def oran_listesi(self, t: float, haric=()) -> tuple[tuple[int, float], ...]:
-        """Kural 17: `n_s` ≥ `ORNEK_EN_AZ` olan her komşunun adresi ve
-        `d_r`'si, adrese göre sıralı. Hariç aralığı B3 verir (B3 kural 10)."""
+        """`n_s` ≥ `ORNEK_EN_AZ` olan her komşunun adresi ve `d_r`si, adrese
+        göre sıralı (kural 17). Hariç aralığı B3 verir."""
         cikti = []
         for j in sorted(self._k):
             o = self.selam_olcusu(j, t, haric)
@@ -318,8 +315,8 @@ class KomsuTablosu:
         return tuple(cikti)
 
     def olaylar(self, son_no: int = 0) -> tuple[tuple[int, str, int], ...]:
-        """Kural 18'in olayları (no, tür, komşu), oluşma sırasıyla. Okuyan,
-        işlediği son numarayı tutar; böylece her olayı bir kez işler."""
+        """Olaylar (no, tür, komşu), oluşma sırasıyla (kural 18). Okuyan
+        işlediği son numarayı tutar."""
         return tuple(e for e in self._olaylar if e[0] > son_no)
 
     def yeni_komsular(self) -> tuple[int, ...]:
@@ -329,16 +326,14 @@ class KomsuTablosu:
         return tuple(j for _, tur, j in self._olaylar if tur == SILINEN)
 
     def son_tarih(self) -> float:
-        """Kural 19: bekleyen en erken zaman olayının anı (yoksa ∞)."""
+        """Bekleyen en erken zaman olayının anı (kural 19); yoksa ∞."""
         T = self.d.T_SILME
         return min((min(k.asim_t, k.son_duyulma_t + T)
                     for k in self._k.values()), default=INF)
 
-    # ==================================================================
-    # İç işler
-    # ==================================================================
+    # --- iç işler ---
     def _ekle(self, o: list, ornek: tuple) -> None:
-        """Zaman sırasına ekler; `SELAM_SAKLA`'yı aşan en eski atılır
+        """Örneği zaman sırasına ekler; `SELAM_SAKLA`yı aşan en eski atılır
         (kural 6)."""
         if not o or o[-1][0] <= ornek[0]:
             o.append(ornek)
@@ -348,8 +343,8 @@ class KomsuTablosu:
             del o[0]
 
     def _zaman_asimi(self, j: int) -> None:
-        """Kural 5: (asim_t, 0) eklenir, `beklenen` bir ilerler, bir sonraki
-        zaman aşımı `a` sonra."""
+        """Zaman aşımı (kural 5): (asim_t, 0) eklenir, `beklenen` bir ilerler,
+        sonraki zaman aşımı `a` sonradır."""
         k = self._k[j]
         self._ekle(k.ornekler, (k.asim_t, 0, None))
         k.beklenen = sira_artir(k.beklenen)
@@ -357,14 +352,15 @@ class KomsuTablosu:
         self.sayac["zaman_asimi_sifir"] += 1
 
     def _sil(self, j: int) -> None:
-        """Kural 3: `T_SILME` boyunca j'den hiç çerçeve duyulmadı."""
+        """Komşuyu siler (kural 3): `T_SILME` boyunca j'den hiç çerçeve
+        duyulmadı."""
         del self._k[j]
         self._olay(SILINEN, j)
         self.sayac["silme"] += 1
 
     def _veri_buda(self, k: _Komsu, t: float) -> None:
-        """Kural 9: `VERI_PENCERE_S`'den eski kayıt atılır (sayı sınırını
-        `deque` uygular)."""
+        """`VERI_PENCERE_S`den eski kayıtları atar (kural 9); sayı sınırını
+        `deque` uygular."""
         alt = t - self.d.VERI_PENCERE_S
         while k.veri and k.veri[0].an < alt:
             k.veri.popleft()

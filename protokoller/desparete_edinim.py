@@ -1,39 +1,31 @@
-"""
-DESPARETE · edinim ve onarım denetçisi — saf, zamanı dışarıdan alan makine.
+"""DESPARETE v0.4: edinim ve onarım denetçisi; zamanı dışarıdan alan saf
+makine.
 
-Kaynak: `arsiv/DESPARETE_TASARIM_PAKETI_v0.1_2026-09-22/` — `22` §6 (makine) ·
-`23` §5.1 (algoritma) · `21` §2.3 (sayılar) · `18` §5–§6 (mesajlar).
-Kararlar: `v2/04` K-150 · K-152 · K-156.
+Kaynak `arsiv/DESPARETE_TASARIM_PAKETI_v0.1_2026-09-22/`: `22` §6 (makine),
+`23` §5.1 (algoritma), `21` §2.3 (sayılar), `18` §5-§6 (mesajlar). Kararlar:
+`v2/04` K-150, K-152, K-156.
 
-🔒 ÜÇ DURUM, HEDEF BAŞINA — `22` §6
-===================================
-    QUIESCENT  → sessiz
-    SOLICITING → tek atlamalı FIELD_SOLICIT: en çok `N_solicit` (2) deneme,
-                 her birine `T_solicit_reply` (0,4 s) yanıt, arada en az
-                 `T_solicit_backoff` (0,2 s) — toplam en çok 1,0 s
-    REQUESTING → DFSN_REQUEST oturumu: en çok `N_req` (2) dalga, her dalga
-                 YENİ Request-ID, dalgalar arası en az `T_req_retry` (1 s),
-                 oturum en çok `T_req_session` (4 s)
+Hedef başına üç durum (`22` §6):
 
-Aynı hedef için ikinci başlatma BİRLEŞİR (`23` §5.1 *"coalesce"*). Alan
-iletilebilir olunca oturum iptal edilir. Solicit'ler bittiğinde alana hâlâ
-ihtiyaç yoksa (koruma solicit'i: ardıl hâlâ geçerli) istek AÇILMAZ.
+    QUIESCENT   sessiz
+    SOLICITING  tek atlamalı FIELD_SOLICIT: en çok `N_solicit` (2) deneme, her
+                birine `T_solicit_reply` (0,4 s) yanıt süresi, arada en az
+                `T_solicit_backoff` (0,2 s)
+    REQUESTING  DFSN_REQUEST oturumu: en çok `N_req` (2) dalga, her dalga yeni
+                Request-ID, dalgalar arası en az `T_req_retry` (1 s), oturum en
+                çok `T_req_session` (4 s)
 
-🔒 NEDEN ÇAĞIRANA SORULUR — ajan seçimi (K-156)
-===============================================
-DFSN_REQUEST'in nedeni (edinim · uygulanabilirlik açlığı · tazelik
-belirsizliği) her dalgada, dalga anındaki alan durumundan belirlenir;
-denetçi yalnız "dalga zamanı" der. `23` §5.1 nedeni oturumun başında
-sabitler — ama onarımın ilk anında komşuların yeni ilanları henüz gelmemiş
-olabilir; açlık ancak birkaç yüz milisaniye sonra görünür ve hedef yalnız
-açlık nedeniyle yeni tur üretir (`23` §5.4). Dalga anında sormak, aynı
-kuralı daha güncel bilgiyle uygular.
+Aynı hedef için ikinci başlatma birleşir (`23` §5.1). Alan iletilebilir olunca
+oturum iptal edilir. Solicit'ler bittiğinde alana ihtiyaç yoksa istek açılmaz.
 
-🔒 BÖLÜM SONU — yeniden edinim kuralının zemini (K-152 §2)
-==========================================================
-Bir oturum bittiğinde (başarı ya da süre) bitiş anı saklanır; düğümün kendi
-ürettiği veri, alan ulaşılamazken ya da hiç yokken, son bölümün bitişinden
-en az `T_repair_max` (6 s) sonra yeni bir edinim başlatabilir.
+DFSN_REQUEST'in nedeni (edinim, uygulanabilirlik açlığı, tazelik belirsizliği)
+oturumun başında değil, her dalgada o anki alan durumundan belirlenir (K-156):
+onarımın ilk anında komşuların yeni ilanları henüz gelmemiş olabilir ve hedef
+yalnız açlık nedeniyle yeni tur üretir (`23` §5.4).
+
+Oturum bitince bitiş anı saklanır; düğümün kendi ürettiği veri, alan
+ulaşılamazken ya da hiç yokken, son bitişten en az `T_repair_max` (6 s) sonra
+yeni bir edinim başlatabilir (K-152 §2).
 """
 
 from __future__ import annotations
@@ -56,7 +48,7 @@ _ALAN_32 = (1 << 32) - 1
 
 @dataclass(frozen=True, slots=True)
 class EdinimEylemi:
-    """`tur` "solicit" · "istek" (yeni Request-ID `sira` ile) · "bitti"."""
+    """`tur`: "solicit", "istek" (yeni Request-ID `sira` ile) ya da "bitti"."""
 
     tur: str
     hedef: int
@@ -88,7 +80,7 @@ class EdinimDenetcisi:
             "yeniden_edinim": 0, "yeniden_edinim_bekledi": 0,
         }
 
-    # ------------------------------------------------------------ okuma
+    # --- okuma ---
     def durum(self, h: int) -> str:
         o = self._oturum.get(h)
         return QUIESCENT if o is None else o.durum
@@ -102,15 +94,16 @@ class EdinimDenetcisi:
         return min(adaylar) if adaylar else None
 
     def yeniden_edinim_serbest(self, h: int, t: float) -> bool:
-        """K-152 §2: son bölümün bitişinden en az `T_repair_max` geçti mi."""
+        """Son oturumun bitişinden en az `T_repair_max` geçti mi (K-152 §2)."""
         if h in self._oturum:
             return False
         son = self._son_bitis.get(h)
         return son is None or t - son >= T_REPAIR_MAX_S
 
-    # ---------------------------------------------------------- geçişler
+    # --- geçişler ---
     def baslat(self, h: int, t: float) -> list[EdinimEylemi]:
-        """`23` §5.1 `StartAcquisition` — sürüyorsa birleşir."""
+        """Edinimi başlatır; sürüyorsa birleşir (`23` §5.1 `StartAcquisition`).
+        """
         if h in self._oturum:
             self.sayac["birlesen"] += 1
             return []
@@ -121,7 +114,8 @@ class EdinimDenetcisi:
         return [EdinimEylemi("solicit", h)]
 
     def yeniden_edinim(self, h: int, t: float) -> list[EdinimEylemi]:
-        """Yerel veri ulaşılamaz / alansız hedefe — kural serbestse başlat."""
+        """Yerel veri ulaşılamaz ya da alansız hedefe gidiyor; kural serbestse
+        edinim başlatır."""
         if not self.yeniden_edinim_serbest(h, t):
             self.sayac["yeniden_edinim_bekledi"] += 1
             return []
@@ -129,14 +123,15 @@ class EdinimDenetcisi:
         return self.baslat(h, t)
 
     def basarili(self, h: int, t: float) -> None:
-        """Alan iletilebilir oldu — `CancelAcquisitionOrRepair`."""
+        """Alan iletilebilir oldu (`CancelAcquisitionOrRepair`)."""
         if self._oturum.pop(h, None) is not None:
             self._son_bitis[h] = t
             self.sayac["basarili"] += 1
 
     def zaman(self, h: int, t: float, pay: float,
               gerekli: bool) -> list[EdinimEylemi]:
-        """Dolmuş son tarihler. `gerekli`: alan hâlâ iletilebilir değil mi."""
+        """Dolmuş son tarihleri işler. `gerekli`: alan hâlâ iletilebilir değil
+        mi."""
         o = self._oturum.get(h)
         if o is None:
             return []
@@ -172,11 +167,11 @@ class EdinimDenetcisi:
         return []
 
     def zaman_asimi_bitir(self, h: int, t: float) -> None:
-        """`T_repair_max` doldu (`23` §5.1): oturum da biter."""
+        """`T_repair_max` doldu, oturum da biter (`23` §5.1)."""
         if h in self._oturum:
             self._kapat(h, t, "sure_doldu")
 
-    # ------------------------------------------------------------ içsel
+    # --- içsel ---
     def _dalga(self, h: int) -> EdinimEylemi:
         self._istek_sira = (self._istek_sira + 1) & _ALAN_32
         self.sayac["istek_dalgasi"] += 1

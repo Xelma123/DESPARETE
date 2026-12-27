@@ -1,25 +1,18 @@
-"""
-OLSRv2 — RFC 7181, komşuluk RFC 6130 (NHDP), bağ metriği RFC 7779 (DAT).
+"""OLSRv2 (RFC 7181), komşuluk RFC 6130 (NHDP), bağ metriği RFC 7779 (DAT).
 
-Kaynaklara sadık gerçekleme (K-229). Biçimler, sabitler ve RFC'nin seçeneğe
-bıraktığı her yerin kararı `olsrv2_bicim.py`nin beyan tablosunda; tel biçimi
-`olsrv2_rfc5444.py`de; tasarım notu `arsiv/teshis/olsrv2_2026-10-11/
-tasarim.md`.
+Biçimler, sabitler ve RFC'nin seçeneğe bıraktığı yerlerin kararı
+`olsrv2_bicim.py` başlığında, tel biçimi `olsrv2_rfc5444.py`dedir (K-229;
+`arsiv/teshis/olsrv2_2026-10-11/tasarim.md`). Modül yalnız `sim2/gozlem/`i içe
+aktarır; DAT komşunun paket sıra numaralarından ve HELLO aralığından ölçülür.
 
-🔒 KÂHİN ERİŞİMİ YOK
-Yalnız `sim2/gozlem/`i içe aktarır. Bildiği her şey aldığı bir RFC 5444
-paketinden ya da kendi saatinden gelir. Bağ metriği (DAT) komşunun paket
-sıra numaralarından ve HELLO aralığından KENDİ ölçülür.
+Her yönlendiricinin tek arayüzü ve tek adresi vardır, kaynak adresi arayüz
+adresidir (RFC 7181 §7). Bağ ve komşu demetleri bu yüzden komşu başına birdir,
+komşu metriği bağ metriğine eşittir. Routable Address Topology Set, Router
+Topology Set ile aynı düğümleri taşıdığı için ayrıca tutulmaz (§19.1).
 
-🔒 TEK ARAYÜZ, TEK ADRES
-Her yönlendiricinin tek telsizi ve tek adresi var; kaynak adresi arayüz
-adresine eşit (RFC 7181 §7). Bu yüzden bağ ve komşu demetleri komşu başına
-birdir, komşu metriği bağ metriğine eşittir; Routable Address Topology Set
-Router Topology Set'le aynı düğümleri taşıdığı için ayrıca tutulmaz (rota
-hesabında o kenarlar §19.1 gereği zaten kullanılmaz).
+Ölçüm beyanları AODV ve OLSR ile aynı anlamdadır (K-139):
 
-🔒 ÖLÇÜM BEYANLARI — AODV ve OLSR ile AYNI anlam (`04` K-139)
-    kopma(K)         simetrik komşu K kaybedildi VE en az bir hedefin sonraki
+    kopma(K)         simetrik komşu K kaybedildi ve en az bir hedefin sonraki
                      atlamasıydı
     rota_kuruldu(K)  K'nin kaybının etkilediği bir hedefe yeniden rota var
     rota_gecersiz    daha önce rotası olan bir hedefe artık rota yok
@@ -61,9 +54,9 @@ _KALIP_HELLO = (bytes([zaman_kodla(H_HOLD_TIME_S)]),
 _KALIP_TC = (bytes([zaman_kodla(T_HOLD_TIME_S)]),
              bytes([zaman_kodla(TC_INTERVAL_S)]))
 _ISTEK = bytes([(WILL_FLOODING << 4) | WILL_ROUTING])   # §13.3.1
-_HELLO, _TC, _ILET = "hello", "tc", "ilet:"   # Uyandırma etiketleri
-# Simülatörün uyandırma alt sınırı bir MAC slotu (K-135; 802.11b DSSS
-# aSlotTime 20 µs). İletme titreşimi U(0, F_MAXJITTER)'ın önüne 20 µs ekler.
+_HELLO, _TC, _ILET = "hello", "tc", "ilet:"   # uyandırma etiketleri
+# Simülatörün uyandırma alt sınırı bir MAC slotudur (K-135; 802.11b DSSS
+# aSlotTime 20 µs). İletme titreşimi U(0, F_MAXJITTER)'ın önüne 20 µs eklenir.
 _EN_KISA_S = 20e-6
 
 
@@ -76,7 +69,7 @@ def _dugum(a: int) -> int:
 
 
 def _sira_buyuk(s1: int, s2: int) -> bool:
-    """RFC 7181 §21 — 16 bitlik sarmalı karşılaştırma."""
+    """16 bitlik sarmalı karşılaştırma (RFC 7181 §21)."""
     return ((s1 > s2 and s1 - s2 < 32768)
             or (s2 > s1 and s2 - s1 > 32768))
 
@@ -93,15 +86,14 @@ def _metrik_oku(degerler: list[bytes], bit: int) -> int | None:
     return None
 
 
-# ======================================================================
-# §18 · Ek B — MPR SEÇİMİ (saf fonksiyon)
-# ======================================================================
+# --- MPR seçimi (§18, Ek B) ---
 def mpr_sec(n1: dict, n2_d1: dict, d2: dict) -> frozenset:
-    """RFC 7181 Ek B. `n1`: x → (W(x), d1(x)) · `n2_d1`: y → d1(y) ya da
-    None · `d2`: (x, y) → d2(x, y). Döner: MPR kümesi M (§18.3).
+    """MPR kümesini seçer (RFC 7181 Ek B, §18.3).
 
-    Seçim sırası W → R → D → küçük kimlik; adım 4 (fazlayı atma) İSTEĞE
-    BAĞLI, uygulanmaz (beyan tablosu)."""
+    `n1`: x → (W(x), d1(x)); `n2_d1`: y → d1(y) ya da None; `d2`: (x, y) →
+    d2(x, y). Seçim sırası W, R, D, küçük kimlik. Adım 4 (fazlayı atma) isteğe
+    bağlıdır, uygulanmaz.
+    """
     def d(x, y):
         m = d2.get((x, y))
         return None if m is None else n1[x][1] + m
@@ -144,12 +136,10 @@ def mpr_sec(n1: dict, n2_d1: dict, d2: dict) -> frozenset:
     return frozenset(m)
 
 
-# ======================================================================
-# DEMETLER
-# ======================================================================
+# --- demetler ---
 @dataclass(slots=True)
 class _Bag:
-    """Link Tuple — RFC 6130 §7.1 + RFC 7181 §8.1 + RFC 7779 §8."""
+    """Link Tuple (RFC 6130 §7.1, RFC 7181 §8.1, RFC 7779 §8)."""
     heard_bitis: float                      # L_HEARD_time
     sym_bitis: float                        # L_SYM_time
     bitis: float                            # L_time
@@ -157,7 +147,7 @@ class _Bag:
     out_metrik: int | None = None           # L_out_metric
     mpr_secici: bool = False                # L_mpr_selector (bayrak MPR'si)
     durum: int = -1                         # son hesaplanan L_status
-    # RFC 7779 §8 · §8.1
+    # RFC 7779 §8, §8.1
     alinan: deque = field(default_factory=lambda: deque(
         [0] * DAT_MEMORY_LENGTH, maxlen=DAT_MEMORY_LENGTH))
     toplam: deque = field(default_factory=lambda: deque(
@@ -170,7 +160,7 @@ class _Bag:
 
 @dataclass(slots=True)
 class _Komsu:
-    """Neighbor Tuple — RFC 6130 §8.1 + RFC 7181 §9."""
+    """Neighbor Tuple (RFC 6130 §8.1, RFC 7181 §9)."""
     simetrik: bool = False                  # N_symmetric
     kaynak: int | None = None               # N_orig_addr (düğüm kimliği)
     will_flooding: int = WILL_NEVER
@@ -182,7 +172,7 @@ class _Komsu:
 
 
 class OLSRv2:
-    """Optimized Link State Routing Protocol version 2 — RFC 7181."""
+    """Optimized Link State Routing Protocol version 2 (RFC 7181)."""
 
     ad = "olsrv2"
     kosum_beaconi = False               # kendi HELLO'su (NHDP), 2 s
@@ -214,8 +204,7 @@ class OLSRv2:
         self._rota: dict[int, tuple[int, int, int]] = {}  # hedef → (sonraki,
         #                                                   metrik, atlama)
         self._kirli = True
-        # En erken süre dolumu: o anda temizlik ve yeniden hesap (OLSR v1'in
-        # tembel süzmesi; karar zaman ızgarasına bağlı kalmaz).
+        # En erken süre dolumu; o anda temizlik ve yeniden hesap yapılır.
         self._yenile_s = float("inf")
         self._ilan_onceki: dict[int, int | None] = {}
         self._son_dolu_tc = _SURESI_DOLMUS
@@ -223,7 +212,7 @@ class OLSRv2:
         # Titreşimle bekleyen iletmeler: sıra → mesaj baytları.
         self._bekleyen_ilet: dict[int, bytes] = {}
         self._ilet_sira = 0
-        # 🔒 ÖLÇÜM DURUMU — karara GİRMEZ (K-139 anlamı).
+        # Ölçüm durumu, karara girmez (K-139).
         self._kopuk: dict[int, set[int]] = {}
         self._bilinen: set[int] = set()
         self._sym_onceki: frozenset[int] = frozenset()
@@ -234,17 +223,15 @@ class OLSRv2:
             "mpr_hesap": 0, "komsu_kaybi": 0, "dat_guncelleme": 0,
         }
 
-    # ==================================================================
-    # YARDIMCILAR
-    # ==================================================================
+    # --- yardımcılar ---
     def _psn_al(self) -> int:
         self._psn = (self._psn + 1) & _ALAN_16
         return self._psn
 
     @staticmethod
     def _durum(b: _Bag, simdi: float) -> int:
-        """RFC 6130 §7.1 — bağ kalitesi yok: PENDING ve L_lost oluşmaz.
-        Süre `simdi >= t` olunca dolmuştur (§7)."""
+        """Bağın durumu (RFC 6130 §7.1). Bağ kalitesi kullanılmadığı için
+        PENDING ve L_lost oluşmaz. Süre `simdi >= t` olunca dolmuştur (§7)."""
         if b.sym_bitis > simdi:
             return SYMMETRIC
         if b.heard_bitis > simdi:
@@ -252,7 +239,7 @@ class OLSRv2:
         return LOST
 
     def _n_metrik(self, n: int, simdi: float) -> tuple:
-        """§17.3 — N_in_metric, N_out_metric (tek bağ)."""
+        """N_in_metric ve N_out_metric (§17.3, tek bağ)."""
         k = self._komsu.get(n)
         b = self._bag.get(n)
         if k is None or not k.simetrik or b is None \
@@ -263,12 +250,10 @@ class OLSRv2:
     def _paket(self, mesaj: bytes) -> dict:
         return {"rfc5444": tuple(paket_kodla([mesaj], sira=self._psn_al()))}
 
-    # ==================================================================
-    # §13 · §17 — BİLGİ TABANI DEĞİŞİKLİKLERİ
-    # ==================================================================
+    # --- bilgi tabanı değişiklikleri (§13, §17) ---
     def _bag_gecisleri(self, simdi: float) -> None:
-        """RFC 6130 §13 + RFC 7181 §17.2 · §17.3: durum değişimlerinin ve
-        süre dolumlarının sonuçları. Her kancada, kararlardan önce."""
+        """Durum değişimlerinin ve süre dolumlarının sonuçları (RFC 6130 §13,
+        RFC 7181 §17.2, §17.3). Her kancada, kararlardan önce çağrılır."""
         for n in list(self._bag):
             b = self._bag[n]
             yeni = self._durum(b, simdi)
@@ -299,7 +284,8 @@ class OLSRv2:
                 self._kirli = True
 
     def _simetrik_degil(self, n: int, simdi: float) -> None:
-        """RFC 6130 §13.2 + RFC 7181 §17.3 madde 3."""
+        """Komşu artık simetrik değil (RFC 6130 §13.2, RFC 7181 §17.3 madde 3).
+        """
         for anahtar in [a for a in self._iki if a[0] == n]:
             del self._iki[anahtar]
         k = self._komsu.get(n)
@@ -312,7 +298,7 @@ class OLSRv2:
         self._kirli = True
 
     def _temizle(self, simdi: float) -> None:
-        """Süresi dolan demetler — "MUST be removed"."""
+        """Süresi dolan demetleri siler."""
         for a in [a for a, d in self._iki.items() if d[0] <= simdi]:
             del self._iki[a]
             self._kirli = True
@@ -331,8 +317,8 @@ class OLSRv2:
                 del kume[a]
 
     def _guncelle(self, simdi: float) -> tuple:
-        """Geçişler → MPR (§17.6, §18) → ANSN (§17.4) → rota (§17.7, §19)
-        → ölçüm beyanları. Döner: beyanlar."""
+        """Geçişler, MPR (§17.6, §18), ANSN (§17.4), rota (§17.7, §19) ve ölçüm
+        beyanları. Beyanları döndürür."""
         if simdi >= self._yenile_s:
             self._temizle(simdi)
             self._yenile_s = self._en_erken(simdi)
@@ -371,15 +357,12 @@ class OLSRv2:
         adaylar += [t for _s, _m, t in self._tr.values()]
         return min(adaylar, default=float("inf"))
 
-    # ==================================================================
-    # §18 · MPR
-    # ==================================================================
+    # --- MPR (§18) ---
     def _mpr_hesapla(self, simdi: float) -> None:
         self._sayac["mpr_hesap"] += 1
-        # §18.4 · bayrak MPR'leri, B: metrik yerine 1 (atlama sayısı) —
-        # olsrd2'nin bayrak alanı sabit "Hopcount metric"le kurulur
-        # (`nhdp_domain.c` `_flooding_domain.metric = &_no_metric`). Bilinmeyen
-        # metrikli bağ ve 2-atlama demeti yine KULLANILMAZ (§18.4).
+        # §18.4, bayrak MPR'leri, B seçeneği: metrik yerine 1 (olsrd2
+        # `nhdp_domain.c` `_flooding_domain.metric = &_no_metric`). Bilinmeyen
+        # metrikli bağ ve 2-atlama demeti kullanılmaz.
         ulasilir = {n for n, b in self._bag.items()
                     if self._durum(b, simdi) == SYMMETRIC
                     and b.out_metrik is not None}
@@ -390,10 +373,8 @@ class OLSRv2:
               if x in n1 and v[2] is not None}
         n2 = {y: (1 if y in ulasilir else None) for (_x, y) in d2}
         bayrak = mpr_sec(n1, n2, d2)
-        # §18.5 · yönlendirme MPR'leri: gelen komşu metriği. 🔴 d2 için
-        # N2_in_metric: §18.5'in metni "N2_out_metric" yazıyor ama izin
-        # koşulu ve §4.6 gelen metrik diyor; olsrd2 de gelen kullanıyor
-        # (beyan tablosu).
+        # §18.5, yönlendirme MPR'leri: gelen komşu metriği, d2 için
+        # N2_in_metric (`olsrv2_bicim.py` başlığı).
         n_in = {n: self._n_metrik(n, simdi)[0] for n in self._komsu}
         erisir = {n: m for n, m in n_in.items() if m is not None}
         n1 = {n: (self._komsu[n].will_routing, m) for n, m in erisir.items()
@@ -406,15 +387,16 @@ class OLSRv2:
             k.flooding_mpr = n in bayrak
             k.routing_mpr = n in yonlendirme
 
-    # ==================================================================
-    # §19 · Ek C — ROTA KÜMESİ
-    # ==================================================================
+    # --- rota kümesi (§19, Ek C) ---
     def _rota_hesapla(self, simdi: float) -> None:
-        """Omurga: X→Y (komşu, N_out_metric) ve W→U (TR_metric) üzerinde en
-        küçük toplam metrik; eşitlikte az atlama (§19.2 SHOULD), sonra Ek
-        C.1'in komşu tercihi (N_will_routing büyük, MPR seçicisi), sonra
-        küçük kimlik. Son olarak 2-atlama kenarları yalnız başka yolu
-        olmayan hedeflere (§19.1 İSTEĞE BAĞLI, Ek C.7)."""
+        """Rota kümesini hesaplar (§19, Ek C).
+
+        Omurga X→Y (komşu, N_out_metric) ve W→U (TR_metric) kenarlarıdır; en
+        küçük toplam metrik seçilir. Eşitlikte az atlama (§19.2), sonra Ek
+        C.1'in komşu tercihi (N_will_routing, MPR seçicisi), sonra küçük
+        kimlik. Son olarak 2-atlama kenarları yalnız başka yolu olmayan
+        hedeflere eklenir (§19.1, Ek C.7).
+        """
         self._sayac["rota_hesap"] += 1
         rota: dict[int, tuple[int, int, int]] = {}
         tercih: dict[int, tuple] = {}
@@ -440,8 +422,8 @@ class OLSRv2:
                 if u not in kesin and u != self.kimlik:
                     heapq.heappush(yigin, (metrik + m, atlama + 1, t, u,
                                            sonraki))
-        # Ek C.7 — 2-atlama kenarları Y→Z (N2_out_metric). §19.1: Z bir
-        # omurga düğümüyse (komşu Y ya da TC kaynağı W) kenar KULLANILMAZ.
+        # Ek C.7: 2-atlama kenarları Y→Z (N2_out_metric). Z bir omurga
+        # düğümüyse (komşu ya da TC kaynağı) kenar kullanılmaz (§19.1).
         omurga = {n for n, k in self._komsu.items() if k.kaynak is not None}
         omurga |= {w for (w, _u) in self._tr}
         aday: dict[int, tuple] = {}
@@ -462,12 +444,10 @@ class OLSRv2:
             rota[z] = (y, m, h)
         self._rota = rota
 
-    # ==================================================================
-    # RFC 7779 · DAT
-    # ==================================================================
+    # --- DAT (RFC 7779) ---
     def _dat_paket(self, gonderen: int, psn: int | None,
                    simdi: float) -> None:
-        """§9.3 — paketin mesajları işlendikten sonra."""
+        """Paketin mesajları işlendikten sonra (§9.3)."""
         b = self._bag.get(gonderen)
         if b is None or psn is None:
             return
@@ -487,7 +467,7 @@ class OLSRv2:
 
     @staticmethod
     def _dat_hello(b: _Bag, aralik: float, simdi: float) -> None:
-        """§9.4 — HELLO, NHDP işlemesinden sonra."""
+        """HELLO, NHDP işlemesinden sonra (§9.4)."""
         b.hello_araligi = aralik
         if b.son_psn is None:
             b.alinan[-1] += 1
@@ -495,7 +475,7 @@ class OLSRv2:
             b.paket_zamani = simdi + aralik * DAT_HELLO_TIMEOUT_FACTOR
 
     def _dat_yenile(self, simdi: float) -> None:
-        """§10.1 (paket zaman aşımları) · §10.2 (metrik)."""
+        """Paket zaman aşımları (§10.1) ve metrik (§10.2)."""
         self._sayac["dat_guncelleme"] += 1
         for b in self._bag.values():
             while (b.hello_araligi is not None
@@ -526,9 +506,7 @@ class OLSRv2:
             b.toplam.append(0)
             b.alinan.append(0)
 
-    # ==================================================================
-    # HELLO ÜRETİMİ — RFC 6130 §11 + RFC 7181 §15.1
-    # ==================================================================
+    # --- HELLO üretimi (RFC 6130 §11, RFC 7181 §15.1) ---
     def _hello_kur(self, simdi: float) -> KontrolIstegi:
         adresler = {self._adres}
         local_if = {self._adres: bytes([THIS_IF])}
@@ -587,9 +565,7 @@ class OLSRv2:
         self._sayac["hello_uretilen"] += 1
         return KontrolIstegi.kur(None, HELLO, self._paket(mesaj))
 
-    # ==================================================================
-    # TC ÜRETİMİ — RFC 7181 §16.1 · §16.2
-    # ==================================================================
+    # --- TC üretimi (RFC 7181 §16.1, §16.2) ---
     def _tc_kur(self, simdi: float) -> tuple:
         ilan = {n: m for n, m in self._ilan_onceki.items() if m is not None}
         if ilan:
@@ -617,11 +593,9 @@ class OLSRv2:
         self._sayac["tc_uretilen"] += 1
         return (KontrolIstegi.kur(None, TC, self._paket(mesaj)),)
 
-    # ==================================================================
-    # HELLO İŞLEME — RFC 6130 §12 + RFC 7181 §15.3 + RFC 7779 §9.4
-    # ==================================================================
+    # --- HELLO işleme (RFC 6130 §12, RFC 7181 §15.3, RFC 7779 §9.4) ---
     def _hello_gecerli(self, m) -> bool:
-        """RFC 6130 §12.1 + RFC 7181 §15.3.1 (yapısal olanlar)."""
+        """RFC 6130 §12.1 ve RFC 7181 §15.3.1'in yapısal denetimleri."""
         if (m.hop_limit not in (None, 1) or m.hop_count not in (None, 0)
                 or len(m.mesaj_tlv_degeri(MTLV_VALIDITY_TIME)) != 1
                 or len(m.mesaj_tlv_degeri(MTLV_INTERVAL_TIME)) > 1
@@ -653,9 +627,9 @@ class OLSRv2:
         gecerlilik = zaman_coz(m.mesaj_tlv_degeri(MTLV_VALIDITY_TIME)[0][0])
         benim = [d[0] for d in m.adres_degerleri(self._adres,
                                                  ATLV_LINK_STATUS) if d]
-        # §12.3 · Neighbor Set (tek adres: Removed/Lost Address List boş).
+        # §12.3, Neighbor Set (tek adres: Removed/Lost Address List boş).
         k = self._komsu.setdefault(gonderen, _Komsu())
-        # §12.5 · Link Set
+        # §12.5, Link Set
         b = self._bag.get(gonderen)
         if b is None:
             b = _Bag(heard_bitis=_SURESI_DOLMUS, sym_bitis=_SURESI_DOLMUS,
@@ -672,12 +646,12 @@ class OLSRv2:
         b.heard_bitis = max(simdi + gecerlilik, b.sym_bitis)       # 4.3
         if self._durum(b, simdi) in (HEARD, SYMMETRIC):            # 4.5
             b.bitis = max(b.bitis, b.heard_bitis + L_HOLD_TIME_S)
-            # RFC 7181 §15.3.2.1: L_in_metric HEARD/SYMMETRIC olunca
-            # belirli olmalı; başka değer yoksa MAXIMUM_METRIC.
+            # RFC 7181 §15.3.2.1: L_in_metric, HEARD/SYMMETRIC olunca belirli
+            # olmalıdır; başka değer yoksa MAXIMUM_METRIC.
             if b.in_metrik is None:
                 b.in_metrik = MAXIMUM_METRIC
-        # RFC 7181 §15.3.2.1: SYMMETRIC bağın L_out_metric'i, komşunun
-        # benim adresime ilan ettiği gelen bağ metriği.
+        # RFC 7181 §15.3.2.1: SYMMETRIC bağın L_out_metric'i, komşunun benim
+        # adresime ilan ettiği gelen bağ metriğidir.
         if self._durum(b, simdi) == SYMMETRIC:
             yeni = _metrik_oku(m.adres_degerleri(self._adres,
                                                  ATLV_LINK_METRIC),
@@ -685,12 +659,12 @@ class OLSRv2:
             if yeni != b.out_metrik:
                 b.out_metrik = yeni
                 self._kirli = True
-        # §13 sonuçları hemen (§12'nin son paragrafı) — 2-Hop'tan önce.
+        # §13'ün sonuçları 2-Hop'tan önce uygulanır (§12, son paragraf).
         self._bag_gecisleri(simdi)
         if gonderen not in self._komsu:
             return
         k = self._komsu[gonderen]
-        # §12.6 · 2-Hop Set (bağ SYMMETRIC ise).
+        # §12.6, 2-Hop Set (bağ SYMMETRIC ise).
         if self._durum(b, simdi) == SYMMETRIC:
             for z in m.adresler:
                 if z == self._adres or z == _adres(gonderen):
@@ -712,7 +686,7 @@ class OLSRv2:
                 elif ls_v & {LOST, HEARD} or LOST in on_v:
                     if self._iki.pop(anahtar, None) is not None:
                         self._kirli = True
-        # RFC 7181 §15.3.2 — MPR_WILLING varsa.
+        # RFC 7181 §15.3.2: MPR_WILLING varsa.
         istek = m.mesaj_tlv_degeri(MTLV_MPR_WILLING)
         if istek and istek[0]:
             k.kaynak = gonderen
@@ -733,7 +707,7 @@ class OLSRv2:
             if mpr_v & MPR_ROUTING:
                 k.mpr_secici = k.ilan = True
             elif sym_ilan:
-                k.mpr_secici = k.ilan = False      # beyan: yalnız seçiciler
+                k.mpr_secici = k.ilan = False  # yalnız seçiciler ilan edilir
             if not k.simetrik:
                 k.mpr_secici = k.ilan = False      # §17.3 madde 3
             if (k.mpr_secici, k.ilan) != onceki:
@@ -743,22 +717,20 @@ class OLSRv2:
         self._dat_hello(b, zaman_coz(it[0][0]) if it and it[0]
                         else gecerlilik, simdi)
 
-    # ==================================================================
-    # TC İŞLEME ve İLETME — RFC 7181 §14 · §16.3
-    # ==================================================================
+    # --- TC işleme ve iletme (RFC 7181 §14, §16.3) ---
     def _tc_al(self, gonderen: int, m, simdi: float) -> tuple:
         if m.kaynak is None or m.sira is None:
             return ()                                          # §14
         if m.kaynak == self._adres:
             return ()                                          # §14.1 adım 1
         imza = (m.tur, m.kaynak, m.sira)
-        # §14.2 — işleme (simetrik olmayan göndericininki de, beyan).
+        # §14.2, işleme; simetrik olmayan göndericininki de işlenir.
         if imza in self._islenen:
             self._sayac["tc_tekrar"] += 1
         else:
             self._islenen[imza] = simdi + P_HOLD_TIME_S
             self._tc_isle(m, simdi)
-        # §14.3 — iletme.
+        # §14.3, iletme.
         if not (m.hop_limit is not None and m.hop_limit > 1
                 and (m.hop_count is None or m.hop_count < 255)):
             return ()
@@ -771,15 +743,15 @@ class OLSRv2:
         if imza in self._iletilen or not b.mpr_secici:
             return ()
         self._iletilen[imza] = simdi + F_HOLD_TIME_S
-        # RFC 5148 §5.3: iletme U(0, F_MAXJITTER) gecikir; paket sıra
-        # numarası paket havaya çıkarken verilir (Uyandırma'da).
+        # RFC 5148 §5.3: iletme U(0, F_MAXJITTER) gecikir; paket sıra numarası
+        # paket havaya çıkarken verilir (uyandırmada).
         self._ilet_sira += 1
         self._bekleyen_ilet[self._ilet_sira] = iletim_icin(m)
         return (Uyandirma(_EN_KISA_S, f"{_ILET}{self._ilet_sira}",
                           jitter_s=F_MAXJITTER_S),)
 
     def _tc_isle(self, m, simdi: float) -> None:
-        """§16.3.1 – §16.3.4."""
+        """TC işleme (§16.3.1-§16.3.4)."""
         vt = m.mesaj_tlv_degeri(MTLV_VALIDITY_TIME)
         csn = m.mesaj_tlv_degeri(MTLV_CONT_SEQ_NUM, CONT_COMPLETE)
         nbr = [a for a in m.adresler
@@ -819,9 +791,7 @@ class OLSRv2:
             self._kirli = True
         self._sayac["tc_islenen"] += 1
 
-    # ==================================================================
-    # KANCA · kontrol mesajı alındı
-    # ==================================================================
+    # --- kanca: kontrol mesajı alındı ---
     def kontrol_alindi(self, gozlem: Gozlem, gonderen: int, bicim: str,
                        yuk, yayin: bool) -> tuple:
         simdi = float(gozlem.saat_s)
@@ -843,9 +813,7 @@ class OLSRv2:
         self._dat_paket(gonderen, psn, simdi)                  # RFC 7779 §9.3
         return niyet + self._guncelle(simdi)
 
-    # ==================================================================
-    # KANCA · zamanlayıcılar ve uyandırmalar
-    # ==================================================================
+    # --- kanca: zamanlayıcılar ve uyandırmalar ---
     def zamanlayicilar(self) -> dict:
         return {"dat": DAT_REFRESH_INTERVAL_S}
 
@@ -853,8 +821,8 @@ class OLSRv2:
         simdi = float(gozlem.saat_s)
         niyet: tuple = ()
         if not self._basladi:
-            # HELLO ve TC zincirleri ilk tikte başlar; her biri kendinden
-            # sonrakini RFC 5148 §5.1 dağılımıyla çizelgeler.
+            # HELLO ve TC zincirleri ilk tikte başlar; her biri sonrakini RFC
+            # 5148 §5.1 dağılımıyla çizelgeler.
             self._basladi = True
             niyet = (Uyandirma(HELLO_INTERVAL_S - HP_MAXJITTER_S, _HELLO,
                                jitter_s=HP_MAXJITTER_S),
@@ -886,9 +854,7 @@ class OLSRv2:
                         ) + beyan
         return beyan
 
-    # ==================================================================
-    # KANCA · veri
-    # ==================================================================
+    # --- kanca: veri ---
     def sonraki_atlama(self, gozlem: Gozlem) -> Karar:
         if gozlem.paket is None:
             return Karar()
@@ -898,14 +864,14 @@ class OLSRv2:
         r = self._rota.get(hedef)
         if r is not None:
             return Karar(sonraki=r[0], beyan=beyan)
-        # Proaktif: tampon yok, rota yoksa paket düşer (beyan tablosu).
+        # Proaktif: tampon yok, rota yoksa paket düşer.
         if hedef in self._bilinen:
             beyan = beyan + (Beyan("rota_gecersiz", komsu=hedef),)
         return Karar(sonraki=None, beyan=beyan)
 
     def iletim_basarisiz(self, gozlem: Gozlem, hedef: int | None,
                          tur: str) -> tuple:
-        """Bağ katmanı bildirimi kullanılmaz (beyan tablosu)."""
+        """Bağ katmanı bildirimi kullanılmaz."""
         return ()
 
     def beacon_yuku(self, gozlem: Gozlem) -> dict:
@@ -914,11 +880,9 @@ class OLSRv2:
     def beacon_alindi(self, gozlem: Gozlem, komsu: int, yuk) -> None:
         return None
 
-    # ==================================================================
-    # KANCA · teşhis
-    # ==================================================================
+    # --- kanca: teşhis ---
     def teshis(self, dugum: int) -> dict:
-        """🔴 Yalnız sonuç satırına; karara GİRMEZ."""
+        """Yalnız sonuç satırına yazılır."""
         return {**self._sayac,
                 "komsu_simetrik": len(self._sym_onceki),
                 "iki_atlama": len(self._iki),

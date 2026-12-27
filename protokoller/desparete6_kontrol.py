@@ -1,17 +1,15 @@
-"""
-DESPARETE 6 · B6 · kontrol iletileri (`v2/bilesen/B6-KONTROL-ILETILERI.md`;
-kural numaraları kâğıdındır). Kararım Z1, uyarlanır aralık (`18` §2.6).
-Kurallar Babel'den (RFC 8966) ve Trickle'dan (RFC 6206) uyarlandı.
+"""DESPARETE 6, B6: kontrol iletileri (`v2/bilesen/B6-KONTROL-ILETILERI.md`;
+kural numaraları belgenindir). Kurallar Babel'den (RFC 8966) ve Trickle'dan
+(RFC 6206) uyarlandı.
 
-B6 kontrol iletilerinin biçimini ve gönderimini tek yerde toplar (sözleşme
-6): selam ve tur isteği; selamın uyarlanır aralığı ve onu öne çeken olaylar;
-alınan iletinin çözülmesi. Neyin taşınacağına karar vermez: değerler ve
-"hemen gönder" olayları B1–B4'ten gelir.
+B6 selamın ve tur isteğinin biçimini, selamın uyarlanır aralığını, onu öne
+çeken olayları ve alınan iletinin çözülmesini içerir (sözleşme 6). Taşınan
+değerler ve "hemen gönder" olayları B1-B4'ten gelir.
 
-🔒 Yalnız B1'i (yeni komşu olayı), B2'yi (bit ve "bit değişti"), B3'ü
-(bildirilecek oran listesi) ve B4'ü (ilan, "hemen gönder", tur istekleri,
-kural 4a'nın anı) okur. Selam uyandırmanın anında, o anki bilgiyle kurulur
-(kural 10); titreşimi simülatör çeker (`Uyandirma.jitter_s`).
+Yalnız B1'i (yeni komşu olayı), B2'yi (bit ve "bit değişti"), B3'ü
+(bildirilecek oran listesi) ve B4'ü (ilan, "hemen gönder", tur istekleri, kural
+4a'nın anı) okur. Selam uyandırma anındaki bilgiyle kurulur (kural 10);
+titreşimi simülatör çeker (`Uyandirma.jitter_s`).
 """
 
 from __future__ import annotations
@@ -33,7 +31,7 @@ __all__ = ["SELAM", "TUR_ISTEGI", "ETIKET_SELAM", "ETIKET_SON_TARIH",
 ADRES_BIT = 8                     # düğüm kimliği < 256 (kabuk denetler)
 
 # Kural 1: sabit alanlar 65 bit (9 bayt), komşu başına 16 bit (2 bayt);
-# kapsülleme (64 bayt) simülatörün `cerceve_kur`'undadır.
+# kapsülleme (64 bayt) simülatörün `cerceve_kur`undadır.
 SELAM = MesajBicimi(
     "D6_SELAM",
     alanlar=(("sira", 16), ("aralik", 16), ("tur", 16), ("maliyet", 16),
@@ -49,7 +47,7 @@ _PAY = 1e-9                        # yuvarlamada kayan nokta payı
 
 @dataclass(frozen=True, slots=True)
 class SelamIcerigi:
-    """Kural 3: çözülen selam."""
+    """Çözülen selam (kural 3)."""
 
     sira: int
     aralik_s: float
@@ -70,7 +68,7 @@ class KontrolIletileri:
         self.kimlik = kimlik
         self.d = d
         self.b = b
-        self.I = d.I_MIN if b.uyarlanir_aralik else d.I_MAX     # kural 4–5
+        self.I = d.I_MIN if b.uyarlanir_aralik else d.I_MAX     # kural 4-5
         self.sira = 0
         self.son_selam_t: float | None = None
         self._olay = False             # son selamdan beri olay oldu mu
@@ -78,7 +76,7 @@ class KontrolIletileri:
         self.tur_ilan: int | None = None
         self._plan_t: float | None = None   # selam planı (kural 13)
         self._nesil = 0
-        self._st_t: float | None = None     # son tarih planı (kural 4a'nın anı)
+        self._st_t: float | None = None  # son tarih planı (kural 4a'nın anı)
         self._st_nesil = 0
         self._basladi = False
         self.sayac: dict[str, float] = {k: 0 for k in (
@@ -87,9 +85,7 @@ class KontrolIletileri:
             "kilitte_kurulan", "istek_coklu", "istek_tek")}
         self.sayac["aralik_toplam_s"] = 0.0
 
-    # ==================================================================
-    # Kural 3: alınan iletinin çözülmesi (olay sırasının 2. adımı)
-    # ==================================================================
+    # --- alınan iletinin çözülmesi (kural 3, olay sırasının 2. adımı) ---
     def selam_coz(self, yuk) -> SelamIcerigi:
         y = dict(yuk)
         oran = None
@@ -106,13 +102,11 @@ class KontrolIletileri:
         y = dict(yuk)
         return int(y["istenen"]), int(y["kalan"])
 
-    # ==================================================================
-    # Kural 4–10, 13–14: her niyetli kancada, B1–B5'ten sonra
-    # ==================================================================
+    # --- kural 4-10, 13, 14: her niyetli kancada, B1-B5'ten sonra ---
     def adim(self, t: float, b1: KomsuTablosu, b2: KaristirmaKaniti,
              b3: BagDurumu, b4: Yol, etiket: str | None = None) -> list:
-        """Bu kancanın niyetleri: selam, tur istekleri, uyandırmalar.
-        `etiket`, kanca B6'nın bir uyandırmasıysa onun etiketidir."""
+        """Bu kancanın niyetleri: selam, tur istekleri, uyandırmalar. `etiket`,
+        kanca B6'nın bir uyandırmasıysa onun etiketidir."""
         d, b = self.d, self.b
         niyet: list = []
         selam_zamani = etiket == f"{ETIKET_SELAM}{self._nesil}"
@@ -153,19 +147,20 @@ class KontrolIletileri:
                                    f"{ETIKET_SON_TARIH}{self._st_nesil}"))
         return niyet
 
-    # ==================================================================
-    # İç işler
-    # ==================================================================
+    # --- iç işler ---
     def _olaylar(self, b1: KomsuTablosu, b2: KaristirmaKaniti,
                  b4: Yol) -> set[str]:
-        """Kural 7. Olay olmayanlar: tek başına ardıl değişimi, isteği
-        karşılamayan tur değişimi, komşunun durum değişimi (B4 ve B3 bunları
-        olay diye vermez; maliyeti önemli değiştiriyorlarsa maliyet maddesi)."""
+        """Selamı öne çeken olaylar (kural 7).
+
+        Tek başına ardıl değişimi, isteği karşılamayan tur değişimi ve komşunun
+        durum değişimi olay sayılmaz; maliyeti önemli değiştiriyorlarsa maliyet
+        maddesine girerler.
+        """
         cikti: set[str] = set()
         for s in b4.hemen:
             cikti.add("sonsuz_sonlu" if s == "sonsuz_sonlu" else "istek")
-        # Önemli maliyet değişimi iki sonlu maliyet arasındadır; ∞ ↔ sonlu
-        # B4'ün olayıdır (yukarıda), tanıda iki kez sayılmasın.
+        # Önemli maliyet değişimi iki sonlu maliyet arasındadır; ∞ ile sonlu
+        # arasındaki geçiş B4'ün olayıdır.
         _, C = b4.ilan()
         if (self.C_ilan is not None and C != self.C_ilan
                 and C < MALIYET_SONSUZ and self.C_ilan < MALIYET_SONSUZ
@@ -187,7 +182,7 @@ class KontrolIletileri:
 
     def _selam_kur(self, t: float, b1: KomsuTablosu, b2: KaristirmaKaniti,
                    b3: BagDurumu, b4: Yol) -> KontrolIstegi:
-        """Kural 1, 5, 6, 10: selam o anki bilgiyle kurulur."""
+        """Selamı o anki bilgiyle kurar (kural 1, 5, 6, 10)."""
         d, b = self.d, self.b
         if not self._olay and b.uyarlanir_aralik:
             self.I = min(2.0 * self.I, d.I_MAX)          # olaysız: iki katı

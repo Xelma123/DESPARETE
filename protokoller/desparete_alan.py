@@ -1,47 +1,40 @@
-"""
-DESPARETE · alan, uygulanabilirlik ve ardıl — saf, zamanı dışarıdan alan tablo.
+"""DESPARETE v0.4: alan, uygulanabilirlik ve ardıl; zamanı dışarıdan alan saf
+tablo.
 
-Kaynak: `arsiv/DESPARETE_TASARIM_PAKETI_v0.1_2026-09-22/` — `13` (potansiyel ve
-döngüsüzlük) · `14` (tazelik) · `22` §5 (alan makinesi) · `23` §4 (algoritma)
-· `21` §2.2 (sayılar). Kararlar: `v2/04` K-150 · K-152 · K-155.
+Kaynak `arsiv/DESPARETE_TASARIM_PAKETI_v0.1_2026-09-22/`: `13` (potansiyel ve
+döngüsüzlük), `14` (tazelik), `22` §5 (alan makinesi), `23` §4 (algoritma),
+`21` §2.2 (sayılar). Kararlar: `v2/04` K-150, K-152, K-155.
 
-🔒 DÖNGÜSÜZLÜK — `36` §3.3
-==========================
-Her alan `K` için düğüm, aynı DFSN içinde ARTMAYAN bir uygulanabilirlik
-mesafesi `FD = (S_FD, M_FD)` tutar. Komşu `j`nin ilanı ancak
+Döngüsüzlük (`36` §3.3): her alan `K` için düğüm, aynı DFSN içinde artmayan bir
+uygulanabilirlik mesafesi `FD = (S_FD, M_FD)` tutar. Komşu `j`nin ilanı ancak
 
     S_j daha yeni   ya da   S_j = S_FD ve P_j < M_FD
 
-ise uygulanabilirdir; eşit potansiyel uygulanabilir DEĞİLDİR. Seçilen
-ardılın her kenarında `FD_j ≤ P_j < FD_i` olur ve kesin azalış veri döngüsünü
-yapısal olarak engeller. TTL / Hop Limit kanıt değildir. Bu modülün
-yapabileceği tek yanlış, bu koşulu gevşetmektir — testler onu her olaydan
-sonra denetler.
+ise uygulanabilirdir; eşit potansiyel uygulanabilir değildir. Seçilen ardılın
+her kenarında `FD_j ≤ P_j < FD_i` olur, kesin azalış döngüyü engeller. Testler
+bu koşulu her olaydan sonra denetler.
 
-🔒 ALANIN ÜÇ DURUMU — `22` §5.2
-===============================
+Alanın üç durumu (`22` §5.2):
+
     FORWARDABLE  güvenli ardıl var, veri iletilir
     REPAIRING    ardıl yok; `T_repair_max` (6 s) boyunca yeni ilan beklenir
-    UNREACHABLE  onarım süresi doldu; aynı DFSN'de uygulanabilir bir ilan ya
-                 da daha yeni bir DFSN alanı geri açar (`23` §4.3 · K-152 §2)
+    UNREACHABLE  onarım süresi doldu; aynı DFSN'de uygulanabilir bir ilan ya da
+                 daha yeni bir DFSN alanı geri açar (`23` §4.3, K-152 §2)
 
-Edinim ve onarımın MESAJLARI (FIELD_SOLICIT, DFSN_REQUEST) ve onarım tamponu
-3.5'tedir; burada REPAIRING yalnız bekler.
+Edinim ve onarım mesajları ile onarım tamponu bu modülde değildir.
 
-🔒 İLAN — `23` §4.1 · `20` §6
-=============================
-  · Yalnız ACTIVE komşunun ilanı aday olabilir; olmayanınki yok sayılır.
-  · Aynı `(komşu, K, DFSN)` bağlamında yalnız DAHA YENİ ADS kabul edilir —
-    eşit ya da eski ADS ömrü uzatamaz, withdrawal'ı geri alamaz.
-  · Withdrawal sonlu aday değildir; sıra bilgisi `T_withdraw_cache` tutulur.
-  · Alınan ömür `min(Lifetime × 100 ms, L_adv_max)` ile sınırlanır.
+İlan (`23` §4.1, `20` §6):
 
-🔒 TETİK İLANI — `21` §2.2 · `20` §6.1
-======================================
-Ardıl değişimi ya da potansiyel artışı → en geç `T_urgent` (0,1 s); diğer
-değişim → en geç `T_coalesce` (0,2 s); alan başına saniyede en çok beş tetik.
-İçerik GÖNDERİM anında okunur, yani bekleyen değişimler tek ilanda birleşir
-(ADS son durumu temsil eder). Withdrawal bir arıza bölümünde BİR kez.
+  - Yalnız ACTIVE komşunun ilanı aday olabilir.
+  - Aynı `(komşu, K, DFSN)` bağlamında yalnız daha yeni ADS kabul edilir; eşit
+    ya da eski ADS ömrü uzatamaz, withdrawal'ı geri alamaz.
+  - Withdrawal sonlu aday değildir; sıra bilgisi `T_withdraw_cache` tutulur.
+  - Alınan ömür `min(Lifetime × 100 ms, L_adv_max)` ile sınırlanır.
+
+Tetik ilanı (`21` §2.2, `20` §6.1): ardıl değişimi ya da potansiyel artışı en
+geç `T_urgent` (0,1 s), diğer değişim en geç `T_coalesce` (0,2 s) içinde ilan
+edilir; alan başına saniyede en çok beş tetik. İçerik gönderim anında okunur,
+bekleyen değişimler tek ilanda birleşir. Withdrawal bir arızada bir kez gider.
 """
 
 from __future__ import annotations
@@ -68,7 +61,7 @@ _MOD = 1 << 32
 
 
 def seri_karsilastir(a: int, b: int) -> str:
-    """RFC 1982, 32 bit: `a`, `b`ye göre … (`19` §12.2)."""
+    """RFC 1982 seri karşılaştırması, 32 bit: `a`, `b`ye göre (`19` §12.2)."""
     if a == b:
         return ESIT
     fark = (a - b) % _MOD
@@ -91,7 +84,8 @@ class Ilan:
 
 @dataclass(frozen=True, slots=True)
 class IlanIstegi:
-    """"`hedef` alanı için ilan gönder" — içerik gönderim anında okunur."""
+    """`hedef` alanı için ilan gönderme isteği; içerik gönderim anında okunur.
+    """
 
     hedef: int
     en_erken_s: float       # bu andan önce değil (hız sınırı)
@@ -100,7 +94,7 @@ class IlanIstegi:
 
 @dataclass(slots=True)
 class Alan:
-    """`F_i[K]` — bir hedefin alanı bu düğümde."""
+    """Bir hedefin bu düğümdeki alanı (`F_i[K]`)."""
 
     hedef: int
     kendi: bool = False
@@ -112,12 +106,12 @@ class Alan:
     ilanlar: dict[int, Ilan] = field(default_factory=dict)
     onarim_son: float | None = None
     ads: int = 0
-    # Komşulara en son SÖYLENEN: `(durum, potansiyel)` — tetiğin ölçütü.
+    # Komşulara en son ilan edilen `(durum, potansiyel)`; tetiğin ölçütü.
     soylenen: tuple[int, int] | None = None
     tetik_bekliyor: bool = False
     tetik_acil: bool = False
     son_tetik_s: float = float("-inf")
-    # Koruma solicit'i (`20` §6.2) hangi ilan bitişi için ateşlendi — bir kez.
+    # Koruma solicit'i (`20` §6.2) hangi ilan bitişi için gönderildi.
     koruma_bitis: float | None = None
 
 
@@ -136,8 +130,8 @@ class AlanTablosu:
         self._maliyet = maliyet
         self.alanlar: dict[int, Alan] = {}
         self.istekler: list[IlanIstegi] = []
-        # `(olay, hedef)`: "onarim" · "iletilebilir" · "ulasilamaz" · "koruma"
-        # — edinim denetçisini ve onarım tamponunu sürer (3.5, K-156).
+        # `(olay, hedef)`: "onarim", "iletilebilir", "ulasilamaz", "koruma".
+        # Edinim denetçisini ve onarım tamponunu sürer (K-156).
         self.olaylar: list[tuple[str, int]] = []
         self.sayac: dict[str, int] = {
             "ilan_kabul": 0, "ilan_eski": 0, "ilan_aktif_disi": 0,
@@ -147,7 +141,7 @@ class AlanTablosu:
             "tur_artirildi": 0, "koruma": 0,
         }
 
-    # ------------------------------------------------------------ okuma
+    # --- okuma ---
     def ardil(self, hedef: int) -> int | None:
         a = self.alanlar.get(hedef)
         return a.ardil if a is not None and a.durum == FORWARDABLE else None
@@ -160,7 +154,7 @@ class AlanTablosu:
         return {a.ardil for a in self.alanlar.values()
                 if a.durum == FORWARDABLE and a.ardil is not None}
 
-    # ---------------------------------------------------------- kurulum
+    # --- kurulum ---
     def kendi_alani(self, hedef: int, dfsn: int) -> Alan:
         """Hedef kendi alanının tek üreticisidir: `P = 0`, `FD = (DFSN, 0)`."""
         a = self.alanlar[hedef] = Alan(hedef=hedef, kendi=True, dfsn=dfsn,
@@ -169,7 +163,8 @@ class AlanTablosu:
         return a
 
     def tur_artir(self, hedef: int, t: float) -> None:
-        """`23` §5.4 — hedef kendi alanının DFSN'sini BİR artırır ve ilan eder."""
+        """Hedef kendi alanının DFSN'sini bir artırır ve ilan eder (`23` §5.4).
+        """
         a = self.alanlar[hedef]
         a.dfsn = (a.dfsn + 1) % _MOD
         a.fd = (a.dfsn, 0)
@@ -177,7 +172,8 @@ class AlanTablosu:
         self._tetik(a, t, acil=True)
 
     def kaynak_ilani(self, hedef: int, t: float) -> None:
-        """`SendOriginFieldUpdate` — hedefin güncel ilanı, tetikle (acil)."""
+        """Hedefin güncel ilanını acil tetikle gönderir
+        (`SendOriginFieldUpdate`)."""
         self._tetik(self.alanlar[hedef], t, acil=True)
 
     def ulasilamaz_yap(self, hedef: int) -> None:
@@ -187,8 +183,8 @@ class AlanTablosu:
             self._ulasilamaz(a)
 
     def aclik_mi(self, hedef: int, t: float) -> bool:
-        """Uygulanabilirlik açlığı: aynı turda geçerli, sonlu, ACTIVE bir
-        ilan VAR ama hiçbiri uygulanabilir değil (`23` §5.4 FEASIBLE_STARVATION)."""
+        """Uygulanabilirlik açlığı: aynı turda geçerli, sonlu, ACTIVE bir ilan
+        var ama hiçbiri uygulanabilir değil (`23` §5.4 FEASIBLE_STARVATION)."""
         a = self.alanlar.get(hedef)
         if a is None or a.kendi or a.dfsn is None or a.fd is None:
             return False
@@ -198,21 +194,22 @@ class AlanTablosu:
                    for j, i in a.ilanlar.items())
 
     def yanit_icerigi(self, hedef: int) -> tuple | None:
-        """FIELD_SOLICIT / DFSN_REQUEST'e tek alıcılı yanıt — güncel durum,
-        yeni ADS. Bekleyen tetik ilanını ve söylenen durumu DEĞİŞTİRMEZ: yanıtı
-        yalnız bir komşu duyar."""
+        """FIELD_SOLICIT ya da DFSN_REQUEST'e tek alıcılı yanıt: güncel durum,
+        yeni ADS. Yanıtı yalnız bir komşu duyduğu için bekleyen tetik ilanı ve
+        ilan edilen durum değişmez."""
         a = self.alanlar.get(hedef)
         if a is None or a.durum != FORWARDABLE or a.dfsn is None:
             return None
         a.ads = (a.ads + 1) % _MOD
         return (a.dfsn, a.ads, DURUM_REACHABLE, a.potansiyel)
 
-    # ------------------------------------------------------------- ilan
+    # --- ilan ---
     def ilan_al(self, j: int, hedef: int, dfsn: int, ads: int, durum: int,
                 potansiyel: int, omur: int, t: float) -> None:
-        """`23` §4.1 `ReceiveFieldUpdate` — biçim ve kimlik denetimi çağıranda."""
-        # `19` §6: REACHABLE sonlu ve ömürlü · WITHDRAWAL ∞ ve ömürsüz ·
-        # P = 0 yalnız hedefin kendi ilanında. Aksi yasak birleşim → bırak.
+        """`ReceiveFieldUpdate` (`23` §4.1); biçim ve kimlik denetimi
+        çağırandadır."""
+        # `19` §6: REACHABLE sonlu ve ömürlü, WITHDRAWAL ∞ ve ömürsüz olmalı; P
+        # = 0 yalnız hedefin kendi ilanında olabilir. Başka birleşim bırakılır.
         if (durum not in (DURUM_REACHABLE, DURUM_WITHDRAWAL)
                 or (durum == DURUM_REACHABLE
                     and (potansiyel >= SONSUZ or omur == 0))
@@ -247,7 +244,7 @@ class AlanTablosu:
         self.sayac["ilan_kabul"] += 1
         self.yeniden_hesapla(hedef, t)
 
-    # -------------------------------------------------- yeniden hesaplama
+    # --- yeniden hesaplama ---
     def yeniden_hesapla(self, hedef: int, t: float) -> None:
         """`23` §4.3 `RecomputeField`."""
         a = self.alanlar.get(hedef)
@@ -257,7 +254,7 @@ class AlanTablosu:
             del a.ilanlar[j]
         s_yeni = self._en_yeni_dfsn(a)
         if s_yeni is BELIRSIZ:
-            return self._kapat(a, t)               # tazelik belirsiz: fail-closed
+            return self._kapat(a, t)  # tazelik belirsiz: fail-closed
         if s_yeni is not None and (
                 a.dfsn is None or seri_karsilastir(s_yeni, a.dfsn) == YENI):
             a.ardil, a.potansiyel = None, SONSUZ
@@ -287,7 +284,8 @@ class AlanTablosu:
             self.olaylar.append(("onarim", a.hedef))
 
     def _guvenli_adaylar(self, a: Alan, t: float) -> list[tuple[int, int]]:
-        """`(maliyet, j)` — ACTIVE, güncel turdan, ömrü süren, uygulanabilir."""
+        """`(maliyet, j)`: ACTIVE, güncel turdan, ömrü süren, uygulanabilir
+        adaylar."""
         adaylar = []
         for j, i in a.ilanlar.items():
             c = self._maliyet(j)
@@ -296,14 +294,14 @@ class AlanTablosu:
                     and i.potansiyel < SONSUZ and c is not None):
                 continue
             if a.fd is not None and not i.potansiyel < a.fd[1]:
-                continue                           # uygulanabilir DEĞİL
+                continue                           # uygulanabilir değil
             maliyet = sat_add(i.potansiyel, c)
             if maliyet < SONSUZ:
                 adaylar.append((maliyet, j))
         return adaylar
 
     def ek_ardil_var(self, hedef: int, t: float) -> bool:
-        """Seçili ardıldan BAŞKA bir güvenli ardıl var mı (`22` §7 · §8.2)."""
+        """Seçili ardıldan başka bir güvenli ardıl var mı (`22` §7, §8.2)."""
         a = self.alanlar.get(hedef)
         if a is None or a.durum != FORWARDABLE or a.dfsn is None:
             return False
@@ -315,7 +313,7 @@ class AlanTablosu:
 
     def komsu_degisti(self, j: int, t: float, silindi: bool) -> None:
         """Komşu ACTIVE oldu ya da olmaktan çıktı; EXPIRED ise ilanları silinir
-        (`22` §4.2 · `23` §3.2 `InvalidateCandidatesFrom`)."""
+        (`22` §4.2, `23` §3.2 `InvalidateCandidatesFrom`)."""
         for hedef in sorted(self.alanlar):
             a = self.alanlar[hedef]
             if j not in a.ilanlar:
@@ -324,7 +322,7 @@ class AlanTablosu:
                 del a.ilanlar[j]
             self.yeniden_hesapla(hedef, t)
 
-    # ------------------------------------------------------ zamanlayıcı
+    # --- zamanlayıcı ---
     def son_tarih(self, hedef: int) -> float | None:
         """Ardılın ilanının koruma anı ve bitişi ya da onarımın sonu."""
         a = self.alanlar.get(hedef)
@@ -350,7 +348,7 @@ class AlanTablosu:
             return
         self.yeniden_hesapla(hedef, t)
         # `20` §6.2: seçili ilan bitmeden `G_adv_refresh` önce yeni ilan
-        # gelmediyse FIELD_SOLICIT — ilan başına BİR kez.
+        # gelmediyse ilan başına bir FIELD_SOLICIT.
         if a.durum == FORWARDABLE and a.ardil in a.ilanlar:
             bitis = a.ilanlar[a.ardil].bitis
             if a.koruma_bitis != bitis and bitis - G_ADV_REFRESH_S <= t + pay:
@@ -358,12 +356,12 @@ class AlanTablosu:
                 self.sayac["koruma"] += 1
                 self.olaylar.append(("koruma", a.hedef))
 
-    # ---------------------------------------------------------- gönderim
+    # --- gönderim ---
     def ilan_icerigi(self, hedef: int, tetik: bool) -> tuple | None:
-        """Gönderilecek ilan `(dfsn, ads, durum, potansiyel)` — ya da yok.
+        """Gönderilecek ilan `(dfsn, ads, durum, potansiyel)` ya da `None`.
 
         Periyodik tazeleme (`tetik=False`) yalnız FORWARDABLE alan içindir;
-        withdrawal bir arıza bölümünde yalnız tetikle ve BİR kez gider.
+        withdrawal bir arızada yalnız tetikle ve bir kez gider.
         """
         a = self.alanlar.get(hedef)
         if a is None or a.dfsn is None:
@@ -393,7 +391,7 @@ class AlanTablosu:
         if a is not None:
             a.son_tetik_s = t
 
-    # ------------------------------------------------------------ içsel
+    # --- içsel ---
     def _en_yeni_dfsn(self, a: Alan):
         en = None
         for j, i in a.ilanlar.items():

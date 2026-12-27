@@ -1,26 +1,25 @@
-"""
-DESPARETE 5 · bağın durumu ve ölçüsü — KK-01 (T-2 · T-3 · T-7 · T-9 · İlke 2)
-ve bağa ait karıştırma kanıtı — KK-03 B (kural 5–9).
+"""DESPARETE 5: bağın durumu ve ölçüsü (KK-01; T-2, T-3, T-7, T-9) ve bağa ait
+karıştırma kanıtı (KK-03 B, kural 5-9).
 
-Saf modül: simülatörü bilmez, yalnız zamanı (`t`, düğümün kendi saati) ve
-olayları alır. Protokolün ana sınıfı her kancanın başında `zaman_isle(t)`yi,
-sonra olayı (`selam_al`, `veri_sonucu`, `cerceve_duyuldu`) çağırır ve
-`son_tarih()` ile bir sonraki uyanmayı kurar.
+Modül simülatörü bilmez, yalnız zamanı (`t`, düğümün kendi saati) ve olayları
+alır. Ana sınıf her kancanın başında `zaman_isle(t)`yi, sonra olayı
+(`selam_al`, `veri_sonucu`, `cerceve_duyuldu`) çağırır ve `son_tarih()` ile
+sonraki uyanmayı kurar.
 
-🔒 DÖRT DURUM (KK-01 "Durumlar")
-    OLAĞAN          kullanılır, ölçülür
-    ASKIDA          kullanılmaz, ölçülür; karıştırma kanıtı beklenir
-    KÖTÜ            kullanılmaz, selamla ölçülür
-    KARIŞTIRILIYOR  kullanılmaz, ölçü donar; kalite hatırlanır
+Bağın dört durumu vardır (KK-01):
 
-🔒 AYNI OLAYDA SIRA (KK-01/15): önce karıştırma kanıtı (→ KARIŞTIRILIYOR),
-sonra veri tetiği (→ ASKIDA), en son selam ETX'inin eşikleri. Kanıt önce
-denendiği için "sondaki k sıfır" hiçbir zaman KÖTÜ'ye yol açmaz;
-`karistirma_durumu` kapalıyken istisna yoktur, sessiz komşu ETX'ten KÖTÜ olur.
+    olağan          kullanılır, ölçülür
+    askıda          kullanılmaz, ölçülür; karıştırma kanıtı beklenir
+    kötü            kullanılmaz, selamla ölçülür
+    karıştırılıyor  kullanılmaz, ölçü donar, kalite hatırlanır
 
-🔒 GÖLGE GEÇMİŞ (KK-03/2; Y-10): kendi karıştırılma durumumdaki selam kaybı
-payı `s`, hiç dondurulmayan ayrı bir sayımdan okunur: kural 2–3'ün aynısı
-(zaman aşımı, sıra boşluğu, geri alma), her olay anıyla.
+Aynı olayda önce karıştırma kanıtı, sonra veri tetiği, en son selam ETX'inin
+eşikleri denenir (KK-01/15). `karistirma_durumu` kapalıyken sessiz komşu
+ETX'ten kötü olur.
+
+Gölge geçmiş (KK-03/2, Y-10): kendi karıştırılma durumumdaki selam kaybı payı
+`s`, hiç dondurulmayan ayrı bir sayımdan okunur (zaman aşımı, sıra boşluğu,
+geri alma; her olay anıyla).
 """
 
 from __future__ import annotations
@@ -42,25 +41,23 @@ SEBEP_BIT, SEBEP_SESSIZLIK = "bit", "sessizlik"
 _SONSUZ = math.inf
 
 
-# ==========================================================================
-# Saf yardımcılar
-# ==========================================================================
+# --- saf yardımcılar ---
 def oran(gecmis) -> float | None:
-    """KK-01/4: `d_r` = 1'ler / örnek sayısı; boşsa tanımsız."""
+    """`d_r` = 1'ler / örnek sayısı; boşsa tanımsız (KK-01/4)."""
     n = len(gecmis)
     return sum(gecmis) / n if n else None
 
 
 def etx(d_f: float | None, d_r: float | None) -> float:
-    """KK-01/5: 1 / (d_f · d_r); biri 0 ya da tanımsızsa ∞."""
+    """1 / (d_f · d_r); biri 0 ya da tanımsızsa ∞ (KK-01/5)."""
     if not d_f or not d_r:
         return _SONSUZ
     return 1.0 / (d_f * d_r)
 
 
 def sondaki_sifirsiz(gecmis) -> tuple[int, ...]:
-    """Geçmişin sonundaki ardışık 0'lar atılmış hâli (sessizlikten önceki
-    kalite; KK-01/9, KK-03/6)."""
+    """Geçmişin sonundaki ardışık 0'lar atılmış hâli: sessizlikten önceki
+    kalite (KK-01/9, KK-03/6)."""
     g = tuple(gecmis)
     i = len(g)
     while i and g[i - 1] == 0:
@@ -73,9 +70,12 @@ def sondaki_sifir(gecmis) -> int:
 
 
 def k_sessizlik(d_r: float | None, n: int) -> int:
-    """KK-03/6: k = min(N, max(3, ⌈log 0,01 / log(1 − d_r)⌉)); `d_r`
-    tanımsızsa k = N. Anlamı: bağın kendi kayıp oranıyla %1'den düşük
-    olasılıkla açıklanabilecek sessizlik."""
+    """k = min(N, max(3, ⌈log 0,01 / log(1 − d_r)⌉)); `d_r` tanımsızsa k = N
+    (KK-03/6).
+
+    Bağın kendi kayıp oranıyla %1'den düşük olasılıkla açıklanabilecek
+    sessizlik uzunluğudur.
+    """
     if d_r is None or d_r <= 0.0:
         return n
     if d_r >= 1.0:
@@ -84,23 +84,22 @@ def k_sessizlik(d_r: float | None, n: int) -> int:
     return min(n, max(3, math.ceil(x - 1e-9)))
 
 
-# ==========================================================================
-# Bir komşu bağı — KK-01 "Tuttuğu"
-# ==========================================================================
+# --- bir komşu bağı ---
 @dataclass(slots=True)
 class Bag:
     komsu: int
-    gecmis: deque                       # 1 geldi · 0 gelmedi; en yeni sonda
+    gecmis: deque                       # 1 geldi, 0 gelmedi; en yeni sonda
     beklenen: int                       # beklenen sıra
-    son_selam_t: float                  # zaman aşımının ve MAC kanıtının dayanağı
-    son_alim_t: float                   # gerçekten son alınan selam ("tanıdık")
+    son_selam_t: float  # zaman aşımının ve MAC kanıtının dayanağı
+    son_alim_t: float  # gerçekten son alınan selam ("tanıdık")
     a: float                            # komşunun son ilan ettiği aralık
     asim_t: float                       # bir sonraki zaman aşımı (∞: donuk)
     son_duyulma_t: float                # komşudan çözülen son çerçeve
     d_f: float | None = None            # komşunun benim için bildirdiği oran
     d_f_t: float = -_SONSUZ             # beni son listelediği an (Y-12)
-    veri: deque = field(default_factory=deque)   # (t, deneme, başarılı) · eski veri tetiği
-    # vazgeçme tetiği (KK-01/6–7; 19 Kasım)
+    # eski veri tetiği: (t, deneme, başarılı)
+    veri: deque = field(default_factory=deque)
+    # vazgeçme tetiği (KK-01/6-7)
     vaz: deque = field(default_factory=deque)    # (t, vazgeçildi mi)
     vud_bitis_t: float = -_SONSUZ                # "veriye uygun değil" bitişi
     vud_sure: float = 0.0                        # son beklemenin süresi
@@ -109,16 +108,16 @@ class Bag:
     bit: bool = False                   # son selamdaki `karistiriliyorum`
     mac_ardisik: int = 0                # ardışık MAC vazgeçmesi (KK-03/7)
     dondurma_cikisi: bool = False       # sonraki selamda boşluk sayılmaz
-    # ASKIDA
+    # askıda
     askida_bitis_t: float = _SONSUZ
     askida_gecmis: tuple = ()
     askida_d_f: float | None = None
-    # KARIŞTIRILIYOR
+    # karıştırılıyor
     sebepler: set = field(default_factory=set)
     hatira: tuple = ((), None)          # (geçmiş, d_f)
     karisma_t: float = _SONSUZ
     temiz_ardisik: int = 0              # bit = 0 olan ardışık selam
-    # KÖTÜ ve ceza
+    # kötü ve ceza
     ceza_bitis_t: float = -_SONSUZ
     ceza_bekliyor: bool = False
     ceza_s: float = 0.0
@@ -133,11 +132,9 @@ class Bag:
         return oran(self.gecmis)
 
 
-# ==========================================================================
-# Bağ tablosu
-# ==========================================================================
+# --- bağ tablosu ---
 class BagTablosu:
-    """Bütün komşu bağları ve "kendim karıştırılıyorum" dondurması."""
+    """Bütün komşu bağları ve kendi karıştırılma dondurmam."""
 
     __slots__ = ("d", "b", "baglar", "kendi_donuk", "kendi_giris_t",
                  "degisti", "yeni_komsu", "sayac")
@@ -156,21 +153,19 @@ class BagTablosu:
             "karisma_bit": 0, "karisma_sessizlik": 0, "karisma_mac": 0,
             "karisma_kotuden": 0, "karisma_bitti": 0, "karisma_ust_sure": 0,
             "askida_kendi": 0, "df_bayat": 0,
-            # vazgeçme tetiği (KK-01/6–7; 19 Kasım)
+            # vazgeçme tetiği (KK-01/6-7)
             "vaz_kayit": 0, "vazgecme": 0, "vaz_tetik": 0, "vaz_katlama": 0,
         }
 
-    # ------------------------------------------------------------------
-    # Sorgular
-    # ------------------------------------------------------------------
+    # --- sorgular ---
     def kullanilir_mi(self, j: int) -> bool:
         bag = self.baglar.get(j)
         return bag is not None and bag.durum == OLAGAN
 
     def veriye_uygun(self, j: int, t: float) -> bool:
-        """KK-01/7: "veriye uygun değil" işareti yok ya da beklemesi doldu.
-        İşaret bağın durumunu değiştirmez; yalnız ardıl seçiminde sona
-        düşürür (KK-04/4)."""
+        """"Veriye uygun değil" işareti yok ya da beklemesi doldu (KK-01/7).
+        İşaret bağın durumunu değiştirmez, yalnız ardıl seçiminde sona düşürür
+        (KK-04/4)."""
         bag = self.baglar.get(j)
         return bag is None or t >= bag.vud_bitis_t
 
@@ -191,8 +186,8 @@ class BagTablosu:
         return maliyet_birimi(self.etx(j))
 
     def liste(self) -> tuple[tuple[int, ...], tuple[int, ...]]:
-        """Selamın komşu listesi (KK-02; Y-12): en az `ORNEK_EN_AZ` örneği
-        olan komşular ve `d_r` × 255 (aşağı yuvarlanır), adrese göre."""
+        """Selamın komşu listesi (KK-02, Y-12): en az `ORNEK_EN_AZ` örneği olan
+        komşular ve `d_r` × 255 (aşağı yuvarlanır), adrese göre."""
         komsu, deger = [], []
         for j in sorted(self.baglar):
             g = self.baglar[j].gecmis
@@ -202,9 +197,11 @@ class BagTablosu:
         return tuple(komsu), tuple(deger)
 
     def selam_kaybi(self, t: float) -> float | None:
-        """KK-03/2: `s` = Σ kaçan / Σ (gelen + kaçan), tanıdık komşular
-        (son `TANIDIK_S`'de selamı alınmış) için son `KAYIP_PENCERE_S`'de,
-        gölge geçmişten. Payda 0 ise tanımsız."""
+        """Selam kaybı payı `s` = Σ kaçan / Σ (gelen + kaçan) (KK-03/2).
+
+        Tanıdık komşular (son `TANIDIK_S`de selamı alınmış) için son
+        `KAYIP_PENCERE_S`de, gölge geçmişten. Payda 0 ise tanımsız.
+        """
         gelen = kacan = 0
         alt = t - self.d.KAYIP_PENCERE_S
         for j in sorted(self.baglar):
@@ -221,16 +218,14 @@ class BagTablosu:
         return kacan / toplam if toplam else None
 
     def son_tarih(self) -> float:
-        """En erken zaman olayı — protokolün bir sonraki uyanması."""
+        """En erken zaman olayı; protokolün bir sonraki uyanması."""
         en = _SONSUZ
         for bag in self.baglar.values():
             for te, _ in self._bekleyenler(bag):
                 en = min(en, te)
         return en
 
-    # ------------------------------------------------------------------
-    # Zaman olayları — her biri kendi anında, sırayla
-    # ------------------------------------------------------------------
+    # --- zaman olayları: her biri kendi anında, sırayla ---
     def _bekleyenler(self, bag: Bag) -> list[tuple[float, str]]:
         d = self.d
         olay: list[tuple[float, str]] = []
@@ -269,7 +264,8 @@ class BagTablosu:
                 getattr(self, "_z_" + ad)(bag, te)
 
     def _z_asim(self, bag: Bag, te: float) -> None:
-        """KK-01/3: beklenen selam gelmedi → 0; sonra her `a`da bir 0."""
+        """Beklenen selam gelmedi: 0 yazılır, sonra her `a`da bir 0 (KK-01/3).
+        """
         bag.gecmis.append(0)
         bag.beklenen = sira_artir(bag.beklenen)
         bag.asim_t = te + bag.a
@@ -287,12 +283,12 @@ class BagTablosu:
         self._ham_buda(bag, te)
 
     def _z_askida(self, bag: Bag, te: float) -> None:
-        """KK-01/8: süre içinde kanıt gelmedi → KÖTÜ (veri sebepli)."""
+        """Süre içinde kanıt gelmedi: bağ kötü (veri sebepli) (KK-01/8)."""
         self._kotu(bag, te, cezali=True)
 
     def _z_hatira(self, bag: Bag, te: float) -> None:
-        """KK-01/10 üst süre: "bitti" gelmeden `T_HATIRA` doldu → geçmiş
-        boşaltılır, bağ KÖTÜ'den yeniden ölçülür (cezasız)."""
+        """"Bitti" gelmeden `T_HATIRA` doldu (KK-01/10): geçmiş boşaltılır, bağ
+        kötü durumundan cezasız yeniden ölçülür."""
         bag.gecmis.clear()
         bag.sebepler.clear()
         bag.karisma_t = _SONSUZ
@@ -305,7 +301,8 @@ class BagTablosu:
         self._kotu_donus(bag, te, bag.bit)
 
     def _z_df(self, bag: Bag, te: float) -> None:
-        """Y-12: komşu beni `T_SILME` boyunca listelemedi → `d_f` tanımsız."""
+        """Komşu beni `T_SILME` boyunca listelemedi: `d_f` tanımsız olur
+        (Y-12)."""
         bag.d_f = None
         self.sayac["df_bayat"] += 1
         if bag.durum == OLAGAN:
@@ -313,23 +310,21 @@ class BagTablosu:
             self.sayac["kotu_selam"] += 1
 
     def _sil(self, j: int) -> None:
-        """KK-01/14: `T_SILME` boyunca hiçbir çerçeve duyulmadı."""
+        """`T_SILME` boyunca hiçbir çerçeve duyulmadı (KK-01/14)."""
         bag = self.baglar.pop(j)
         if bag.durum == OLAGAN:
             self.degisti = True
         self.sayac["komsu_silindi"] += 1
 
-    # ------------------------------------------------------------------
-    # Selam — KK-01/1–2 · KK-03/5, 9
-    # ------------------------------------------------------------------
+    # --- selam: KK-01/1-2, KK-03/5, 9 ---
     def selam_al(self, j: int, t: float, sira: int, aralik_s: float,
                  bildirilen: float | None, bit: bool) -> None:
-        """`bildirilen`: j'nin benim için bildirdiği oran; j beni
-        listelemiyorsa `None` (Y-12: bilinmiyor, `d_f` değişmez)."""
+        """Selamı işler. `bildirilen`: j'nin benim için bildirdiği oran; j beni
+        listelemiyorsa `None` (Y-12: `d_f` değişmez)."""
         d, b = self.d, self.b
         bit = bool(bit) and b.karistirma_durumu and b.alici_bildirimi
-        # Sıfır aralık zaman aşımını sonsuz döngüye sokardı; alanın birimi
-        # 0,01 s, en küçük anlamlı değer de o.
+        # Sıfır aralık zaman aşımını sonsuz döngüye sokardı; en küçük anlamlı
+        # değer alanın birimi olan 0,01 s'dir.
         aralik_s = max(float(aralik_s), 0.01)
         bag = self.baglar.get(j)
         if bag is None:
@@ -340,14 +335,15 @@ class BagTablosu:
         self._ham_selam(bag, t, sira, aralik_s)
         if bildirilen is not None:
             bag.d_f_t = t
-        # KK-01/15 · KK-03/5: kanıt önce — selam yazılmadan, hatıra bu
-        # selamdan önceki ölçüden.
+        # KK-01/15, KK-03/5: kanıt önce, selam yazılmadan işlenir; hatıra bu
+        # selamdan önceki ölçüdendir.
         if bit and bag.durum in (OLAGAN, ASKIDA):
             self._karisma_gir(bag, t, SEBEP_BIT)
         if bag.durum == KARISTIRILIYOR:
             self._izle(bag, t, sira, aralik_s, bit)
             bag.asim_t = _SONSUZ                 # ölçü donuk (KK-01/9)
-            # KK-03/9: iki sebebin "bitti"si de bit = 0 olan 2 ardışık selam.
+            # KK-03/9: iki sebebin "bitti"si de bit = 0 olan 2 ardışık
+            # selamdır.
             if bit:
                 bag.sebepler.add(SEBEP_BIT)
                 bag.temiz_ardisik = 0
@@ -372,8 +368,8 @@ class BagTablosu:
 
     def _yeni(self, j: int, t: float, sira: int, aralik_s: float,
               bildirilen: float | None, bit: bool) -> None:
-        """KK-01/1: ilk selamıyla kayda girer, KÖTÜ'de başlar (cezasız).
-        Kendim karıştırılırken ilk örnek de yazılmaz (KK-01/13)."""
+        """İlk selamıyla kayda girer, kötü durumunda cezasız başlar (KK-01/1).
+        Kendim karıştırılırken ilk örnek yazılmaz (KK-01/13)."""
         bag = Bag(komsu=j, gecmis=deque(maxlen=self.d.N),
                   beklenen=sira_artir(sira), son_selam_t=t, son_alim_t=t,
                   a=aralik_s, asim_t=_SONSUZ, son_duyulma_t=t, bit=bit,
@@ -393,7 +389,8 @@ class BagTablosu:
 
     def _izle(self, bag: Bag, t: float, sira: int, aralik_s: float,
               bit: bool) -> None:
-        """Her durumda: beklenen, son selam anı, aralık (KK-01/2 son madde)."""
+        """Her durumda güncellenenler: beklenen sıra, son selam anı, aralık
+        (KK-01/2)."""
         bag.beklenen = sira_artir(sira)
         bag.son_selam_t = t
         bag.a = aralik_s
@@ -401,9 +398,9 @@ class BagTablosu:
         bag.asim_t = t + self.d.ZAMAN_ASIMI_KATSAYI * aralik_s
 
     def _gecmise_yaz(self, bag: Bag, sira: int) -> None:
-        """KK-01/2 — ileri sarma, yeniden başlama, geri alma (RFC 8966
-        Ek A; G-4: geç gelen selamda fazla sayılan bütün kayıtlar geri
-        alınır) ve dondurmadan çıkış."""
+        """İleri sarma, yeniden başlama, geri alma ve dondurmadan çıkış
+        (KK-01/2, RFC 8966 Ek A). Geç gelen selamda fazla sayılan bütün
+        kayıtlar geri alınır (G-4)."""
         n = self.d.N
         g = bag.gecmis
         if bag.dondurma_cikisi:
@@ -422,8 +419,8 @@ class BagTablosu:
 
     def _ham_selam(self, bag: Bag, t: float, sira: int,
                    aralik_s: float) -> None:
-        """Gölge geçmiş (KK-03/2, Y-10): aynı kural, hiç donmaz; boşluğun
-        0'ları bulunduğu anda, geri alma son 0'ları siler."""
+        """Gölge geçmişe selamı yazar (KK-03/2, Y-10): aynı kural, hiç donmaz;
+        boşluğun 0'ları bulunduğu anda yazılır, geri alma son 0'ları siler."""
         n = self.d.N
         fark = sira_farki(sira, bag.ham_beklenen)
         h = bag.ham_olay
@@ -445,19 +442,17 @@ class BagTablosu:
             h.popleft()
 
     def cerceve_duyuldu(self, j: int, t: float) -> None:
-        """KK-01/1: selamı olmayan çerçeve yalnız var olan kaydı tazeler."""
+        """Selamı olmayan çerçeve yalnız var olan kaydı tazeler (KK-01/1)."""
         bag = self.baglar.get(j)
         if bag is not None:
             bag.son_duyulma_t = t
 
-    # ------------------------------------------------------------------
-    # Veri sonucu — KK-01/6–7 · KK-03/7–8
-    # ------------------------------------------------------------------
+    # --- veri sonucu: KK-01/6-7, KK-03/7-8 ---
     def veri_sonucu(self, j: int, t: float, basarili: bool, tekrar: int,
                     tur: str) -> None:
         d, b = self.d, self.b
         bag = self.baglar.get(j)
-        if bag is None or self.kendi_donuk:     # KK-01/13 · KK-03/8
+        if bag is None or self.kendi_donuk:     # KK-01/13, KK-03/8
             return
         if tur == "veri":
             bag.veri.append((t, tekrar + 1, bool(basarili)))
@@ -476,14 +471,14 @@ class BagTablosu:
         if (b.veri_kotu_tetigi and bag.durum == OLAGAN and tur == "veri"
                 and self.etx_veri(bag, t) > d.E_CIK):
             self._askida_gir(bag, t)
-        # KK-01/6–7 (19 Kasım): yalnız "gitti mi, vazgeçildi mi"; kanıttan
-        # sonra (KK-01/15), yalnız OLAĞAN bağda ve veri çerçevesinde.
+        # KK-01/6-7: yalnız gitti mi, vazgeçildi mi; kanıttan sonra (KK-01/15),
+        # yalnız olağan bağda ve veri çerçevesinde.
         if b.vazgecme_tetigi and bag.durum == OLAGAN and tur == "veri":
             self._vazgecme_yaz(bag, t, not basarili)
 
     def _vazgecme_yaz(self, bag: Bag, t: float, vazgecildi: bool) -> None:
-        """KK-01/6: kaydı yaz, pencereyi buda; KK-01/7: eşiğe ulaştıysa
-        tetikle."""
+        """Kaydı yazar ve pencereyi budar (KK-01/6); eşiğe ulaşıldıysa tetikler
+        (KK-01/7)."""
         d = self.d
         v = bag.vaz
         v.append((t, vazgecildi))
@@ -499,10 +494,12 @@ class BagTablosu:
             self._vud_gir(bag, t)
 
     def _vud_gir(self, bag: Bag, t: float) -> None:
-        """KK-01/7: "veriye uygun değil". Bekleme `VAZ_BEKLE`; önceki
-        tetiklenmeden beri `VAZ_YINELEME` geçmediyse önceki sürenin iki katı
-        (en çok `VAZ_BEKLE_EN_COK`). Kayıt boşalır; durum, ölçü ve maliyet
-        değişmez (İlke 2)."""
+        """Bağı "veriye uygun değil" işaretler (KK-01/7).
+
+        Bekleme `VAZ_BEKLE`dir; önceki tetiklenmeden beri `VAZ_YINELEME`
+        geçmediyse önceki sürenin iki katı (en çok `VAZ_BEKLE_EN_COK`). Kayıt
+        boşalır; durum, ölçü ve maliyet değişmez.
+        """
         d = self.d
         if t - bag.son_vud_t < d.VAZ_YINELEME_S:
             bag.vud_sure = min(2.0 * bag.vud_sure, d.VAZ_BEKLE_EN_COK_S)
@@ -515,8 +512,8 @@ class BagTablosu:
         self.sayac["vaz_tetik"] += 1
 
     def etx_veri(self, bag: Bag, t: float) -> float:
-        """KK-01/6: son `VERI_PENCERE` çerçevede (en çok 10 s geriye) en az
-        `VERI_EN_AZ` varsa Σ deneme / Σ başarılı; başarı yoksa ∞."""
+        """Son `VERI_PENCERE` çerçevede (en çok 10 s geriye) en az `VERI_EN_AZ`
+        varsa Σ deneme / Σ başarılı; başarı yoksa ∞ (KK-01/6)."""
         alt = t - self.d.VERI_PENCERE_S
         kayit = [(n, ok) for te, n, ok in bag.veri if te >= alt]
         if len(kayit) < self.d.VERI_EN_AZ:
@@ -524,12 +521,10 @@ class BagTablosu:
         basari = sum(1 for _, ok in kayit if ok)
         return (sum(n for n, _ in kayit) / basari) if basari else _SONSUZ
 
-    # ------------------------------------------------------------------
-    # Geçişler
-    # ------------------------------------------------------------------
+    # --- geçişler ---
     def _sessizlik_kaniti(self, bag: Bag) -> bool:
-        """KK-03/6: geçmişin sonunda ardışık k sıfır (bağ OLAĞAN ya da
-        ASKIDA, `karistirma_durumu` açık)."""
+        """Geçmişin sonunda ardışık k sıfır var mı (KK-03/6); bağ olağan ya da
+        askıda, `karistirma_durumu` açık olmalı."""
         if not self.b.karistirma_durumu or bag.durum not in (OLAGAN, ASKIDA):
             return False
         g = bag.gecmis
@@ -537,9 +532,9 @@ class BagTablosu:
         return sondaki_sifir(g) >= k
 
     def _askida_gir(self, bag: Bag, t: float) -> None:
-        """KK-01/7: veri denemeleri bağı kötü gösterdi; bağ hemen kullanımdan
-        çıkar. `karistirma_durumu` kapalıyken bekleme yok (Y-4): doğrudan
-        KÖTÜ ve ceza."""
+        """Veri denemeleri bağı kötü gösterdi; bağ hemen kullanımdan çıkar
+        (KK-01/7). `karistirma_durumu` kapalıyken bekleme yoktur (Y-4):
+        doğrudan kötü ve ceza."""
         self.sayac["askida_giris"] += 1
         if not self.b.karistirma_durumu:
             self._kotu(bag, t, cezali=True)
@@ -554,9 +549,9 @@ class BagTablosu:
         self.degisti = True
 
     def _karisma_gir(self, bag: Bag, t: float, sebep: str) -> None:
-        """KK-01/9: OLAĞAN, ASKIDA (ya da Y-8 ile KÖTÜ) → KARIŞTIRILIYOR.
-        Hatıra: ASKIDA'dan geliyorsa girişteki ölçü (Y-7), değilse bugünkü;
-        ikisinde de sondaki 0'lar atılır."""
+        """Bağ karıştırılıyor durumuna girer (KK-01/9; Y-8 ile kötü durumundan
+        da). Hatıra askıdan geliyorsa girişteki ölçüdür (Y-7), değilse o anki
+        ölçü; sondaki 0'lar atılır."""
         if bag.durum == ASKIDA:
             hatira = (sondaki_sifirsiz(bag.askida_gecmis), bag.askida_d_f)
         else:
@@ -565,8 +560,8 @@ class BagTablosu:
             self.degisti = True
         bag.hatira = hatira
         bag.veri.clear()
-        # KK-01/9 (19 Kasım): vazgeçme kaydı boşalır, işaret kalkar; son
-        # tetiklenme anı ve süresi saklanır (katlama için).
+        # KK-01/9: vazgeçme kaydı boşalır, işaret kalkar; son tetiklenme anı ve
+        # süresi katlama için saklanır.
         bag.vaz.clear()
         bag.vud_bitis_t = -_SONSUZ
         bag.sebepler = {sebep}
@@ -579,9 +574,12 @@ class BagTablosu:
         self.sayac["karisma_" + sebep] += 1
 
     def _karisma_cik(self, bag: Bag, t: float) -> None:
-        """KK-01/10: bütün sebeplerin "bitti"si geldi. Hatıra geri yüklenir
-        (`hatirlanan_kalite` kapalıysa geçmiş boşaltılır); hatıranın ETX'i
-        `E_CIK`ı aşmıyorsa OLAĞAN, aşıyorsa KÖTÜ (cezasız)."""
+        """Bütün sebeplerin "bitti"si geldi (KK-01/10).
+
+        Hatıra geri yüklenir (`hatirlanan_kalite` kapalıysa geçmiş boşaltılır).
+        Hatıranın ETX'i `E_CIK`ı aşmıyorsa bağ olağan, aşıyorsa cezasız kötü
+        olur.
+        """
         if self.b.hatirlanan_kalite:
             bag.gecmis = deque(bag.hatira[0], maxlen=self.d.N)
             bag.d_f = bag.hatira[1]
@@ -602,9 +600,9 @@ class BagTablosu:
             self._kotu(bag, t, cezali=False)
 
     def _kotu(self, bag: Bag, t: float, cezali: bool) -> None:
-        """KK-01/11: KÖTÜ'ye giriş. Veri sebepli girişte en az `T_CEZA`;
-        önceki veri sebepli KÖTÜ'den beri 60 s geçmediyse süre ×2 (en çok
-        40 s)."""
+        """Kötü durumuna giriş (KK-01/11). Veri sebepli girişte en az `T_CEZA`;
+        önceki veri sebepli girişten beri 60 s geçmediyse süre iki katına çıkar
+        (en çok 40 s)."""
         d = self.d
         if bag.durum == OLAGAN:
             self.degisti = True
@@ -624,9 +622,9 @@ class BagTablosu:
             bag.ceza_bitis_t = -_SONSUZ
 
     def _kotu_donus(self, bag: Bag, t: float, bit: bool) -> None:
-        """KK-01/12: KÖTÜ → OLAĞAN, `ETX_selam < E_DON`, en az `ORNEK_EN_AZ`
-        örnek ve ceza dolmuş. Y-8: o selamın biti 1 ise doğrudan
-        KARIŞTIRILIYOR."""
+        """Kötü durumundan olağana dönüş (KK-01/12): `ETX_selam < E_DON`, en az
+        `ORNEK_EN_AZ` örnek ve ceza dolmuş olmalı. O selamın biti 1 ise
+        doğrudan karıştırılıyor (Y-8)."""
         d = self.d
         if bag.durum != KOTU or bag.ceza_bekliyor or t < bag.ceza_bitis_t:
             return
@@ -640,13 +638,14 @@ class BagTablosu:
         self.degisti = True
         self.sayac["kotu_donus"] += 1
 
-    # ------------------------------------------------------------------
-    # Kendim karıştırılıyorum — KK-01/13 · Y-2 · Y-6
-    # ------------------------------------------------------------------
+    # --- kendim karıştırılıyorum: KK-01/13, Y-2, Y-6 ---
     def kendi_basla(self, t: float) -> None:
-        """Hiçbir komşunun geçmişine, `d_f`sine, verisine yazılmaz; zaman
-        aşımı 0 eklemez; silme durur. Y-2: ASKIDA'daki bağ girişteki ölçüyle
-        OLAĞAN'a döner, veri penceresi boşalır, ceza sayılmaz."""
+        """Dondurma başlar.
+
+        Hiçbir komşunun geçmişine, `d_f`sine ve verisine yazılmaz; zaman aşımı
+        0 eklemez, silme durur. Askıdaki bağ girişteki ölçüyle olağana döner,
+        veri penceresi boşalır, ceza sayılmaz (Y-2).
+        """
         if not self.b.karistirma_durumu or self.kendi_donuk:
             return
         self.kendi_donuk = True
@@ -666,9 +665,9 @@ class BagTablosu:
                 bag.asim_t = _SONSUZ
 
     def kendi_bitir(self, t: float) -> None:
-        """Dondurma biter (durum bitti ya da Y-6'nın üst süresi doldu).
-        Her komşunun son selam anı şimdiye çekilir, ilk selamında boşluk
-        sayılmaz; silme süresi kaldığı yerden sürer."""
+        """Dondurma biter (durum bitti ya da Y-6'nın üst süresi doldu). Her
+        komşunun son selam anı şimdiye çekilir, ilk selamında boşluk sayılmaz;
+        silme süresi kaldığı yerden sürer."""
         if not self.kendi_donuk:
             return
         self.kendi_donuk = False
@@ -686,9 +685,8 @@ class BagTablosu:
                 bag.asim_t = t + self.d.ZAMAN_ASIMI_KATSAYI * bag.a
         self.kendi_giris_t = _SONSUZ
 
-    # ------------------------------------------------------------------
     def bayraklari_oku(self) -> tuple[bool, bool]:
-        """(kullanılabilirlik değişti mi, yeni komşu var mı) — okununca
+        """(kullanılabilirlik değişti mi, yeni komşu var mı); okununca
         sıfırlanır."""
         sonuc = (self.degisti, self.yeni_komsu)
         self.degisti = self.yeni_komsu = False

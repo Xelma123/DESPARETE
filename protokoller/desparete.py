@@ -1,63 +1,54 @@
-"""
-DESPARETE — öğrencinin protokolü; simülatöre bağlanan sınıf.
+"""DESPARETE v0.4.1 (`PROFIL_V02` + `SECENEK_V041`, K-172); simülatöre bağlanan
+sınıf.
 
-Bugünkü hâl **v0.4.1** = `PROFIL_V02` + `SECENEK_V041` (`desparete_bayrak.py`,
-K-172). Bağlayıcı olan bu kod; tasarımın ilk taslağı
-`arsiv/DESPARETE_TASARIM_PAKETI_v0.1_2026-09-22/` (tek okuma `36`). Sürümler:
-v0.1 tasarım paketi (bütün bayraklar açık) · v0.2 yalın profil (K-161) ·
-v0.3 + V1 · V5 · V7 (K-164) · v0.4 + V8 · V10 (K-167) · v0.4.1 + V11 komut
-geri izi (K-172).
+İlk tasarım `arsiv/DESPARETE_TASARIM_PAKETI_v0.1_2026-09-22/`dedir;
+ayrıldıkları yerde bu kod geçerlidir. Sürümler: v0.1 tasarım paketi (bütün
+bayraklar açık), v0.2 yalın profil (K-161), v0.3 + V1, V5, V7 (K-164), v0.4 +
+V8, V10 (K-167), v0.4.1 + V11 (K-172).
 
-Parçalar: biçimler `desparete_bicim` · M0.1 metrik `desparete_metrik` ·
-komşu yaşamı `desparete_komsu` · alan ve ardıl `desparete_alan` · edinim ve
-onarım `desparete_edinim` · postür `desparete_politika` · bayraklar
-`desparete_bayrak`. Her parça kendi testiyle (`tests2/test_desparete.py`).
+Parçalar: `desparete_bicim` (mesaj biçimleri), `desparete_metrik` (M0.1
+metriği), `desparete_komsu` (komşu yaşamı), `desparete_alan` (alan ve ardıl),
+`desparete_edinim` (edinim ve onarım), `desparete_politika` (postür),
+`desparete_bayrak` (bayraklar). Testler `tests2/test_desparete.py`dedir.
 
-🔒 KÂHİN ERİŞİMİ YOK
-Yalnız `sim2/gozlem/`i içe aktarır (içe aktarma testi bağlar). Bildiği her
-şey aldığı bir DESPARETE mesajından, kendi MAC'inin sonucundan
-(`iletim_sonucu`, K-151) ya da kendi saatinden gelir.
+Modül yalnız `sim2/gozlem/`i içe aktarır. Bilgisi aldığı DESPARETE
+mesajlarından, kendi MAC'inin sonucundan (`iletim_sonucu`, K-151) ve kendi
+saatinden gelir.
 
-🔒 HEDEF — tek-sink profili (K-160 §10)
-SinkID (geçit) yapılandırmadır (`36` §2): kurucu `sink`i alır, yalnız geçit
-alanı kurulur. Geçit dışı hedefli veri yerel politika hatasıdır (`23` §7):
-V11 açıkken komut telemetrinin geri iziyle taşınır, kapalıyken `politika`
-ile düşer (K-172). `komut_alanlari=True` K-150 §4 A'dır; tam ölçekte kontrol
-yükünden çöktüğü ölçüldü (K-160), yalnız o bulgu için durur.
+Hedef (K-160 §10): SinkID (geçit) yapılandırmadır, yalnız geçit alanı kurulur.
+Geçit dışı hedefli veri V11 açıkken telemetrinin geri iziyle taşınır,
+kapalıyken `politika` ile düşer (K-172). `komut_alanlari=True` komut hedefleri
+için ayrı alan açar; tam ölçekte kontrol yükünden çöktüğü için kullanılmaz.
 
-🔒 KOMŞU ADAYI (K-154)
-Koşum beacon'ı kapalı; aday, duyulan her DESPARETE kontrol çerçevesinin
-göndereni. V5 açıkken yalnız uygulanabilir ilanın sahibi (K-163).
+Komşu adayı (K-154): koşum beacon'ı kapalıdır; aday, duyulan her DESPARETE
+kontrol çerçevesinin göndericisidir. V5 açıkken yalnız uygulanabilir ilanın
+sahibi adaydır (K-163).
 
-🔒 OLAYIN SIRASI (`22` §3)
-Her kancada önce komşu değişimleri alanlara verilir, sonra alan işlemi,
-sonra alanın doğurduğu edinim ve tampon olayları. Ters sıra, ardılı kopan
-bir alanın kopmayı beyan etmeden yeni ardıla geçmesine izin verirdi (K-160).
+Her kancada önce komşu değişimleri alanlara verilir, sonra alan işlemi, sonra
+alanın doğurduğu edinim ve tampon olayları işlenir (`22` §3). Ters sıra, ardılı
+kopan bir alanın kopmayı beyan etmeden yeni ardıla geçmesine izin verirdi
+(K-160).
 
-🔒 BEYANLAR — taban protokollerle aynı tanım (K-139 · K-141)
-`kopma(j)`: ACTIVE olmaktan çıkan `j` bir iletilebilir alanın ardılıysa ·
-`rota_kuruldu(j)`: etkilenen alan yeniden iletilebilir olunca ·
-`rota_gecersiz(hedef)`: alanı bilinen ama iletilemeyen hedefe paket düşerken.
-Niyet döndüremeyen sonuç kancasında doğan kurtarma, niyet döndürebilen ilk
-kancada (en geç 0,5 s sonra) beyan edilir.
+Beyanlar (K-139, K-141):
 
-🔒 ONARIM TAMPONU (`36` §6 · `22` §8.1 · `21` §2.4)
-REPAIRING alana giden paket simülatörün bekleme tamponunda tutulur
-(`Karar.beklet`); alan iletilebilir ya da ulaşılamaz olunca bir uyandırma
-tamponu yeniden sordurur. Onarım en çok `T_repair_max` (6 s) sürer. Alan
-başına en çok `TAMPON_KOTASI` (6) ayrı paket tutulur, Data-ID'siyle
-`(kaynak, kaynak_sira)` tanınır; fazlası `rota_gecersiz` ile düşer (K-157).
-UNREACHABLE alana yeni paket tampona girmez.
+    kopma(j)              ACTIVE olmaktan çıkan `j` bir iletilebilir alanın
+                          ardılıysa
+    rota_kuruldu(j)       etkilenen alan yeniden iletilebilir olunca
+    rota_gecersiz(hedef)  alanı bilinen ama iletilemeyen hedefe paket düşerken
 
-🔒 YENİDEN EDİNİM (K-152 §2)
-Düğümün KENDİ paketi ulaşılamaz ya da bilinmeyen hedefe giderken, son
-edinim bölümünün bitişinden en az `T_repair_max` geçmişse yeni edinim
-başlar; röleler başlatmaz; paket düşer.
+Onarım tamponu (`36` §6, `22` §8.1, `21` §2.4): REPAIRING alana giden paket
+simülatörün bekleme tamponunda tutulur; alan iletilebilir ya da ulaşılamaz
+olunca bir uyandırma tamponu yeniden sordurur. Onarım en çok `T_repair_max` (6
+s) sürer. Alan başına en çok `TAMPON_KOTASI` (6) ayrı paket tutulur, fazlası
+`rota_gecersiz` ile düşer (K-157).
 
-POSTÜR (`22` §7 · K-158)
-İletilebilir her alan epochta bir kez, en son değerlendirilir. STEADY →
-CAUTION girişinde seçili ardıla bir doğrulama oturumu. Yedeklilik yok →
-PROTECT yok; postür ardıl seçimine, maliyete ve kapılara dokunmaz.
+Yeniden edinim (K-152 §2): düğümün kendi paketi ulaşılamaz ya da bilinmeyen
+hedefe giderken son edinimin bitişinden en az `T_repair_max` geçmişse yeni
+edinim başlar. Röleler başlatmaz.
+
+Postür (`22` §7, K-158): iletilebilir her alan epochta bir kez, en son
+değerlendirilir. STEADY → CAUTION girişinde seçili ardıla bir doğrulama oturumu
+açılır. Postür ardıl seçimine, maliyete ve kapılara dokunmaz.
 """
 
 from __future__ import annotations
@@ -88,15 +79,14 @@ from protokoller.desparete_politika import PolitikaTablosu
 __all__ = ["DESPARETE"]
 
 _ALAN_32 = (1 << 32) - 1
-_ORNEK = 1              # yeniden başlatma yok → örnek kimliği ve OIID sabit
+_ORNEK = 1              # yeniden başlatma yok; örnek kimliği ve OIID sabit
 _KOMSU, _ALAN, _ILAN, _EDINIM = "komsu:", "alan:", "ilan:", "edinim:"
 _TAMPON = "tampon"
 
 
 class DESPARETE:
-    """DESPARETE — komşu, alan, edinim ve onarım. Profil kurucudan
-    (varsayılan v0.4.1 = `PROFIL_V02` + `SECENEK_V041`, K-172;
-    v0.1 = `PROFIL_V01` + `SECENEK_YOK`)."""
+    """Komşu, alan, edinim ve onarım. Varsayılan profil v0.4.1; v0.1 =
+    `PROFIL_V01` + `SECENEK_YOK`."""
 
     ad = "desparete"
     kosum_beaconi = False
@@ -115,35 +105,33 @@ class DESPARETE:
                  secenekler: Secenekler = SECENEK_V041) -> None:
         self.kimlik = kimlik
         self.sink = sink
-        # K-159 ablasyon · varsayılan v0.2 yalın profil (K-161, öğrenci).
+        # Ablasyon bayrakları (K-159); varsayılan v0.2 (K-161).
         self.bayraklar = bayraklar
-        # K-163 iyileştirmeler · varsayılan v0.4 = v0.3 + V8 + V10 (K-167).
+        # İyileştirmeler (K-163, K-167).
         self.secenekler = secenekler
         self._olcum_bekleyen: list[int] = []    # V7: ölçüm PROBE'u bekleyen
         # V5a: ACTIVE olmayan komşu → son uygulanabilir ilanı ve varış anı
         self._saklanan: dict[int, tuple] = {}
-        # V8 (K-167): bana hedefli PROBE gönderen komşu → son varış anı —
-        # `23` §2'nin ilk kabul durumu (`AR_i` tanımlı). Süresiz: tasarımda
-        # da örnek değişmedikçe düşmez; çerçevenin varışı bağı kanıtlar.
+        # V8 (K-167): bana hedefli PROBE gönderen komşu → son varış anı (`23`
+        # §2'nin ilk kabul durumu). Süresizdir.
         self._tanidik: dict[int, float] = {}
-        # V11 (K-172): kaynak → (komşu, kaynak_sira, varış anı) — geçide giden
-        # DATA'nın bana geldiği komşu; komut bu izi tersinden izler.
+        # V11 (K-172): kaynak → (komşu, kaynak_sira, varış anı): geçide giden
+        # DATA'nın bana geldiği komşu. Komut bu izi tersinden izler.
         self._geri_iz: dict[int, tuple[int, int, float]] = {}
-        # 🔒 Kanca YALNIZ V11 açıkken sunulur (`__slots__`ta bir yuva; boş
-        # kalırsa simülatör kancayı "yok" görür). Kapalıyken çerçeve başına
-        # hiçbir çağrı doğmaz ve satır v0.4 ile birebir kalır.
+        # Kanca yalnız V11 açıkken sunulur; `__slots__`taki yuva boş kalırsa
+        # simülatör kancayı yok sayar.
         if secenekler.komut_ters_yol:
             self.cerceve_duyuldu = self._cerceve_duyuldu
-        # K-160 §10 C: v0.1 yalnız geçit alanıyla çalışır. `True` = K-150
-        # §4 A (komut hedefleri için isteğe bağlı alanlar) — tam ölçekte
-        # çöktüğü ölçüldü; yalnız o bulguyu yeniden üretmek ve v0.2 için.
+        # `True`: komut hedefleri için isteğe bağlı alanlar (K-150 §4 A). Tam
+        # ölçekte çöktü (K-160 §10); yalnız o bulguyu yeniden üretmek için
+        # durur.
         self.komut_alanlari = komut_alanlari
-        self._kota = tampon_kotasi              # 3.9: 6 ↔ 32 (K-152 §3)
-        # alan → onarım bölümünde tutulan Data-ID'ler `(kaynak, kaynak_sira)`
+        self._kota = tampon_kotasi              # 6 paket (K-152 §3)
+        # alan → onarım süresince tutulan Data-ID'ler `(kaynak, kaynak_sira)`
         self._tutulan: dict[int, set[tuple[int, int]]] = {}
-        self._sira = 0                  # Control Sender Block — düğüm başına
-        # V2+ (K-165): boşta sondalama yalnız gerekli komşuya — açıkken
-        # bayraktan bağımsız etkin, filtreyle.
+        self._sira = 0  # Control Sender Block sırası, düğüm başına
+        # V2+ (K-165): boşta sondalama yalnız gerekli komşuya; açıkken
+        # bayraktan bağımsız, filtreyle çalışır.
         hedefli = secenekler.hedefli_canlilik
         self.komsular = KomsuTablosu(
             self._sira_al, self._gerekli_mi,
@@ -151,8 +139,8 @@ class DESPARETE:
             self._canli_tut if hedefli else None)
         self.alanlar = AlanTablosu(self._aktif_mi, self._maliyet)
         self.edinim = EdinimDenetcisi()
-        # Koruma izni YOK: yedeklilik ilk gerçeklemede yok (K-150 §4) → PROTECT
-        # yok; koşulların izinsiz sağlandığı anlar sayılır (K-158).
+        # Yedeklilik gerçeklenmediği için koruma izni ve PROTECT yoktur;
+        # koşulların izinsiz sağlandığı anlar sayılır (K-158).
         self.politika = PolitikaTablosu(koruma_izni=False)
         if kimlik == sink:
             self.alanlar.kendi_alani(kimlik, dfsn=1)
@@ -171,29 +159,27 @@ class DESPARETE:
             "istek_yanitlanan": 0, "istek_tekrar": 0, "istek_aktif_disi": 0,
             "hedefte_istek": 0, "hedef_alani_acildi": 0,
             "tampon_alinan": 0, "tampon_kota_disi": 0, "tampon_tepe": 0,
-            # K-159 — mekanizmanın GERÇEKTEN işlediğinin sayaçları: edinim
+            # K-159: mekanizmanın gerçekten işlediğinin sayaçları. Edinim
             # oturumu tetikleyicisine göre; maliyet terimi sıfırdan büyükken
             # uygulanan (komşu × epoch).
             "edinim_ilk": 0, "edinim_yeniden": 0, "edinim_onarim": 0,
             "edinim_koruma": 0, "epoch_risk_cezali": 0,
             "epoch_kalite_cezali": 0,
-            "veri_sink_disi": 0,          # K-160 §10 C: `23` §7 politika hatası
+            "veri_sink_disi": 0,  # K-160 §10 C: `23` §7 politika hatası
             "probe_yanitsiz": 0,          # K-163 V1: yanıt istenmedi
-            "nitelik_ertelendi": 0,       # K-163 V5: yararsız komşu sondalanmadı
+            "nitelik_ertelendi": 0,  # K-163 V5: yararsız komşu sondalanmadı
             "ilan_saklandi": 0, "saklanan_uygulandi": 0,   # K-164 V5a
             "saklanan_eskidi": 0,
             "istek_tanidik_kabul": 0,     # K-167 V8: ACTIVE değil, tanıdık
             "soru_nitelik": 0,            # K-167 V9: soru nitelik açtı
             "istek_aclik": 0, "hedefte_aclik": 0,   # K-167: açlık nedenli
-            # K-172 V11: geri iz öğrenildi · silindi · komut izle iletildi ·
-            # iz yok/bayat
+            # K-172 V11: geri iz öğrenildi, silindi; komut izle iletildi; iz
+            # yok ya da bayat
             "geri_iz_ogrenilen": 0, "geri_iz_silinen": 0,
             "komut_iz_iletilen": 0, "komut_izsiz": 0,
         }
 
-    # ==================================================================
-    # KOMŞU ↔ ALAN ↔ EDİNİM
-    # ==================================================================
+    # --- komşu, alan, edinim ---
     def _sira_al(self) -> int:
         self._sira = (self._sira + 1) & _ALAN_32
         return self._sira
@@ -202,8 +188,8 @@ class DESPARETE:
         return self.komsular.durum(j) == ACTIVE
 
     def _maliyet(self, j: int) -> int | None:
-        """M0.1 `C(i,j)` — ACTIVE ve en az bir uygun sonucu olan komşuda.
-        Terimler ablasyon bayraklarıyla (K-159); ikisi açıkken `Olcum.c`."""
+        """M0.1 `C(i,j)`; komşu ACTIVE ve en az bir uygun sonucu olmalı.
+        Terimler ablasyon bayraklarıyla kapanabilir (K-159)."""
         k = self.komsular.kayit(j)
         if k is None or k.durum != ACTIVE or k.son_olcum is None \
                 or k.son_olcum.q is None:
@@ -227,17 +213,16 @@ class DESPARETE:
         return False
 
     def _gerekli_mi(self, j: int) -> bool:
-        """`23` §3.2: bir alan `j`yi doğrulamaya ihtiyaç duyuyor mu — ardılsa."""
+        """Bir alan `j`yi doğrulamaya ihtiyaç duyuyor mu, yani `j` ardıl mı
+        (`23` §3.2)."""
         return j in self.alanlar.ardillar()
 
     def _komsu_olaylari(self, t: float) -> None:
-        """Komşu değişimleri alanlara — alan işleminden ÖNCE (`22` §3).
+        """Komşu değişimlerini alan işleminden önce alanlara verir (`22` §3).
 
-        🔴 K-160 §2: etkilenen alanlar yığının BAŞINDAKİ ardıllardan
-        belirlenir. Önceden her değişim hemen alanlara veriliyordu; yığında
-        önce işlenen bir değişim alanı yeniden hesaplatınca alan kopan
-        komşunun güncel durumunu görüp ardılı SESSİZCE değiştiriyor, sıra
-        kopan komşuya gelince kopma beyan edilmiyordu.
+        Etkilenen alanlar yığının başındaki ardıllardan belirlenir. Değişimler
+        tek tek verilseydi, önce işlenen bir değişim alanı yeniden hesaplatıp
+        ardılı değiştirebilir ve kopma beyan edilmeden kalabilirdi (K-160 §2).
         """
         degisen = self.komsular.degisenleri_al()
         ardil = {h: a.ardil for h, a in self.alanlar.alanlar.items()
@@ -258,8 +243,8 @@ class DESPARETE:
                 self._saklanani_uygula(j, t)
 
     def _saklanani_uygula(self, j: int, t: float) -> None:
-        """V5a (K-164): saklanan ilan, komşu ACTIVE olunca OLAĞAN yoldan —
-        kalan ömrüyle (orijinal bitiş anı korunur)."""
+        """V5a (K-164): saklanan ilan, komşu ACTIVE olunca olağan yoldan ve
+        kalan ömrüyle uygulanır."""
         h, dfsn, ads, durum, potansiyel, omur, gelis = self._saklanan.pop(j)
         gecen = int((t - gelis) / OMUR_KUANTA_S + 0.999999)
         kalan = omur - gecen
@@ -270,7 +255,7 @@ class DESPARETE:
         self.alanlar.ilan_al(j, h, dfsn, ads, durum, potansiyel, kalan, t)
 
     def _alan_olaylari(self, t: float) -> list:
-        """Alanın doğurduğu olaylar → edinim eylemleri ve tampon (3.5)."""
+        """Alanın doğurduğu olayları edinim eylemlerine ve tampona çevirir."""
         cikti: list = []
         tampon = False
         while self.alanlar.olaylar:
@@ -287,7 +272,7 @@ class DESPARETE:
             elif olay == "iletilebilir":
                 self.edinim.basarili(h, t)
                 self._tutulan.pop(h, None)          # bölüm bitti → kota boş
-                self.politika.yeniden(h)            # STEADY; PROTECT dirilmez
+                self.politika.yeniden(h)            # STEADY'den başlar
                 tampon = True
             elif olay == "ulasilamaz":
                 self.edinim.zaman_asimi_bitir(h, t)
@@ -300,8 +285,9 @@ class DESPARETE:
         return cikti
 
     def _politika(self, t: float) -> list:
-        """`35` §6 `EvaluatePolicy` — iletilebilir her alan, epochta bir kez.
-        CAUTION'a giren alanın ardılına doğrulama oturumu (K-150 §4)."""
+        """İletilebilir her alanı epochta bir kez değerlendirir (`35` §6
+        `EvaluatePolicy`). CAUTION'a giren alanın ardılına doğrulama oturumu
+        açılır (K-150 §4)."""
         probelar: list = []
         for h in sorted(self.alanlar.alanlar):
             a = self.alanlar.alanlar[h]
@@ -317,8 +303,8 @@ class DESPARETE:
 
     def _niyetler(self, probelar, t: float, ek: tuple = (),
                   politika: bool = False) -> tuple:
-        """Her kancanın ortak sonu: bekleyenler + beyanlar + uyandırmalar.
-        Sıra `21` §3 madde 4: komşu → alan → (epochta) politika EN SON."""
+        """Her kancanın ortak sonu: bekleyenler, beyanlar, uyandırmalar. Sıra
+        komşu, alan, (epochta) politika (`21` §3 madde 4)."""
         self._komsu_olaylari(t)
         niyet = list(ek) + self._alan_olaylari(t)
         if politika:
@@ -348,7 +334,7 @@ class DESPARETE:
         return tuple(niyet) + beyan
 
     def _kur(self, onek: str, h: int, son: float | None, t: float) -> list:
-        """Anahtar başına tekrarsız uyandırma (komşu tablosuyla aynı kural)."""
+        """Anahtar başına tekrarsız uyandırma kurar."""
         planli = self._planli.get((onek, h))
         if son is None or (planli is not None
                            and planli <= son + ZAMAN_PAYI_S):
@@ -360,25 +346,23 @@ class DESPARETE:
         if self._planli.get((onek, h), float("inf")) <= t + ZAMAN_PAYI_S:
             del self._planli[(onek, h)]
 
-    # ==================================================================
-    # KANCALAR — veri
-    # ==================================================================
+    # --- kancalar: veri ---
     def sonraki_atlama(self, gozlem: Gozlem) -> Karar:
-        """Ardıla ilet · REPAIRING'de kota içinde tampona al · aksi hâlde
-        düşür."""
+        """Ardıla iletir, REPAIRING'de kota içinde tampona alır, aksi hâlde
+        düşürür."""
         t = float(gozlem.saat_s)
         p = gozlem.paket
         ek: tuple = ()
         durum = None if p is None else self.alanlar.durum(p.hedef)
-        # `23` §7: hedefi geçit olmayan DATA yerel politika hatasıdır (C).
+        # `23` §7: hedefi geçit olmayan DATA yerel politika hatasıdır.
         sink_disi = (p is not None and p.hedef != self.sink
                      and not self.komut_alanlari)
         if p is not None and not sink_disi \
                 and self.alanlar.ardil(p.hedef) is None \
                 and durum != REPAIRING and p.kaynak == self.kimlik \
                 and (durum is None or self.bayraklar.yeniden_edinim):
-            # K-152 §2 — kendi paketim, alan ulaşılamaz ya da yok. Hiç
-            # bilinmeyen hedefin İLK edinimi bayrakla kapanmaz (K-159).
+            # K-152 §2: kendi paketim, alan ulaşılamaz ya da yok. Hiç
+            # bilinmeyen hedefin ilk edinimi bayrakla kapanmaz (K-159).
             eylem = self.edinim.yeniden_edinim(p.hedef, t)
             if eylem:
                 self._sayac["edinim_ilk" if durum is None
@@ -392,12 +376,12 @@ class DESPARETE:
         if sink_disi and self.secenekler.komut_ters_yol:
             return self._komut_ilet(p, t, beyan, niyet)
         if sink_disi:
-            # v0.1 geçit dışı hedefi BİLEREK taşımaz (K-160 §10 C): düşme
-            # sebebi `politika`, `hedef_yok` değil (K-171 — eskiden beyansız
-            # düşüştü ve "rota bulunamadı" ile aynı sayıya karışıyordu).
+            # Geçit dışı hedef taşınmaz (K-160 §10); düşme sebebi `politika`dır
+            # (K-171).
             self._sayac["veri_sink_disi"] += 1
             return Karar(beyan=beyan + (Beyan("politika"),), niyetler=niyet)
-        # `23` §7: Hop Limit 16'dan başlar ve her atlamada azalır; ≤ 1 → bırak.
+        # `23` §7: Hop Limit 16'dan başlar ve her atlamada azalır; ≤ 1 ise
+        # bırakılır.
         if H_DATA - p.atlama_sayisi <= 1:
             self._sayac["veri_hop_siniri"] += 1
             return Karar(beyan=beyan, niyetler=niyet)
@@ -416,18 +400,15 @@ class DESPARETE:
             beyan += (Beyan("rota_gecersiz", komsu=p.hedef),)
         return Karar(beyan=beyan, niyetler=niyet)
 
-    # ==================================================================
-    # V11 — KOMUT GERİ İZİ (K-172)
-    # ==================================================================
+    # --- V11: komut geri izi (K-172) ---
     def _cerceve_duyuldu(self, gozlem: Gozlem, gonderen: int, tur: str,
                          hedef: int | None, rssi_dbm: int, paket) -> None:
-        """`v2/15` B1 kancası — yalnız bana adreslenen, geçide giden DATA.
+        """Yalnız bana adreslenen, geçide giden DATA'dan iz öğrenir (`v2/15`
+        B1).
 
-        🔒 İz yalnız DAHA YENİ `kaynak_sira` ile güncellenir. Böylece izden
-        izle ilerleyen her adımda sıra azalmaz; bir döngü ancak AYNI paketin
-        yolunda olabilir, o yol da ardıl alanında döngüsüzdür (`36` §3.3).
-        Sırasız güncelleme, çapraz iki paketle iki düğümü birbirine
-        gösterebilirdi.
+        İz yalnız daha yeni `kaynak_sira` ile güncellenir. Böylece izden ize
+        ilerleyen her adımda sıra azalmaz; döngü ancak aynı paketin yolunda
+        olabilir, o yol da ardıl alanında döngüsüzdür (`36` §3.3).
         """
         if tur != "veri" or hedef != self.kimlik or paket is None \
                 or paket.hedef != self.sink or paket.kaynak == self.kimlik:
@@ -441,10 +422,11 @@ class DESPARETE:
         return None
 
     def _komut_ilet(self, p, t: float, beyan: tuple, niyet: tuple) -> Karar:
-        """Geçit dışı hedef (komut): hedefin geri izinin komşusuna.
+        """Geçit dışı hedefe (komut) giden paketi hedefin geri izindeki komşuya
+        verir.
 
-        İz yoksa ya da `T_GERI_IZ_S`den eskiyse düşer — beyansız, yani
-        `hedef_yok`: rota bilinmiyor. Hop Limit veri yolundakiyle aynı.
+        İz yoksa ya da `T_GERI_IZ_S`den eskiyse paket beyansız düşer
+        (`hedef_yok`). Hop Limit veri yolundakiyle aynıdır.
         """
         if H_DATA - p.atlama_sayisi <= 1:
             self._sayac["veri_hop_siniri"] += 1
@@ -457,14 +439,14 @@ class DESPARETE:
         return Karar(sonraki=iz[0], beyan=beyan, niyetler=niyet)
 
     def _geri_izi_sil(self, komsu: int) -> None:
-        """MAC `komsu`dan vazgeçti: o komşuya giden bütün izler bayat."""
+        """MAC `komsu`dan vazgeçti; o komşuya giden bütün izleri siler."""
         for kaynak in [k for k, v in self._geri_iz.items() if v[0] == komsu]:
             del self._geri_iz[kaynak]
             self._sayac["geri_iz_silinen"] += 1
 
     def _tampona_al(self, h: int, veri_kimligi: tuple[int, int]) -> bool:
-        """`21` §2.4 alan kotası. Kümede olan paket yeniden sorulmuştur: yine
-        bekler, yeniden sayılmaz. Kota doluysa YENİ paket düşer."""
+        """Alan kotası (`21` §2.4). Kümede olan paket yeniden sorulmuştur, yine
+        bekler ve yeniden sayılmaz. Kota doluysa yeni paket düşer."""
         kume = self._tutulan.setdefault(h, set())
         if veri_kimligi in kume:
             return True
@@ -482,11 +464,9 @@ class DESPARETE:
     def beacon_alindi(self, gozlem: Gozlem, komsu: int, yuk) -> None:
         return None
 
-    # ==================================================================
-    # KANCALAR — kontrol düzlemi
-    # ==================================================================
+    # --- kancalar: kontrol düzlemi ---
     def zamanlayicilar(self) -> dict:
-        # `metrik`: M0.1 epoch (`35` §3.2) · `ilan`: alan tazeleme (`21` §2.2).
+        # `metrik`: M0.1 epoch (`35` §3.2); `ilan`: alan tazeleme (`21` §2.2).
         return {"metrik": T_EPOCH_S, "ilan": T_ADV_REFRESH_S}
 
     def zamanlayici_doldu(self, gozlem: Gozlem, etiket: str) -> tuple:
@@ -512,7 +492,8 @@ class DESPARETE:
             etiket == "metrik" and self.bayraklar.postur))
 
     def _terim_sayaci(self) -> None:
-        """K-159: maliyet terimi bu epochta kaç ACTIVE komşuda UYGULANDI."""
+        """Maliyet teriminin bu epochta kaç ACTIVE komşuda uygulandığını sayar
+        (K-159)."""
         b = self.bayraklar
         for j in self.komsular.aktifler():
             o = self.komsular.kayit(j).son_olcum
@@ -552,8 +533,8 @@ class DESPARETE:
                        yuk, yayin: bool) -> tuple:
         t = float(gozlem.saat_s)
         y = dict(yuk)
-        # Pasif duyma → aday (K-154). Kanıt DEĞİL. V5 (K-163): yalnız
-        # uygulanabilir bir ilanın sahibi nitelendirilir.
+        # Duyulan çerçeve adaylık açar, kanıt sayılmaz (K-154). V5 (K-163):
+        # yalnız uygulanabilir bir ilanın sahibi nitelendirilir.
         if not self.secenekler.ihtiyac_nitelik or self._nitelige_deger(bicim, y):
             probelar = self.komsular.aday(gonderen, t)
             if probelar and bicim == FIELD_SOLICIT.ad \
@@ -566,7 +547,7 @@ class DESPARETE:
         ek: list = []
         ben = tel_kimligi(self.kimlik)
         if y.get("gonderen") != tel_kimligi(gonderen):
-            return self._niyetler(probelar, t)       # biçim ↔ bağ çelişkisi
+            return self._niyetler(probelar, t)  # gönderen kimliği uyuşmuyor
         if bicim == PROBE.ad and y["hedef_komsu"] == ben:
             self._sayac["probe_alinan"] += 1
             self._tanidik[gonderen] = t                  # V8: `23` §2
@@ -583,7 +564,8 @@ class DESPARETE:
             self._komsu_olaylari(t)
             if (self.secenekler.ilan_sakla and not self._aktif_mi(gonderen)
                     and self._nitelige_deger(bicim, y)):
-                # V5a: reddedilecekti — sakla, ACTIVE olunca uygula.
+                # V5a: komşu ACTIVE değil; ilan saklanır, ACTIVE olunca
+                # uygulanır.
                 self._saklanan[gonderen] = (
                     y["hedef"] - 1, y["dfsn"], y["ads"], y["durum"],
                     y["potansiyel"], y["omur"], t)
@@ -599,13 +581,15 @@ class DESPARETE:
         return self._niyetler(probelar, t, tuple(ek))
 
     def _nitelige_deger(self, bicim: str, y: dict) -> bool:
-        """K-163 V5: bu çerçevenin sahibi bizim için UYGULANABİLİR bir aday mı?
+        """Bu çerçevenin sahibi bizim için uygulanabilir bir aday mı (K-163
+        V5)?
+
         Yalnız sonlu bir FIELD_UPDATE: alan ya da FD yoksa, ilan daha yeni bir
-        turdansa, ya da aynı turda potansiyeli FD'nin altındaysa (`23` §4.2).
-        V9 (K-167): iletilebilir alanımız varken gelen tek atlamalı
-        FIELD_SOLICIT de — soran bir alan istiyor, yanıt ACTIVE ister.
-        V10 (K-167): alanımız iletilebilir değilken aynı turdan her sonlu
-        ilan — yeni turdan sonra ardıl adayı; açlık onsuz görünmez."""
+        turdansa ya da aynı turda potansiyeli FD'nin altındaysa (`23` §4.2). V9
+        (K-167): iletilebilir alanımız varken gelen tek atlamalı FIELD_SOLICIT
+        de sayılır. V10 (K-167): alanımız iletilebilir değilken aynı turdan her
+        sonlu ilan sayılır; açlık onsuz görünmez.
+        """
         if bicim == FIELD_SOLICIT.ad:
             return (self.secenekler.soru_nitelik and y.get("hop_siniri") == 1
                     and self.alanlar.durum(y["hedef"] - 1) == FORWARDABLE)
@@ -636,17 +620,15 @@ class DESPARETE:
 
     def iletim_sonucu(self, gozlem: Gozlem, hedef: int, basarili: bool,
                       tekrar: int, tur: str) -> None:
-        """K-151 Y1 — MAC'in her unicast sonucu. NİYET DÖNDÜRMEZ.
+        """MAC'in her tek alıcılı sonucu (K-151 Y1); niyet döndürmez.
 
-        Başarı ileri yönlü kanıttır (`23` §3.1); ACTIVE komşuya giden her
-        sonuç M0.1'e bir örnektir. Doğan komşu değişimi, niyet döndürebilen
-        ilk kancada alanlara verilir.
+        Başarı ileri yönlü kanıttır (`23` §3.1); ACTIVE komşuya giden her sonuç
+        M0.1'e bir örnektir. Doğan komşu değişimi, niyet döndürebilen ilk
+        kancada alanlara verilir.
         """
         self.komsular.sonuc(hedef, float(gozlem.saat_s), basarili, tekrar)
 
-    # ==================================================================
-    # EDİNİM — FIELD_SOLICIT · DFSN_REQUEST (`23` §5)
-    # ==================================================================
+    # --- edinim: FIELD_SOLICIT, DFSN_REQUEST (`23` §5) ---
     def _edinim_eylemleri(self, eylemler: list[EdinimEylemi],
                           t: float) -> list:
         cikti: list = []
@@ -660,14 +642,14 @@ class DESPARETE:
         return cikti
 
     def _baglam(self, h: int) -> tuple[int, int]:
-        """(HAS_CONTEXT, bilinen DFSN) — alan ve turu biliniyorsa."""
+        """(HAS_CONTEXT, bilinen DFSN); alan ve turu biliniyorsa."""
         a = self.alanlar.alanlar.get(h)
         if a is None or a.dfsn is None:
             return 0, 0
         return BAYRAK_BAGLAM, a.dfsn
 
     def _solicit(self, h: int) -> KontrolIstegi:
-        """`19` §7 — tek atlamalı YAYIN (`18` §5.2: alıcı tek-atlama komşular)."""
+        """Tek atlamalı yayın (`19` §7, `18` §5.2)."""
         baglam, dfsn = self._baglam(h)
         yuk = self._baslik(FIELD_SOLICIT, TIP_FIELD_SOLICIT, self._sira_al())
         yuk.update(hedef=tel_kimligi(h), bilinen_oiid=_ORNEK if baglam else 0,
@@ -677,7 +659,8 @@ class DESPARETE:
                                  jitter_s=J_CONTROL_S)
 
     def _istek(self, h: int, sira: int, t: float) -> KontrolIstegi:
-        """Yeni bir dalga — neden DALGA ANINDA alandan (K-156)."""
+        """Yeni bir dalga; nedeni dalga anındaki alan durumundan belirlenir
+        (K-156)."""
         baglam, dfsn = self._baglam(h)
         sebep = (SEBEP_ACLIK if baglam and self.alanlar.aclik_mi(h, t)
                  else SEBEP_EDINIM)
@@ -701,7 +684,8 @@ class DESPARETE:
         return KontrolIstegi.kur(None, DFSN_REQUEST, yuk, jitter_s=J_CONTROL_S)
 
     def _solicit_al(self, gonderen: int, y: dict) -> list:
-        """`23` §5.2 — ACTIVE komşuya güncel ilanı BİR kez, tek alıcılı."""
+        """ACTIVE komşuya güncel ilanı bir kez, tek alıcılı gönderir (`23`
+        §5.2)."""
         if not self._aktif_mi(gonderen):
             return []
         if y["sbayraklar"] & BAYRAK_BAGLAM and y["bilinen_oiid"] != _ORNEK:
@@ -713,7 +697,8 @@ class DESPARETE:
         return [m]
 
     def _istek_al(self, gonderen: int, y: dict, t: float) -> list:
-        """`23` §5.3 — tekrar bastırma, hedefte işleme, yanıt ve iletme."""
+        """DFSN_REQUEST: tekrar bastırma, hedefte işleme, yanıt ve iletme (`23`
+        §5.3)."""
         if not self._aktif_mi(gonderen):
             if not (self.secenekler.istek_tanidik
                     and gonderen in self._tanidik):
@@ -746,15 +731,15 @@ class DESPARETE:
         return cikti
 
     def _hedefte(self, y: dict, t: float) -> None:
-        """`23` §5.4 `HandleAtTarget` — öğrencinin onaylı dar yetkisi."""
+        """İstek hedefe ulaştı (`23` §5.4 `HandleAtTarget`)."""
         self._sayac["hedefte_istek"] += 1
         if y["sebep"] == SEBEP_ACLIK:
             self._sayac["hedefte_aclik"] += 1            # K-167 teşhis
         h = self.kimlik
         if h not in self.alanlar.alanlar:
             if not self.komut_alanlari:
-                return                  # C: geçit dışında alan açılmaz
-            # K-150 §4 A: komut alacak düğüm kendi alanını İLK istekte üretir.
+                return                  # geçit dışında alan açılmaz
+            # K-150 §4 A: komut alacak düğüm kendi alanını ilk istekte üretir.
             self.alanlar.kendi_alani(h, dfsn=1)
             self._sayac["hedef_alani_acildi"] += 1
             self.alanlar.kaynak_ilani(h, t)
@@ -772,11 +757,9 @@ class DESPARETE:
             return self.alanlar.kaynak_ilani(h, t)
         self.alanlar.tur_artir(h, t)                 # tek artış, ilanla
 
-    # ==================================================================
-    # MESAJLAR
-    # ==================================================================
+    # --- mesajlar ---
     def _baslik(self, bicim, tip: int, sira: int) -> dict:
-        """Taban başlık (`19` §2) + Kontrol Gönderen Bloğu (§5)."""
+        """Taban başlık (`19` §2) ve Kontrol Gönderen Bloğu (§5)."""
         return {"surum": SURUM, "tip": tip,
                 "baslik_uzunlugu": bicim.bayt({}), "hop_siniri": 1,
                 "taban_bayraklari": 0, "gonderen": tel_kimligi(self.kimlik),
@@ -812,7 +795,7 @@ class DESPARETE:
         return KontrolIstegi.kur(hedef, FIELD_UPDATE, yuk, jitter_s=jitter_s)
 
     def _alan_ilani(self, h: int, tetik: bool) -> KontrolIstegi | None:
-        """FIELD_UPDATE yayını — içerik GÖNDERİM anında alandan okunur."""
+        """FIELD_UPDATE yayını; içerik gönderim anında alandan okunur."""
         icerik = self.alanlar.ilan_icerigi(h, tetik)
         if icerik is None:
             return None
@@ -820,30 +803,22 @@ class DESPARETE:
                                   0.0 if tetik else J_ADV_S)
 
     def _alan_yaniti(self, h: int, j: int) -> KontrolIstegi | None:
-        """Tek alıcılı FIELD_UPDATE (`23` §5.2 *"once to j"*, K-150)."""
+        """Tek alıcılı FIELD_UPDATE (`23` §5.2, K-150)."""
         icerik = self.alanlar.yanit_icerigi(h)
         if icerik is None:
             return None
         return self._field_update(h, icerik, j, 0.0)
 
-    # ==================================================================
-    # KİMLİK — koşu kimliğine giren parametreler (K-171, `v2/15` A1)
-    # ==================================================================
+    # --- koşu kimliğine giren parametreler (K-171, `v2/15` A1) ---
     def kimlik_parametreleri(self) -> dict:
-        """Davranışı değiştiren kurucu değerleri — düğümden bağımsız olanlar.
-
-        🔒 Bayrak ya da seçenek demeti farklı iki koşu artık aynı kimliği
-        taşımaz; eskiden yalnız `teshis`te görünüyordu, kimliğe girmiyordu.
-        """
+        """Davranışı değiştiren, düğümden bağımsız kurucu değerleri."""
         return {"sink": self.sink, "tampon_kotasi": self._kota,
                 "bayraklar": self.bayraklar, "secenekler": self.secenekler,
                 "komut_alanlari": self.komut_alanlari}
 
-    # ==================================================================
-    # TEŞHİS — yalnız sonuç satırına (en çok 32 alan; gruplar ad + değer)
-    # ==================================================================
+    # --- teşhis: yalnız sonuç satırına (en çok 32 alan) ---
     def teshis(self, dugum: int) -> dict:
-        # 🔒 K-159: düğümün GERÇEKTEN kullandığı ablasyon bayrakları satırda.
+        # K-159: düğümün kullandığı ablasyon bayrakları satırda durur.
         cikti: dict = {"komsu_active": len(self.komsular.aktifler()),
                        "bayraklar_adlari": Bayraklar.adlar(),
                        "bayraklar": self.bayraklar.degerler(),

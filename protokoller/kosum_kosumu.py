@@ -1,18 +1,9 @@
-"""
-Koşum protokolleri — **taban çizgisi DEĞİL**, simülatörün kendi test aleti.
+"""Simülatörün olay döngüsünü sınamak için iki basit protokol.
 
-🔴 BUNLAR AODV/OLSR/AOMDV YERİNE GEÇMEZ
-=======================================
-Buradaki iki protokol, Adım 9'un olay döngüsünü sınamak için vardır: paketin
-gerçekten aktığını, defterin tuttuğunu ve düşme sebeplerinin ateşlendiğini
-görmek. Hiçbiri literatürden bir protokol değildir ve hiçbiri sonuç
-tablosuna girmez. Taban çizgileri Adım 11'de yazılacak.
-
-🔒 KÂHİN ERİŞİMİ YOK
-====================
-İkisi de yalnız `Gozlem`i görür: komşu tablosu (beacon'dan), kendi kuyruğu,
-kendi saati. Konum, topoloji, `Konfig`, kanal — hiçbiri görünmez. Katman
-kuralını içe aktarma grafiği testi bağlar.
+Paketin aktığını, defterin tuttuğunu ve düşme sebeplerinin çalıştığını görmek
+için kullanılırlar. Taban protokol değildirler, sonuç tablosuna girmezler.
+İkisi de yalnız `Gozlem`i görür: beacon'dan gelen komşu tablosu, kendi kuyruğu
+ve kendi saati.
 """
 
 from __future__ import annotations
@@ -26,8 +17,7 @@ __all__ = ["DogrudanKomsu", "EnYakinKimlik"]
 class DogrudanKomsu:
     """Hedef doğrudan komşuysa gönderir, değilse `hedef_yok`.
 
-    Tek atlamalı teslim, kuyruk taşması ve `hedef_yok` dalını sınar.
-    Çok atlama üretmez — onu `EnYakinKimlik` yapar.
+    Tek atlamalı teslimi, kuyruk taşmasını ve `hedef_yok` dalını sınar.
     """
 
     ad = "dogrudan_komsu"
@@ -54,13 +44,11 @@ class DogrudanKomsu:
 
 
 class EnYakinKimlik:
-    """Hedef komşu değilse, KİMLİĞİ hedefe en yakın komşuya iletir.
+    """Hedef komşu değilse kimliği hedefe en yakın komşuya iletir.
 
-    🔴 Kasten kötü bir sezgi: düğüm numaraları uzayda bir anlam taşımaz, bu
-    yüzden yol seçimi rastgeleye yakındır ve **döngü üretir**. İstenen tam
-    olarak budur — TTL ölümü, tekrar bastırma ve `aktarilan_paket` dalları
-    ancak çok atlamalı ve döngülü bir trafikte ateşlenir. Bir taban çizgisi
-    olarak kullanılması anlamsız olurdu; koşum aleti olarak yeri var.
+    Düğüm numaralarının uzayda anlamı olmadığı için yol seçimi rastgeleye
+    yakındır ve döngü üretir. TTL ölümü, tekrar bastırma ve `aktarilan_paket`
+    dalları böyle sınanır.
     """
 
     ad = "en_yakin_kimlik"

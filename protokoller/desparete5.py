@@ -1,41 +1,39 @@
-"""
-DESPARETE 5 — karıştırma altındaki taktik İHA sürüsü için tek hedefli
-yönlendirme protokolü. Tasarım kararları `v2/17` (T-1…T-20), kurallar
-`v2/arsiv/kural/KK-00…KK-05` (28 Kasım'da arşive taşındı).
+"""DESPARETE 5: karıştırma altındaki taktik İHA sürüsü için tek hedefli
+yönlendirme protokolü. Tasarım kararları `v2/17` (T-1 … T-20), kurallar
+`v2/arsiv/kural/KK-00` … `KK-05`.
 
-Bu dosya parçaları simülatörün kancalarına bağlar; kuralların kendisi saf
-modüllerdedir:
+Bu dosya parçaları simülatörün kancalarına bağlar:
 
     desparete5_bicim     değerler, bayraklar, iletiler (KK-00)
-    desparete5_bag       bağın durumu ve ölçüsü, bağa ait kanıt (KK-01, KK-03 B)
+    desparete5_bag       bağın durumu ve ölçüsü, bağa ait kanıt (KK-01, KK-03
+                         B)
     desparete5_selam     selam ve ara ilan (KK-02)
-    desparete5_kanit     kendi "karıştırılıyorum" durumum (KK-03 A)
-    desparete5_egim      rota seçimi ve döngü bekçisi (KK-04, 19 Kasım; `egim`)
-    desparete5_rota      18 Kasım'ın rotası: FD, tur, açlık (`egim` kapalıyken)
+    desparete5_kanit     kendi karıştırılma durumum (KK-03 A)
+    desparete5_egim      rota seçimi ve döngü bekçisi (KK-04; `egim`)
+    desparete5_rota      önceki rota: FD, tur, açlık (`egim` kapalıyken)
     desparete5_bekletme  bekletme ve geri iz (KK-05)
 
-🔒 İKİ TASARIM, BİR SINIF (19 Kasım): `egim` açıkken yol seçimi `Egim`,
-selam `SELAM_E` (tur alanı yok), döngü bekçisi `cerceve_duyuldu` ve
-`sonraki_atlama`da; kapalıyken 18 Kasım'ın `Rota`sı ve `SELAM`ı, değişmeden.
+`egim` açıkken yol seçimi `Egim`, selam `SELAM_E` (tur alanı yok), döngü
+bekçisi `cerceve_duyuldu` ve `sonraki_atlama`dadır; kapalıyken `Rota` ve
+`SELAM` kullanılır.
 
-🔒 KÂHİN ERİŞİMİ YOK. Yalnız `sim2/gozlem/`i içe aktarır ve `KK-00`ın
-"gözlemin kullanımı" tablosundakini okur: `mesgul_sure_s` (yalnız
-`karistirma_durumu` açıkken ister) · `alinan_cerceve` · `saat_s` ·
-kontrol mesajları · MAC sonuçları · çözülen çerçevenin göndereni, türü,
-hedefi ve veri başlığı · karar anında paketin başlığı · geçidin kimliği
-(yapılandırma). RSSI, ölçülen gürültü, konum ve simülatörün komşu listesi
-OKUNMAZ (`kosum_beaconi = False`).
+Modül yalnız `sim2/gozlem/`i içe aktarır ve `KK-00`ın "gözlemin kullanımı"
+tablosundakileri okur: `mesgul_sure_s` (`karistirma_durumu` açıkken),
+`alinan_cerceve`, `saat_s`, kontrol mesajları, MAC sonuçları, çözülen
+çerçevenin göndereni, türü, hedefi ve veri başlığı, karar anında paketin
+başlığı ve geçidin kimliği. RSSI, ölçülen gürültü, konum ve simülatörün komşu
+listesi okunmaz (`kosum_beaconi = False`).
 
-🔒 KANCA SONU (Babel'in gerçeklemesindeki düzenle aynı): her niyetli kancanın
-sonunda zaman olayları → rota seçimi → selam olayları → tur istekleri →
-tampon uyandırması → en erken son tarihe uyandırma → ölçüm beyanları.
-Niyet döndüremeyen kancalar (`iletim_sonucu`, `cerceve_duyuldu`) yalnız
-durumu kaydeder; gerektirdiği niyet bir sonraki niyetli kancada, en geç
-saniyelik zamanlayıcıda verilir (KK-00 genel kural 1).
+Niyet döndürebilen her kancanın sonunda sırayla zaman olayları, rota seçimi,
+selam olayları, tur istekleri, tampon uyandırması, en erken son tarihe
+uyandırma ve ölçüm beyanları işlenir. Niyet döndüremeyen kancalar
+(`iletim_sonucu`, `cerceve_duyuldu`) yalnız durumu kaydeder; gereken niyet bir
+sonraki niyetli kancada verilir (KK-00 genel kural 1).
 
-🔒 ÖLÇÜM BEYANLARI — Babel, AODV ve OLSRv2 ile aynı anlam (K-139)
-    kopma(K)         bir önceki kanca sonunda ardılım olan K'nin bağı
-                     kullanılamaz oldu (OLAĞAN'dan çıktı ya da silindi)
+Ölçüm beyanları (Babel, AODV ve OLSRv2 ile aynı anlamda, K-139):
+
+    kopma(K)         önceki kanca sonunda ardılım olan K'nin bağı kullanılamaz
+                     oldu
     rota_kuruldu(K)  K'nin kaybından sonra yeniden ardılım var
     rota_gecersiz    daha önce yolu olan bir hedefe giden paket düştü
 """
@@ -65,7 +63,7 @@ _INF = math.inf
 
 
 class Desparete5:
-    """DESPARETE'nin Faz 5 sürümü."""
+    """DESPARETE 5."""
 
     ad = "desparete5"
     kosum_beaconi = False               # kendi selamı var (KK-02)
@@ -118,9 +116,7 @@ class Desparete5:
         """`mesgul_sure_s` yalnız karıştırma kanıtı açıkken istenir (KK-03)."""
         return self.b.karistirma_durumu
 
-    # ==================================================================
-    # Kanca sonu
-    # ==================================================================
+    # --- kanca sonu ---
     def _zaman(self, t: float) -> None:
         self.bag.zaman_isle(t)
         self.rota.zaman_isle(t, self.bag, self.kendi.dondurma)
@@ -140,7 +136,7 @@ class Desparete5:
         olay |= onemli_degisim(self.rota.ilan()[1], self.rota.son_ilan_C,
                                self.d.ILAN_ESIGI)
         olay |= self._bit() != self._bit_ilan
-        # Gönderemezken selam planlanmaz (KK-02/5): durum bitince hemen gider.
+        # Gönderemezken selam planlanmaz (KK-02/5); durum bitince hemen gider.
         if olay and self._basladi and not self.kendi.gonderemez:
             u = self.selam.olay(t)
             if u is not None:
@@ -192,14 +188,13 @@ class Desparete5:
         self._beyan_ardil = self.rota.ardil
         return tuple(cikti)
 
-    # ==================================================================
-    # Kontrol kancaları
-    # ==================================================================
+    # --- kontrol kancaları ---
     def zamanlayicilar(self) -> dict:
         return {_SANIYE: 1.0}
 
     def zamanlayici_doldu(self, gozlem: Gozlem, etiket: str) -> tuple:
-        """Saniyelik iş: ilk çağrıda selam başlar; kendi durumum (KK-03 A)."""
+        """Saniyelik iş: ilk çağrıda selam başlar; kendi karıştırılma durumum
+        güncellenir (KK-03 A)."""
         t = float(gozlem.saat_s)
         self._zaman(t)
         ek: list = []
@@ -245,10 +240,12 @@ class Desparete5:
 
     def _selam_kur(self, sira: int, aralik_s: float,
                    t: float) -> KontrolIstegi:
-        """KK-02: selam o anki bilgiyle kurulur; ilan edilen maliyet
-        `C_ilan` olur (eğim kapalıyken (tur, maliyet) FD'yi günceller;
-        KK-02/7; eğimde anıyla sınırlı yükselmenin geçmişine girer, KK-04/14).
-        Eğimde tur alanı yoktur (`SELAM_E`)."""
+        """Selamı o anki bilgiyle kurar (KK-02).
+
+        İlan edilen maliyet `C_ilan` olur. Eğim kapalıyken (tur, maliyet) FD'yi
+        günceller (KK-02/7); eğimde sınırlı yükselmenin geçmişine girer
+        (KK-04/14) ve tur alanı yoktur.
+        """
         tur, C = self.rota.ilan()
         self.rota.ilan_edildi(tur, C, t)
         komsu, oran = self.bag.liste()
@@ -277,16 +274,14 @@ class Desparete5:
     def iletim_basarisiz(self, gozlem: Gozlem, hedef: int | None,
                          tur: str) -> tuple:
         """Sonuç `iletim_sonucu`nda işlendi (önce o çağrılır); burada
-        gerektirdiği niyetler verilir (T-9: vazgeçme kanıttır, karar değil)."""
+        gerektirdiği niyetler verilir (T-9)."""
         return self._bitir(float(gozlem.saat_s))
 
-    # ==================================================================
-    # Niyet döndürmeyen kancalar
-    # ==================================================================
+    # --- niyet döndürmeyen kancalar ---
     def iletim_sonucu(self, gozlem: Gozlem, hedef: int, basarili: bool,
                       tekrar: int, tur: str) -> None:
-        """KK-01/6 vazgeçme kaydı (eğim kapalıyken eski veri tetiği) ·
-        KK-03/7 MAC kanıtı (K-151)."""
+        """Vazgeçme kaydı (KK-01/6; eğim kapalıyken eski veri tetiği) ve MAC
+        kanıtı (KK-03/7, K-151)."""
         t = float(gozlem.saat_s)
         self.bag.zaman_isle(t)
         self.bag.veri_sonucu(hedef, t, basarili, tekrar, tur)
@@ -294,9 +289,9 @@ class Desparete5:
 
     def cerceve_duyuldu(self, gozlem: Gozlem, gonderen: int, tur: str,
                         hedef: int | None, rssi_dbm: int, paket) -> None:
-        """KK-01/1: komşu hâlâ orada · KK-05/6: geri iz · KK-04/8 (eğim):
-        döngü bekçisinin bayat bilgi işareti ve paketi getiren komşu. RSSI
-        okunmaz (KK-03/11)."""
+        """Çözülen çerçeve: komşu hâlâ orada (KK-01/1), geri iz (KK-05/6) ve
+        eğimde döngü bekçisinin bayat bilgi işareti (KK-04/8). RSSI okunmaz
+        (KK-03/11)."""
         t = float(gozlem.saat_s)
         self.bag.cerceve_duyuldu(gonderen, t)
         if (tur == "veri" and hedef == self.kimlik and paket is not None
@@ -307,9 +302,7 @@ class Desparete5:
                 self.rota.veri_duyuldu(gonderen, paket, t)
         return None
 
-    # ==================================================================
-    # Veri kararı — KK-04 ardıl · KK-05 geri iz ve bekletme
-    # ==================================================================
+    # --- veri kararı: KK-04 ardıl, KK-05 geri iz ve bekletme ---
     def sonraki_atlama(self, gozlem: Gozlem) -> Karar:
         t = float(gozlem.saat_s)
         p = gozlem.paket
@@ -325,7 +318,7 @@ class Desparete5:
         if telemetri:
             sonraki, biliniyor = self.rota.ardil, self._rota_vardi
             # KK-04/13: paket, getiren komşuya geri gönderilmez; ardıl o
-            # komşuysa bu paket D'deki başka bir adaya gider ya da bekletilir.
+            # komşuysa paket D'deki başka bir adaya gider ya da bekletilir.
             if (self.b.egim and self.b.geri_yasagi and sonraki is not None
                     and p.kaynak != self.kimlik
                     and self.rota.getiren_oku(p, t) == sonraki):
@@ -352,9 +345,7 @@ class Desparete5:
             beyan += (Beyan("rota_gecersiz", komsu=p.hedef),)
         return Karar(beyan=beyan, niyetler=niyet)
 
-    # ==================================================================
-    # Koşum beacon'ı kullanılmaz · kimlik · teşhis
-    # ==================================================================
+    # --- koşum beacon'ı (kullanılmaz), kimlik, teşhis ---
     def beacon_yuku(self, gozlem: Gozlem) -> dict:
         return {}
 
@@ -362,12 +353,12 @@ class Desparete5:
         return None
 
     def kimlik_parametreleri(self) -> dict:
-        """Davranışı değiştiren kurucu değerleri — koşu kimliğine girer
-        (K-171)."""
+        """Davranışı değiştiren kurucu değerleri; koşu kimliğine girer (K-171).
+        """
         return {"gecit": self.gecit, "bayraklar": self.b, "degerler": self.d}
 
     def teshis(self, dugum: int) -> dict:
-        """🔴 Yalnız sonuç satırına; karara GİRMEZ (en çok 32 alan)."""
+        """Yalnız sonuç satırına yazılır (en çok 32 alan)."""
         cikti: dict = {
             "bayraklar_adlari": Bayraklar.adlar(),
             "bayraklar": self.b.degerler(),

@@ -1,19 +1,17 @@
-"""
-DESPARETE 6 · B4 · yol (`v2/bilesen/B4-YOL.md`; kural numaraları kâğıdındır).
-Kurallar Babel'in belirtiminden uyarlandı (RFC 8966, `protokol_kaynaklari/
-rfc8966_babel.txt`; bölüm numaraları kurallarda).
+"""DESPARETE 6, B4: yol (`v2/bilesen/B4-YOL.md`; kural numaraları belgenindir).
+Kurallar Babel'den uyarlandı (RFC 8966,
+`protokol_kaynaklari/rfc8966_babel.txt`; bölüm numaraları kurallarda).
 
-B4 tek bir hedefe, geçide giden yolu tutar: ardıl ve sıralı aday listesi,
-kendi maliyetim ve ilanım (tur, maliyet), döngüsüzlük (uygulanabilirlik
-koşulu). Paketin yönünü seçmez: o iş B5'in (`18` §1.4 sözleşme 5).
+B4 tek hedefe, geçide giden yolu tutar: ardıl ve sıralı aday listesi, kendi
+maliyetim ve ilanım (tur, maliyet), döngüsüzlük (uygulanabilirlik koşulu).
+Paketin yönünü B5 seçer (`18` §1.4 sözleşme 5).
 
-🔒 Yalnız B1'i, B2'yi ve B3'ü okur (sözleşme 1). İletileri B6 taşır: B4
-yalnız ilanı, "hemen gönder" olaylarını ve tur isteği iletilerini verir
-(sözleşme 6). Ölçüm beyanları (kural 18) burada demet olarak üretilir;
-simülatörün `Beyan`ına kabuk çevirir.
+Yalnız B1'i, B2'yi ve B3'ü okur. İletileri B6 taşır; B4 ilanı, "hemen gönder"
+olaylarını ve tur isteği iletilerini verir. Ölçüm beyanları (kural 18) burada
+demet olarak üretilir, `Beyan`a kabuk çevirir.
 
-🔒 Maliyetler tamsayı birimdedir (B3 kural 2: 1 ETX = 64; 0xFFFF = ∞).
-Turlar 16 bit, modüler karşılaştırılır.
+Maliyetler tamsayı birimdedir (B3 kural 2: 1 ETX = 64; 0xFFFF = ∞). Turlar 16
+bittir ve modüler karşılaştırılır.
 """
 
 from __future__ import annotations
@@ -40,7 +38,7 @@ class Aday:
 
     komsu: int
     m: int            # yol maliyeti, birim (kural 2)
-    sinif: str        # O · S
+    sinif: str        # O ya da S
     ardil: bool
 
 
@@ -51,12 +49,12 @@ class TurIstegi:
     hedef: int | None     # None: çoklu yayın (açlık)
     istenen: int
     kalan: int
-    tur: str              # aclik · yok_sayma · tercih · sure · iletme
+    tur: str              # aclik, yok_sayma, tercih, sure ya da iletme
 
 
 def uygulanabilir(tur: int, c: int, fd: tuple[int, int] | None) -> bool:
-    """Kural 1 (RFC 8966 §3.5.1): ∞; FD yok; daha yeni tur; aynı turda FD'den
-    kesin küçük maliyet."""
+    """Uygulanabilirlik (kural 1, RFC 8966 §3.5.1): maliyet ∞, FD yok, daha
+    yeni tur ya da aynı turda FD'den kesin küçük maliyet."""
     if c >= MALIYET_SONSUZ or fd is None:
         return True
     f = sira_farki(tur, fd[0])
@@ -78,7 +76,7 @@ class _Ilan:
         self.ms_t = 0.0
         self.sure_gitti = False     # kural 4a: bu ilan için istek gitti mi
         self.aday = False           # bir önceki seçimde aday mıydı (tanı)
-        self.korundu = False        # ilanın yaşı kendi aralığımla korundu (tanı)
+        self.korundu = False  # ilanın yaşı kendi aralığımla korundu (tanı)
 
 
 class _Bilgi:
@@ -115,21 +113,21 @@ class Yol:
         self.b = b
         self._ilan: dict[int, _Ilan] = {}
         self.ardil: int | None = None
-        self._kabul: tuple[int, int] | None = None      # ardılın kabul edilen ilanı
+        self._kabul: tuple[int, int] | None = None  # kabul edilen ardıl ilanı
         self.C = 0 if self.gecit_mi else MALIYET_SONSUZ
         self.tur = d.TUR_BASLANGIC                      # geçitte kendi turum
         self.ilan_tur = self.tur if self.gecit_mi else 0
         self.fd: tuple[int, int] | None = None
         self._fd_t = -INF
-        self._yok: list | None = None                   # [başlangıç, istek gitti]
-        self._aclik_sonraki: float | None = None        # dizinin sonraki gönderimi
+        self._yok: list | None = None  # [başlangıç, istek gitti]
+        self._aclik_sonraki: float | None = None  # dizinin sonraki gönderimi
         self._aclik_kalan = 0
         self._aclik_dizi = -INF                         # dizinin başladığı an
         self._aclik_bas: float | None = None            # açlık bölümünün başı
         self._istek_1011: list[tuple[int, float]] = []  # kural 10 ve 11 (10a bekler)
         self._son_10a: float | None = None
         self._tercih_hedef: tuple[int, float] | None = None   # tanı
-        self._iletilen: list[list] = []                 # [istenen, isteyen, an]
+        self._iletilen: list[list] = []  # [istenen, isteyen, an]
         self._gelen: list[tuple[int, int, int]] = []    # bu kancanın istekleri
         self._donus: dict[int, tuple[int, int]] = {}    # kural 17
         self._son_olay_no = 0
@@ -141,7 +139,7 @@ class Yol:
         self._simdi = 0.0                               # bu kanca
         self._adaylar: tuple[Aday, ...] = ()
         self._bilgi: dict[int, _Bilgi] = {}
-        # Kanca başına olaylar (§3): bir sonraki kancanın başında boşalır.
+        # Kanca başına olaylar (§3); sonraki kancanın başında boşalır.
         self.hemen: set[str] = set()
         self.istekler: list[TurIstegi] = []
         self.ardil_degisti = False
@@ -163,9 +161,7 @@ class Yol:
                   "maliyet_toplam", "maliyet_ornek"):
             self.sayac[k] = 0.0
 
-    # ==================================================================
-    # Gözlem — kabuk çağırır (kural 16 adım 1, kural 17)
-    # ==================================================================
+    # --- gözlem: kabuk çağırır (kural 16 adım 1, kural 17) ---
     def kanca_basi(self) -> None:
         self.hemen.clear()
         self.istekler.clear()
@@ -176,9 +172,11 @@ class Yol:
 
     def ilan_al(self, j: int, t: float, tur: int, C: int,
                 b1: KomsuTablosu) -> None:
-        """Selamdaki ilan (B6 çözer). B1'in olayları önce işlenir: j aynı
-        kancada silinip bu selamla yeniden kaydedildiyse eski kayıt gider,
-        yeni ilan kalır."""
+        """Selamdaki ilanı işler (B6 çözer).
+
+        B1'in olayları önce işlenir: j aynı kancada silinip bu selamla yeniden
+        kaydedildiyse eski kayıt gider, yeni ilan kalır.
+        """
         self._b1_olaylari(b1)
         r = self._ilan.get(j)
         if r is None:
@@ -187,16 +185,17 @@ class Yol:
             self.sayac["sure_tazeledi"] += 1
         r.tur, r.C, r.t = int(tur), int(C), t
         r.yeni = True
-        r.sure_gitti = False                        # kural 4a: yeni ilanla baştan
+        r.sure_gitti = False  # kural 4a: yeni ilanla baştan
         r.korundu = False
 
     def istek_al(self, g: int, t: float, istenen: int, kalan: int) -> None:
-        """Tur isteği (B6 çözer); kural 12 bu kancanın 9. adımında."""
+        """Tur isteği (B6 çözer); kural 12 bu kancanın 9. adımında uygulanır.
+        """
         self._gelen.append((g, int(istenen), int(kalan)))
 
     def paket_gordu(self, kaynak: int, kaynak_sira: int, atlama: int) -> None:
-        """Kural 17 (yalnız tanı): aynı paket daha büyük atlama sayısıyla
-        yeniden gelirse sayılır; kaynak başına en yeni paket tutulur."""
+        """Aynı paket daha büyük atlama sayısıyla yeniden gelirse sayılır
+        (kural 17, tanı). Kaynak başına en yeni paket tutulur."""
         k = self._donus.get(kaynak)
         if k is None or sira_farki(kaynak_sira, k[0]) > 0:
             self._donus[kaynak] = (kaynak_sira, atlama)
@@ -204,9 +203,7 @@ class Yol:
             self.sayac["ayni_dugume_donus"] += 1
             self._donus[kaynak] = (kaynak_sira, atlama)
 
-    # ==================================================================
-    # Kural 16: her niyetli kancada, B3'ten sonra
-    # ==================================================================
+    # --- kural 16: her niyetli kancada, B3'ten sonra ---
     def guncelle(self, t: float, b1: KomsuTablosu, b2: KaristirmaKaniti,
                  b3: BagDurumu) -> None:
         d, b = self.d, self.b
@@ -222,13 +219,13 @@ class Yol:
             self._istekleri_isle(t)                      # adım 9
             self._son_t = t
             return
-        # Adım 2–3: ilanın ömrü, uygulanabilirlik, aday kümesi.
+        # Adım 2-3: ilanın ömrü, uygulanabilirlik, aday kümesi.
         bilgi = self._degerlendir(t, b1, b3, kendi_ar)
         # Adım 4: ardıldan gelen ilan ve yok sayma (kural 10).
         self._yok_sayma(t, bilgi, kendi)
-        # Adım 5: seçim (kural 5–7).
+        # Adım 5: seçim (kural 5-7).
         self._sec(t, bilgi)
-        # Adım 6: ilan ve FD (kural 8–9).
+        # Adım 6: ilan ve FD (kural 8, 9).
         self._ilan_ver(t, bilgi)
         # Adım 7: açlık (kural 11).
         self._aclik(t, bilgi, kendi)
@@ -249,27 +246,28 @@ class Yol:
         for r in self._ilan.values():
             r.yeni = False
 
-    # ==================================================================
-    # Çıktılar (kural 15)
-    # ==================================================================
+    # --- çıktılar (kural 15) ---
     def ilan(self) -> tuple[int, int]:
-        """(tur, C) — B6 selama koyar."""
+        """(tur, C); B6 selama koyar."""
         return self.ilan_tur, self.C
 
     @property
     def aclik(self) -> bool:
-        """Açlık (B7): geçit değilim ve ardılım yok."""
+        """Açlık: geçit değilim ve ardılım yok."""
         return not self.gecit_mi and self.ardil is None
 
     def aday_listesi(self) -> tuple[Aday, ...]:
-        """O sınıfı `m_j` sırasıyla, sonra S sınıfı."""
+        """Aday listesi: O sınıfı `m_j` sırasıyla, sonra S sınıfı."""
         return self._adaylar
 
     def sure_istegi_ani(self, t: float, b1: KomsuTablosu,
                         b2: KaristirmaKaniti) -> float:
-        """B4 Ö-5, B6 kural 13: ardılın ilanının yaşının (`ILAN_OMUR_KAT` −
-        `SURE_ISTEK_PAYI`) · a'ya ulaşacağı an. İstek gittiyse, ardıl yoksa
-        ya da kendi aralığım sürüyorsa (yaş durur) ∞."""
+        """Ardılın ilanının yaşının (`ILAN_OMUR_KAT` − `SURE_ISTEK_PAYI`) ·
+        a'ya ulaşacağı an (B4 Ö-5, B6 kural 13).
+
+        İstek gittiyse, ardıl yoksa ya da kendi aralığım sürüyorsa (yaş durur)
+        ∞.
+        """
         d, b = self.d, self.b
         if not b.sure_istegi_etkin or self.ardil is None or self.gecit_mi:
             return INF
@@ -282,12 +280,11 @@ class Yol:
         hedef = (d.ILAN_OMUR_KAT - d.SURE_ISTEK_PAYI) * a
         return max(t, _yas_ani(r.t, hedef, kendi_ar))
 
-    # ==================================================================
-    # Adımlar
-    # ==================================================================
+    # --- adımlar ---
     def _degerlendir(self, t, b1, b3, kendi_ar) -> dict[int, _Bilgi]:
-        """Kural 1–4. Ardılda uygulanabilirlik ve maliyet kabul edilen
-        ilanla, tazelik son ilanla (kural 3); öteki komşularda son ilanla."""
+        """Komşuları değerlendirir (kural 1-4). Ardılda uygulanabilirlik ve
+        maliyet kabul edilen ilanla, tazelik son ilanla; öteki komşularda son
+        ilanla."""
         d, b = self.d, self.b
         cikti: dict[int, _Bilgi] = {}
         for j in b1.komsu_kumesi():
@@ -325,11 +322,13 @@ class Yol:
         return cikti
 
     def _yok_sayma(self, t: float, bilgi, kendi: bool) -> None:
-        """Kural 10: ardıldan gelen ilan. Uygulanabilir: kabul. ∞: yok
-        sayılmaz (ardıl aday olmaktan çıkar). Sonlu ve uygulanamaz: yok
-        sayılır; ilk yok saymada ardıla tek alıcılı tur isteği. Yok sayma en
-        çok `YOK_SAYMA_S` sürer; süre dolunca son ilan uygulanır, uygulanamıyorsa
-        ardıl aday olmaktan çıkar."""
+        """Ardıldan gelen ilan (kural 10).
+
+        Uygulanabilirse kabul edilir. ∞ yok sayılmaz, ardıl aday olmaktan
+        çıkar. Sonlu ve uygulanamazsa yok sayılır; ilk yok saymada ardıla tek
+        alıcılı tur isteği gider. Yok sayma en çok `YOK_SAYMA_S` sürer; süre
+        dolunca son ilan uygulanır, uygulanamıyorsa ardıl aday olmaktan çıkar.
+        """
         if self.ardil is None:
             self._yok = None
             return
@@ -368,10 +367,10 @@ class Yol:
         x.aday = x.sinif is not None and not x.bayat and not x.sonsuz
 
     def _sec(self, t: float, bilgi) -> None:
-        """Kural 5–7."""
+        """Ardıl seçimi (kural 5-7)."""
         d, b = self.d, self.b
         adaylar = [x for x in bilgi.values() if x.aday]
-        # Kural 6: düzgünleştirilmiş maliyet, her seçimde her aday için.
+        # Kural 6: her seçimde her aday için düzgünleştirilmiş maliyet.
         for j, r in self._ilan.items():
             x = bilgi.get(j)
             if x is not None and x.aday:
@@ -413,7 +412,7 @@ class Yol:
             if yeni is not None:
                 r = self._ilan[yeni]
                 self._kabul = (r.tur, r.C)
-                r.sure_gitti = False                    # ardıl değişince silinir
+                r.sure_gitti = False  # ardıl değişince silinir
                 if bilgi[yeni].sinif == S:
                     self.sayac["s_secim"] += 1
             else:
@@ -425,7 +424,7 @@ class Yol:
                               for x in sirali)
 
     def _ilan_ver(self, t: float, bilgi) -> None:
-        """Kural 7–9."""
+        """Kendi maliyetim, ilanım ve FD (kural 7-9)."""
         if self.ardil is None:
             self.C = MALIYET_SONSUZ
             self.ilan_tur = self.fd[0] if self.fd is not None else 0
@@ -442,10 +441,13 @@ class Yol:
             self._fd_t = t
 
     def _aclik(self, t: float, bilgi, kendi: bool) -> None:
-        """Kural 11 ve 14: aday yoksa ∞ ilan edilir (adım 6). Tur isteği
-        yalnız en az bir komşunun ilanı sonlu ve taze ama uygulanamazsa ve o
-        bağ KULLANILMAZ değilse; hemen ve `ISTEK_YINELEME` kez
-        `ISTEK_ARALIK_S` arayla; açlık sürerse dizi `ISTEK_ARA_S`'de bir."""
+        """Açlık (kural 11, 14): aday yoksa ∞ ilan edilir (adım 6).
+
+        Tur isteği yalnız en az bir komşunun ilanı sonlu ve taze ama
+        uygulanamazsa ve o bağ kullanılmaz değilse gönderilir: hemen ve
+        `ISTEK_YINELEME` kez `ISTEK_ARALIK_S` arayla; açlık sürerse dizi
+        `ISTEK_ARA_S`de bir yinelenir.
+        """
         d = self.d
         if self.ardil is not None:
             self._aclik_sonraki = None
@@ -457,7 +459,7 @@ class Yol:
             return
         if kendi:                                       # kural 14: bekler
             return
-        cikis = self._kendi_onceki                      # kendi durumumdan çıkış
+        cikis = self._kendi_onceki  # kendi durumumdan çıkış
         if self._aclik_sonraki is None or cikis:
             self._aclik_baslat(t)
         elif self._aclik_kalan > 0 and t >= self._aclik_sonraki:
@@ -476,9 +478,9 @@ class Yol:
         self._aclik_sonraki = t + self.d.ISTEK_ARALIK_S
 
     def _sure_istegi(self, t: float, b1: KomsuTablosu, kendi_ar) -> None:
-        """Kural 4a: ardılın son ilanı sonlu ve yaşı (`ILAN_OMUR_KAT` −
-        `SURE_ISTEK_PAYI`) · a'ya ulaştıysa, ilan başına bir rota isteği:
-        istenen tur ilanın turu, kalan atlama 1."""
+        """Süre dolmadan istek (kural 4a): ardılın son ilanı sonlu ve yaşı
+        (`ILAN_OMUR_KAT` − `SURE_ISTEK_PAYI`) · a'ya ulaştıysa ilan başına bir
+        rota isteği (istenen tur ilanın turu, kalan atlama 1)."""
         d = self.d
         if not self.b.sure_istegi_etkin:
             return
@@ -492,8 +494,9 @@ class Yol:
             r.sure_gitti = True
 
     def _tercih_istegi(self, t: float, bilgi) -> None:
-        """Kural 10a: aday olmayan, sıralamada ardıldan önce gelen ve ilan
-        ettiği maliyet benimkinden küçük komşuya tek alıcılı tur isteği."""
+        """Tercih edilir ilan (kural 10a): aday olmayan, sıralamada ardıldan
+        önce gelen ve ilan ettiği maliyet benimkinden küçük komşuya tek alıcılı
+        tur isteği."""
         d = self.d
         if not self.b.tercih_istegi:
             return
@@ -523,7 +526,7 @@ class Yol:
         self._tercih_hedef = (hedef.j, t)
 
     def _istekleri_isle(self, t: float) -> None:
-        """Kural 12 (RFC 8966 §3.8.1)."""
+        """Gelen istekler (kural 12, RFC 8966 §3.8.1)."""
         d = self.d
         sonlu = self.gecit_mi or self.C < MALIYET_SONSUZ
         rota_tur = self.tur if self.gecit_mi else self.ilan_tur
@@ -533,7 +536,7 @@ class Yol:
             elif kalan == 1 and not sonlu:
                 self._hemen("rota_istegi_sonsuz")      # RFC §3.8.1.1, MUST
             elif self.gecit_mi:
-                self.tur = sira_artir(self.tur)          # bir istekle en çok bir
+                self.tur = sira_artir(self.tur)  # bir istekle en çok bir
                 self.ilan_tur = self.tur
                 rota_tur = self.tur
                 self.sayac["tur_artisi"] += 1
@@ -541,7 +544,7 @@ class Yol:
             elif sonlu and kalan >= 2:
                 self._ilet(t, g, istenen, kalan)
         self._gelen.clear()
-        # Tutulan bir istek varken rotamın turu ≥ t olursa yanıt geri yayılır.
+        # Tutulan istek varken rotamın turu ≥ t olursa yanıt geri yayılır.
         if sonlu:
             kalanlar = []
             for x in self._iletilen:
@@ -581,7 +584,8 @@ class Yol:
         self._iletilen.append([istenen, g, t])
 
     def _beyan(self, bilgi) -> None:
-        """Kural 18: kopma ve rota kuruldu (anlamları Babel-a'nınkiyle aynı)."""
+        """Kopma ve rota kuruldu beyanları (kural 18); anlamları Babel'inkiyle
+        aynıdır."""
         k = self._beyan_ardil
         if k is not None and (k not in bilgi or not bilgi[k].aday):
             x = bilgi.get(k)
@@ -604,9 +608,7 @@ class Yol:
             self._kopuk.clear()
         self._beyan_ardil = self.ardil
 
-    # ==================================================================
-    # Yardımcılar
-    # ==================================================================
+    # --- yardımcılar ---
     def _istenen(self) -> int:
         """FD.tur + 1 (FD yoksa 1)."""
         return sira_artir(self.fd[0]) if self.fd is not None else 1

@@ -1,32 +1,30 @@
-"""
-DESPARETE 5 · rota seçimi ve döngü bekçisi — KK-04 (19 Kasım; T-11 · T-12 ·
-T-13 · T-14 · T-15 · T-17).
+"""DESPARETE 5: rota seçimi ve döngü bekçisi (KK-04; T-11 … T-15, T-17).
 
-Saf modül; `egim` bayrağı açıkken `Rota`nın (18 Kasım'ın KK-04'ü,
-`desparete5_rota.py`) yerine geçer ve aynı arayüzü verir. Tek hedef geçittir.
-Bağların durumu, maliyeti ve "veriye uygun değil" işareti KK-01'in
-tablosundan (`BagTablosu`) okunur.
+`egim` bayrağı açıkken `Rota`nın (`desparete5_rota.py`) yerine geçer ve aynı
+arayüzü verir. Tek hedef geçittir. Bağların durumu, maliyeti ve "veriye uygun
+değil" işareti `BagTablosu`ndan okunur.
 
-🔒 DÖNGÜ ÖNLENMEZ, YAKALANIR (T-12; CTP [68], RPL [63])
-Ardıl, olağan ve sonlu ilanlı komşular arasında en ucuz yoldur; önce
-maliyeti benim son ilan ettiğimden küçük ("yokuş aşağı") komşulara bakılır,
-yoksa son çare. Döngüsüzlük garanti değildir. Döngü veri yolunda iki yoldan
-yakalanır, başlığa değer yazılmaz (`13` §02.5):
-  · bayat bilgi: veri getiren komşunun ilanı benim maliyetimden büyük değil
-    → selam (KK-04/8);
-  · kesin döngü: aynı paket daha büyük atlama sayısıyla geri geldi → iki
-    komşu kısa süre dışlanır, ardıl yeniden seçilir, selam (KK-04/9).
+Ardıl, olağan ve sonlu ilanlı komşular arasındaki en ucuz yoldur; önce maliyeti
+benim son ilan ettiğimden küçük ("yokuş aşağı") komşulara bakılır. Döngüsüzlük
+garanti edilmez; döngü veri yolunda yakalanır, başlığa değer yazılmaz (T-12;
+CTP [68], RPL [63]; `13` §02.5):
 
-🔒 TUR YOK (T-13): selamda tur alanı yok (`SELAM_E`), tur isteği yok, FD yok.
+  - Bayat bilgi: veri getiren komşunun ilanı benim maliyetimden büyük değilse
+    selam gönderilir (KK-04/8).
+  - Kesin döngü: aynı paket daha büyük atlama sayısıyla geri geldiyse iki komşu
+    kısa süre dışlanır, ardıl yeniden seçilir ve selam gönderilir (KK-04/9).
 
-🔒 DÖNGÜNÜN KURULMASI ZORLAŞTIRILIR (20 Kasım; RPL [63] §11.1, §8.2.2.4)
-  · geri gönderme yasağı (`geri_yasagi`, KK-04/13): ardıl, paketi bana
-    getiren komşuysa o paket D'deki başka bir adaya gider, yoksa bekletilir
-    (`geri_alternatif`; karar `Desparete5.sonraki_atlama`da);
-  · sınırlı yükselme (`sinirli_yukselme`, KK-04/14): maliyetim, son
+Tur kullanılmaz (T-13): selamda tur alanı, tur isteği ve FD yoktur.
+
+Döngünün kurulmasını zorlaştıran iki kural (RPL [63] §11.1, §8.2.2.4):
+
+  - Geri gönderme yasağı (`geri_yasagi`, KK-04/13): ardıl, paketi bana getiren
+    komşuysa paket D'deki başka bir adaya gider, yoksa bekletilir
+    (`geri_alternatif`).
+  - Sınırlı yükselme (`sinirli_yukselme`, KK-04/14): maliyetim, son
     `YUKSELME_UNUT_S` içinde ilan ettiğim en küçük sonlu maliyetin (L)
     `YUKSELME_PAYI` fazlasını aşamaz; ∞ ilanından sonra yokuş aşağının ölçütü
-    L'dir. İkisi kapalıyken davranış 19 Kasım'ınkidir.
+    L'dir.
 """
 
 from __future__ import annotations
@@ -43,8 +41,8 @@ _INF = math.inf
 
 
 class _Animsa:
-    """Süreli kayıt: anahtar → değer; `sure`den yaşlı kayıt silinir.
-    Kayıtlar zaman sırasıyla eklendiği için budama kuyruğun başından yapılır."""
+    """Süreli kayıt: anahtar → değer; `sure`den yaşlı kayıt silinir. Kayıtlar
+    zaman sırasıyla eklendiği için budama kuyruğun başından yapılır."""
 
     __slots__ = ("sure", "kayit", "kuyruk")
 
@@ -74,7 +72,7 @@ class _Animsa:
 
 
 class Egim:
-    """Bir düğümün geçide rotası — KK-04 (19 Kasım)."""
+    """Bir düğümün geçide rotası (KK-04)."""
 
     __slots__ = ("d", "b", "kimlik", "gecit_mi", "ilanlar", "ardil", "C",
                  "son_ilan_C", "ms", "disla", "gonderilen", "getiren",
@@ -91,7 +89,7 @@ class Egim:
         self.ardil: int | None = None
         self.C = 0 if self.gecit_mi else SONSUZ
         self.son_ilan_C: int | None = None           # C_ilan (KK-04)
-        self.ms: dict[int, list[float]] = {}         # j → [ms_j, son güncelleme]
+        self.ms: dict[int, list[float]] = {}  # j → [ms_j, son güncelleme]
         self.disla: dict[int, float] = {}            # j → dışlamanın bitişi
         # KK-04/9: (kaynak, kaynak_sira) → (atlama sayısı, gönderdiğim komşu)
         self.gonderilen = _Animsa(degerler.DONGU_ANIMSA_S)
@@ -104,40 +102,36 @@ class Egim:
             "veri_gecis": 0, "son_care": 0, "yol_yok": 0, "yol_yok_bitti": 0,
             "yol_yok_sure_ms": 0, "tavan_asimi": 0, "bayat_bilgi": 0,
             "dongu": 0, "dislama": 0,
-            # 20 Kasım (KK-04/13–14); karar başına
+            # KK-04/13-14; karar başına
             "geri_yasagi": 0, "geri_bekletme": 0, "yukselme_kopma": 0,
         }
         self._yolsuz_t: float | None = None
         # KK-04/14: (an, ilan edilen sonlu maliyet), zaman sırasıyla
         self._ilan_gecmisi: deque = deque()
 
-    # ------------------------------------------------------------------
-    # İlanlar — KK-02/6–7
-    # ------------------------------------------------------------------
+    # --- ilanlar: KK-02/6-7 ---
     def ilan_al(self, j: int, t: float, tur, C: int) -> None:
-        """Selamdan `C_j` (tur yok; 18 Kasım biçimi gelse de yok sayılır)."""
+        """Selamdaki `C_j`yi yazar; tur alanı yok sayılır."""
         self.ilanlar[j] = int(C)
 
     def ilan(self) -> tuple[int, int]:
-        """Selamın (tur, maliyet) alanları; eğimde tur alanı yoktur, 0
-        yalnız arayüzün biçimidir (`Desparete5` onu selama yazmaz)."""
+        """Selamın (tur, maliyet) alanları. Eğimde tur alanı yoktur; 0 yalnız
+        arayüzün biçimidir, selama yazılmaz."""
         return 0, (0 if self.gecit_mi else self.C)
 
     def ilan_edildi(self, tur: int, C: int, t: float | None = None) -> None:
-        """KK-02/7: ilan edilen (nicemlenmiş) maliyet `C_ilan` olur. Sonlu
-        ilan, anıyla birlikte L'nin geçmişine yazılır (KK-04/14; `t`
-        verilmezse yazılmaz)."""
+        """İlan edilen (nicemlenmiş) maliyet `C_ilan` olur (KK-02/7). Sonlu
+        ilan, `t` verildiyse anıyla birlikte L'nin geçmişine yazılır
+        (KK-04/14)."""
         self.son_ilan_C = C
         self._bayat_bildirildi = False
         if t is not None and C < SONSUZ and not self.gecit_mi:
             self._ilan_gecmisi.append((float(t), int(C)))
 
-    # ------------------------------------------------------------------
-    # Sınırlı yükselme ve aday küme — KK-04/2–3, 14
-    # ------------------------------------------------------------------
+    # --- sınırlı yükselme ve aday küme: KK-04/2-3, 14 ---
     def _L(self, t: float) -> int | None:
-        """KK-04/14: son `YUKSELME_UNUT_S` içinde ilan ettiğim en küçük
-        sonlu maliyet; bayrak kapalıysa ya da yoksa None."""
+        """Son `YUKSELME_UNUT_S` içinde ilan ettiğim en küçük sonlu maliyet
+        (KK-04/14); bayrak kapalıysa ya da yoksa `None`."""
         if not self.b.sinirli_yukselme:
             return None
         q = self._ilan_gecmisi
@@ -147,8 +141,8 @@ class Egim:
         return min((C for _, C in q), default=None)
 
     def _adaylar(self, baglar, L: int | None) -> tuple[dict, set]:
-        """KK-04/2: aday küme `A` (j → m_j) ve yalnız sınırlı yükselme
-        yüzünden dışarıda kalanlar. Durumu değiştirmez."""
+        """Aday küme `A` (j → m_j) ve yalnız sınırlı yükselme yüzünden dışarıda
+        kalanlar (KK-04/2). Durumu değiştirmez."""
         tavan = self.d.maliyet_tavani
         sinir = _INF if L is None else L + self.d.yukselme_payi
         A: dict[int, int] = {}
@@ -168,20 +162,18 @@ class Egim:
         return A, sinir_disi
 
     def _c_ref(self, L: int | None) -> int:
-        """KK-04/3: yokuş aşağının ölçütü `C_ilan`; ∞ ilanından sonra
+        """Yokuş aşağının ölçütü (KK-04/3): `C_ilan`; ∞ ilanından sonra
         (sınırlı yükselmede) L; ikisi de yoksa ∞ (`D = A`)."""
         C_ref = self.son_ilan_C if self.son_ilan_C is not None else SONSUZ
         if C_ref >= SONSUZ and L is not None:
             C_ref = L
         return C_ref
 
-    # ------------------------------------------------------------------
-    # Seçim — KK-04/1–7, 10–11
-    # ------------------------------------------------------------------
+    # --- seçim: KK-04/1-7, 10-11 ---
     def sec(self, t: float, baglar, kendi_donuk: bool) -> None:
-        """`baglar`: KK-01'in tablosu (`kullanilir_mi`, `maliyet`, `etx`,
-        `durum`, `veriye_uygun`). `kendi_donuk` eğimde kullanılmaz
-        (KK-04/12: seçim aynı kurallarla sürer)."""
+        """Ardılı seçer. `baglar`: `BagTablosu` (`kullanilir_mi`, `maliyet`,
+        `etx`, `durum`, `veriye_uygun`). `kendi_donuk` eğimde kullanılmaz
+        (KK-04/12)."""
         if self.gecit_mi:
             return
         d, b = self.d, self.b
@@ -215,7 +207,7 @@ class Egim:
                    [j for j in U if uygun(j)], [j for j in U if not uygun(j)])
 
         def anahtar(j: int) -> tuple:
-            # Eşitlikte: mevcut ardıl, düşük ETX, küçük adres (KK-04/4).
+            # Eşitlikte sırayla mevcut ardıl, düşük ETX, küçük adres (KK-04/4).
             return (A[j], 0 if j == eski else 1, baglar.etx(j), j)
 
         yeni, sebep, son_care = eski, None, False
@@ -282,13 +274,13 @@ class Egim:
     def kendi_bitti(self, t: float, baglar) -> None:
         self.sec(t, baglar, kendi_donuk=False)
 
-    # ------------------------------------------------------------------
-    # Döngü bekçisi — KK-04/8–9
-    # ------------------------------------------------------------------
+    # --- döngü bekçisi: KK-04/8-9 ---
     def veri_duyuldu(self, gonderen: int, paket, t: float) -> None:
-        """KK-04/8 (`cerceve_duyuldu`; niyet döndürmez): bana iletilmek
-        üzere telemetri geldi. Göndereni kesin döngü için kaydedilir; ilanı
-        benim maliyetimden büyük değilse bayat bilgi → değişim olayı."""
+        """Bana iletilmek üzere telemetri geldi (KK-04/8, `cerceve_duyuldu`).
+
+        Göndereni kesin döngü denetimi için kaydedilir; ilanı benim
+        maliyetimden büyük değilse bayat bilgidir ve değişim olayı doğar.
+        """
         if self.gecit_mi:
             return
         self.getiren.yaz((paket.kaynak, paket.kaynak_sira), gonderen, t)
@@ -300,15 +292,15 @@ class Egim:
             self.olay = True
 
     def dongu_denetle(self, paket, t: float) -> None:
-        """KK-04/9 (`sonraki_atlama`, seçimden önce): paket daha büyük
-        atlama sayısıyla geri geldiyse iki komşu `DONGU_DISLA_S` süre
-        dışlanır ve selam gider; seçim ardından yapılır."""
+        """Paket daha büyük atlama sayısıyla geri geldiyse iki komşu
+        `DONGU_DISLA_S` süre dışlanır ve selam gider (KK-04/9).
+        `sonraki_atlama`da seçimden önce çağrılır."""
         if self.gecit_mi:
             return
         anahtar = (paket.kaynak, paket.kaynak_sira)
         onceki = self.gonderilen.oku(anahtar, t)
         if onceki is None or paket.atlama_sayisi <= onceki[0]:
-            return                                   # yeni paket ya da MAC tekrarı
+            return  # yeni paket ya da MAC tekrarı
         self.sayac["dongu"] += 1
         dislanan = {onceki[1]}
         getiren = self.getiren.oku(anahtar, t)
@@ -320,23 +312,23 @@ class Egim:
         self.olay = True
 
     def gonderildi(self, paket, komsu: int, t: float) -> None:
-        """KK-04/9: iletilen telemetri paketinin atlama sayısı ve komşusu."""
+        """İletilen telemetri paketinin atlama sayısını ve komşusunu kaydeder
+        (KK-04/9)."""
         self.gonderilen.yaz((paket.kaynak, paket.kaynak_sira),
                             (paket.atlama_sayisi, komsu), t)
 
-    # ------------------------------------------------------------------
-    # Geri gönderme yasağı — KK-04/13
-    # ------------------------------------------------------------------
+    # --- geri gönderme yasağı: KK-04/13 ---
     def getiren_oku(self, paket, t: float) -> int | None:
-        """Paketi bana getiren komşu (`cerceve_duyuldu`'nun kaydı)."""
+        """Paketi bana getiren komşu (`cerceve_duyuldu` kaydı)."""
         return self.getiren.oku((paket.kaynak, paket.kaynak_sira), t)
 
     def geri_alternatif(self, g: int, t: float, baglar) -> int | None:
-        """KK-04/13: ardıl paketi getiren g iken bu paketin gideceği komşu:
-        `D`'deki öteki adaylardan en iyisi (önce veriye uygun olanlar, G1;
-        sonra G2); yoksa None (paket bekletilir). Yokuş yukarı aday
-        kullanılmaz. Ardıl ve öteki durum değişmez; yalnız sayılır. Aynı
-        anda `sec`ten sonra çağrılır."""
+        """Ardıl, paketi getiren g iken bu paketin gideceği komşu (KK-04/13).
+
+        `D`deki öteki adaylardan en iyisidir (önce veriye uygun olanlar); yoksa
+        `None` döner ve paket bekletilir. Yokuş yukarı aday kullanılmaz, ardıl
+        değişmez. Aynı anda `sec`ten sonra çağrılır.
+        """
         L = self._L(t)
         A, _ = self._adaylar(baglar, L)
         C_ref = self._c_ref(L)
@@ -349,9 +341,7 @@ class Egim:
         self.sayac["geri_yasagi"] += 1
         return min(G, key=lambda j: (A[j], baglar.etx(j), j))
 
-    # ------------------------------------------------------------------
-    # Zaman ve 18 Kasım arayüzünün boş kalan parçaları
-    # ------------------------------------------------------------------
+    # --- zaman ve arayüzün eğimde kullanılmayan parçaları ---
     def zaman_isle(self, t: float, baglar, kendi_donuk: bool) -> None:
         self.gonderilen.buda(t)
         self.getiren.buda(t)
@@ -363,7 +353,7 @@ class Egim:
         return _INF
 
     def istek_al(self, g: int, t: float, istenen: int, kalan: int) -> None:
-        """Tur isteği yok (T-13); eğimde böyle bir ileti gönderilmez."""
+        """Eğimde tur isteği yoktur (T-13)."""
         return None
 
     def istekleri_al(self) -> list:

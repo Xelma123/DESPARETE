@@ -1,47 +1,34 @@
-"""
-Babel — RFC 8966 (Chroboczek & Schinazi, 2021, Standards Track).
+"""Babel (RFC 8966, Chroboczek ve Schinazi, 2021).
 
-Kaynağına sadık gerçekleme (K-242). Biçimler, sabitler ve RFC'nin seçeneğe
-bıraktığı her yerin kararı `babel_bicim.py`nin beyan tablosunda; RFC'nin
-açık değer vermediği seçeneklerde ve MAY'lerde hakem babeld 1.14.
+Biçimler, sabitler ve RFC'nin seçeneğe bıraktığı yerlerin kararı
+`babel_bicim.py` başlığındadır. Modül yalnız `sim2/gozlem/`i içe aktarır. Bağ
+maliyeti (ETX, Ek A.2.2) komşunun çoklu-yayın Hello'larının geçmişinden
+ölçülür, ters yönün maliyeti komşunun IHU'sundan gelir.
 
-🔒 KÂHİN ERİŞİMİ YOK
-Yalnız `sim2/gozlem/`i içe aktarır. Bildiği her şey aldığı bir Babel
-paketinden ya da kendi saatinden gelir. Bağ maliyeti (ETX, Ek A.2.2)
-komşunun çoklu-yayın Hello'larının geçmişinden KENDİ ölçülür; ters yönün
-maliyeti komşunun IHU'sundan gelir.
+Her düğüm tek arayüz ve tek adresle kendi /32 önekini duyurur. Komşu tablosu,
+kaynak tablosu, rota tablosu (önek × komşu) ve sıra istekleri listesi §3.2'deki
+gibidir.
 
-🔒 TEK ARAYÜZ, TEK ADRES · HER DÜĞÜM KENDİ /32 ÖNEKİNİ DUYURUR
-Komşu tablosu, kaynak tablosu (uygulanabilirlik mesafeleri), rota tablosu
-(önek × komşu) ve sıra istekleri listesi RFC 8966 §3.2'deki gibi. Her önek
-tek bir yönlendiriciden çıkar ve router-id'si önekten türer (beyan tablosu).
+Seçili rotanın metriği ∞ olunca (geri çekme, komşu kaybı, süre dolumu) babeld
+onu kayıt silinene dek kurulu tutar: periyodik dökümde geri çekme olarak
+duyurur ve aynı öneke yeni rota seçildiğinde tetiğin aciliyetini ona göre
+belirler. `_kurulu` bunu taşır. Veri düzleminde ∞ rota yok sayılır, paket
+düşer.
 
-🔒 KURULU ROTA (babeld)
-Seçili rotanın metriği ∞ olunca (geri çekme, komşu kaybı, süre dolumu)
-babeld onu kayıt silinene dek "kurulu" tutar: çekirdekte ulaşılamaz rota
-olarak durur, periyodik dökümde geri çekme olarak duyurulur ve aynı öneke
-yeni rota seçildiğinde tetiğin aciliyeti ona göre belirlenir. `_kurulu` bunu
-taşır. Veri düzleminde ∞ rota "rota yok"tur (paket düşer).
+Her kanca sonunda zamanlayıcılar işlenir, rota seçimi (§3.6) yapılır ve seçili
+rotalar bir önceki kanca sonundakiyle karşılaştırılır; babeld'in
+`send_triggered_update`, `consider_route` ve `route_lost` kuralları bu farka
+uygulanır. Giden TLV'ler hedef başına tampona girer (§3.1): ilk acil TLV
+tamponu U(0, 0,2 s), öteki TLV'ler U(0, Hello/2) içinde boşaltır.
 
-🔒 TETİKLER KANCA SONUNDA · GİDEN TLV'LER TAMPONDA
-Her kanca sonunda zamanlayıcılar işlenir, rota seçimi (§3.6) koşar ve her
-önekin seçili rotası bir önceki kanca sonundakiyle karşılaştırılır; babeld'in
-`send_triggered_update` · `consider_route` · `route_lost` kuralları bu farka
-uygulanır. Giden TLV'ler hedef başına (çoklu-yayın ya da komşu) tampona girer
-(§3.1; babeld'in arayüz ve komşu tamponları): ilk acil TLV tamponu
-U(0, 0,2 s), öteki TLV'ler U(0, Hello/2) içinde boşaltır. Aynı önekin
-duyuruları tek Update'e iner ve gönderim anındaki hâliyle kurulur; Hello,
-periyodik döküm ve açılış paketi bekleyen çoklu-yayın tamponunu da taşır.
+Hello ve periyodik tam döküm kendi titreşimli zincirlerindedir. Komşu Hello
+zaman aşımı, IHU tutma, rota süresi, istek ve tetik yinelemeleri ile kaynak
+tablosunun çöp toplaması tek bir "en erken son tarih" uyandırmasıyla işlenir.
 
-🔒 ZAMANLAYICILAR
-Hello ve periyodik tam döküm kendi titreşimli zincirlerinde; komşu Hello
-zaman aşımı, IHU tutma, rota süresi, süre dolmadan rota isteği, istek
-yinelemesi ve ömrü, tetik yinelemesi ve kaynak tablosunun çöp toplaması bir
-"en erken son tarih" uyandırmasıyla işlenir (beyan tablosu).
+Ölçüm beyanları AODV, OLSRv2 ve DESPARETE ile aynı anlamdadır (K-139):
 
-🔒 ÖLÇÜM BEYANLARI — AODV, OLSRv2 ve DESPARETE ile AYNI anlam (K-139)
-    kopma(K)         komşu K kullanılamaz oldu (maliyet ∞ ya da silindi) VE
-                     en az bir seçili rotanın sonraki atlamasıydı
+    kopma(K)         komşu K kullanılamaz oldu (maliyet ∞ ya da silindi) ve en
+                     az bir seçili rotanın sonraki atlamasıydı
     rota_kuruldu(K)  K'nin kaybının etkilediği bir hedefe yeniden rota var
     rota_gecersiz    daha önce rotası olan bir hedefe artık rota yok
 """
@@ -81,13 +68,14 @@ _ARALIK_CS = int(GUNCELLEME_ARALIGI_S * 100)
 _YARI_SONSUZ = SONSUZ // 2
 
 
-# ==========================================================================
-# Ek A.2.2 · §3.5.2 — saf fonksiyonlar
-# ==========================================================================
+# --- saf fonksiyonlar (Ek A.2.2, §3.5.2) ---
 def rxcost(gecmis: int, gecikme_s: float = 0.0) -> int:
-    """Ek A.2.2 — babeld `neighbour_rxcost`: en yeni iki Hello'ya ağırlık
-    veren geçmiş; son 12 Hello'nun hiçbiri yoksa ya da son Hello olayı
-    180 s önceyse ∞, 40 s'den eskiyse ceza."""
+    """rxcost (Ek A.2.2, babeld `neighbour_rxcost`): en yeni iki Hello'ya
+    ağırlık veren geçmiş.
+
+    Son 12 Hello'nun hiçbiri yoksa ya da son Hello olayı 180 s önceyse ∞, 40
+    s'den eskiyse ceza.
+    """
     if (gecmis & ETX_SONSUZ_MASKE) == 0 or gecikme_s >= ETX_SONSUZ_S:
         return SONSUZ
     sreach = (((gecmis & 0x8000) >> 2) + ((gecmis & 0x4000) >> 1)
@@ -100,26 +88,24 @@ def rxcost(gecmis: int, gecikme_s: float = 0.0) -> int:
 
 
 def maliyet(rx: int, tx: int) -> int:
-    """Ek A.2.2: cost = 256 / (alpha · beta) = max(txcost, 256) · rxcost /
-    256, babeld'in yuvarlamasıyla; biri ∞ ise ∞ (§3.4.3'ün MUST'ları)."""
+    """Bağ maliyeti (Ek A.2.2): 256 / (alpha · beta) = max(txcost, 256) ·
+    rxcost / 256, babeld'in yuvarlamasıyla. Biri ∞ ise ∞ (§3.4.3)."""
     if rx >= SONSUZ or tx >= SONSUZ:
         return SONSUZ
     return min(SONSUZ, (max(tx, 256) * max(rx, 256) + 128) >> 8)
 
 
 def metrik(c: int, m: int) -> int:
-    """§3.5.2 toplamsal metrik M(c, m) = c + m; ∞'a kırpılır."""
+    """Toplamsal metrik (§3.5.2): M(c, m) = c + m, ∞'a kırpılır."""
     if c >= SONSUZ or m >= SONSUZ:
         return SONSUZ
     return min(SONSUZ, c + m)
 
 
-# ==========================================================================
-# Tablolar — §3.2
-# ==========================================================================
+# --- tablolar (§3.2) ---
 @dataclass(slots=True)
 class _Komsu:
-    """§3.2.4 · Ek A.1."""
+    """Komşu kaydı (§3.2.4, Ek A.1)."""
     gecmis: int = 0                     # 16 bit, en yeni en üst bitte
     beklenen: int = 0                   # ne
     hello_aralik_s: float = HELLO_ARALIGI_S
@@ -131,7 +117,7 @@ class _Komsu:
 
 @dataclass(slots=True)
 class _Rota:
-    """§3.2.6 — bir önekin bir komşudan öğrenilmiş rotası."""
+    """Bir önekin bir komşudan öğrenilmiş rotası (§3.2.6)."""
     router_id: int
     sira: int
     ilan_metrik: int                    # komşunun ilan ettiği
@@ -145,7 +131,7 @@ class _Rota:
 
 @dataclass(slots=True)
 class _Istek:
-    """§3.2.7 · §3.8.1.2 — kendi ya da iletilmiş sıra isteği."""
+    """Kendi ya da iletilmiş sıra isteği (§3.2.7, §3.8.1.2)."""
     sira: int
     istekci: int | None                 # adına iletilen komşu (None: kendim)
     kalan: int                          # kalan yineleme
@@ -153,13 +139,13 @@ class _Istek:
     bekleme_s: float
     bitis: float                        # listeden düşme
     # Karşılanınca acil güncelleme (babeld `unsatisfied_request`); §3.8.2.2
-    # isteğinde yok (babeld onu tabloya yazmaz).
+    # isteğinde yok.
     acil_yanit: bool = True
 
 
 @dataclass(slots=True)
 class _Tampon:
-    """§3.1 — bir hedefin (çoklu-yayın ya da komşu) giden tamponu."""
+    """Bir hedefin (çoklu-yayın ya da komşu) giden tamponu (§3.1)."""
     nesil: int                          # boşaltma uyandırmasının etiketi
     ilan: dict = field(default_factory=dict)    # önek → None (sıralı küme)
     tlv: list = field(default_factory=list)
@@ -168,7 +154,7 @@ class _Tampon:
 
 
 class Babel:
-    """The Babel Routing Protocol — RFC 8966."""
+    """The Babel Routing Protocol (RFC 8966)."""
 
     ad = "babel"
     kosum_beaconi = False               # kendi Hello'su, 4 s
@@ -185,7 +171,7 @@ class Babel:
         self.kimlik = kimlik
         self._adres = adres(kimlik)
         self._sira = 0                          # §3.2.2 düğüm sırası
-        self._hello_sira = 0                    # §3.2.3 çoklu-yayın Hello sırası
+        self._hello_sira = 0  # §3.2.3 çoklu-yayın Hello sırası
         self._komsu: dict[int, _Komsu] = {}
         # §3.2.5 kaynak tablosu: (önek, router-id) → [sıra, metrik, GC sonu]
         self._kaynak: dict[tuple[int, int], list] = {}
@@ -197,15 +183,14 @@ class Babel:
         self._istek: dict[tuple[int, int], _Istek] = {}
         # §3.7.2 yinelenen tetik: önek → [ilk gönderim, yapılan yineleme]
         self._yeniden: dict[int, list] = {}
-        # Kanca sonunda paketlenecekler: (tür, veri, hedef, acil);
-        # tür "ilan" (önek; seçimden SONRA bugünkü hâliyle kurulur) ya da
-        # "tlv".
+        # Kanca sonunda paketlenecekler: (tür, veri, hedef, acil). Tür "ilan"
+        # (önek; seçimden sonra, o anki hâliyle kurulur) ya da "tlv".
         self._giden: list[tuple] = []
-        # §3.1 — hedef (None: çoklu-yayın) → giden tampon.
+        # §3.1: hedef (None: çoklu-yayın) → giden tampon.
         self._tampon: dict[int | None, _Tampon] = {}
         self._tampon_nesil = 0
-        # Bu kancada seçili rotası metrik ∞ yolundan başka bir yolla
-        # kaybedilen önekler: "sure" · "kaynak" (babeld `route_lost`).
+        # Bu kancada seçili rotası metrik ∞ dışında bir yolla kaybedilen
+        # önekler: "sure" ya da "kaynak" (babeld `route_lost`).
         self._kayip_sebebi: dict[int, str] = {}
         self._basladi = False
         self._planli_s = math.inf
@@ -214,7 +199,7 @@ class Babel:
         self._simdi = 0.0                       # işlenen kancanın saati
         # Önceki kanca sonundaki seçili rotalar: önek → (komşu, rid, sıra, m).
         self._secili_onceki: dict[int, tuple[int, int, int, int]] = {}
-        # 🔒 ÖLÇÜM DURUMU — karara GİRMEZ (K-139 anlamı).
+        # Ölçüm durumu, karara girmez (K-139).
         self._kopuk: dict[int, set[int]] = {}
         self._bilinen: set[int] = set()
         self._kullanilir_onceki: frozenset[int] = frozenset()
@@ -233,9 +218,7 @@ class Babel:
             "komsu_silindi": 0, "secim_degisti": 0, "gecersiz_paket": 0,
         }
 
-    # ==================================================================
-    # Komşu maliyeti — §3.4.3
-    # ==================================================================
+    # --- komşu maliyeti (§3.4.3) ---
     def _rx(self, k: _Komsu, simdi: float) -> int:
         return rxcost(k.gecmis, simdi - k.hello_t)
 
@@ -249,9 +232,7 @@ class Babel:
     def _rota_metrigi(self, n: int, r: _Rota, simdi: float) -> int:
         return metrik(self._maliyet(n, simdi), r.ilan_metrik)
 
-    # ==================================================================
-    # §3.5.1 · §3.7.3 — uygulanabilirlik ve kaynak tablosu
-    # ==================================================================
+    # --- uygulanabilirlik ve kaynak tablosu (§3.5.1, §3.7.3) ---
     def _uygulanabilir(self, onek: int, rid: int, sira: int, m: int) -> bool:
         if m >= SONSUZ:
             return True
@@ -262,7 +243,8 @@ class Babel:
 
     def _fd_guncelle(self, onek: int, rid: int, sira: int, m: int,
                      simdi: float) -> None:
-        """§3.7.3 — sonlu duyuru göndermeden ÖNCE."""
+        """Kaynak tablosunu günceller; sonlu duyuru göndermeden önce (§3.7.3).
+        """
         fd = self._kaynak.get((onek, rid))
         if fd is None:
             self._kaynak[(onek, rid)] = [sira, m, simdi + KAYNAK_GC_S]
@@ -273,9 +255,7 @@ class Babel:
             fd[1] = m
         fd[2] = simdi + KAYNAK_GC_S
 
-    # ==================================================================
-    # Ek A.1 — Hello geçmişi · §3.4.2 IHU
-    # ==================================================================
+    # --- Hello geçmişi (Ek A.1) ve IHU (§3.4.2) ---
     def _hello_al(self, n: int, h: Hello, simdi: float) -> None:
         k = self._komsu.get(n)
         if k is not None:
@@ -299,7 +279,7 @@ class Babel:
             k.hello_son = simdi + HELLO_ZAMAN_ASIMI_KATSAYISI * k.hello_aralik_s
 
     def _komsu_sil(self, n: int) -> None:
-        """§3.4: kullanılmayan komşu atılır; ondan öğrenilen rotalar gider."""
+        """Kullanılmayan komşuyu ve ondan öğrenilen rotaları siler (§3.4)."""
         self._komsu.pop(n, None)
         for onek in list(self._rota):
             rotalar = self._rota[onek]
@@ -313,16 +293,15 @@ class Babel:
         self._sayac["komsu_silindi"] += 1
 
     def _ihu_al(self, n: int, i: Ihu, simdi: float) -> None:
-        """§3.4.2: txcost = IHU'daki rxcost; tutma 3,5 × ilan edilen aralık."""
+        """IHU (§3.4.2): txcost = IHU'daki rxcost; tutma 3,5 × ilan edilen
+        aralık."""
         k = self._komsu.get(n)
         if k is None or i.adres != self._adres:
             return
         k.txcost = i.rxcost
         k.ihu_son = simdi + IHU_TUTMA_KATSAYISI * i.aralik_cs / 100.0
 
-    # ==================================================================
-    # §3.5.3 — rota edinimi
-    # ==================================================================
+    # --- rota edinimi (§3.5.3) ---
     def _guncelleme_al(self, n: int, g: Guncelleme, simdi: float) -> None:
         if n not in self._komsu or g.plen != 32 or g.onek == self._adres:
             return
@@ -335,26 +314,24 @@ class Babel:
         kaynak_degisti = False
         if r is None:
             if g.metrik >= SONSUZ:
-                return                          # bilinmeyen rotanın geri çekmesi
-            # Kayıt yokken uygulanamaz güncelleme MAY yok sayılır — babeld
-            # yok saymaz, kayıt açılır (beyan tablosu).
+                return  # bilinmeyen rotanın geri çekmesi
+            # Kayıt yokken gelen uygulanamaz güncellemede de kayıt açılır
+            # (babeld).
             m = metrik(self._maliyet(n, simdi), g.metrik)
             ms = float(max(m, _YARI_SONSUZ)) if m < SONSUZ else float(SONSUZ)
             self._rota.setdefault(g.onek, {})[n] = _Rota(
                 g.router_id, g.sira, g.metrik, simdi + sure_s, sure_s,
                 yumusak=ms, yumusak_t=simdi, son_m=m)
         elif g.metrik >= SONSUZ:
-            # Geri çekme router-id taşımaz: kaynağı kaydınki sayılır (babeld
+            # Geri çekme router-id taşımaz, kaynağı kaydınki sayılır (babeld
             # `update_route`); süre tazelenmez (§3.5.3).
             r.ilan_metrik = SONSUZ
         else:
             kaynak_degisti = g.router_id != r.router_id
             if secili_idi and not uygun and not kaynak_degisti:
-                # §3.5.3 MAY: seçili rotanın aynı router-id'li uygulanamaz
-                # güncellemesi YOK SAYILIR. babeld kaydı günceller ama
-                # seçimden çıkarmaz; RFC'de güncellenen uygulanamaz kayıt
-                # hemen seçimden çıkar (MUST), babeld'in "seçili kalır"
-                # amacına uyumlu dal yok saymadır. §3.8.2.2: istek SHOULD.
+                # §3.5.3 (MAY): seçili rotanın aynı router-id'li uygulanamaz
+                # güncellemesi yok sayılır, rota seçili kalır. İlan edene sıra
+                # isteği gider (§3.8.2.2).
                 self._sayac["uygulanamaz_alinan"] += 1
                 self._sayac["uygulanamaz_yoksayilan"] += 1
                 self._uygulanamaz_istek(n, g, True, simdi)
@@ -363,20 +340,22 @@ class Babel:
             r.bitis, r.sure_s = simdi + sure_s, sure_s
             r.istek_bitis = None
             if not uygun and secili_idi:
-                # MUST: hemen seçimden çıkar (babeld: kaldırılır, kayıp).
+                # §3.5.3 (MUST): rota hemen seçimden çıkar.
                 del self._secili[g.onek]
                 self._kayip_sebebi[g.onek] = "kaynak"
         if not uygun:
             self._sayac["uygulanamaz_alinan"] += 1
-            if not (secili_idi and kaynak_degisti):     # o dalda kayıp yolu
+            if not (secili_idi and kaynak_degisti):  # kayıp yolunda ele alınır
                 self._uygulanamaz_istek(n, g, secili_idi, simdi)
 
     def _uygulanamaz_istek(self, n: int, g: Guncelleme, secili_idi: bool,
                            simdi: float) -> None:
-        """§3.8.2.2 — uygulanamaz güncellemede ilan edene tek-yayın sıra
-        isteği: seçili rotanınsa her zaman (SHOULD); seçili olmayanınsa
-        seçili rota yoksa ya da seçilinin metriği yeni metrik + 512'den
-        küçük değilse (babeld'in "tercih edilir" eşiği)."""
+        """Uygulanamaz güncellemede ilan edene unicast sıra isteği (§3.8.2.2).
+
+        Seçili rota için her zaman; seçili olmayan için, seçili rota yoksa ya
+        da seçilinin metriği yeni metrik + 512'den küçük değilse (babeld
+        eşiği).
+        """
         if g.metrik >= SONSUZ:
             return
         if not secili_idi:
@@ -391,16 +370,17 @@ class Babel:
 
     def _sira_istegi(self, onek: int, rid: int, yedek_sira: int | None,
                      hedef: int | None, simdi: float, yinele: bool) -> None:
-        """İstenen sıra = kaynak tablosundaki + 1 (§3.8.2.1); tabloda yoksa
-        bilinen sıra + 1. `hedef` None ise çoklu-yayın.
+        """Sıra isteği gönderir; istenen sıra kaynak tablosundaki + 1
+        (§3.8.2.1), tabloda yoksa bilinen sıra + 1. `hedef` None ise
+        çoklu-yayın.
 
-        🔒 §3.2.7: yerelde üretilen her istek bekleyen istekler tablosuna
-        girer; aynı önek ve router-id için daha küçük olmayan sıralı istek
-        beklerken yenisi üretilmez (yinelemeyi tablonun zamanlayıcısı
-        yapar). `yinele`: açlık isteği (§3.8.2.1) — Ek B'ye göre yinelenir,
-        `ISTEK_LISTE_S`de düşer; değilse (§3.8.2.2) yinelenmez, istek zaman
-        aşımında düşer. Bekleyen açlık isteği yalnız başka bir açlık
-        isteğini bastırır."""
+        Her istek bekleyen istekler tablosuna girer (§3.2.7); aynı önek ve
+        router-id için daha küçük olmayan sıralı istek beklerken yenisi
+        üretilmez. `yinele` açlık isteğidir (§3.8.2.1): Ek B'ye göre yinelenir,
+        `ISTEK_LISTE_S`de düşer. Değilse (§3.8.2.2) yinelenmez, istek zaman
+        aşımında düşer. Bekleyen açlık isteği yalnız başka bir açlık isteğini
+        bastırır.
+        """
         fd = self._kaynak.get((onek, rid))
         if fd is not None:
             sira = sira_artir(fd[0])
@@ -430,13 +410,11 @@ class Babel:
                             hedef, False))
         self._sayac["sira_istegi_uretilen"] += 1
 
-    # ==================================================================
-    # §3.8.1 — gelen istekler
-    # ==================================================================
+    # --- gelen istekler (§3.8.1) ---
     def _rota_istegi_al(self, n: int, r: RotaIstegi, simdi: float) -> None:
-        """§3.8.1.1: seçili rota varsa güncelleme, yoksa geri çekme (MUST);
-        çoklu-yayın, acil değil (babeld). Joker istekte o komşuya IHU ve hız
-        sınırlı tam döküm (babeld)."""
+        """Rota isteği (§3.8.1.1): seçili rota varsa güncelleme, yoksa geri
+        çekme; çoklu-yayın, acil değil (babeld). Joker istekte o komşuya IHU ve
+        hız sınırlı tam döküm."""
         if r.joker:
             self._sayac["joker_alinan"] += 1
             k = self._komsu.get(n)
@@ -456,8 +434,8 @@ class Babel:
         self._sayac["rota_istegi_yanitlanan"] += 1
 
     def _sira_istegi_al(self, n: int, s: SiraIstegi, simdi: float) -> None:
-        """§3.8.1.2. Yanıt acil çoklu-yayın (babeld); iletim acil tek-yayın
-        (SHOULD)."""
+        """Sıra isteği (§3.8.1.2). Yanıt acil çoklu-yayın, iletim acil unicast.
+        """
         if s.plen != 32:
             return
         if s.onek == self._adres:
@@ -492,8 +470,8 @@ class Babel:
                 uygun.append(m)
             else:
                 diger.append(m)
-        # MUST uygulanabilir · SHOULD uygulanamaz; içinde seçili rotanın
-        # komşusu, değilse en küçük düzgünleştirilmiş metrik (babeld).
+        # Önce uygulanabilir (MUST), yoksa uygulanamaz (SHOULD); içinde seçili
+        # rotanın komşusu, değilse en küçük düzgünleştirilmiş metrik (babeld).
         aday = uygun or diger
         if not aday:
             return
@@ -506,9 +484,7 @@ class Babel:
                                               s.router_id), hedef, True))
         self._sayac["sira_istegi_iletilen"] += 1
 
-    # ==================================================================
-    # §3.6 · Ek A.3 — rota seçimi
-    # ==================================================================
+    # --- rota seçimi (§3.6, Ek A.3) ---
     def _sec(self, simdi: float) -> None:
         for onek in sorted(self._rota):
             rotalar = self._rota[onek]
@@ -522,7 +498,7 @@ class Babel:
                     adaylar[n] = m
             yeni = onceki if onceki in adaylar else None
             if yeni is None:
-                if adaylar:                         # Ek A.3: düzgünsüz en küçük
+                if adaylar:  # Ek A.3: düzgünsüz en küçük
                     yeni = min(adaylar, key=lambda n: (adaylar[n], n))
             else:
                 m_y, ms_y = adaylar[yeni], rotalar[yeni].yumusak
@@ -539,9 +515,11 @@ class Babel:
 
     @staticmethod
     def _yumusat(r: _Rota, m: int, simdi: float) -> None:
-        """Ek A.3 — babeld `route_smoothed_metric`: geçen süre boyunca o
-        sürede geçerli olan metriğe doğru, yarı ömür 4 s; fark 4'ten küçükse
-        ms = m; ∞ metrikte ms = ∞."""
+        """Metriği düzgünleştirir (Ek A.3, babeld `route_smoothed_metric`).
+
+        Geçen süre boyunca o sürede geçerli olan metriğe yaklaşır, yarı ömür 4
+        s. Fark 4'ten küçükse ms = m, ∞ metrikte ms = ∞.
+        """
         dt = simdi - r.yumusak_t
         if r.son_m >= SONSUZ:
             r.yumusak = float(SONSUZ)
@@ -555,12 +533,10 @@ class Babel:
         r.yumusak_t = simdi
         r.son_m = m
 
-    # ==================================================================
-    # §3.7.2 · §3.8.2.1 — tetikler ve kayıp (babeld)
-    # ==================================================================
+    # --- tetikler ve kayıp (§3.7.2, §3.8.2.1; babeld) ---
     def _secim_sonrasi(self, simdi: float) -> dict:
-        """Seçili rotaları önceki kanca sonundakiyle karşılaştırır. Döner:
-        önceki kanca sonundaki seçili rotalar."""
+        """Seçili rotaları önceki kanca sonundakiyle karşılaştırır ve önceki
+        seçili rotaları döndürür."""
         onceki = self._secili_onceki
         for onek in sorted(set(onceki) | set(self._secili)):
             once = onceki.get(onek)
@@ -593,8 +569,8 @@ class Babel:
         return onceki
 
     def _karsilaniyor(self, onek: int, rid: int, sira: int) -> bool:
-        """babeld `unsatisfied_request`: bekleyen istek (rid, sira)'lı
-        rotayla karşılanıyor mu."""
+        """Bekleyen istek (rid, sira)'lı rotayla karşılanıyor mu (babeld
+        `unsatisfied_request`)."""
         for (o, r), i in self._istek.items():
             if (i.acil_yanit and o == onek
                     and (r != rid or not sira_kucuk(sira, i.sira))):
@@ -626,12 +602,15 @@ class Babel:
             self._sayac["rota_istegi_kotulesme"] += 1
 
     def _kaybedildi(self, onek: int, once: tuple, simdi: float) -> None:
-        """Seçili rota kalmadı. Metrik ∞ yolunda (geri çekme, komşu kaybı)
-        babeld `send_triggered_update`: yinelenen geri çekme ve rota isteği;
-        süre dolumunda ve farklı router-id'li uygulanamaz güncellemede
-        `route_lost`: yinelenen geri çekme. Açlık (§3.8.2.1): uygulanamaz
-        rota varsa sıra isteği MUST; yoksa `route_lost` dalında eski metrik
-        ≤ ∞/2 ise (MAY, babeld)."""
+        """Seçili rota kalmadı.
+
+        Metrik ∞ yolunda (geri çekme, komşu kaybı) babeld
+        `send_triggered_update`: yinelenen geri çekme ve rota isteği. Süre
+        dolumunda ve farklı router-id'li uygulanamaz güncellemede `route_lost`:
+        yinelenen geri çekme. Açlıkta (§3.8.2.1) uygulanamaz rota varsa sıra
+        isteği gönderilir (MUST); yoksa `route_lost` dalında eski metrik ≤ ∞/2
+        ise gönderilir (MAY, babeld).
+        """
         sebep = self._kayip_sebebi.get(onek)
         self._sayac["geri_cekme"] += 1
         if sebep is None:
@@ -648,20 +627,21 @@ class Babel:
                               yinele=True)
 
     def _tetik(self, onek: int, tur: str) -> None:
-        """Tetiklenen güncelleme: "acil" · "yeniden" (acil, 2 · 4 · 8 s
-        sonra yinelenir) · "normal" (acil değil)."""
+        """Tetiklenen güncelleme: "acil", "yeniden" (acil; 2, 4, 8 s sonra
+        yinelenir) ya da "normal" (acil değil)."""
         self._giden.append(("ilan", onek, None, tur != "normal"))
         if tur == "yeniden":
             self._yeniden[onek] = [self._simdi, 0]
         self._sayac["tetik_" + tur] += 1
 
-    # ==================================================================
-    # Gönderim
-    # ==================================================================
+    # --- gönderim ---
     def _ilan(self, onek: int, simdi: float) -> Guncelleme:
-        """Bir önekin bugünkü duyurusu: kendi önekim, seçili rota ya da
-        geri çekme. Sonlu olanda kaynak tablosu önce güncellenir (§3.7.3)
-        ve karşılanan istekler listeden düşer (babeld `satisfy_request`)."""
+        """Bir önekin o anki duyurusu: kendi önekim, seçili rota ya da geri
+        çekme.
+
+        Sonlu olanda kaynak tablosu önce güncellenir (§3.7.3) ve karşılanan
+        istekler listeden düşer (babeld `satisfy_request`).
+        """
         if onek == self._adres:
             self._fd_guncelle(onek, onek, self._sira, 0, simdi)
             return Guncelleme(onek, 32, _ARALIK_CS, self._sira, 0, onek)
@@ -682,8 +662,8 @@ class Babel:
         return Guncelleme(onek, 32, _ARALIK_CS, r.sira, m, r.router_id)
 
     def _dokum_onekleri(self) -> list[int]:
-        """§3.7.1 — kendi önekim, seçili rotalar ve kurulu ∞ rotaların
-        geri çekmeleri (babeld)."""
+        """Tam dökümün önekleri (§3.7.1): kendi önekim, seçili rotalar ve
+        kurulu ∞ rotaların geri çekmeleri (babeld)."""
         return [self._adres] + sorted(set(self._secili) | set(self._kurulu))
 
     @staticmethod
@@ -707,10 +687,12 @@ class Babel:
         return cikti
 
     def _tampona_al(self) -> list:
-        """§3.1 — kancanın giden TLV'leri hedef başına tampona girer. Yeni
-        tamponda ya da ilk acil TLV'de boşaltma uyandırması kurulur: acil
-        U(0, 0,2 s), öteki U(0, Hello/2) (babeld `schedule_update_flush` ·
-        `schedule_flush`)."""
+        """Kancanın giden TLV'lerini hedef başına tampona alır (§3.1).
+
+        Yeni tamponda ya da ilk acil TLV'de boşaltma uyandırması kurulur: acil
+        U(0, 0,2 s), öteki U(0, Hello/2) (babeld `schedule_update_flush`,
+        `schedule_flush`).
+        """
         uyandirma: list = []
         for tur, veri, hedef, acil in self._giden:
             t = self._tampon.get(hedef)
@@ -738,8 +720,8 @@ class Babel:
     def _bosalt(self, hedef: int | None, simdi: float,
                 haric: frozenset = frozenset()) -> list:
         """Tamponun TLV'leri; duyurular gönderim anındaki hâliyle kurulur
-        (babeld `flushupdates`). `haric`: aynı pakette zaten duyurulan
-        önekler."""
+        (babeld `flushupdates`). `haric`: aynı pakette zaten duyurulan önekler.
+        """
         t = self._tampon.pop(hedef, None)
         if t is None:
             return []
@@ -747,9 +729,12 @@ class Babel:
                 + t.tlv)
 
     def _hello_kur(self, simdi: float) -> list:
-        """§3.4.1 · §3.4.2 · Ek B — çoklu-yayın Hello ve IHU'lar (babeld
-        `send_hello`): sırası 3'e bölünen Hello'yla bütün komşulara, öteki
-        Hello'larda kayıplı ya da txcost ≥ 384 olan komşulara."""
+        """Çoklu-yayın Hello ve IHU'lar (§3.4.1, §3.4.2, Ek B; babeld
+        `send_hello`).
+
+        Sırası 3'e bölünen Hello'yla bütün komşulara, öteki Hello'larda kayıplı
+        ya da txcost ≥ 384 olan komşulara IHU gider.
+        """
         self._hello_sira = sira_artir(self._hello_sira)
         tlvler: list = [Hello(self._hello_sira, _HELLO_CS)]
         tam = self._hello_sira % 3 == 0
@@ -764,8 +749,8 @@ class Babel:
         return tlvler
 
     def _dokum_kur(self, simdi: float) -> list:
-        """§3.7.1 — periyodik tam döküm; bekleyen çoklu-yayın tamponu da
-        aynı pakete girer."""
+        """Periyodik tam döküm (§3.7.1); bekleyen çoklu-yayın tamponu da aynı
+        pakete girer."""
         self._son_dokum_t = simdi
         self._sayac["dokum_gonderilen"] += 1
         onekler = self._dokum_onekleri()
@@ -773,12 +758,10 @@ class Babel:
             [self._ilan(o, simdi) for o in onekler]
             + self._bosalt(None, simdi, frozenset(onekler)), None, 0.0)
 
-    # ==================================================================
-    # Zamanlayıcılar — en erken son tarih
-    # ==================================================================
+    # --- zamanlayıcılar: en erken son tarih ---
     @staticmethod
     def _istek_zamani(r: _Rota) -> float:
-        """§3.8.2.3: tutma süresinin 7/8'i."""
+        """Rota isteğinin zamanı (§3.8.2.3): tutma süresinin 7/8'i."""
         return r.bitis - r.sure_s * (1.0 - ROTA_ISTEGI_ORANI)
 
     def _son_tarih(self) -> float:
@@ -836,7 +819,7 @@ class Babel:
                 elif (secili == n and r.ilan_metrik < SONSUZ
                       and r.istek_bitis != r.bitis
                       and self._istek_zamani(r) <= simdi):
-                    # §3.8.2.3: süresi dolmadan ilan edene tek-yayın istek.
+                    # §3.8.2.3: süresi dolmadan ilan edene unicast istek.
                     r.istek_bitis = r.bitis
                     self._giden.append(("tlv", RotaIstegi(onek, 32), n,
                                         False))
@@ -853,7 +836,7 @@ class Babel:
                 continue
             onek, rid = anahtar
             if i.istekci is None and i.kalan > 0 and onek not in self._secili:
-                # §3.8.2.1 · Ek B: rota uygulanabilir olmadıysa yinele; her
+                # §3.8.2.1, Ek B: rota uygulanabilir olmadıysa yinele; her
                 # yinelemede bekleme iki katı, en çok üç kez.
                 i.kalan -= 1
                 i.bekleme_s *= 2
@@ -876,9 +859,7 @@ class Babel:
         for a in [a for a, fd in self._kaynak.items() if fd[2] <= simdi]:
             del self._kaynak[a]
 
-    # ==================================================================
-    # Kanca sonu: zaman → seçim → tetik → giden paketler → beyanlar
-    # ==================================================================
+    # --- kanca sonu: zaman, seçim, tetik, giden paketler, beyanlar ---
     def _bitir(self, simdi: float, ek: tuple = ()) -> tuple:
         self._simdi = simdi
         self._zamanlari_isle(simdi)
@@ -910,9 +891,7 @@ class Babel:
         self._kullanilir_onceki = kullanilir
         return tuple(cikti)
 
-    # ==================================================================
-    # KANCA · kontrol
-    # ==================================================================
+    # --- kanca: kontrol ---
     def kontrol_alindi(self, gozlem: Gozlem, gonderen: int, bicim: str,
                        yuk, yayin: bool) -> tuple:
         simdi = float(gozlem.saat_s)
@@ -933,7 +912,7 @@ class Babel:
             elif isinstance(t, SiraIstegi):
                 self._sira_istegi_al(gonderen, t, simdi)
             elif t[0] == "ack_istek":
-                # §3.3: onay isteğine yanıt verilebilmeli (MUST), tek-yayın.
+                # §3.3: onay isteğine unicast yanıt verilir (MUST).
                 self._giden.append(("tlv", ("ack", t[1]), gonderen, True))
         return self._bitir(simdi)
 
@@ -945,8 +924,8 @@ class Babel:
         ek: tuple = ()
         if not self._basladi:
             # Açılış paketi (babeld): Hello, kendi önekim, joker istek;
-            # titreşimi Hello'nunki. Tam döküm zinciri RFC 5148 §5'in
-            # dağılımıyla.
+            # titreşimi Hello'nunkidir. Tam döküm zinciri RFC 5148 §5'in
+            # dağılımıyla başlar.
             self._basladi = True
             ek = (Uyandirma(1e-3, _ACILIS, jitter_s=_J_HELLO),
                   Uyandirma(GUNCELLEME_ARALIGI_S - _J_DOKUM, _DOKUM,
@@ -955,8 +934,8 @@ class Babel:
 
     def uyandi(self, gozlem: Gozlem, etiket: str) -> tuple:
         simdi = float(gozlem.saat_s)
-        # Hello, açılış ve döküm: önce zamanlayıcılar, seçim ve tetikler
-        # (`_bitir`), sonra paket — bu kancanın tetikleri de aynı pakete
+        # Hello, açılış ve dökümde önce zamanlayıcılar, seçim ve tetikler
+        # (`_bitir`), sonra paket kurulur; bu kancanın tetikleri de aynı pakete
         # girer.
         if etiket == _ACILIS:
             self._zamanlari_isle(simdi)
@@ -992,9 +971,7 @@ class Babel:
                 self._planli_s = math.inf
         return self._bitir(simdi)
 
-    # ==================================================================
-    # KANCA · veri
-    # ==================================================================
+    # --- kanca: veri ---
     def sonraki_atlama(self, gozlem: Gozlem) -> Karar:
         if gozlem.paket is None:
             return Karar()
@@ -1006,14 +983,14 @@ class Babel:
         n = self._secili.get(adres(hedef))
         if n is not None:
             return Karar(sonraki=n, beyan=beyan, niyetler=niyet)
-        # Proaktif: tampon yok, rota yoksa paket düşer (beyan tablosu).
+        # Proaktif: tampon yok, rota yoksa paket düşer.
         if hedef in self._bilinen:
             beyan = beyan + (Beyan("rota_gecersiz", komsu=hedef),)
         return Karar(sonraki=None, beyan=beyan, niyetler=niyet)
 
     def iletim_basarisiz(self, gozlem: Gozlem, hedef: int | None,
                          tur: str) -> tuple:
-        """Bağ katmanı bildirimi kullanılmaz (beyan tablosu)."""
+        """Bağ katmanı bildirimi kullanılmaz (§3.4.3)."""
         return ()
 
     def beacon_yuku(self, gozlem: Gozlem) -> dict:
@@ -1022,11 +999,9 @@ class Babel:
     def beacon_alindi(self, gozlem: Gozlem, komsu: int, yuk) -> None:
         return None
 
-    # ==================================================================
-    # KANCA · teşhis
-    # ==================================================================
+    # --- kanca: teşhis ---
     def teshis(self, dugum_: int) -> dict:
-        """🔴 Yalnız sonuç satırına; karara GİRMEZ (en çok 32 alan,
+        """Yalnız sonuç satırına yazılır (en çok 32 alan,
         `sim2/gozlem/teshis.py`)."""
         return {**self._sayac,
                 "komsu": len(self._komsu),

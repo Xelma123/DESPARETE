@@ -1,27 +1,22 @@
-"""
-RFC 5444 paket/mesaj biçimi — OLSRv2'nin tel kodlayıcısı ve çözücüsü.
+"""RFC 5444 paket ve mesaj biçimi: OLSRv2'nin kodlayıcısı ve çözücüsü.
 
-Kaynaklar: RFC 5444 §5 (paket · mesaj · adres bloğu · TLV) · RFC 5497 §5
-(zaman kodu) · RFC 7181 §6.2 (12 bitlik metrik kodu). Tasarım notu
+Kaynaklar: RFC 5444 §5 (paket, mesaj, adres bloğu, TLV), RFC 5497 §5 (zaman
+kodu), RFC 7181 §6.2 (12 bitlik metrik kodu). Tasarım notu
 `arsiv/teshis/olsrv2_2026-10-11/tasarim.md` §5.
 
-🔒 NEDEN BAYT BAYT
-==================
-Simülatörün biçim sözleşmesi (`MesajBicimi`) boyutu sabit ve tekrarlı
-alanlardan hesaplar; protokol toplam bayt yazamaz. RFC 5444'ün TLV'li ve
-sıkıştırmalı biçimi sabit bir alan listesine sığmaz. Bu yüzden OLSRv2 paketi
-burada RFC 5444'e göre gerçekten kodlanır ve tekrarlı 8 bitlik tek alanla
-taşınır: ödenen bayt gerçek tel boyutudur, alıcı aynı baytları çözer. RFC
-6130 Ek B'nin iki örnek HELLO'su (45 ve 29 bayt) testle birebir üretilir.
+RFC 5444'ün TLV'li ve sıkıştırmalı biçimi `MesajBicimi`nin sabit alan listesine
+sığmadığı için OLSRv2 paketi burada gerçekten kodlanır ve tekrarlı 8 bitlik tek
+alanla taşınır. RFC 6130 Ek B'nin iki örnek HELLO'su (45 ve 29 bayt) testle
+üretilir.
 
-🔒 KODLAYICININ SEÇİMLERİ (RFC 5444 serbest bırakıyor)
-=====================================================
-  · Adresler çağıranın verdiği sırada; tek adres bloğu. Ortak baş (head)
-    yalnız bayt kazandırıyorsa; kuyruk ve önek uzunluğu yok (tam adres).
-  · Her TLV kanalı (tür, uzantı ve çağıranın ayırdığı kanal), o TLV'yi
-    taşıyan ardışık adres koşularına bölünür. Koşuda değer tekse tek
-    değerli, değilse çok değerli TLV. Koşu bütün bloksa indeks yok, tek
-    adresse tek indeks, değilse başlangıç–bitiş indeksi.
+RFC 5444'ün serbest bıraktığı seçimler:
+
+  - Adresler çağıranın verdiği sırada, tek adres bloğunda. Ortak baş (head)
+    yalnız bayt kazandırıyorsa kullanılır; kuyruk ve önek uzunluğu yok.
+  - Her TLV kanalı (tür, uzantı ve çağıranın ayırdığı kanal), o TLV'yi taşıyan
+    ardışık adres koşularına bölünür. Koşuda değer tekse tek değerli, değilse
+    çok değerli TLV. Koşu bütün bloksa indeks yok, tek adresse tek indeks,
+    değilse başlangıç-bitiş indeksi.
 """
 
 from __future__ import annotations
@@ -35,9 +30,9 @@ __all__ = [
     "C_S",
 ]
 
-C_S: float = 1.0 / 1024.0          # RFC 5497 §5 · RFC 7181 §5.6.3
+C_S: float = 1.0 / 1024.0          # RFC 5497 §5, RFC 7181 §5.6.3
 
-# Bayrak bitleri — RFC 5444'te bit 0 en anlamlı bittir.
+# Bayrak bitleri; RFC 5444'te bit 0 en anlamlı bittir.
 _P_SIRA, _P_TLV = 0x08, 0x04                          # paket bayrakları
 _M_KAYNAK, _M_HLIMIT, _M_HCOUNT, _M_SIRA = 0x80, 0x40, 0x20, 0x10
 _A_BAS, _A_TAMKUYRUK, _A_SIFIRKUYRUK = 0x80, 0x40, 0x20
@@ -46,11 +41,10 @@ _T_UZANTI, _T_TEKINDEKS, _T_COKINDEKS = 0x80, 0x40, 0x20
 _T_DEGER, _T_UZUNBOY, _T_COKDEGER = 0x10, 0x08, 0x04
 
 
-# ======================================================================
-# ZAMAN ve METRİK KODLARI
-# ======================================================================
+# --- zaman ve metrik kodları ---
 def zaman_kodla(t_s: float) -> int:
-    """RFC 5497 §5 — `t`den küçük olmayan en küçük gösterilebilir zaman."""
+    """Zaman kodu (RFC 5497 §5): `t`den küçük olmayan en küçük gösterilebilir
+    zaman."""
     if not t_s > 0.0:
         raise ValueError("zaman kodu pozitif süre ister")
     x = t_s / C_S
@@ -71,8 +65,8 @@ def zaman_coz(kod: int) -> float:
 
 
 def metrik_kodla(v: int) -> int:
-    """RFC 7181 §6.2 — `v`den küçük olmayan en küçük gösterilebilir metrik;
-    12 bitlik `256·b + a`."""
+    """Metrik kodu (RFC 7181 §6.2): `v`den küçük olmayan en küçük
+    gösterilebilir metrik, 12 bitlik `256·b + a`."""
     v = int(v)
     if not 1 <= v <= 16776960:
         raise ValueError(f"metrik aralık dışında: {v}")
@@ -88,13 +82,11 @@ def metrik_coz(kod: int) -> int:
     return (257 + a) * (1 << b) - 256
 
 
-# ======================================================================
-# KODLAMA
-# ======================================================================
+# --- kodlama ---
 @dataclass(frozen=True, slots=True)
 class Mesaj:
-    """Çözülmüş bir mesaj. `adres_tlv`: adres → [(tür, uzantı, değer)];
-    `ham` mesajın tel baytları (iletmede yalnız başlığı değişir)."""
+    """Çözülmüş bir mesaj. `adres_tlv`: adres → [(tür, uzantı, değer)]; `ham`
+    mesajın tel baytlarıdır (iletmede yalnız başlığı değişir)."""
     tur: int
     kaynak: int | None
     hop_limit: int | None
@@ -151,7 +143,8 @@ def _adres_blogu(adresler: list[int], boy: int) -> bytes:
     while (ortak < boy and all(h[ortak] == ham[0][ortak] for h in ham)):
         ortak += 1
     n = len(ham)
-    # Baş yalnız bayt kazandırıyorsa: maliyet(h) = (1 + h) + n·(boy − h).
+    # Baş yalnız bayt kazandırıyorsa kullanılır: maliyet(h) = (1 + h) + n·(boy
+    # − h).
     bas = min(range(ortak + 1),
               key=lambda h: ((1 + h) if h else 0) + n * (boy - h))
     blok = bytearray((n, _A_BAS if bas else 0))
@@ -164,7 +157,7 @@ def _adres_blogu(adresler: list[int], boy: int) -> bytes:
 
 
 def _adres_tlvleri(adresler: list[int], kanallar) -> list[bytes]:
-    """Her kanal (tür, uzantı, {adres: değer}) → ardışık koşulara bölünür."""
+    """Her kanalı (tür, uzantı, {adres: değer}) ardışık koşulara böler."""
     n = len(adresler)
     sira = {a: i for i, a in enumerate(adresler)}
     cikti: list[bytes] = []
@@ -197,8 +190,11 @@ def mesaj_kodla(tur: int, *, adres_boyu: int = 4, kaynak: int | None = None,
                 hop_limit: int | None = None, hop_count: int | None = None,
                 sira: int | None = None, mesaj_tlv=(), adresler=(),
                 adres_tlv=()) -> bytes:
-    """RFC 5444 §5.2. `mesaj_tlv`: [(tür, uzantı, değer)] · `adresler`
-    sıralı · `adres_tlv`: [(tür, uzantı, {adres: değer})] kanallar."""
+    """Mesajı kodlar (RFC 5444 §5.2).
+
+    `mesaj_tlv`: [(tür, uzantı, değer)]; `adresler` sıralı; `adres_tlv`: [(tür,
+    uzantı, {adres: değer})].
+    """
     bayrak = 0
     baslik = bytearray()
     if kaynak is not None:
@@ -225,7 +221,8 @@ def mesaj_kodla(tur: int, *, adres_boyu: int = 4, kaynak: int | None = None,
 
 
 def paket_kodla(mesajlar, sira: int | None = None) -> bytes:
-    """RFC 5444 §5.1 — sürüm 0; paket sıra numarası isteğe bağlı."""
+    """Paketi kodlar (RFC 5444 §5.1): sürüm 0, paket sıra numarası isteğe
+    bağlı."""
     bayrak = _P_SIRA if sira is not None else 0
     bas = bytes((bayrak,))
     if sira is not None:
@@ -233,11 +230,9 @@ def paket_kodla(mesajlar, sira: int | None = None) -> bytes:
     return bas + b"".join(mesajlar)
 
 
-# ======================================================================
-# ÇÖZME
-# ======================================================================
+# --- çözme ---
 class BicimHatasi(ValueError):
-    """RFC 5444 §5.5 — bozuk öğe."""
+    """Bozuk öğe (RFC 5444 §5.5)."""
 
 
 class _Okuyucu:
@@ -350,8 +345,8 @@ def _mesaj_oku(o: _Okuyucu) -> Mesaj:
 
 
 def iletim_icin(m: Mesaj) -> bytes:
-    """RFC 7181 §14.3 adım 2.3.2 — hop limit −1, varsa hop count +1;
-    mesajın geri kalanı DEĞİŞMEZ."""
+    """İletilecek mesajı hazırlar (RFC 7181 §14.3 adım 2.3.2): hop limit −1,
+    varsa hop count +1; geri kalanı değişmez."""
     if m.hop_limit is None or m.hop_limit < 1:
         raise BicimHatasi("iletilecek mesajda hop limit yok")
     ham = bytearray(m.ham)
@@ -363,7 +358,7 @@ def iletim_icin(m: Mesaj) -> bytes:
 
 
 def paket_coz(b: bytes) -> tuple[int | None, list[Mesaj]]:
-    """RFC 5444 §5.1 — (paket sıra numarası, mesajlar)."""
+    """Paketi çözer (RFC 5444 §5.1): (paket sıra numarası, mesajlar)."""
     o = _Okuyucu(bytes(b))
     ilk = o.bayt()
     if ilk >> 4 != 0:

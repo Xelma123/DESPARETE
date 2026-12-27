@@ -1,10 +1,9 @@
-"""
-DESPARETE 6 — karıştırma altındaki taktik İHA sürüsü için tek hedefli
-yönlendirme protokolü; Faz 5-3'ün yeni tasarımı (`v2/18-YENI-TASARIM.md`,
-kâğıtlar `v2/bilesen/B1`…`B7`, değerler ve bayraklar `v2/bilesen/00-DIZIN.md`).
+"""DESPARETE 6: karıştırma altındaki taktik İHA sürüsü için tek hedefli
+yönlendirme protokolü.
 
-Bu dosya kabuktur: yedi bileşeni simülatörün kancalarına bağlar ve olay
-sırasını uygular. Kuralların kendisi bileşen modüllerindedir:
+Tasarım `v2/18-YENI-TASARIM.md`, bileşen belgeleri `v2/bilesen/B1`-`B7`,
+değerler ve bayraklar `v2/bilesen/00-DIZIN.md`dedir. Bu dosya yedi bileşeni
+simülatörün kancalarına bağlar ve olay sırasını uygular:
 
     desparete6_bicim      değerler, bayraklar, ortak birimler
     desparete6_komsu      B1 komşu ve bağın ölçüsü
@@ -15,26 +14,27 @@ sırasını uygular. Kuralların kendisi bileşen modüllerindedir:
     desparete6_kontrol    B6 kontrol iletileri
     desparete6_bekletme   B7 bekletme ve komut
 
-🔒 OLAY SIRASI (her niyetli kancada; `v2/bilesen/01-BUTUNLUK.md` §4):
+Niyet döndürebilen her kancada olay sırası (`v2/bilesen/01-BUTUNLUK.md` §4):
+
     1. B1'in zaman olayları (zaman aşımları, silmeler)
     2. gözlemin dağıtımı; kontrol iletisini B6 çözer
-    3. B2 → B3 → B4 (kanıt, bağın durumu, yol); B7 B4'ün sonucunu okur
+    3. B2, B3, B4 (kanıt, bağın durumu, yol); B7 B4'ün sonucunu okur
     4. paket varsa önce B7'nin cevabı, sonra B5'in kararı
     5. B6: olaylardan doğan ve planlı selam, B4'ün tur istekleri, uyandırmalar
     6. B7: yeniden sorma uyandırması
     7. beyanlar: kopma ve rota kuruldu (B4 kural 18); düşen paketin
        `rota_gecersiz`i kararla birlikte (B7 kural 4)
-Niyet döndüremeyen kancalarda (`iletim_sonucu`, `cerceve_duyuldu`) yalnız 1.
-ve 2. adım yapılır; gerisi bir sonraki niyetli kancada. B1'in olay listeleri
-niyetli kancanın sonunda boşalır (B1 kural 18).
 
-🔒 KÂHİN ERİŞİMİ YOK. Yalnız `sim2/gozlem/`i içe aktarır ve `00-DIZIN`'in
-"gözlemin kullanımı" tablosundakini okur: `saat_s`, `mesgul_sure_s` (yalnız
-karıştırma katmanı açıkken ister), `alinan_cerceve`, kontrol iletileri, MAC
-sonuçları, çözülen çerçevenin göndereni, türü, hedefi ve veri başlığı, karar
-anında paketin başlığı (hedef, kaynak, `kaynak_sira`, atlama sayısı), geçidin
-kimliği. RSSI, ölçülen gürültü, konum, hız, kuyruk ve simülatörün komşu
-listesi okunmaz (`kosum_beaconi = False`: kendi selamı var).
+Niyet döndüremeyen kancalarda (`iletim_sonucu`, `cerceve_duyuldu`) yalnız 1. ve
+2. adım yapılır. B1'in olay listeleri niyetli kancanın sonunda boşalır (B1
+kural 18).
+
+Modül yalnız `sim2/gozlem/`i içe aktarır ve `00-DIZIN`in "gözlemin kullanımı"
+tablosundakileri okur: `saat_s`, `mesgul_sure_s` (karıştırma katmanı açıkken),
+`alinan_cerceve`, kontrol iletileri, MAC sonuçları, çözülen çerçevenin
+göndereni, türü, hedefi ve veri başlığı, karar anında paketin başlığı ve
+geçidin kimliği. RSSI, ölçülen gürültü, konum, hız, kuyruk ve simülatörün komşu
+listesi okunmaz (`kosum_beaconi = False`).
 """
 
 from __future__ import annotations
@@ -53,11 +53,11 @@ from protokoller.desparete6_yol import Yol
 
 __all__ = ["Desparete6"]
 
-_SANIYE = "saniye"                  # periyodik zamanlayıcının etiketi (B2 kural 1)
+_SANIYE = "saniye"  # periyodik zamanlayıcının etiketi (B2 kural 1)
 
 
 class Desparete6:
-    """DESPARETE'nin Faz 5-3 yeni tasarımı."""
+    """DESPARETE 6."""
 
     ad = "desparete6"
     kosum_beaconi = False               # kendi selamı var (B6)
@@ -85,22 +85,21 @@ class Desparete6:
 
     @property
     def kanal_dolulugu_ister(self) -> bool:
-        """`mesgul_sure_s` yalnız karıştırma katmanı açıkken istenir (B2 §2)."""
+        """`mesgul_sure_s` yalnız karıştırma katmanı açıkken istenir (B2 §2).
+        """
         return self.b.katman_etkin
 
-    # ==================================================================
-    # Olay sırasının adımları
-    # ==================================================================
+    # --- olay sırasının adımları ---
     def _bas(self, t: float) -> None:
-        """Adım 1 (her niyetli kancanın başı): B1'in zaman olayları; bileşen
-        olaylarının boşalması (bir sonraki kancanın başında)."""
+        """Adım 1: B1'in zaman olayları; önceki kancanın bileşen olayları
+        boşaltılır."""
         self.b1.zaman_isle(t)
         self.b2.kanca_basi()
         self.b3.kanca_basi()
         self.b4.kanca_basi()
 
     def _orta(self, t: float) -> None:
-        """Adım 3: B2 → B3 → B4; B7 B4'ün sonucunu (açlıktan çıkış) ve B1'in
+        """Adım 3: B2, B3, B4; B7 B4'ün sonucunu (açlıktan çıkış) ve B1'in
         silinen komşularını okur."""
         self.b2.kayitlari_isle(self.b1)
         self.b3.guncelle(t, self.b1, self.b2)
@@ -108,7 +107,7 @@ class Desparete6:
         self.b7.guncelle(t, self.b1, self.b4)
 
     def _son(self, t: float, etiket: str | None = None) -> tuple[list, list]:
-        """Adım 5–7: B6'nın niyetleri, B7'nin uyandırması, beyanlar."""
+        """Adım 5-7: B6'nın niyetleri, B7'nin uyandırması, beyanlar."""
         niyet = self.b6.adim(t, self.b1, self.b2, self.b3, self.b4, etiket)
         u = self.b7.uyandirma(t)
         if u is not None:
@@ -117,14 +116,12 @@ class Desparete6:
         self.b1.olaylari_bosalt()
         return niyet, beyan
 
-    # ==================================================================
-    # Kontrol kancaları (hepsi niyetli)
-    # ==================================================================
+    # --- kontrol kancaları ---
     def zamanlayicilar(self) -> dict:
         return {_SANIYE: self.d.TIK_S}
 
     def zamanlayici_doldu(self, gozlem: Gozlem, etiket: str) -> tuple:
-        """Saniyelik zamanlayıcı: B2'nin saniye sonu (kural 1–9)."""
+        """Saniyelik zamanlayıcı: B2'nin saniye sonu (kural 1-9)."""
         t = float(gozlem.saat_s)
         self._bas(t)
         self.b2.saniye(t, gozlem.mesgul_sure_s, gozlem.alinan_cerceve, self.b1)
@@ -133,8 +130,8 @@ class Desparete6:
         return tuple(niyet) + tuple(beyan)
 
     def uyandi(self, gozlem: Gozlem, etiket: str) -> tuple:
-        """B6'nın (selam, son tarih) ya da B7'nin (yeniden sorma)
-        uyandırması; simülatör bekletme tamponunu bundan sonra döker."""
+        """B6'nın (selam, son tarih) ya da B7'nin (yeniden sorma) uyandırması;
+        simülatör bekletme tamponunu bundan sonra döker."""
         t = float(gozlem.saat_s)
         self._bas(t)
         if etiket.startswith(ETIKET_B7):
@@ -145,8 +142,8 @@ class Desparete6:
 
     def kontrol_alindi(self, gozlem: Gozlem, gonderen: int, bicim: str,
                        yuk, yayin: bool) -> tuple:
-        """Adım 2: iletiyi B6 çözer; selamın sırası, aralığı ve oranı B1'e,
-        biti B2'ye, ilanı B4'e; tur isteği B4'e."""
+        """Adım 2: iletiyi B6 çözer. Selamın sırası, aralığı ve oranı B1'e,
+        biti B2'ye, ilanı B4'e; tur isteği B4'e gider."""
         t = float(gozlem.saat_s)
         self._bas(t)
         if bicim == SELAM.ad:
@@ -163,19 +160,18 @@ class Desparete6:
 
     def iletim_basarisiz(self, gozlem: Gozlem, hedef: int | None,
                          tur: str) -> tuple:
-        """MAC vazgeçti; sonucu `iletim_sonucu` önce kaydetti (B1 kural 8)."""
+        """MAC vazgeçti; sonucu `iletim_sonucu` önceden kaydetti (B1 kural 8).
+        """
         t = float(gozlem.saat_s)
         self._bas(t)
         self._orta(t)
         niyet, beyan = self._son(t)
         return tuple(niyet) + tuple(beyan)
 
-    # ==================================================================
-    # Niyet döndürmeyen kancalar: yalnız adım 1 ve 2
-    # ==================================================================
+    # --- niyet döndürmeyen kancalar: yalnız adım 1 ve 2 ---
     def iletim_sonucu(self, gozlem: Gozlem, hedef: int, basarili: bool,
                       tekrar: int, tur: str) -> None:
-        """B1 kural 2 ve 8 (K-151: gönderenin kendi MAC'inin bildiği)."""
+        """B1 kural 2 ve 8 (K-151)."""
         t = float(gozlem.saat_s)
         self.b1.zaman_isle(t)
         self.b1.veri_sonucu(hedef, t, basarili, tekrar, tur)
@@ -183,8 +179,8 @@ class Desparete6:
 
     def cerceve_duyuldu(self, gozlem: Gozlem, gonderen: int, tur: str,
                         hedef: int | None, rssi_dbm: int, paket) -> None:
-        """B1 kural 2 (komşu hâlâ orada) · B7 kural 6 (geri iz). Alınan güç
-        okunmaz (B1 §2)."""
+        """B1 kural 2 (komşu hâlâ orada) ve B7 kural 6 (geri iz). Alınan güç
+        okunmaz."""
         t = float(gozlem.saat_s)
         self.b1.zaman_isle(t)
         self.b1.cerceve_duyuldu(gonderen, t, tur)
@@ -193,9 +189,7 @@ class Desparete6:
                                     paket.hedef, paket.kaynak_sira)
         return None
 
-    # ==================================================================
-    # Veri kararı (adım 4)
-    # ==================================================================
+    # --- veri kararı (adım 4) ---
     def sonraki_atlama(self, gozlem: Gozlem) -> Karar:
         t = float(gozlem.saat_s)
         p = gozlem.paket
@@ -215,9 +209,7 @@ class Desparete6:
         return Karar(sonraki=s.sonraki, beklet=s.beklet, beyan=tuple(beyan),
                      niyetler=tuple(niyet))
 
-    # ==================================================================
-    # Koşum beacon'ı kullanılmaz · kimlik · teşhis
-    # ==================================================================
+    # --- koşum beacon'ı (kullanılmaz), kimlik, teşhis ---
     def beacon_yuku(self, gozlem: Gozlem) -> dict:
         return {}
 
@@ -225,13 +217,13 @@ class Desparete6:
         return None
 
     def kimlik_parametreleri(self) -> dict:
-        """Davranışı değiştiren kurucu değerleri — koşu kimliğine girer
-        (K-171)."""
+        """Davranışı değiştiren kurucu değerleri; koşu kimliğine girer (K-171).
+        """
         return {"gecit": self.gecit, "bayraklar": self.b, "degerler": self.d}
 
     def teshis(self, dugum: int) -> dict:
-        """🔴 Yalnız sonuç satırına; karara GİRMEZ (en çok 32 alan). Sayaç
-        grupları ad + değer demetidir (kayıp anatomisi aleti toplar)."""
+        """Yalnız sonuç satırına yazılır (en çok 32 alan). Sayaç grupları ad ve
+        değer demetidir."""
         kanit = dict(self.b2.sayac)
         kanit["aciklanan_olay"] = self.b2.aciklanan_olay_sayisi()
         kapali = [s - b for b, s in self.b2.kendi_araliklar() if s != INF]
