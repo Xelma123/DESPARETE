@@ -1,50 +1,33 @@
-"""
-Hızlı sönümleme — Rician, PARÇA başına, zaman-korelasyonlu, **DURUMSUZ**.
+"""Hızlı sönümleme: Rician, parça başına, zaman korelasyonlu, durumsuz.
 
-🔴 TASARIMIN KİLİT TAŞI
-=======================
-AR(1) doğal olarak durumludur: `h_k = ρ·h_{k−1} + …`. Durumlu yazılsaydı,
-kanalın gördüğü dizi *hangi protokolün kaç kez çektiğine* bağlı olurdu ve iki
-kol aynı tohumda **farklı kanallar** görürdü; eşleştirme yapısal olarak
-kırılırdı.
-
-🔒 ÇÖZÜM: HASH'LENMİŞ YENİLİKLER ÜZERİNDE FIR
+AR(1) (`h_k = ρ·h_{k−1} + …`) durum tutar; öyle yazılsaydı kanal dizisi
+protokolün kaç kez çektiğine bağlı olur ve kollar aynı tohumda farklı kanal
+görürdü. Bunun yerine hash'lenmiş yenilikler üzerinde FIR süzgeci kullanılır:
 
     h_k = c · Σ_{m=0}^{M−1} ρ^m · w_{k−m}
     w_n = normal_cekimi("sonumleme_i" | "sonumleme_q", tohum, i, j, n)
     ρ   = exp(−Δt / T_c)
-    c   = 1 / √(Σ_{m=0}^{M−1} ρ^{2m})        ← varyansı TAM 1 yapar
+    c   = 1 / √(Σ_{m=0}^{M−1} ρ^{2m})        varyansı 1 yapar
 
 `k` mutlak zamandan türer (`k = ⌊t/Δt⌋`), `w` yalnız `(bağ, indeks)`e bağlıdır.
-Rastgele erişimli, sıra duyarsız, AR(1) ile aynı istatistik. Aynı tohumda iki
-farklı protokol **birebir aynı** sönümleme izini görür.
+İstatistiği AR(1) ile aynıdır, aynı tohumda her protokol aynı sönümleme izini
+görür. `√(1−ρ²)` ile ölçeklemek yalnız M → ∞ için doğru olduğundan `c`
+kullanılır. M·Δt'den uzun gecikmelerde otokorelasyon kesilir (~12 ms, birkaç
+çerçeve).
 
-⚠️ `c` GEREKLİ: `√(1−ρ²)` ile ölçeklemek yalnız M → ∞ için doğrudur; sonlu
-M'de yavaş bağlar ilan edilenden sığ olurdu. Bedeli: M·Δt'den uzun
-gecikmelerde otokorelasyon kesilir (~12 ms, birkaç çerçeve); çerçeve içi
-korelasyon tamdır.
+Parça süresi T_c / 4'tür. Referans dünyada en büyük bağıl hız 2 × 120 km/h =
+66,7 m/s, T_c = 0,423·λ/v ≈ 0,78 ms, parça 190 µs (`kokenler.py`). Kanal bir
+çerçeve süresince birkaç kez değişir.
 
-🔒 PARÇA SÜRESİ — KURAL: T_c / 4
-================================
-En hızlı bağda bile tutarlılık süresi dört örnekle çözülür. Referans
-dünyada en büyük bağıl hız 2 × 120 km/h = 66,7 m/s → T_c = 0,423·λ/v ≈
-0,78 ms → 190 µs (`kokenler.py`). Doppler gerçek hızdan; kanal bir çerçeve
-süresince birkaç kez değişir, paket başına tek çekim yanlış olurdu.
+İki üreteç vardır (`Konfig.sonumleme_uretec`, K-198). `"tekil"`: her `w_n` bir
+blake2b özeti (`normal_cekimi`), eski dünya bunu kullanır. `"blok"`: bağ başına
+bir blake2b anahtarı, `w_n` SplitMix64'ün `n`inci çıktısından
+(`rng.normal_dizisi`), 64'lük bloklar numpy ile; referans dünya bunu kullanır.
+Formül, ρ, M ve `c` aynıdır; dağılım aynı, sayılar farklıdır.
 
-🔒 K-198 · İKİ ÜRETEÇ, TEK MODEL (`Konfig.sonumleme_uretec`)
-===========================================================
-`"tekil"`: her `w_n` bir blake2b özeti (`normal_cekimi`) — eski dünya,
-birebir. `"blok"`: bağ başına bir blake2b anahtarı, `w_n` SplitMix64'ün
-`n`inci çıktısından (`rng.normal_dizisi`), 64'lük bloklar numpy'de; FIR
-I ve Q için tek matris çarpımı. Formül, ρ, M ve `c` AYNI; iki üreteç aynı
-dağılımdan çeker, aynı sayıları değil. Referans dünyada `"blok"`.
-
-🔒 STATİK KOLDA SÖNÜMLEME DONDURULUR
-====================================
-Hareket yoksa Doppler yoktur; saçıcıların hareketi modellenmediği için
-tutarlı olan şey sönümlemeyi dondurmaktır (bağ başına kalıcı tek çekim).
-Bedeli: statik kolun tek tohumu sönümleme gerçekleşmesine çok duyarlıdır
-(K-198); hücre düzeyinde okumalar tohumlar arası varyansla birlikte yapılır.
+Statik kolda sönümleme donar (bağ başına kalıcı tek çekim): hareket yoksa
+Doppler yoktur ve saçıcıların hareketi modellenmez. Statik kolun tek tohumu bu
+yüzden sönümleme gerçekleşmesine çok duyarlıdır (K-198).
 """
 
 from __future__ import annotations
@@ -63,83 +46,44 @@ __all__ = ["FIR_EN_COK_KATSAYI", "BAGIL_HIZ_TABANI_MS", "YENILIK_ONBELLEK_SINIRI
            "AGIRLIK_ONBELLEK_SINIRI", "BLOK_BOYU", "PENCERE_ONBELLEK_SINIRI",
            "Sonumleme"]
 
-# FIR kesme sınırı. Marjinal varyans `c` ile düzeltildiği için bu sayı
-# sönümlemenin DERİNLİĞİNİ değil, yalnız korelasyonun ne kadar uzağa
-# taşındığını belirler: 64 × 240 µs = 15,4 ms ≈ 7 çerçeve.
+# FIR kesme sınırı. Marjinal varyans `c` ile düzeltildiği için sönümlemenin
+# derinliğini değil, korelasyonun ne kadar uzağa taşındığını belirler: 64 × 240
+# µs = 15,4 ms ≈ 7 çerçeve.
 FIR_EN_COK_KATSAYI: int = 64
 
-# Bağıl hız tabanı. Sıfıra giden hız T_c'yi sonsuza götürür ve M'i patlatır.
-# Taban, en yavaş bağın 15,4 ms'de dekorele olması demektir — kabul edilir,
-# çünkü o bağ zaten çerçeve süresince sabittir.
-#
-# ⚠️ 8 Eylül 2026: hızlar 1/50 ölçeğe çekilince (K-101) bu taban bir anda
-# BASKIN hâle geldi — ölçüldü, çiftlerin **%84,4'ünün** geometrik bağıl hızı
-# 1,0 m/s'nin altına indi ve sönümleme uydurma bir hızla hesaplanmaya
-# başladı. Taban artık DOPPLER hızına uygulanıyor (aşağıya bak) ve orada
-# hız ~32 m/s olduğu için bir daha baskın olmuyor.
+# Bağıl hız tabanı. Sıfıra giden hız T_c'yi sonsuza götürür ve M'yi büyütür.
+# Taban Doppler hızına uygulanır (`tutarlilik_suresi_s`); orada hız ~32 m/s
+# olduğu için nadiren etkilidir.
 BAGIL_HIZ_TABANI_MS: float = 1.0
 
-# 🔴 YENİLİK ÖNBELLEĞİNİN SINIRI — sınırsız hâli koşuyu KOŞULAMAZ yapıyordu
-# =========================================================================
-# Ölçüldü (5 Eylül 2026): hareketli bir kolda önbellek saniyede 372 000 –
-# 405 000 girdi biriktiriyor ve girdi başına 190–193 bayt tutuyor. Tam
-# uzunlukta (350 s) bir hareketli koşu ~25 GB ister; makinede 15,7 GB var.
-# Yani 18 senaryonun 12'si — bütün hareketli kollar — koşulamıyordu.
+# Yenilik önbelleğinin sınırı. Hareketli kolda önbellek saniyede yaklaşık 400
+# 000 girdi biriktirir (girdi başına ~190 bayt); sınırsız hâli 350 s'lik koşuda
+# ~25 GB isterdi.
 #
-# ⚠️ VE SORUN GÖRÜNMÜYORDU: statik kolda sönümleme donduğu için önbellek
-# 1 530 girdide kalıyor. Bugüne kadarki bütün tam uzunluk ölçümleri statik
-# koldaydı, dolayısıyla hiçbiri bu duvara çarpmadı.
+# Sınır sonucu değiştirmez: `_yenilik` saf bir fonksiyonun memo'sudur, atılan
+# girdi yeniden hesaplanır. Üç senaryoda ve üç sınırda (1 000 000, 250 000, 100
+# 000) sonuç satırı sınırsız hâlle birebir aynı çıktı. Dolunca tamamen
+# boşaltılır; ıskalama artışı 250 000'de %0,36'dır.
 #
-# 🔒 SINIRLAMAK HİÇBİR DEĞERİ DEĞİŞTİREMEZ — bu ölçüm değil, YAPI.
-# `_yenilik` saf bir fonksiyonun (`normal_cekimi(alan, tohum, i, j, indeks)`)
-# memo'sudur: değer yalnız anahtara bağlıdır, çağrı sırasına değil. Bir
-# girdiyi atmak onu yeniden HESAPLATIR, başka bir sayı üretmez.
-# Yine de ölçülerek kanıtlandı, çünkü kanıtlanan şey matematik değil
-# UYGULAMADIR: üç senaryoda (bagimsiz-yok · bagimsiz-surekli · statik-yok)
-# ve üç sınırda (1 000 000 · 250 000 · 100 000) hem tam sonuç satırı hem ham
-# teslim dizisi sınırsız hâlle BİREBİR aynı çıktı.
-#
-# 🔒 POLİTİKA: DOLUNCA TAMAMEN BOŞALT — `yayilim.KOSE_ONBELLEK_SINIRI` ile
-# aynı desen. İki kuşaklı bir önbellek denendi: isabet oranına 0,1 puan
-# katıyor ama iki sözlük tuttuğu ve tahliyede kopyaladığı için hem iki kat
-# bellek hem ~%8 daha yavaş. Ölçülen ıskalama artışı — 1 000 000'de %0,09,
-# 250 000'de %0,36, 100 000'de %0,88. Yani çalışma kümesi sınırın çok
-# altında; sınırı büyütmenin alacağı bir şey yok.
-#
-# ⚠️ ÖNBELLEK KOŞUM BAŞINADIR ve öyle kalmalı: anahtar TOHUMU İÇERMEZ.
-# Modül düzeyine taşınır ya da koşumlar arasında paylaşılırsa aynı anahtar
-# farklı tohumda farklı değere karşılık gelir ve sessizce yanlış sonuç
-# üretir. Paylaştırmak isteyen önce anahtara tohumu koymak zorundadır.
-#
-# 🔴 SINIRIN YETİP YETMEDİĞİ HER KOŞUDA RAPORLANIR (`onbellek_raporu`,
-# sonuç satırının `teshis` bölümü). Çalışma noktası değişince (yol kaybı
-# üsteli, hızlar) FIR uzar ve çalışma kümesi büyür; sınır bir gün yetmezse
-# bedeli SESSİZ bir CPU kaybı olurdu. `tahliye` sayacı bunu görünür kılar:
-# ıskalama ≈ tahliye × sınır + kalan girdi (ölçüldü, %0,4 sapıyor).
-# Sayaç yalnız tahliyede artar (koşu başına ~30 kez), yani bedavadır —
-# her çağrıda sayaç tutmanın bedeli %11 ölçüldü ve reddedildi.
-#
-# 🟢 KAPANIŞ: 350 s'lik hareketli bir koşu 1 262 s'de tamamlandı; önbellek
-# 250 000 girdiyi hiç aşmadı (567 tahliye), korunum + mutabakat TAMAM.
-# Bu, `sim2/`de yapılan İLK tam uzunluk hareketli koşusudur.
+# Önbellek koşum başınadır: anahtar tohumu içermediği için koşumlar arasında
+# paylaşılamaz. Sınırın yetip yetmediği her koşuda raporlanır
+# (`onbellek_raporu`).
 #
 # Üretici: `python kalibrasyon/sonumleme_onbellegi.py`
 YENILIK_ONBELLEK_SINIRI: int = 250_000
 
-# FIR ağırlık önbelleğinin tavanı — performans, sonucu DEĞİŞTİREMEZ (saf
-# memo, dolunca boşaltılır). Girdi başına ≤ 64 kayan nokta.
+# FIR ağırlık önbelleğinin tavanı; yalnız hızı etkiler. Girdi başına en çok 64
+# kayan nokta.
 AGIRLIK_ONBELLEK_SINIRI: int = 20_000
 
-# 🔒 K-198 · BLOK ÜRETECİ (`Konfig.sonumleme_uretec = "blok"`). Yenilikler
-# `BLOK_BOYU`luk bloklarla üretilir; blok `b`nin PENCERESİ `[bB − B; bB + B)`
-# indekslerini tutar, yani `k`de biten her FIR penceresi (en çok `B` dokunuş,
-# `k ∈ [bB; bB + B)`) TEK bir pencerenin içindedir — birleştirme yok. Blok
-# boyu FIR sınırına eşit olmak ZORUNDA (daha kısası bu garantiyi bozar).
+# Blok üreteci (K-198). Yenilikler `BLOK_BOYU`luk bloklarla üretilir. Blok
+# `b`nin penceresi `[bB − B; bB + B)` indekslerini tutar; `k`de biten her FIR
+# penceresi (en çok `B` dokunuş, `k ∈ [bB; bB + B)`) tek bir pencerenin içinde
+# kalır. Bunun için blok boyu FIR sınırına eşit olmalıdır.
 BLOK_BOYU: int = FIR_EN_COK_KATSAYI
 
-# Pencere önbelleğinin tavanı — saf memo, sonucu DEĞİŞTİREMEZ (dolunca
-# boşaltılır, değer aynı indeksten aynı çıkar). Girdi ~2,3 KB (I ve Q ×
-# 2B kayan nokta) → tavanda ~46 MB.
+# Pencere önbelleğinin tavanı; yalnız hızı etkiler. Girdi ~2,3 KB (I ve Q × 2B
+# kayan nokta), tavanda ~46 MB.
 PENCERE_ONBELLEK_SINIRI: int = 20_000
 
 
@@ -158,46 +102,38 @@ class Sonumleme:
         self.topoloji = topoloji
         self._lambda = ISIK_HIZI / konfig.frekans_hz
         self._dt = konfig.sonumleme_parca_suresi_s
-        # 🔴 Doppler TAM ÖLÇEK hızından — `tutarlilik_suresi_s`e bak.
+        # Doppler tam ölçek hızından hesaplanır (`tutarlilik_suresi_s`).
         self._olcek = konfig.olcek
         self._acik = konfig.sonumleme_acik
-        # Rician K — doğrudan görüş bileşeni ile dağılan bileşenin oranı.
+        # Rician K: doğrudan görüş bileşeninin dağılan bileşene oranı.
         self._k_lin = 10.0 ** (konfig.rician_k_db / 10.0)
         self._los = math.sqrt(self._k_lin / (self._k_lin + 1.0))
         self._dagilan = math.sqrt(1.0 / (2.0 * (self._k_lin + 1.0)))
-        # 🔒 Hareketsiz kolda sönümleme donar (modül başlığındaki nota bak).
+        # Hareketsiz kolda sönümleme donar (modül başlığı).
         self._donuk = not topoloji.hareketli
-        # (alan, i, j, indeks) → yenilik. SAF memo: bağımsızlığı bozmaz,
-        # çünkü değer yalnız anahtara bağlı. Risk 1'in ilan edilmiş çözümü.
-        # 🔴 SINIRLI — gerekçesi modül başlığında. Sınır kurulumda okunur,
-        # koşu ortasında değişmez, ve sözlük KOŞUM BAŞINADIR: anahtar tohumu
-        # içermediği için paylaşılan bir önbellek sessizce yanlış olurdu.
+        # (alan, i, j, indeks) → yenilik. Saf memo, koşum başına ve sınırlı
+        # (`YENILIK_ONBELLEK_SINIRI`).
         self._memo: dict[tuple[str, int, int, int], float] = {}
         self._sinir = YENILIK_ONBELLEK_SINIRI
         self._tahliye = 0
-        # (ρ, M) → (ağırlıklar, √Σ ağırlık²) — `_fir`in ağırlıkları. SAF memo
-        # (performans, 28 Eylül 2026): değerler AYNI işlemlerle AYNI sırada
-        # üretilir, yalnız tekrarlanmaz; aynı çağrıdaki I ve Q süzgeci aynı
-        # (ρ, M)'yi paylaşır.
+        # (ρ, M) → (ağırlıklar, √Σ ağırlık²), `_fir`in ağırlıkları.
         self._agirlik: dict[tuple[float, int], tuple[tuple[float, ...],
                                                       float]] = {}
-        # K-198 · blok üreteci. (i, j, blok) → (2, 2B) pencere [I; Q];
-        # (i, j) → (2, 1) uint64 anahtar. İkisi de KOŞUM BAŞINA — anahtar
-        # tohumu içerir ama pencere anahtarı içermez (aynı gerekçe).
+        # Blok üreteci (K-198). (i, j, blok) → (2, 2B) pencere [I; Q]; (i, j) →
+        # (2, 1) uint64 anahtar. İkisi de koşum başınadır.
         self._blok = konfig.sonumleme_uretec == "blok"
         self._pencereler: dict[tuple[int, int, int], np.ndarray] = {}
         self._bag_anahtari: dict[tuple[int, int], np.ndarray] = {}
         self._pencere_sinir = PENCERE_ONBELLEK_SINIRI
         # FIR ağırlıklarının üsleri, artan indeks sırasıyla: `k − m + 1 … k`
-        # indeksinin ağırlığı `ρ^(m−1) … ρ^0` → `_usler[B − m:]`.
+        # indeksinin ağırlığı `ρ^(m−1) … ρ^0`, yani `_usler[B − m:]`.
         self._usler = np.arange(BLOK_BOYU - 1, -1, -1, dtype=np.float64)
 
-    # ------------------------------------------------------------ yardımcı
+    # --- yardımcı ---
     def bagil_hiz_ms(self, i: int, j: int, t_s: float) -> float:
-        """Bağın anlık bağıl hız büyüklüğü — Doppler'in kaynağı."""
-        # 🔴 Yaklaşma/uzaklaşma hızı DEĞİL, göreli hareketin BÜYÜKLÜĞÜ.
-        # Yanal hareket de Doppler yayılımı üretir; yalnız menzil değişimini
-        # saymak, paralel uçan iki düğümü "sönümlemesiz" gösterirdi.
+        """Bağın anlık bağıl hız büyüklüğü (Doppler için)."""
+        # Yanal hareket de Doppler yayılımı üretir; yalnız menzil değişimi
+        # sayılmaz.
         h = 1e-3
         a0 = self.topoloji.konum(i, t_s)
         b0 = self.topoloji.konum(j, t_s)
@@ -209,41 +145,26 @@ class Sonumleme:
         return math.sqrt(vx * vx + vy * vy + vz * vz)
 
     def tutarlilik_suresi_s(self, i: int, j: int, t_s: float) -> float:
-        """T_c = 0,423 / f_d,  f_d = v / λ.  🔴 v TAM ÖLÇEK HIZIDIR.
+        """T_c = 0,423 / f_d,  f_d = v / λ.  v tam ölçek hızıdır.
 
-        🔴 DALGA BOYU ÖLÇEKLENEMEZ — bu, ölçek modellemesinin klasik
-        kısıtıdır ve beyan edilir.
+        Simülatör 1:`olcek` geometrik ölçek modelidir: mesafe ve hız
+        ölçeklenir, 2,4 GHz'in dalga boyu ölçeklenemez. Ölçekli hız
+        kullanılsaydı sönümleme `olcek` kat yavaşlar ve kanal çerçeve boyunca
+        donardı:
 
-        Simülatör 1:`olcek` geometrik bir ölçek modelidir. Mesafeler ve
-        hızlar ölçeklenir; 2,4 GHz'in dalga boyu **ölçeklenemez**. Doppler
-        `f_d = v/λ` olduğuna göre, ölçekli hızı kullanmak sönümlemeyi
-        `olcek` kat yavaşlatır ve çerçeve içi kanal değişimini yok eder.
+            ölçekli hız (0,64 m/s) : T_c 83,1 ms, çerçeve/T_c 0,03
+            tam ölçek  (31,8 m/s)  : T_c  1,66 ms, çerçeve/T_c 1,35
 
-        Korunması gereken boyutsuz büyüklük *"kanal bir çerçeve süresince
-        kaç kez değişiyor"*dur ve modülün kendi tasarım hedefi odur
-        (ortancada ~1,06). Ölçüldü, 8 Eylül 2026:
-
-            ölçekli hız (0,64 m/s) : T_c 83,1 ms · çerçeve/T_c **0,03**
-            tam ölçek  (31,8 m/s)  : T_c  1,66 ms · çerçeve/T_c **1,35** ✔
-
-        Ölçekli hız kullanılsaydı kanal çerçeve boyunca DONARDI: yeniden
-        denemeler aynı derin fade'i görür, bağ olduğundan kötü ölçülürdü.
-
-        🔒 Bu bir hile değil, ölçek modellemesinin standart uygulaması —
-        aynı anda korunamayan iki benzerlikten ÖNEMLİ olanı korunur ve
-        hangisinin feda edildiği yazılır. Burada feda edilen, sönümlemenin
-        MUTLAK zaman ölçeğidir; korunan, çerçeveye GÖRE değişim hızıdır.
+        Böylece kanalın çerçeveye göre değişim hızı korunur; sönümlemenin
+        mutlak zaman ölçeği korunmaz.
         """
         v = max(self.bagil_hiz_ms(i, j, t_s) * self._olcek,
                 BAGIL_HIZ_TABANI_MS)
         return 0.423 * self._lambda / v
 
     def _yenilik(self, alan: str, i: int, j: int, indeks: int) -> float:
-        """Bir yeniliğin değeri. Önbellek TAVANLIDIR — modül başlığına bak.
-
-        🔒 Tahliye değeri değiştirmez, yeniden hesaplatır: dönen sayı
-        `normal_cekimi`in saf çıktısıdır ve yalnız anahtara bağlıdır.
-        """
+        """Bir yeniliğin değeri. Önbellek dolunca boşaltılır, değer yeniden
+        hesaplanır."""
         anahtar = (alan, i, j, indeks)
         deger = self._memo.get(anahtar)
         if deger is None:
@@ -255,16 +176,14 @@ class Sonumleme:
         return deger
 
     def onbellek_raporu(self) -> dict[str, int]:
-        """Teşhis — KARARA GİRMEZ, rapora girer.
+        """Önbellek teşhisi; yalnız rapora girer.
 
-        🔴 `iskalama` bir TAHMİNDİR: tahliye başına tavan kadar ıskalama
-        olduğu varsayılır ve kalan girdi eklenir. Ölçüldü, gerçek değerden
-        %0,4 sapıyor. Tam sayım her çağrıda bir sayaç ister ve %11 CPU'ya
-        mal olur — 100 saatlik bir taramada 11 saat.
+        `iskalama_tahmini` tahliye başına tavan kadar ıskalama varsayar ve
+        kalan girdiyi ekler (gerçek değerden %0,4 sapar). Tam sayım %11 CPU
+        isterdi.
         """
         if self._blok:
-            # K-198 · blok kipinde yenilik memo'su kullanılmaz; aynı dört
-            # alan PENCERE önbelleğini anlatır (girdi = pencere).
+            # Blok kipinde aynı dört alan pencere önbelleğini anlatır (K-198).
             return {"sinir": self._pencere_sinir, "tahliye": self._tahliye,
                     "girdi": len(self._pencereler),
                     "iskalama_tahmini": self._tahliye * self._pencere_sinir
@@ -276,12 +195,10 @@ class Sonumleme:
 
     def _agirliklar(self, ro: float, m: int
                     ) -> tuple[tuple[float, ...], float]:
-        """FIR ağırlıkları `ρ^adım` ve `√Σ ağırlık²` — saf memo.
+        """FIR ağırlıkları `ρ^adım` ve `√Σ ağırlık²` (saf memo).
 
-        🔒 BİREBİR (performans, 28 Eylül 2026): ağırlık eskiden olduğu gibi
-        ardışık çarpımla (`ağırlık *= ρ`), kare toplamı aynı sırayla birikir
-        — aynı kayan nokta sayıları. Tavan dolunca boşaltılır; değer aynı
-        işlemle yeniden üretilir.
+        Ağırlık ardışık çarpımla üretilir, kare toplamı aynı sırayla birikir;
+        memo'suz hesapla aynı kayan nokta sayılarını verir.
         """
         anahtar = (ro, m)
         a = self._agirlik.get(anahtar)
@@ -300,11 +217,8 @@ class Sonumleme:
 
     def _fir(self, alan: str, i: int, j: int, k: int, ro: float, m: int
              ) -> float:
-        # 🔒 BİREBİR (performans, 28 Eylül 2026): toplam aynı ağırlıklarla
-        # AYNI sırada birikir; önbellek isabetinde `_yenilik` çağrısı
-        # atlanır (ıskalamada o çağrılır — tahliye davranışı aynı). Eskiden
-        # her terim bir metot çağrısıydı ve ağırlıklar her çağrıda yeniden
-        # üretiliyordu: birincil hücre profilinde sürenin %72'si buradaydı.
+        # Önbellek isabetinde `_yenilik` çağrısı atlanır. Toplam aynı
+        # ağırlıklarla aynı sırada birikir.
         agirliklar, kok = self._agirliklar(ro, m)
         al = self._memo.get
         toplam = 0.0
@@ -316,8 +230,8 @@ class Sonumleme:
         return toplam / kok
 
     def _pencere(self, i: int, j: int, blok: int) -> np.ndarray:
-        """K-198 · `(2, 2B)` pencere: I ve Q yenilikleri, indeks
-        `[blok·B − B; blok·B + B)`. Saf memo — tahliye değeri değiştirmez."""
+        """`(2, 2B)` pencere: I ve Q yenilikleri, indeks `[blok·B − B; blok·B +
+        B)` (K-198). Saf memo."""
         anahtar = (i, j, blok)
         p = self._pencereler.get(anahtar)
         if p is None:
@@ -337,9 +251,11 @@ class Sonumleme:
 
     def _fir_blok(self, i: int, j: int, k: int, ro: float, m: int
                   ) -> tuple[float, float]:
-        """K-198 · `_fir`in blok karşılığı, I ve Q birlikte:
-        `h_k = c · Σ_{a<m} ρ^a · w_{k−a}`, `c = 1/√Σ ρ^{2a}` — aynı model.
-        `c` kapalı formdan (`(1 − ρ^{2m}) / (1 − ρ²)`); ρ = 0'da 1."""
+        """`_fir`in blok karşılığı, I ve Q birlikte (K-198).
+
+        `h_k = c · Σ_{a<m} ρ^a · w_{k−a}`, `c = 1/√Σ ρ^{2a}`. `c` kapalı
+        formdan hesaplanır: `(1 − ρ^{2m}) / (1 − ρ²)`; ρ = 0'da 1.
+        """
         blok = k // BLOK_BOYU
         p = self._pencere(i, j, blok)
         bas = k - m + 1 - (blok * BLOK_BOYU - BLOK_BOYU)
@@ -348,18 +264,18 @@ class Sonumleme:
                math.sqrt((1.0 - ro ** (2 * m)) / (1.0 - ro * ro)))
         return float(h[0]) / kok, float(h[1]) / kok
 
-    # ------------------------------------------------------------- ana API
+    # --- ana API ---
     def guc_kazanci(self, i: int, j: int, t_s: float) -> float:
-        """`|g|²` — ortalaması TAM 1 olan Rician güç kazancı.
+        """`|g|²`: ortalaması 1 olan Rician güç kazancı.
 
-        K → ∞'da sabit 1'e gider (kapanış ölçütü c); K = 0'da Rayleigh olur.
+        K → ∞'da 1'e gider, K = 0'da Rayleigh olur.
         """
         if not self._acik:
             return 1.0
         alt, ust = (i, j) if i <= j else (j, i)
         if self._donuk:
             k = 0
-            ro = 0.0                       # tek çekim — zamanla değişmez
+            ro = 0.0                       # tek çekim, zamanla değişmez
             m = 1
         else:
             k = int(math.floor(t_s / self._dt))
@@ -379,12 +295,11 @@ class Sonumleme:
 
     def karistirici_kazanci(self, kimlik: int, dugum: int, t_s: float,
                             bagil_hiz_ms: float) -> float:
-        """A6 (K-176) — karıştırıcı ↔ düğüm bağının Rician kazancı.
+        """Karıştırıcı ile düğüm arasındaki bağın Rician kazancı (K-176).
 
-        Düğüm bağıyla AYNI model ve aynı hash alanları; tek fark bağıl
-        hızın çağırandan gelmesi (karıştırıcının konumu topolojide yok) ve
-        anahtarın ilk üyesinin karıştırıcı kimliği (negatif — düğüm
-        çiftleriyle çakışmaz). İki uç da duruyorsa kanal donar.
+        Düğüm bağıyla aynı model ve aynı hash alanları kullanılır. Bağıl hızı
+        çağıran verir; anahtarın ilk üyesi negatif karıştırıcı kimliğidir. İki
+        uç da duruyorsa kanal donar.
         """
         if not self._acik:
             return 1.0
@@ -409,10 +324,9 @@ class Sonumleme:
     def parca_sinirlari(self, bas_s: float, sure_s: float) -> tuple[float, ...]:
         """Çerçeveyi sönümleme ızgarasına göre parçalara böler.
 
-        🔴 Çerçeve boyunca TEK bir kazanç kullanmak yanlış olurdu: ölçüldü,
-        kanal bir çerçeve süresince ortancada 1,06, p95'te 1,98 kez değişiyor.
-        Dönen sınırlar `[bas, …, bas+süre]` — girişim olayları `kanal/` içinde
-        bunlara EKLENİR, burada değil.
+        Kanal bir çerçeve süresince ortancada 1,06, p95'te 1,98 kez değişir.
+        Dönen sınırlar `[bas, …, bas+süre]`dir; girişim olayları sonradan
+        `Girisim.parca_sinirlari`nda eklenir.
         """
         dogrula(sure_s > 0.0, "çerçeve süresi pozitif olmalı")
         bitis = bas_s + sure_s

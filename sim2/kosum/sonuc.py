@@ -1,28 +1,14 @@
-"""
-Sonuç satırı — bir koşunun bıraktığı TEK kayıt, ve onu diske yazan kalem.
+"""Sonuç satırı: bir koşunun kaydı ve onu diske yazan yazıcı.
 
-🔴 BU DOSYADA TEK BİR SÖZLÜK LİTERALİ YOK
-=========================================
-Eski simülatörde sonuç sözlüğü **elle yazılmış 25 sayaç ifadesiydi** ve aynı
-ifadeler anlık görüntü fonksiyonunda bir kez daha duruyordu. İki liste
-sessizce ayrıştı. Buradaki kural yapısaldır: her bölüm kendi kayıt
-defterinden TÜRETİLİR — sayaçlar `cekirdek/sayaclar.py`den, konfig
-`Konfig.sozluk()`ten, metrikler `olcum/metrikler.py`den. Elle yazılan tek
-şey bölüm ADLARIdır ve onlar da tek bir demettedir.
+Satırın bölümleri kendi kayıt defterlerinden türer: sayaçlar
+`cekirdek/sayaclar.py`den, konfig `Konfig.sozluk()`ten, metrikler
+`olcum/metrikler.py`den. Elle yazılan yalnız bölüm adlarıdır; bu dosyada sözlük
+literali kullanılmaz (test).
 
-🔴 SATIR BAŞINA `fsync`
-=======================
-Uzun bir tarama saatler sürer ve ortasında kesilebilir (elektrik, kullanıcı,
-işletim sistemi). `fsync` olmadan işletim sisteminin arabelleğindeki son
-satırlar YARIM kalır ve `.jsonl` dosyası okunamaz hâle gelir — üstelik hata
-dosyanın SONUNDA olduğu için, hatayı görene kadar okunmuş satırlar geçerli
-sanılır. Satır başına `fsync` bu maliyeti (koşu başına milisaniyeler) öder.
+Uzun taramalar ortasında kesilebildiği için her satırdan sonra `fsync` yapılır.
 
-🔒 GEÇERSİZ SATIR SİLİNMEZ, İŞARETLENİR
-=======================================
-Korunum ya da mutabakat tutmayan bir koşu dosyaya YAZILIR ve
-`gecerli=False` taşır. Yazmamak, bozuk koşuların varlığını gizlemek olurdu;
-analiz onları dışlar ama kaç tane olduğunu SAYAR.
+Korunum ya da mutabakat tutmayan koşu dosyaya yazılır ve `gecerli=False` taşır;
+analiz bu satırları dışlar ve sayar.
 """
 
 from __future__ import annotations
@@ -46,34 +32,30 @@ from sim2.olcum.metrikler import metrik_sozlugu
 __all__ = ["BOLUMLER", "TEDAVI_ALANLARI", "korunum_bolumu",
            "sonuc_satiri", "SatirYazici"]
 
-# 🔒 Satırın bölümleri. Elle yazılan TEK liste bu; içerikleri türetilir.
+# Satırın bölümleri; içerikleri türetilir.
 BOLUMLER: tuple[str, ...] = (
     "kimlik", "ortam", "konfig", "kapsam", "metrikler", "korunum",
     "ham", "teshis",
 )
 
-# `kapsam`: satır kendi kapsam sınırlarını taşır — aylar sonra açılan bir
-# `.jsonl` satırı hangi sınırlarla üretildiğini kendisi söyler.
-# `ham`: paket defterinin ham listeleri satırdadır; `analiz/` (sim2'yi içe
-# aktaramaz) yüzdelik ve evre metriklerini buradan yeniden üretir ve iki
-# gerçeklemenin sessizce ayrışması böyle engellenir. Bedeli: tam uzunluk
-# satırı ~0,5 MB (%98'i `ham`). Kapatılabilir değil — iki koşum modu doğar
-# ve birinde metrikler yeniden üretilemezdi; çare sıkıştırmadır.
+# `kapsam`: satır kendi kapsam sınırlarını taşır.
+# `ham`: paket defterinin ham listeleri. `analiz/` (sim2'yi içe aktaramaz)
+# yüzdelik ve evre metriklerini buradan yeniden üretir. Tam uzunlukta satır
+# ~0,5 MB'tır, %98'i `ham`dır.
 
-# 🔒 İki kolun MEŞRU olarak ayrılabileceği alanlar. `kurulum_hash` bunları
-# dışarıda bırakır: başka bir alan farklıysa o ikisi aynı deneyin iki kolu
-# değildir ve karşılaştırılamazlar.
+# İki kolun ayrılabileceği alanlar. `kurulum_hash` bunları dışarıda bırakır;
+# başka bir alan farklıysa kollar karşılaştırılamaz.
 TEDAVI_ALANLARI: tuple[str, ...] = ("kol", "senaryo", "tohum", "not_",
                                     "trafik_deseni", "tehdit_senaryosu",
-                                    # `v2/15` C1 · C2 (K-180) — eksenler
+                                    # K-180 eksenleri
                                     "kayip_dugum_sayisi", "kayip_bas_s",
                                     "kayip_bitis_s", "telemetri_paket_hizi_hz",
                                     "komut_paket_hizi_hz", "akis_paket_hizi_hz",
-                                    # K-215 · Rician K ekseni (birincil 10 dB;
-                                    # 6 ve 15 dB keşifsel)
+                                    # Rician K ekseni (K-215): birincil 10 dB,
+                                    # 6 ve 15 dB keşifsel
                                     "rician_k_db",
-                                    # K-259 · bağ uzunluğu ekseni (alımda ek
-                                    # kayıp; referansta 0, duyarlılıkta 6 · 12)
+                                    # bağ uzunluğu ekseni (K-259): alımda ek
+                                    # kayıp, referansta 0, duyarlılıkta 6 ve 12
                                     "ek_alim_kaybi_db")
 
 
@@ -103,18 +85,12 @@ def _kimlik_bolumu(kur: Kurulum, dugumler: tuple[Any, ...],
 
 
 def _protokol_parmak_izi(dugumler: tuple[Any, ...], protokol_adi: str) -> str:
-    """Protokolün kodu + bildirdiği parametreler → `protokol_hash` (K-171).
+    """Protokolün kodu ve bildirdiği parametrelerden `protokol_hash` (K-171).
 
-    🔒 KOD: sınıfın modülü bir paketteyse PAKETİN tamamı özetlenir —
-    DESPARETE'nin davranışı `protokoller/` altındaki yardımcı modüllerde de
-    yaşar. Tek dosyalık modülde (sınav protokolleri, betikler) o dosya.
-    Modül ADI değil dosya adı kullanılır: havuz işçisinde betiğin modülü
-    `__mp_main__` olur ve kimlik havuzla havuzsuz koşu arasında
-    ayrışmamalı.
-
-    🔒 PARAMETRE: protokol `kimlik_parametreleri()` tanımlarsa onun
-    `repr`leri. Tanımlamayan protokol (bugünkü taban protokoller) parametresiz
-    kurulur; imzası yalnız kodudur.
+    Sınıfın modülü bir paketteyse paketin tamamı özetlenir, tek dosyalık
+    modülde o dosya. Havuz işçisinde modül adı `__mp_main__` olduğu için dosya
+    adı kullanılır. Protokol `kimlik_parametreleri()` tanımlıyorsa onun
+    `repr`leri de özete girer.
     """
     kod: set[str] = set()
     parametre: set[str] = set()
@@ -137,12 +113,11 @@ def _protokol_parmak_izi(dugumler: tuple[Any, ...], protokol_adi: str) -> str:
 
 
 def _akis_siniflari(kur: Kurulum) -> dict[int, str] | None:
-    """Yere toplamada akış → `telemetri` (geçide) | `komut` (geçitten).
+    """Yere toplamada akış → `telemetri` (geçide) ya da `komut` (geçitten)
+    (K-171).
 
-    🔒 K-171 (`v2/15` A1): iki yönün teslimi TEK `pdr`de toplanıyordu. Komut
-    akışı az (`komut_akis_sayisi`) ama görevin kendisidir; telemetri
-    kalabalığı içinde kaybı görünmez kalırdı. Eşler arası desende sınıf
-    yok → `None`, ve satır birebir eskisi gibi.
+    Komut akışı azdır; tek PDR'de toplansaydı kaybı görünmezdi. Eşler arası
+    desende sınıf yoktur, `None` döner.
     """
     gecit = kur.konfig.gecit
     if gecit is None:
@@ -152,12 +127,12 @@ def _akis_siniflari(kur: Kurulum) -> dict[int, str] | None:
 
 
 def karistirici_cizelgesi(kur: Kurulum) -> tuple[float, float] | None:
-    """Karıştırıcının yayın çizelgesi `(açık_s, sessiz_s)` — evre metrikleri
+    """Karıştırıcının yayın çizelgesi `(açık_s, sessiz_s)`, evre metrikleri
     için (K-209). Karıştırıcı yoksa ya da sürekliyse `None`.
 
-    🔒 Tanımlar tehdit ailesinden (`kanal/tehdit.py`) okunur; kanal nesnesine
-    dokunulmaz. Çizelgeli ailede üyelerin çizelgesi tek ve ofseti sıfır
-    olmalı (bugün yalnız `derin_sizma`, tek üye); değilse durulur.
+    Tanımlar tehdit ailesinden (`kanal/tehdit.py`) okunur. Çizelgeli ailede
+    üyelerin çizelgesi tek ve ofseti sıfır olmalıdır (bugün yalnız
+    `derin_sizma`).
     """
     if kur.kanal.karistirici is None:
         return None
@@ -172,11 +147,9 @@ def karistirici_cizelgesi(kur: Kurulum) -> tuple[float, float] | None:
 
 
 def _evren(kur: Kurulum) -> tuple[tuple[int, float, int, int], ...]:
-    """Ölçüm penceresindeki paket evreni — `(kimlik, doğum, kaynak, hedef)`.
+    """Ölçüm penceresindeki paket evreni: `(kimlik, doğum, kaynak, hedef)`.
 
-    🔒 Kaynak/hedef defterden DEĞİL, akış tanımından okunur: defter yalnız
-    akış kimliğini tutar ve o kimlik, üretecin akış tablosunda kaynak-hedef
-    çiftinin TEK doğru kaynağıdır.
+    Kaynak ve hedef, defterden değil üretecin akış tablosundan okunur.
     """
     cikti = []
     for paket, akis_kimligi, dogum_s in kur.paket_defteri.dogumlar(True):
@@ -186,59 +159,34 @@ def _evren(kur: Kurulum) -> tuple[tuple[int, float, int, int], ...]:
 
 
 def korunum_bolumu(kur: Kurulum, dugumler: Iterable[Any]) -> dict[str, Any]:
-    """🔴 DENKLEM ve MUTABAKAT — iki AYRI kapı, ikisi de yazılır.
-
-    Denklem defterin kendi geçişlerinin tutarlılığını ölçer; mutabakat
-    defterin gerçeği doğru modelleyip modellemediğini. Biri tutup öteki
-    tutmayabilir ve o durumda satır GEÇERSİZDİR.
-    """
-    # 🔒 ROTA BEKLEME TAMPONU DA "KUYRUKTA" SAYILIR — K-131 (denetim B1).
-    # Tampon defterde ayrı bir havuz DEĞİLDİR: paket arayüz kuyruğu ile
-    # tampon arasında yer değiştirir, durum değiştirmez. Buraya eklenmeseydi
-    # bekleyen her paket defterde "kuyrukta" görünür ama gerçekte hiçbir
-    # kuyrukta olmazdı — ve MUTABAKAT tam olarak bunu yakalamak için var
-    # (`cekirdek/korunum.py`: denklem tutar ama defterin modeli ayrışır).
+    """Korunum denklemi ve mutabakat; biri tutmazsa satır geçersizdir."""
+    # Rota bekleme tamponundaki paketler defterde "kuyrukta" sayılır (K-131),
+    # burada da eklenir.
     dugumler = tuple(dugumler)
     kuyrukta = (sum(len(k) for k in kur.kuyruklar)
                 + sum(len(d.bekleyenler) for d in dugumler))
-    # 🔴 EL DEĞİŞTİRMİŞ PAKET UÇUŞTA SAYILMAZ. `_ucustaki` gönderende, onay
-    # gelene ya da zaman aşımına uğrayana kadar durur; ama paket alıcı onu
-    # çözdüğü ANDA defterde el değiştirmiştir. Koşu, bu ikisinin arasında
-    # biterse gönderende bayat bir `_ucustaki` kalır. Onu "uçuşta" saymak
-    # mutabakatı sahte olarak kırardı — 30 tohumluk kapıda 1005'te ölçüldü
-    # (`ucus_farki = -1`) ve mutabakatın kendisi bunu YAKALADI.
+    # El değiştirmiş paket uçuşta sayılmaz: gönderendeki `_ucustaki` onay ya da
+    # zaman aşımına kadar durur, ama paket alıcıya geçmiştir.
     ucusta = sum(1 for d in dugumler
                  if d.ucustaki is not None and not d.devredildi)
     rapor = dict(kur.korunum.kontrol())
     rapor.update(kur.korunum.mutabakat(kuyrukta, ucusta))
-    # 🔴 ÜÇÜNCÜ KAPI — İLETİM SONUCU KAPALI KÜMESİ (8 Eylül 2026).
-    # Her MAC denemesi ya onaylanır ya onaysız kalır; onaysızlık da ya
-    # verinin ulaşmamasından ya onayın kaybolmasındandır. Üçünün toplamı
-    # deneme sayısına EŞİT olmak zorundadır. Eşit değilse bir deneme
-    # hiçbir kovaya girmeden kaybolmuştur — korunum denklemini KIRMADAN.
-    # Ölçüldü: kimlik tam tutuyor (fark 0).
+    # İletim sonucu kapalı kümesi: her MAC denemesi ya onaylanır, ya verisi
+    # ulaşmaz, ya onayı kaybolur. Toplam deneme sayısına eşit olmalıdır.
     sayac = kur.sayaclar.disa_ver()
     uyeler = kume_uyeleri("iletim_sonucu")
     toplam = sum(float(sayac.get(ad) or 0.0) for ad in uyeler)
     deneme = float(sayac.get("mac_deneme") or 0.0)
-    # 🔴 KOŞU SONUNDA SONUCU BEKLEYEN DENEME — 11 Eylül 2026 (K-115).
-    # Koşu `kosu_bitis_s`te kesilir ve bitişten sonraya düşen olaylar
-    # işlenmez. Son anlarda başlayan bir veri denemesinin onay penceresi
-    # bitişi aşarsa deneme SAYILMIŞ ama sonucu YAZILMAMIŞ olur. Onay bekleme
-    # bayrağı iletim başında kalkar, kredi ya da zaman aşımında iner; onay
-    # beklenirken düğümün sürümü değişmediği için koşu içindeki pencere olayı
-    # mutlaka işlenir. Yani bayrağı koşu sonunda kalkık düğüm sayısı TAM
-    # OLARAK sonucu yazılmamış deneme sayısıdır ve orta yerde kaybolmuş bir
-    # sonucu örtemez. Ölçüldü: Y2'den sonra `d-bagimsiz-surekli-yuklu`
-    # vakasında fark 1, bekleyen düğüm 1.
+    # Koşu sonunda sonucu bekleyen denemeler (K-115): onay penceresi bitişi
+    # aşan deneme sayılmış ama sonucu yazılmamıştır. Bekleme bayrağı kalkık
+    # düğüm sayısı bu denemelerin sayısıdır.
     askida = sum(1 for d in dugumler if d.onay_bekleniyor)
     rapor["iletim_sonucu_toplam"] = toplam
     rapor["iletim_sonucu_askida"] = askida
     rapor["mac_deneme"] = deneme
     rapor["iletim_sonucu_tamam"] = toplam + askida == deneme
-    # 🔒 C3 (K-180) — ENERJİ SÜRE DEĞİŞMEZİ: gönderim + alım + dinleme =
-    # telsizin açık kaldığı süre, üçü de negatif değil (gönderirken kilit
-    # düşer, yani ikisi örtüşemez).
+    # Enerji süre değişmezi (K-180): gönderim + alım + dinleme = telsizin açık
+    # kaldığı süre, üçü de negatif olamaz.
     sureler = [d.enerji(kur.konfig.kosu_bitis_s)[1:] for d in dugumler]
     rapor["enerji_sure_tamam"] = all(min(s) >= -1e-9 for s in sureler)
     rapor["enerji_gonderim_s"] = sum(s[0] for s in sureler)
@@ -248,8 +196,7 @@ def korunum_bolumu(kur: Kurulum, dugumler: Iterable[Any]) -> dict[str, Any]:
                             and rapor["mutabakat_tamam"]
                             and rapor["iletim_sonucu_tamam"]
                             and rapor["enerji_sure_tamam"])
-    # 🔒 DÖRDÜNCÜ KAPI — KONTROL DEFTERİ (K-112). Yalnız kontrol düzlemi
-    # KULLANILDIYSA satıra girer; kullanmayan protokolde bölüm birebir aynı.
+    # Kontrol defteri (K-112); yalnız kontrol düzlemi kullanıldıysa.
     kk = kontrol_korunumu(dugumler)
     if kk is not None:
         rapor.update(kk)
@@ -260,7 +207,7 @@ def korunum_bolumu(kur: Kurulum, dugumler: Iterable[Any]) -> dict[str, Any]:
 
 
 def _teshis_bolumu(kur: Kurulum, dugumler: Iterable[Any]) -> dict[str, Any]:
-    """Protokol teşhisleri + ikizsiz sayaç raporu. KARARA GİRMEZ, rapora."""
+    """Protokol teşhisleri ve ikizsiz sayaç raporu; karara girmez."""
     rapor: dict[str, Any] = dict()
     rapor["dugum"] = tuple(d.teshis() for d in dugumler)
     rapor["ikizsiz"] = dict(kur.sayaclar.ikizsiz_rapor())
@@ -268,16 +215,10 @@ def _teshis_bolumu(kur: Kurulum, dugumler: Iterable[Any]) -> dict[str, Any]:
     rapor["cizelgelenen_dogum"] = kur.trafik.toplam_dogum
     rapor["penceredeki_dogum"] = kur.trafik.penceredeki_dogum()
     rapor["pencere_kimlik_araligi"] = kur.paket_defteri.pencere_kimlik_araligi()
-    # 🔴 SÖNÜMLEME ÖNBELLEĞİ — tavanın yettiğini HER koşuda göster.
-    # Tavan sonucu değiştiremez (saf memo) ama yetmezse bedeli sessiz bir CPU
-    # kaybıdır: ıskalama oranı yükselir ve kimse fark etmez. Çalışma noktası
-    # değiştiğinde (yol kaybı üsteli, hızlar) sönümleme filtresi uzuyor ve
-    # çalışma kümesi büyüyor — o yüzden bu satır rapora giriyor.
+    # Sönümleme önbelleğinin tavanı yetmezse ıskalama artar ve koşu yavaşlar;
+    # her koşuda raporlanır.
     rapor["sonumleme_onbellegi"] = dict(kur.kanal.sonumleme.onbellek_raporu())
-    # 🔴 PARAMETRE KÖKEN BORCU — her koşu kendi borcunu BEYAN eder.
-    # `SINANMAMIS` sayısı, o koşunun kaç parametresinin gerekçesiz olduğunu
-    # söyler. Sıfırlanmadan ön-kayıt mühürlenemez; satıra yazılması, borcun
-    # zamanla nasıl eridiğinin (ya da erimediğinin) kaydını tutar.
+    # Kökeni yetersiz (`SINANMAMIS`) parametre sayısı her satıra yazılır.
     rapor["koken_kovalari"] = dict(kova_sayimi())
     kt = kontrol_teshisi(dugumler)
     if kt is not None:
@@ -290,16 +231,15 @@ def _teshis_bolumu(kur: Kurulum, dugumler: Iterable[Any]) -> dict[str, Any]:
 
 def sonuc_satiri(kur: Kurulum, dugumler: Iterable[Any],
                  protokol_adi: str) -> dict[str, Any]:
-    """Bir koşunun sonuç satırı. Bölümler `BOLUMLER`den, içerik defterlerden."""
+    """Bir koşunun sonuç satırı."""
     dugumler = tuple(dugumler)
     uretici = (
         lambda: _kimlik_bolumu(kur, dugumler, protokol_adi),
         K.ortam_ozeti,
         kur.konfig.sozluk,
         lambda: kapsam_bolumu(kur.konfig),
-        # 🔒 Açılma anı SATIRA konfigden taşınır, `olcum/` onu aramaz:
-        # ölçüm defterleri konfigürasyona bağımlı olmamalı. Akış sınıfları
-        # da öyle — `olcum/` geçidi bilmez, sınıf haritasını alır.
+        # Açılma anı ve akış sınıfları buradan verilir; `olcum/` konfigürasyona
+        # bağımlı değildir.
         lambda: metrik_sozlugu(kur.sayaclar.disa_ver(), kur.paket_defteri,
                                kur.rota_defteri,
                                acilma_s=kur.konfig.karistirici_baslangic_s,
@@ -309,7 +249,7 @@ def sonuc_satiri(kur: Kurulum, dugumler: Iterable[Any],
                                    d.enerji(kur.konfig.kosu_bitis_s)[0]
                                    for d in dugumler)),
         lambda: korunum_bolumu(kur, dugumler),
-        # KR-2 (K-257): yön ayrımı için sınıf haritası ham bölüme de gider.
+        # Yön ayrımı için sınıf haritası ham bölüme de gider (K-257).
         lambda: kur.paket_defteri.ham_sozluk(_akis_siniflari(kur)),
         lambda: _teshis_bolumu(kur, dugumler),
     )
@@ -319,12 +259,10 @@ def sonuc_satiri(kur: Kurulum, dugumler: Iterable[Any],
 
 
 class SatirYazici:
-    """`.jsonl` yazıcısı — satır başına `flush` + `fsync`.
+    """`.jsonl` yazıcısı; her satırdan sonra `flush` ve `fsync` yapar.
 
-    🔒 `append` kipi: bir dosyaya iki kez yazmak satırları ÇOĞALTIR ve
-    çoğaltılmış satırlar anlamlılığı uydurur (`cekirdek/kimlik.py`deki
-    41 katlık ölçüme bak). Kopyayı bulmak analiz katmanının işidir ve
-    `kosu_kimligi` bunun için vardır — ama yazıcı kopyayı gizlemez.
+    Dosyayı ekleme kipinde açar. Kopya satırları `kosu_kimligi` ile analiz
+    bulur.
     """
 
     __slots__ = ("yol", "_dosya")
@@ -353,12 +291,8 @@ class SatirYazici:
 
 
 def _donustur(nesne: Any) -> Any:
-    """JSON'un tanımadığı tipler. 🔴 Sessiz `str()` YOK.
-
-    Bilinmeyen bir tipi metne çevirmek, sonuç satırına ne yazıldığının
-    bilinmemesi demektir; şema sessizce kayar. Demet listeye çevrilir
-    (JSON'da karşılığı odur), gerisi HATA verir.
-    """
+    """JSON'un tanımadığı tipleri dönüştürür: demet listeye, küme sıralı
+    listeye. Bilinmeyen tip hata verir."""
     if isinstance(nesne, tuple):
         return list(nesne)
     if isinstance(nesne, (set, frozenset)):

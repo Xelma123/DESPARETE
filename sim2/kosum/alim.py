@@ -1,10 +1,4 @@
-"""
-Alım — çerçevenin bir düğüme ulaşması ve bitmesi. `kosu.py`den taşındı.
-
-🔒 26 Eylül 2026 (`v2/15` B3, K-179): davranış BİREBİR aynı — aynı çağrılar,
-aynı sırayla; yalnız `kosu.py`nin 150 kod satırı kapanış ölçütü için ve B3'ün
-kanal doluluk muhasebesi bu iki olayın başında çalıştığı için buraya alındı.
-"""
+"""Alım: çerçevenin bir düğüme ulaşması ve bitmesi."""
 
 from __future__ import annotations
 
@@ -19,14 +13,14 @@ __all__ = ["cerceve_geldi", "cerceve_bitti"]
 def cerceve_geldi(kosu, n: int, iletim: Iletim, yuk) -> None:
     d = kosu.dugumler[n]
     if d.olu:
-        return                                  # C1: telsiz kapalı
+        return                                  # telsiz kapalı
     t = kosu.olaylar.simdi
-    d.mesgul_guncelle(t)                    # B3: durum değişmeden ÖNCE
+    d.mesgul_guncelle(t)                    # durum değişmeden önce
     yeni, ezilen = d.alici.cerceve_geldi(iletim, t)
     alim_say(kosu, yeni)
     alim_say(kosu, ezilen)
-    # 🔒 A3 güç kipi (K-174): önbelge kilitlendiyse ya da toplam enerji
-    # ED eşiğini aştıysa geri çekilme donar (geometrik kipte `gonder`de).
+    # Güç kipi (K-174): önbelge kilitlendiyse ya da toplam enerji ED eşiğini
+    # aştıysa geri çekilme donar. Geometrik kipte bunu `gonder` yapar.
     if d.guc_kipi and d.kanal_mesgul_mu(t):
         kosu.dondur(d, t)
 
@@ -34,18 +28,18 @@ def cerceve_geldi(kosu, n: int, iletim: Iletim, yuk) -> None:
 def cerceve_bitti(kosu, n: int, iletim: Iletim, yuk) -> None:
     d = kosu.dugumler[n]
     if d.olu:
-        return                                  # C1: telsiz kapalı
+        return                                  # telsiz kapalı
     t = kosu.olaylar.simdi
-    d.mesgul_guncelle(t)                    # B3: durum değişmeden ÖNCE
+    d.mesgul_guncelle(t)                    # durum değişmeden önce
     sonuc = d.alici.cerceve_bitti(iletim, t)
     alim_say(kosu, sonuc)
     if sonuc is not None and sonuc.sebep == "alim_red_per":
-        d.phy_hata_say()                    # B3: kilitlendi, gövde çözülemedi
+        d.phy_hata_say()                    # kilitlendi ama gövde çözülemedi
     if sonuc is None or not sonuc.basarili:
         return
     d.alim_kaydet(iletim.cerceve.bayt)
     tip, bilgi = yuk
-    # 🔒 `v2/15` B1 — sürücü çerçeveyi raporlar, SONRA üst katman işler.
+    # Önce sürücü çerçeveyi raporlar, sonra üst katman işler (`v2/15` B1).
     kontrol.cerceve_duyuldu(kosu, d, iletim.gonderen, tip, bilgi, sonuc.guc_w)
     if tip == "beacon":
         d.beacon_isle(iletim.gonderen, bilgi, t)

@@ -1,43 +1,30 @@
-"""
-Yer–hava (A2G) kanalı — yerdeki karıştırıcı ↔ İHA bağının ek kaybı.
+"""Yer-hava (A2G) kanalı: yerdeki karıştırıcı ile İHA arasındaki ek kayıp.
 
 Kaynak: Al-Hourani, Kandeepan, Lardner, "Optimal LAP Altitude for Maximum
-Coverage", IEEE WCL 2014 (`v2/02` G6). `v2/15` A6 · K-176.
+Coverage", IEEE WCL 2014 (`v2/02` G6; K-176).
 
     PL = FSPL + η_ξ ,  ξ ∈ {LoS, NLoS}
-    P(LoS, θ) = 1 / (1 + a·exp(−b[θ − a]))       θ yükseklik açısı, DERECE
+    P(LoS, θ) = 1 / (1 + a·exp(−b[θ − a]))       θ yükseklik açısı, derece
 
 FSPL simülatörün yol kaybıdır (α = 2); bu modül yalnız η'yı ekler.
 
-🔒 GÖRÜŞ HATTI GEOMETRİDEN, KALICI (denetim DD-01, K-242)
-=======================================================
-Alçak yükselme açısında ışını kesen engeller karıştırıcının yakınındadır:
-ışın tipik bina yüksekliğine (γ, ortamın Rayleigh ölçeği) karıştırıcıdan
-d = (γ − h_k) / tan θ uzakta iner. O noktanın yerdeki konumu "engel
-noktası"dır. Yer, ortamın ortalama bina genişliğinde (w = √(α/β) km;
-banliyöde ≈ 11,5 m) hücrelere bölünür; her hücrenin durumsuz bir çekimi
-u vardır (`kanal_karar` alanı, `a2g` anahtarı). Işın görüş hattıdır ⇔
-u < P(LoS, θ). Yani hücreler üzerinden ortalama makalenin olasılığını
-verir; durum ise engel noktası bir bina genişliği kaymadıkça ve açı
-değişmedikçe AYNI kalır. Formasyondaki İHA'nın küçük yer değiştirmesi
-engel noktasını metrenin altında kaydırır; karıştırıcı taşınınca engel
-noktaları yeni binalara düşer. Yeni serbest parametre yok: w ve γ
-makalenin ortam parametreleridir.
-Önceki model durumu her (karıştırıcı, düğüm) çifti için her SANİYE
-bağımsız çekiyordu (`a2g_durum_dilimi_s`); istasyon tutan İHA'da bile
-1–3 s'lik parlamalar üretiyordu.
+Görüş hattı geometriye bağlı ve kalıcıdır (K-242). Alçak açıda ışını kesen
+engeller karıştırıcının yakınındadır: ışın tipik bina yüksekliğine (γ, ortamın
+Rayleigh ölçeği) karıştırıcıdan d = (γ − h_k) / tan θ uzakta iner. Yer,
+ortalama bina genişliğinde (w = √(α/β) km, banliyöde ≈ 11,5 m) hücrelere
+bölünür ve her hücrenin durumsuz bir u çekimi vardır (`kanal_karar` alanı,
+`a2g` anahtarı). u < P(LoS, θ) ise görüş hattı vardır. Hücreler üzerinden
+ortalama makalenin olasılığını verir; durum, engel noktası bir bina genişliği
+kaymadıkça ve açı değişmedikçe aynı kalır.
 
-🔴 S-EĞRİSİ KATSAYILARI ELLE YAZILMADI — makalenin Tablo I–II polinomundan
-(denklem 6) ortam parametreleriyle (α, β, γ; Şekil 2 metni) HESAPLANIR.
-İndeks okuması: metin z = Σ C_ij (αβ)^i γ^j diyor, ama o okuma b'yi negatif,
-P(LoS)'u açıyla AZALAN verir (imkânsız; Şekil 2'nin bütün eğrileri artan).
-Tablonun sütun indeksi γ'nın, satır indeksi αβ'nın üssü okunduğunda banliyö
-a = 4,880, b = 0,429 çıkar ve Şekil 2 ile tutarlıdır. Karşılaştırma:
-`arsiv/teshis/a6_karistirici_2026-09-26/al_hourani_ab.py`.
+S-eğrisi katsayıları makalenin Tablo I ve II polinomundan (denklem 6) ortam
+parametreleriyle hesaplanır. Metin z = Σ C_ij (αβ)^i γ^j der, ama bu okuma
+P(LoS)'u açıyla azaltır ve Şekil 2 ile çelişir. Sütun indeksi γ'nın, satır
+indeksi αβ'nın üssü okunduğunda banliyöde a = 4,880, b = 0,429 çıkar ve Şekil 2
+ile tutarlıdır (`arsiv/teshis/a6_karistirici_2026-09-26/al_hourani_ab.py`).
 
-⚠️ Makale η'nın ORTALAMASINI verir; etrafındaki Gauss yayılımı
-simülatörün gölgelemesiyle temsil edilir (beyan). Açık kırsal ortam
-makalede yok; en yakını banliyö (`v2/14`).
+Makale η'nın ortalamasını verir; çevresindeki yayılımı simülatörün gölgelemesi
+temsil eder. Açık kırsal ortam makalede yoktur, en yakını banliyödür (`v2/14`).
 """
 
 from __future__ import annotations
@@ -51,7 +38,7 @@ from sim2.dunya.geometri import Nokta3
 __all__ = ["A2G_ORTAMLARI", "s_egrisi", "gorus_hatti_olasiligi",
            "bina_genisligi_m", "YerHavaKanali"]
 
-# ortam → (α, β, γ, η_LoS dB, η_NLoS dB) — Şekil 2 metni ve §III (G6)
+# ortam → (α, β, γ, η_LoS dB, η_NLoS dB), Şekil 2 metni ve §III
 A2G_ORTAMLARI: dict[str, tuple[float, float, float, float, float]] = {
     "banliyo": (0.1, 750.0, 8.0, 0.1, 21.0),
     "kentsel": (0.3, 500.0, 15.0, 1.0, 20.0),
@@ -59,7 +46,7 @@ A2G_ORTAMLARI: dict[str, tuple[float, float, float, float, float]] = {
     "yuksek": (0.5, 300.0, 50.0, 2.3, 34.0),
 }
 
-# Tablo I (a) · Tablo II (b): anahtar (sütun, satır) — okuma yukarıda.
+# Tablo I (a) ve Tablo II (b); anahtar (sütun, satır).
 _C_A = {(0, 0): 9.34e-01, (1, 0): 2.30e-01, (2, 0): -2.25e-03,
         (3, 0): 1.86e-05, (0, 1): 1.97e-02, (1, 1): 2.44e-03,
         (2, 1): 6.58e-06, (0, 2): -1.24e-04, (1, 2): -3.34e-06,
@@ -71,7 +58,7 @@ _C_B = {(0, 0): 1.17e+00, (1, 0): -7.56e-02, (2, 0): 1.98e-03,
 
 
 def s_egrisi(ortam: str) -> tuple[float, float]:
-    """`(a, b)` — Tablo I–II polinomu, sütun γ, satır αβ."""
+    """`(a, b)`: Tablo I ve II polinomu, sütun γ, satır αβ."""
     dogrula(ortam in A2G_ORTAMLARI, f"bilinmeyen yer–hava ortamı: {ortam!r}")
     alfa, beta, gama, _, _ = A2G_ORTAMLARI[ortam]
     ab = alfa * beta
@@ -86,8 +73,10 @@ def gorus_hatti_olasiligi(a: float, b: float, teta_derece: float) -> float:
 
 
 def bina_genisligi_m(ortam: str) -> float:
-    """Ortalama bina genişliği √(α/β) km — α yapılı alan oranı, β km² başına
-    bina sayısı (makalenin ortam parametreleri, ITU-R P.1410)."""
+    """Ortalama bina genişliği √(α/β) km (ITU-R P.1410).
+
+    α yapılı alan oranı, β km² başına bina sayısıdır.
+    """
     alfa, beta, _, _, _ = A2G_ORTAMLARI[ortam]
     return 1000.0 * math.sqrt(alfa / beta)
 

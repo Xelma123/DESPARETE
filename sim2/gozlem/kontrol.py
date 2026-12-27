@@ -1,51 +1,29 @@
-"""
-Kontrol düzlemi niyetleri — protokolün simülatöre YAPTIRABİLDİĞİ her şey.
+"""Kontrol düzlemi niyetleri: protokolün simülatörden isteyebildikleri.
 
-Sözleşme: `v2/13-KONTROL-DUZLEMI.md`. Karar kaydı: K-111 §3, K-112.
+Sözleşme `v2/13-KONTROL-DUZLEMI.md`dedir (K-111 §3, K-112). `gozlem/pencere.py`
+protokolün ne göreceğini, bu dosya ne yapabileceğini tanımlar. Protokol
+simülatör nesnelerine dokunmaz; kontrol mesajını ya da uyandırmayı dondurulmuş
+bir değer olarak döndürür, simülatör uygular.
 
-🔒 PROTOKOL ÇAĞIRMAZ, NİYET DÖNDÜRÜR
-===================================
-`gozlem/pencere.py` protokolün ne GÖRECEĞİNİ kilitler; bu dosya ne
-YAPABİLECEĞİNİ. Protokol simülatör nesnelerine hiç dokunmaz: gönderilecek
-bir kontrol mesajını ya da bir uyandırmayı DONMUŞ bir değer olarak döndürür,
-simülatör onu uygular. `Karar.beyan` ile aynı biçim — geri referans
-yapısal olarak imkânsızdır (K1).
+Mesaj boyutu RFC alanlarından türer. `MesajBicimi` alanları bit genişliğiyle
+listeler, boyut bu listeden hesaplanır; protokol toplam bayt yazamaz ve her
+değer kendi alanına sığmak zorundadır. Kapsülleme (IP/UDP/LLC/MAC/FCS) ve PHY
+önbelgesi `kanal/cerceve.py::cerceve_kur()` içindedir.
 
-🔒 MESAJ BOYUTU RFC ALANLARINDAN TÜRER (karar 1)
-===============================================
-`MesajBicimi` bir mesajın alanlarını BİT GENİŞLİĞİYLE listeler (RFC'nin
-paket biçimi tablosu). Boyut bu listeden hesaplanır; protokol bir toplam
-bayt YAZAMAZ. Her değer kendi alanına SIĞMAK zorundadır — sığmazsa hata.
-Böylece taşınan bilgi ödenen bitten fazla olamaz: beacon yükünün
-"sayaçta ödenip kanalda ödenmemesi" (K-111 EK-2) burada yapısal olarak
-kapalıdır. Kapsülleme (IP/UDP/LLC/MAC/FCS) ve PHY önbelgesi bu dosyada
-DEĞİL, tek kaynak olarak `kanal/cerceve.py::cerceve_kur()`dadır.
+İki zamanlayıcı türü vardır:
 
-🔒 İKİ AYRI ZAMANLAYICI (karar 5)
-=================================
-  · PERİYODİK — `zamanlayicilar()` ile kurulumda BİR KEZ ilan edilir,
-    `zamanlayici_doldu()` kancasına gelir. Düğüm başına etiket başına tam bir
-    bekleyen olay; tavan gerekmez, ilanla sınırlıdır.
-  · DİNAMİK — `Uyandirma` niyetiyle istenir, `uyandi()` kancasına gelir.
-    Sayısı protokol davranışına bağlıdır; düğüm başına bekleyen sayısı bir
-    GÜVENLİK TAVANIYLA sınırlıdır ve aşımda koşu deterministik olarak
-    DURUR (karar 2) — `kosum/kontrol.py`.
+  - Periyodik: `zamanlayicilar()` ile kurulumda bir kez ilan edilir,
+    `zamanlayici_doldu()` kancasına gelir. Düğüm ve etiket başına tek bekleyen
+    olay vardır.
+  - Dinamik: `Uyandirma` niyetiyle istenir, `uyandi()` kancasına gelir. Düğüm
+    başına bekleyen sayısı sınırlıdır; aşımda koşu durur (`kosum/kontrol.py`).
 
-🔒 TİTREŞİMİ SİMÜLATÖR ÇEKER, PROTOKOL DEĞİL (Y3 · R4)
-======================================================
-`KontrolIstegi` ve `Uyandirma` isteğe bağlı bir `jitter_s` taşır; simülatör
-`U(0, jitter_s)` gecikmesini `protokol_kesif` akışının DÜĞÜM ALT AKIŞINDAN
-çeker. Protokol bir rastgelelik nesnesi görmez, yani geri referans yasağı
-sürer. Titreşim kullanmayan protokolde o akıştan hiç çekim yapılmaz ve
-satırlar birebir aynı kalır.
+`KontrolIstegi` ve `Uyandirma` isteğe bağlı `jitter_s` taşır. `U(0, jitter_s)`
+gecikmesini simülatör `protokol_kesif` akışının düğüm alt akışından çeker;
+titreşim kullanmayan protokolde bu akıştan çekim yapılmaz.
 
-⚠️ KANCALAR İSTEĞE BAĞLIDIR AMA HEPSİ-YA-HİÇ
-===========================================
-Kontrol düzlemini kullanmayan bir protokol (bugünkü dört gerçekleme) bu
-kancaları taşımaz ve davranışı BİREBİR aynı kalır. Kancalardan BİRİNİ
-taşıyıp ötekini taşımayan protokol kurulumda reddedilir: aksi hâlde örneğin
-mesaj gönderip `kontrol_alindi` yazmayı unutan bir protokol, gelen her
-cevabı sessizce yutardı.
+Kancalar isteğe bağlıdır ama ya hepsi ya hiçbiri yazılır; birini taşıyıp
+ötekini taşımayan protokol kurulumda reddedilir.
 """
 
 from __future__ import annotations
@@ -63,7 +41,7 @@ __all__ = ["KONTROL_KANCALARI", "KontrolHatasi", "MesajBicimi",
            "BEYAN_TIPLERI", "Beyan"]
 
 KONTROL_KANCALARI: tuple[str, ...] = (
-    "zamanlayicilar",    # () -> dict[str, float]      periyodik ilan, BİR KEZ
+    "zamanlayicilar",    # () -> dict[str, float], bir kez
     "zamanlayici_doldu",     # (dugum, etiket, saat_s) -> tuple[niyet, ...]
     "uyandi",            # (dugum, etiket, saat_s) -> tuple[niyet, ...]
     "kontrol_alindi",    # (dugum, gonderen, bicim, yuk, yayin, saat_s)
@@ -73,7 +51,7 @@ KONTROL_KANCALARI: tuple[str, ...] = (
 
 
 class KontrolHatasi(ValueError):
-    """Kontrol düzlemi sözleşmesi ihlal edildi. Sessizce geçilmez."""
+    """Kontrol düzlemi sözleşmesi ihlal edildi."""
 
 
 def _tek_duyarlik_sigar_mi(v: float) -> bool:
@@ -87,12 +65,12 @@ def _tek_duyarlik_sigar_mi(v: float) -> bool:
 
 @dataclass(frozen=True, slots=True)
 class MesajBicimi:
-    """Bir kontrol mesajının TEL BİÇİMİ — RFC paket tablosunun karşılığı.
+    """Bir kontrol mesajının tel biçimi (RFC paket tablosunun karşılığı).
 
-    `alanlar`   : `(ad, bit)` — sabit genişlikli alanlar
-    `tekrarli`  : `(ad, eleman_basina_bit)` — değeri sayı demeti olan alanlar
-                  (RERR'in ulaşılamaz hedef listesi, OLSR HELLO'nun komşu
-                  listesi gibi). Boyuta `eleman_sayisi × bit` olarak girer.
+    `alanlar`: `(ad, bit)`, sabit genişlikli alanlar.
+    `tekrarli`: `(ad, eleman_basina_bit)`, değeri sayı demeti olan alanlar
+    (RERR'in ulaşılamaz hedef listesi, OLSR HELLO'nun komşu listesi). Boyuta
+    `eleman_sayisi × bit` olarak girer.
     """
 
     ad: str
@@ -118,12 +96,13 @@ class MesajBicimi:
         return self.sabit_bit + sum(len(yuk[a]) * b for a, b in self.tekrarli)
 
     def bayt(self, yuk: dict) -> int:
-        """🔒 Boyutun TEK hesabı: bitler sekize yukarı yuvarlanır."""
+        """Mesajın boyutu; bitler sekize yukarı yuvarlanır."""
         return (self.bit(yuk) + 7) // 8
 
 
 def _jitter_dogrula(jitter_s: float) -> None:
-    """🔒 Titreşim negatif olmayan ve sonlu olmalı; sıfır = titreşim yok."""
+    """Titreşim negatif olmayan ve sonlu olmalı; sıfır, titreşim yok demektir.
+    """
     dogrula(isinstance(jitter_s, (int, float))
             and not isinstance(jitter_s, bool)
             and math.isfinite(jitter_s) and jitter_s >= 0.0,
@@ -150,10 +129,11 @@ def _deger_sigar_mi(ad: str, deger, bit: int) -> None:
 
 
 def _yuku_dogrula(bicim: MesajBicimi, yuk: dict) -> None:
-    """🔒 Alanlar biçimle aynı, her değer kendi alanına sığar. `kur()` ve
-    doğrudan kurulum (`__post_init__`) bu TEK denetimden geçer (denetim
-    DD-06, K-242: doğrudan kurucu yalnız boyutu denetliyordu; 1 baytlık
-    bedelle sınırsız tamsayı ve değişebilir liste taşınabiliyordu)."""
+    """Yükün alanları biçimle aynı mı ve her değer kendi alanına sığıyor mu.
+
+    `kur()` ve doğrudan kurulum (`__post_init__`) aynı denetimden geçer
+    (K-242).
+    """
     beklenen = {a for a, _ in bicim.alanlar} | {a for a, _ in bicim.tekrarli}
     if set(yuk) != beklenen:
         raise KontrolHatasi(
@@ -171,9 +151,9 @@ def _yuku_dogrula(bicim: MesajBicimi, yuk: dict) -> None:
 
 @dataclass(frozen=True, slots=True)
 class KontrolIstegi:
-    """"Bu mesajı gönder." `hedef=None` → YAYIN, `hedef=n` → UNICAST.
+    """"Bu mesajı gönder." `hedef=None` yayın, `hedef=n` unicast.
 
-    🔒 Doğrudan kurulmaz; `KontrolIstegi.kur(...)` alanları doğrular, boyutu
+    Doğrudan kurulmaz; `KontrolIstegi.kur(...)` alanları doğrular, boyutu
     biçimden türetir ve yükü dondurur.
     """
 
@@ -181,7 +161,7 @@ class KontrolIstegi:
     bicim: MesajBicimi
     yuk: tuple[tuple[str, object], ...]
     mesaj_bayt: int
-    # 🔒 Y3 · R4 — kuyruğa girmeden önceki `U(0, jitter_s)` gecikmesi.
+    # Kuyruğa girmeden önceki `U(0, jitter_s)` gecikmesi.
     jitter_s: float = 0.0
 
     @staticmethod
@@ -219,15 +199,15 @@ class KontrolIstegi:
 
 @dataclass(frozen=True, slots=True)
 class Uyandirma:
-    """"Beni `gecikme_s` sonra `etiket` ile uyandır." — DİNAMİK zamanlayıcı.
+    """"Beni `gecikme_s` sonra `etiket` ile uyandır" (dinamik zamanlayıcı).
 
-    ⚠️ Alt sınır (bir MAC slotu) ve düğüm başına bekleyen tavanı `Konfig`e
-    bağlıdır ve simülatör tarafından uygulanır; ihlal koşuyu durdurur.
+    Alt sınırı (bir MAC slotu) ve düğüm başına bekleyen tavanını simülatör
+    uygular; ihlal koşuyu durdurur.
     """
 
     gecikme_s: float
     etiket: str
-    # 🔒 Y3 · R4 — gecikmenin ÜSTÜNE eklenen `U(0, jitter_s)`.
+    # Gecikmenin üstüne eklenen `U(0, jitter_s)`.
     jitter_s: float = 0.0
 
     def __post_init__(self) -> None:
@@ -241,29 +221,13 @@ class Uyandirma:
 
 
 def niyetleri_dogrula(niyetler, beyan_izinli: bool = False) -> tuple:
-    """Kanca dönüşü: `KontrolIstegi | Uyandirma` (+ kancalarda `Beyan`).
+    """Kanca dönüşünü denetler: `KontrolIstegi | Uyandirma`, kancalarda ayrıca
+    `Beyan`.
 
-    🔴 `beyan_izinli` 16 EYLÜL 2026'DA EKLENDİ — ÖLÇÜLMÜŞ BİR ASİMETRİ
-    YÜZÜNDEN (`04` K-134).
-    ======================================================================
-    `Karar.beyan` bir protokolün *"rotam koptu"* diyebildiği TEK kanaldı ve o
-    kanal yalnız **veri gönderme kararında** açılıyordu (`kosum/dugum.py`ün
-    `sonraki_atlama`sı — tüm depoda tek çağrı yeri). Ama protokol kopmayı
-    orada ÖĞRENMEZ: MAC bir iletimden vazgeçtiğinde (`iletim_basarisiz`) ya da
-    komşusundan HELLO gelmeyi kestiğinde öğrenir.
-
-    🔴 Sonucu YAPISAL ve AİLEYE GÖRE FARKLIYDI: kuyruğu boş bir düğüm hiçbir
-    şey bildiremezdi. AODV kopmayı zaten GÖNDERİRKEN öğrenir ve birazdan
-    bildirebilirdi; OLSR onu HELLO zaman aşımıyla öğrenir ve o düğümün
-    gönderecek paketi olmayabilir. Yani ön-kayıtlı
-    `algilama_duyarliligi = kopma_algilanan / kopma_fiziksel` **proaktif
-    aileyi sistematik olarak düşük** gösterirdi — `06` §8'in üçüncü
-    geçerlilik koşulunun (*"gizli asimetri yok"*) ihlali ve denetimin B1/B2
-    bulgularıyla aynı sınıf.
-
-    🔒 `Beyan` yalnız KANCALARDA serbesttir, `Karar.niyetler`de DEĞİL:
-    `Karar`ın zaten bir `beyan` alanı var ve iki yol açmak aynı şeyi iki
-    yerden söylemek olurdu (`03` §B5).
+    Protokol bağ kopmasını çoğu zaman veri gönderirken değil, MAC vazgeçince ya
+    da HELLO kesilince öğrenir; bu yüzden kancalar da beyan döndürebilir
+    (K-134). `Karar.niyetler` içinde beyan kabul edilmez, `Karar`ın kendi
+    `beyan` alanı vardır.
     """
     if not isinstance(niyetler, tuple):
         raise KontrolHatasi(
@@ -286,42 +250,30 @@ def niyetleri_dogrula(niyetler, beyan_izinli: bool = False) -> tuple:
                 "paket yok; yalnız `Karar.beyan`da, `sonraki=None` ile.")
     return niyetler
 
-# ==========================================================================
-# BEYAN — protokolün *"şu oldu"* dediği şey. 🔴 YALNIZ ÖLÇÜME GİDER.
-#
-# 🔒 NEDEN BU DOSYADA (16 Eylül 2026, `04` K-134)
-# `Beyan` önce `gozlem/karar.py`deydi. 16 Eylül'de kancaların da beyan
-# döndürebilmesi gerekti ve `karar.py` BU modülü içe aktardığı için tersi bir
-# döngü olurdu. Tip bir katman aşağı taşındı; `karar.py` onu yeniden dışa
-# veriyor, yani `from sim2.gozlem.karar import Beyan` YAZAN HER YER
-# çalışmaya devam ediyor.
-# ==========================================================================
+# --- Beyan: protokolün bildirdiği olay, yalnız ölçüme gider ---
+# `gozlem/karar.py` bu tipi yeniden dışa verir.
 BeyanTipi = Literal["kopma", "rota_kuruldu", "rota_gecersiz", "politika"]
 
-# Kapalı küme. Protokol keyfi bir olay adı uyduramaz: uydurabilseydi sonuç
-# şeması protokole göre değişir ve kollar karşılaştırılamaz olurdu.
-# 🔒 `politika` — 25 Eylül 2026 (`v2/15` A1, K-171): *"bu paketi bilerek
-# taşımıyorum"*. Bir rota olayı DEĞİLDİR; yalnız `Karar`da, `sonraki=None`
-# ile gelir ve paketin düşme sebebini `politika` yapar. Kancada anlamı yok
-# (elde paket yok) ve orada reddedilir.
+# Kapalı küme; protokol kendi olay adını ekleyemez, yoksa sonuç şeması
+# protokole göre değişirdi. `politika` ("bu paketi bilerek taşımıyorum", K-171)
+# bir rota olayı değildir: yalnız `Karar`da `sonraki=None` ile gelir ve düşme
+# sebebini `politika` yapar. Kancada reddedilir.
 BEYAN_TIPLERI: tuple[str, ...] = ("kopma", "rota_kuruldu", "rota_gecersiz",
                                   "politika")
 
 
 @dataclass(frozen=True, slots=True)
 class Beyan:
-    """Protokolün *"şu oldu"* dediği şey. 🔴 YALNIZ ÖLÇÜME GİDER.
+    """Protokolün bildirdiği olay; yalnız ölçüme gider.
 
-    Simülatörün davranışını değiştirmez; yalnız düşme SEBEBİNİ seçen iki
-    istisna var (`politika` için yukarıdaki not). İlki `rota_gecersiz`dir ve
-    o istisna 16 Eylül 2026'da GERÇEKTEN UYGULANDI (`04` K-134): aynı kararda
-    `sonraki is None` ile birlikte verilirse paket `hedef_yok` yerine
-    `rota_gecersiz` sebebiyle düşer. Öncesinde bu cümle belgede yazıyordu ama
-    KODDA YOKTU — ölçüldü: 320 beyan, `rota_gecersiz` sebebiyle **0** düşüş.
+    Simülatörün davranışını değiştirmez, yalnız düşme sebebini seçebilir:
+    `sonraki is None` ile birlikte verilen `rota_gecersiz` paketi `hedef_yok`
+    yerine `rota_gecersiz` sebebiyle düşürür (K-134); `politika` için yukarıya
+    bakın.
     """
 
     tip: str
-    komsu: int | None = None      # hangi bağ/komşu hakkında
+    komsu: int | None = None      # hangi bağ ya da komşu hakkında
 
     def __post_init__(self) -> None:
         dogrula(self.tip in BEYAN_TIPLERI,

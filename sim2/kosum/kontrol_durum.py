@@ -1,19 +1,11 @@
-"""
-Kontrol düzlemi DURUMU — düğüm başına, davranışsız. K-112.
+"""Kontrol düzleminin düğüm başına durumu (K-112).
 
-🔒 NEDEN AYRI DOSYA
-===================
-Davranış `kosum/kontrol.py`dedir ve `gonderim.gonder`i kullanır; `gonderim`
-ise `dugum`u içe aktarır. Durum burada durmasaydı `dugum → kontrol →
-gonderim → dugum` döngüsü doğardı. Bu dosya hiçbir `kosum/` modülünü içe
+Davranış `kosum/kontrol.py`dedir. Döngüsel içe aktarma olmasın diye (dugum,
+kontrol, gonderim, dugum) durum ayrı dosyadadır ve `kosum/` modüllerini içe
 aktarmaz.
 
-🔒 KONTROL DEFTERİ — korunum defterinin kontrol karşılığı
-=========================================================
-Kontrol çerçeveleri VERİ korunum defterine girmez (sözleşme K5): o defter
-yalnız paketleri sayar ve mutabakatı kuyruklardaki paketlerle yapar. Ama
-sessiz kayıp kontrol düzleminde de en zor bulunan hata sınıfıdır. Bu yüzden
-ayrı ve kapalı bir defter tutulur:
+Kontrol çerçeveleri veri korunum defterine girmez, kendi kapalı defterleri
+vardır:
 
     istenen = kuyruk_tasmasi + yayin_gonderilen + unicast_onaylanan
               + unicast_vazgecilen + kuyrukta + ucusta
@@ -22,13 +14,9 @@ ayrı ve kapalı bir defter tutulur:
 
 Tutmayan satır `gecerli=False` olur (`kosum/sonuc.py`).
 
-🔒 ÖNCELİK — kontrol çerçevesi VERİDEN ÖNCE, ama uçuştaki MSDU'yu kesmez
-=========================================================================
-NS-2'nin MANET arayüz kuyruğu (`PriQueue`) yönlendirme paketlerine öncelik
-verir ve bu, taban çizgisi karşılaştırmalarının fiilî geleneğidir. Ama
-802.11 yeniden denemesi AYNI MSDU'dur: uçuştaki bir veri paketinin yeniden
-denemeleri arasına kontrol çerçevesi giremez. Kural tek satır:
-`sirada_mi`.
+Kontrol çerçevesi veriden önce gider (NS-2'nin MANET arayüz kuyruğu `PriQueue`
+gibi), ama uçuştaki veri paketinin yeniden denemelerini kesmez. Kural
+`sirada_mi`dedir.
 """
 
 from __future__ import annotations
@@ -44,24 +32,20 @@ __all__ = ["KontrolDuzlemiHatasi", "UyandirmaTavaniAsildi", "DEFTER_ALANLARI",
 
 
 class KontrolDuzlemiHatasi(RuntimeError):
-    """Kontrol düzlemi sözleşmesi koşu sırasında çiğnendi — koşu DURUR."""
+    """Kontrol düzlemi sözleşmesi koşu sırasında çiğnendi; koşu durur."""
 
 
 class UyandirmaTavaniAsildi(KontrolDuzlemiHatasi):
-    """Sözleşme kararı 2: bekleyen dinamik uyandırma tavanı aşıldı.
+    """Bekleyen dinamik uyandırma tavanı aşıldı.
 
-    🔒 Zamanlayıcı sessizce düşürülmez. Düşürülseydi protokol bir
-    zaman aşımını hiç görmez ve ölçülen şey onun davranışı değil,
-    simülatörün kestiği bir davranış olurdu.
+    Zamanlayıcı sessizce düşürülmez; protokol bir zaman aşımını hiç görmemiş
+    olurdu.
     """
 
 
-# 🔒 DEFTERİN ALANLARI SAYAÇ KÜTÜĞÜNDEN TÜRER (`v2/07` §18 Y1).
-# Her alan kütükte `kontrol_<alan>` adıyla, `kume="kontrol_defteri"` olarak
-# durur ve `KontrolDurumu.say` ikisini AYNI çağrıda artırır. İkinci bir ad
-# listesi yok — alıcı zincirinin `ALIM_SONUCLARI` deseni. Böylece kontrol
-# istatistikleri pencere ikizleriyle birlikte satırın `metrikler` bölümüne
-# girer ve düğüm defteri ile sayaç ayrışamaz.
+# Defterin alanları sayaç kütüğünden türer (`v2/07` §18 Y1). Her alan kütükte
+# `kontrol_<alan>` adıyla, `kume="kontrol_defteri"` olarak durur;
+# `KontrolDurumu.say` ikisini aynı çağrıda artırır.
 _SAYAC_ONEKI = "kontrol_"
 dogrula(all(ad.startswith(_SAYAC_ONEKI)
             for ad in kume_uyeleri("kontrol_defteri")),
@@ -87,10 +71,9 @@ class KontrolDurumu:
                 f"protokol gönderdiği mesajın cevabını sessizce yutardı.")
         dogrula(kapasite > 0, "kontrol kuyruğu kapasitesi pozitif olmalı")
         self.etkin = all(var)
-        # 🔒 Y3 · R2 — koşum düzeyindeki beacon protokol başına kapatılabilir.
-        # Yalnız kontrol düzlemini KULLANAN protokol kapatabilir: kancasız ve
-        # beacon'sız bir protokolün komşu tablosu kalıcı olarak boş kalırdı ve
-        # ölçülen şey protokolün kararı değil, körlüğü olurdu.
+        # Koşum düzeyindeki beacon protokol başına kapatılabilir. Yalnız
+        # kontrol düzlemini kullanan protokol kapatabilir; yoksa komşu tablosu
+        # kalıcı olarak boş kalırdı.
         self.kosum_beaconi = bool(getattr(protokol, "kosum_beaconi", True))
         if not self.kosum_beaconi and not self.etkin:
             raise KontrolDuzlemiHatasi(
@@ -105,14 +88,14 @@ class KontrolDurumu:
         self.gelen: list = []
         self.bekleyen_uyandirma = 0
         self.tepe_bekleyen = 0
-        # Unicast tekrar bastırma: komşu başına EN SON teslim edilen numara —
-        # veri yolunun `Dugum._son_ucus` kuralının aynısı.
+        # Unicast tekrar bastırma: komşu başına en son teslim edilen numara
+        # (`Dugum._son_ucus` ile aynı kural).
         self.son_gorulen: dict[int, int] = {}
         self.defter: dict[str, int] = {a: 0 for a in DEFTER_ALANLARI}
         # Mesaj biçimi dökümü (`v2/07` §18 Y1): kip → biçim adı → [çerçeve,
-        # bayt, airtime_s]. HELLO ↔ TC ↔ RREQ yükünü ayırmak içindir; toplamı
-        # `kontrol_iletim` ile denetlenir. `pencere` kipi sayaç ikizleriyle
-        # AYNI tanımı kullanır: pencere başladıktan sonraki artış.
+        # bayt, airtime_s]. HELLO, TC ve RREQ yükünü ayırır; toplamı
+        # `kontrol_iletim` ile denetlenir. `pencere` kipi pencere başladıktan
+        # sonraki artıştır.
         self.bicim: dict[str, dict[str, list]] = {"tum": {}, "pencere": {}}
         self._sayaclar = sayaclar
 
@@ -121,7 +104,8 @@ class KontrolDurumu:
         return not self.kuyruk
 
     def niyet_al(self, niyetler: tuple) -> None:
-        """`Karar.niyetler` — yalnız kontrol kancalarını taşıyan protokolden."""
+        """`Karar.niyetler`; yalnız kontrol kancalarını taşıyan protokolden
+        kabul edilir."""
         if niyetler and not self.etkin:
             raise KontrolDuzlemiHatasi(
                 "kontrol kancaları olmayan protokol `Karar.niyetler` "
@@ -129,13 +113,13 @@ class KontrolDurumu:
         self.gelen.extend(niyetler)
 
     def sirada_mi(self, veri_ucusta: bool) -> bool:
-        """DCF sırası kontrolde mi? Uçuştaki kontrol her zaman; kuyruktaki
-        kontrol, uçuşta VERİ yoksa."""
+        """DCF sırası kontrolde mi: uçuştaki kontrol her zaman, kuyruktaki
+        kontrol uçuşta veri yoksa."""
         return self.ucustaki is not None or (not veri_ucusta
                                              and bool(self.kuyruk))
 
     def say(self, alan: str) -> None:
-        """Düğüm defteri ve sayaç kütüğü — AYNI çağrıda (`v2/07` §18 Y1)."""
+        """Düğüm defterini ve sayaç kütüğünü aynı çağrıda artırır."""
         self.defter[alan] += 1
         self._sayaclar.artir(_SAYAC_ONEKI + alan)
 
@@ -187,7 +171,7 @@ class KontrolDurumu:
         self.say("dinamik_ates")
 
     def jitter_istendi(self) -> None:
-        """Titreşimli mesaj beklemeye alındı (Y3 · R4) — henüz KUYRUKTA DEĞİL."""
+        """Titreşimli mesaj beklemeye alındı, henüz kuyrukta değil."""
         self.say("jitter_istenen")
         self.bekleyen_jitter += 1
 

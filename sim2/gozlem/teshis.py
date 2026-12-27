@@ -1,22 +1,8 @@
-"""
-Teşhis sözleşmesi — protokolün `teshis()` kancasından dönenin denetimi.
+"""Teşhis sözleşmesi: protokolün `teshis()` kancasından dönenin denetimi.
 
-🔒 DENETLENEREK TAŞINDI (eski `sim/gozlem.py`den, 4 Eylül 2026)
-==============================================================
-🔴 NEDEN VAR: eski depoda `teshis` kancası açılırken *"`beacon_yuku`nun
-deseniyle birebir aynı"* denmişti. Değildi — `beacon_yuku` `yuk_bayt`tan
-geçiyordu, `teshis` **hiçbir denetimden geçmiyordu**. Bağımsız bir denetim
-sekiz sözleşme dışı yük denedi: **sekizi de kabul edildi**, dördü sonuç
-yazıcısını koşu BİTTİKTEN SONRA ham bir hatayla düşürdü — o noktada koşu
-zaten harcanmıştır. Biri yasak tiplerden bir `Konfig` örneğini sonuç
-sözlüğüne taşıdı.
-
-🔴 NaN REDDİ AYRI BİR KAPIDIR
-=============================
-Tip denetimi NaN'ı KAÇIRIR: `nan` da bir `float`tır. Tek bir NaN ortalamayı
-ve Holm–Bonferroni ile düzeltilmiş p'lerin tümünü bozar. Gecikme kanalında
-zaten reddediliyordu; teşhis kanalı da reddetmeli, yoksa aynı zehir başka
-kapıdan girer.
+Sözleşmeye uymayan veri çağrı anında reddedilir, yoksa hata koşu bittikten
+sonra sonuç yazılırken ortaya çıkardı. Sonlu olmayan sayılar da reddedilir: tek
+bir NaN ortalamayı ve düzeltilmiş p değerlerini bozar.
 """
 
 from __future__ import annotations
@@ -42,11 +28,7 @@ def _teshis_deger_dogrula(ad: str, deger, derinlik: int = 0) -> None:
     if isinstance(deger, bool):
         return
     if isinstance(deger, (int, float)):
-        # 🔴 Y11 — TİP denetimi bunu KAÇIRIR: `nan` da bir `float`tır.
-        # `03` B2: *"NaN'ın sessizce zehirlemesi"* — tek bir NaN, ortalamayı
-        # ve düzeltilmiş p'lerin tümünü bozar. `karsilastirma.py` gecikmelerde
-        # zaten reddediyor (B-67); teşhis kanalı da reddetmeli, yoksa aynı
-        # zehir başka kapıdan girer.
+        # `nan` da bir `float`tır, tip denetimi onu yakalamaz.
         if isinstance(deger, float) and not math.isfinite(deger):
             raise TeshisHatasi(
                 f"{ad!r}: {deger!r} — sonlu olmayan sayı taşınamaz. "
@@ -74,11 +56,8 @@ def _teshis_deger_dogrula(ad: str, deger, derinlik: int = 0) -> None:
 
 
 def teshis_dogrula(dugum: int, veri) -> dict:
-    """🔴 `protokol.teshis(dugum)` çıktısının sözleşmesi (B-87).
-
-    `beacon_yuku`nun `yuk_bayt`ı gibi: ihlalde **anında** ve **tipli**
-    fırlar. Boş/None kabul edilir ve atlanır.
-    """
+    """`protokol.teshis(dugum)` çıktısını denetler; ihlalde `TeshisHatasi`
+    fırlatır. Boş ya da `None` kabul edilir ve atlanır."""
     if not veri:
         return {}
     if not isinstance(veri, dict):

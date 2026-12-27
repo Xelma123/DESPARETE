@@ -1,23 +1,20 @@
-"""
-Hız uyarlaması — ARF, komşu başına. `v2/15` A4 · K-177.
+"""Hız uyarlaması: komşu başına ARF (K-177).
 
-Kaynak: ns-3 `ArfWifiManager` (`v2/02` G14; `protokol_kaynaklari/
-uygulama_kaynaklari/ns-3/arf-wifi-manager.cc`), Kamerman & Monteban
-1997'nin ARF'sinin paket sayaçlı hâli. Bu dosya o kodun BİREBİR aktarımıdır:
+Kaynak: ns-3 `ArfWifiManager` (`v2/02` G14;
+`protokol_kaynaklari/uygulama_kaynaklari/ns-3/arf-wifi-manager.cc`), Kamerman
+ve Monteban 1997'nin paket sayaçlı hâli.
 
-  · başlangıç en düşük hız;
-  · başarı: sayaç++, başarı++, başarısız = 0, kurtarma kapanır; başarı
-    eşiğe (10) ya da sayaç eşiğe (15) ulaşırsa ve en yüksekte değilse →
-    bir hız yukarı, sayaç = başarı = 0, KURTARMA kipi;
-  · başarısızlık: sayaç++, başarısız++, başarı = 0;
-      kurtarmada: başarısız == 1 ise bir hız aşağı; sayaç = 0;
-      normalde : (başarısız − 1) tekse (2., 4., … başarısızlık) bir hız
-                 aşağı; başarısız ≥ 2 ise sayaç = 0.
+  - Başlangıç en düşük hızdır.
+  - Başarı: sayaç++, başarı++, başarısız = 0, kurtarma kapanır. Başarı eşiğe
+    (10) ya da sayaç eşiğe (15) ulaşırsa ve en yüksekte değilse bir hız yukarı,
+    sayaç = başarı = 0, kurtarma kipi.
+  - Başarısızlık: sayaç++, başarısız++, başarı = 0. Kurtarmada başarısız == 1
+    ise bir hız aşağı; sayaç = 0. Normalde (başarısız − 1) tekse (2., 4., …
+    başarısızlık) bir hız aşağı; başarısız ≥ 2 ise sayaç = 0.
 
-Her iletim DENEMESİ ayrı bildirilir (yeniden denemeler dâhil) — ns-3'ün
-notu: *"ARF handles each data transmission independently"*.
-🔒 `mac/` fizik yapmaz: burada yalnız sayaç mantığı var; hangi hızın hangi
-PER'i verdiği `kanal/`dadır.
+Her iletim denemesi ayrı bildirilir, yeniden denemeler dâhil (ns-3: "ARF
+handles each data transmission independently"). Hangi hızın hangi PER'i verdiği
+`kanal/`dadır.
 """
 
 from __future__ import annotations

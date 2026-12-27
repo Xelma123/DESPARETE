@@ -1,44 +1,26 @@
-"""
-Koşu — olay döngüsü ve çekişme. Bütün katmanların birleştiği yer.
+"""Koşu: olay döngüsü ve çekişme.
 
-🔒 SEKİZ OLAY, BAŞKA YOK
-========================
-    dogum · beacon · geri_cekilme_bitti · difs_bitti
-    iletim_bitti · cerceve_geldi · cerceve_bitti · onay_penceresi
+Olaylar: dogum, beacon, geri_cekilme_bitti, difs_bitti, iletim_bitti,
+cerceve_geldi, cerceve_bitti, onay_penceresi.
 
-Yayılım gecikmesi `yayilim_gecikmesi` anahtarıyla modellenir (`v2/15` A5,
-K-175; referans dünyada açık): alım ve taşıyıcı dinleme varış anına göre.
-Eski dünyada kapalı ve kapsam bölümünde beyanlı.
+Yayılım gecikmesi `yayilim_gecikmesi` anahtarıyla modellenir (K-175; referans
+dünyada açık): alım ve taşıyıcı dinleme varış anına göre yapılır.
 
-🔒 ÜÇ DOSYA, ÜÇ SORUMLULUK
-==========================
-    kosu.py      olayı al, durumu ilerlet · çekişmeyi sür
-    gonderim.py  çerçeveyi havaya ver · yeniden dene · vazgeç
-    teslim.py    paketi el değiştir · onayla · deftere yaz
+Dosyaların görevleri:
 
-Tek dosyadayken 214 kod satırıydı ve olay döngüsü kendi doğurduğu ayrıntının
-içinde kayboluyordu. Bölünme mekanikti ve sonucun BİREBİR aynı kaldığı
-ölçülerek doğrulandı.
+    kosu.py      olayı al, durumu ilerlet, çekişmeyi sür
+    gonderim.py  çerçeveyi havaya ver, yeniden dene, vazgeç
+    teslim.py    paketi el değiştir, onayla, deftere yaz
 
-🔴 GERİ ÇEKİLME SÜRÜMLE GEÇERSİZLENİR
-=====================================
-`OlayKuyrugu` iptal desteklemiyor (taşınan, denetlenmiş modül). Her
-zamanlanmış bitiş bir SÜRÜM taşır; ateşlendiğinde düğümün güncel sürümüyle
-karşılaştırılır ve eskiyse yok sayılır. Bayat bir olay karar veremez.
+`OlayKuyrugu` iptal desteklemez. Her zamanlanmış geri çekilme bitişi bir sürüm
+taşır; düğümün güncel sürümünden eskiyse yok sayılır.
 
-🔴 DONMA VE UYANMA — YOKLAMA YOK
-================================
-Bir iletim başladığında onu **duyan** ve geri sayan düğümler dondurulur;
-donan düğüm, meşguliyetin biteceği an DOĞRUDAN hesaplanarak
-(`Dugum.mesgul_bitisi_s`) DIFS sonrasına uyandırılır. *"Her DIFS'te bir bak"*
-demek koşu başına milyonlarca ölü olay üretirdi.
+Bir iletim başladığında onu duyan ve geri sayan düğümler dondurulur. Donan
+düğüm, meşguliyetin biteceği an hesaplanarak (`Dugum.mesgul_bitisi_s`) DIFS
+sonrasına uyandırılır; düzenli yoklama yapılmaz.
 
-🔒 BEACON DA ÇEKİŞİR
-====================
-Beacon, düğüm gönderiyorsa ya da kanal meşgulse **atlanır**;
-`beacon_gonderilen` yalnız fiilen gönderilenleri sayar. Çekişmeden
-yayınlansaydı çarpışma oranı sistematik yükselir ve ölçülen şey kontrol
-düzleminin bedeli değil, modelin kuralsızlığı olurdu.
+Beacon, düğüm gönderiyorsa ya da kanal meşgulse atlanır; `beacon_gonderilen`
+yalnız gönderilenleri sayar.
 """
 
 from __future__ import annotations
@@ -67,33 +49,31 @@ class Kosu:
         self.olaylar = kur.olaylar
         self.dugumler = tuple(Dugum(i, kur, protokol_fabrikasi(i))
                               for i in range(kur.dugum_sayisi))
-        # 🔒 Y2 · K-151 — protokolün veri başlığı (`gonderim.py`).
+        # Protokolün veri başlığı (K-151, `gonderim.py`).
         (self.veri_cercevesi, self.veri_baslik_bayt,
          self.veri_baslik_sure_s) = veri_cercevesi_kur(kur, self.dugumler)
-        # 🔒 K-232 — kaynak rotasında adres başına bayt (rotasız protokolde 0).
+        # Kaynak rotasında adres başına bayt (K-232); rotasız protokolde 0.
         self.rota_adres_bayt = rota_adres_bayti(self.dugumler)
         # Havadaki iletim defterini budama gecikmesi. Sürmekte olan bir alımın
-        # girişim penceresi en çok bir veri çerçevesi kadar geriye bakar; daha
-        # erken budamak girişim hesabından iletim düşürürdü. Budanmasaydı
-        # `Ortam.aktif()` koşu boyunca yüz binlerce iletimi tarardı.
+        # girişim penceresi en çok bir veri çerçevesi geriye bakar.
         self._temizleme_s = 2.0 * self.veri_cercevesi.sure_s
-        # Yuk boyutuna gore beacon cercevesi onbellegi — SAF memo.
+        # Yük boyutuna göre beacon çerçevesi önbelleği.
         self._cerceve_onbellegi: dict = {}
-        # D-23 · K-231 — paket kimliği → verilen son kopya numarası (eşler
-        # ağ genelinde tekil numaralanır).
+        # Paket kimliği → verilen son kopya numarası; eşler ağ genelinde tekil
+        # numaralanır (D-23, K-231).
         self.kopya_no: dict[int, int] = {}
 
     def kostur(self) -> None:
         k = self.kur.konfig
         for dogum in self.kur.trafik.cizelge:
             self.olaylar.ekle(dogum.t_s, self._dogum, dogum)
-        # 🔒 Y3 · R2 — beacon protokol başına kapatılabilir. Fazlar yine
-        # KURULUMDA çekilir, yani akış kaymaz ve öteki kollar etkilenmez.
+        # Beacon protokol başına kapatılabilir. Fazlar yine kurulumda çekilir,
+        # öteki kollar etkilenmez.
         for n, faz in enumerate(self.kur.beacon_fazlari):
             if self.dugumler[n].kontrol.kosum_beaconi:
                 self.olaylar.ekle(faz, self._beacon, n)
         kontrol.zamanlayicilari_kur(self)
-        for n, an in enumerate(self.kur.olum_anlari):       # C1 (K-180)
+        for n, an in enumerate(self.kur.olum_anlari):       # K-180
             if an is not None:
                 self.olaylar.ekle(an, kayip.dugum_oldur, self, n)
         self.olaylar.ekle(k.olcum_penceresi[0], self.kur.sayaclar.pencere_baslat)
@@ -103,22 +83,12 @@ class Kosu:
         self._fiziksel_kopmalari_say()
 
     def _fiziksel_kopmalari_say(self) -> None:
-        """🔴 `kopma_fiziksel`in AÇIK TAAHHÜDÜ — son işlem, sıcak yol yok.
+        """Fiziksel kopmaları koşu sonunda, ölçüm penceresi için sayar.
 
-        Payda olmadan `algilama_duyarliligi` her koşuda `None` dönüyordu ve
-        Risk 3'ün nicel yarısı ölüydü. Tanım, ızgara ve karıştırıcının neden
-        dışarıda kaldığı `olcum/kopma.py` başlığında.
-
-        🔒 Ölçüm PENCERESİNDE sayılır: sayacın pencere ikizi ile ham değeri
-        bu yüzden eşittir ve bu bilinçlidir — ısınmadaki çalkantı, ölçülen
-        algılama oranının paydasına giremez.
-
-        🔴 BU YÜZDEN `pencere_icinde_olculdu` — 16 Eylül 2026 (B2).
-        Sayaçlar artık pencere kapanınca DONUYOR. Bu çağrı koşu bittikten
-        SONRA yapılır, yani sıradan `artir` ile yazılsaydı ikize HİÇ
-        giremezdi. Ölçüldü (`bagimsiz-surekli`, tohum 1000): ham 49, ikiz
-        49 → **0** olurdu ve `algilama_duyarliligi_pencere` 0,0 yerine
-        `None` dönerdi — Risk 3'ün nicel yarısı sessizce ölürdü.
+        Tanımı ve ızgarası `olcum/kopma.py` başlığındadır.
+        `algilama_duyarliligi`nin paydasıdır. Sayaçlar pencere kapanınca
+        donduğu için `pencere_icinde_olculdu` ile yazılır; ham değer ile
+        pencere ikizi eşittir.
         """
         k = self.kur.konfig
         bas_s, bitis_s = k.olcum_penceresi
@@ -130,12 +100,10 @@ class Kosu:
                                                  sonuc["kopma"])
         self.kur.rota_defteri.fiziksel_kopma(sonuc["kopma"])
 
-    # ==================================================================
-    # OLAYLAR
-    # ==================================================================
+    # --- olaylar ---
     def _dogum(self, dogum) -> None:
         if self.dugumler[self.kur.trafik.akis(dogum.akis_kimligi).kaynak].olu:
-            return self.kur.paket_defteri.uretilmedi(dogum.t_s)  # C1 · KR-E
+            return self.kur.paket_defteri.uretilmedi(dogum.t_s)  # ölü düğüm
         paket = self.kur.trafik.paket_kur(dogum, self.kur.paket_sayaci)
         d = self.dugumler[paket.kaynak]
         if d.kuyruga_al(paket, uretim=True):
@@ -144,7 +112,7 @@ class Kosu:
     def _beacon(self, n: int) -> None:
         t, d = self.olaylar.simdi, self.dugumler[n]
         if d.olu:
-            return                              # C1: telsiz kapalı
+            return                              # telsiz kapalı
         d.komsu_temizle(t)
         if not (d.alici.gonderiyor or d.kanal_mesgul_mu(t)):
             beacon_gonder(self, d, t)          # çerçeve ve bedel: gonderim.py
@@ -158,9 +126,8 @@ class Kosu:
             return
         t = self.olaylar.simdi
         d.bekleyen_slotlari_dus(t)
-        # 🔴 `ayni_an_haric=True` — aynı slotta başlayan iletim ERTELETMEZ.
-        # DCF'nin birincil çarpışma mekanizması budur; gerekçesi
-        # `Dugum.kanal_mesgul_mu`da ölçüsüyle birlikte yazılı.
+        # Aynı slotta başlayan iletim gönderimi ertelemez; DCF'nin çarpışması
+        # böyle oluşur (bkz. `Dugum.kanal_mesgul_mu`).
         if d.kanal_mesgul_mu(t, ayni_an_haric=True) or d.dcf.geri_sayim > 0:
             self.geri_cekilmeyi_zamanla(d)
             return
@@ -174,11 +141,11 @@ class Kosu:
 
     def _iletim_bitti(self, n: int, iletim: Iletim, yuk) -> None:
         t, d = self.olaylar.simdi, self.dugumler[n]
-        d.mesgul_guncelle(t)                     # B3: durum değişmeden önce
+        d.mesgul_guncelle(t)                     # durum değişmeden önce
         d.alici.gonderim_bitti(t)
         if yuk[0] == "veri":
             z = self.kur.zamanlar
-            # 🔒 A5 (K-175): en uzak bağın gidiş-dönüşü; kapalıyken + 0,0.
+            # En uzak bağın gidiş-dönüşü eklenir (K-175).
             self.olaylar.ekle(t + z.sifs_s + z.onay_s + z.slot_s
                               + 2.0 * self.kur.maks_gecikme_s,
                               self._onay_penceresi, n, d.surum)
@@ -186,7 +153,7 @@ class Kosu:
             kontrol.iletim_bitti(self, d, yuk)
         self.kur.kanal.ortam.bitenleri_at(t - self._temizleme_s)
 
-    # 🔒 Alım olayları `kosum/alim.py`de (B3, K-179 — davranış birebir).
+    # Alım olayları `kosum/alim.py`dedir.
     def _cerceve_geldi(self, n: int, iletim: Iletim, yuk) -> None:
         alim.cerceve_geldi(self, n, iletim, yuk)
 
@@ -201,15 +168,14 @@ class Kosu:
             return
         d.onay_bekle(False)
         d.iletim_sonucu("zaman_asimi")
-        # 🔒 SEBEBE GÖRE AYIR. `devredildi` doğruysa alıcı çerçeveyi çözmüş
-        # ve paket el değiştirmiştir; kaybolan şey ONAYDIR. Yanlışsa veri
-        # hiç ulaşmamıştır. Gönderen ikisini ayırt edemez (gözlem penceresi
-        # ikisine de "zaman_asimi" der) ama ÖLÇÜM ayırt edebilir ve etmelidir.
+        # `devredildi` doğruysa alıcı çerçeveyi çözmüştür ve kaybolan onaydır;
+        # yanlışsa veri ulaşmamıştır. Gönderen ikisini ayırt edemez, ölçüm
+        # eder.
         self.kur.sayaclar.artir("mac_onaysiz_onay" if d.devredildi
                                 else "mac_onaysiz_veri")
-        deneme = d.dcf.deneme           # 🔒 Y1 — sayaç sıfırlanmadan önce
+        deneme = d.dcf.deneme           # sayaç sıfırlanmadan önce okunur
         if d.dcf.onay_gelmedi():
-            # 🔒 Y3 · R3 — hedef, uçuştan İNDİRİLMEDEN önce okunur.
+            # Hedef uçuştan indirilmeden önce okunur.
             hedef = d.ucus_hedefi
             vazgec(self, d)
             kontrol.iletim_sonucu(self, d, hedef, False, deneme, "veri")
@@ -217,17 +183,10 @@ class Kosu:
         else:
             self.geri_cekilmeyi_zamanla(d)
 
-    # ==================================================================
-    # ÇEKİŞME
-    # ==================================================================
+    # --- çekişme ---
     def cekismeye_basla(self, d: Dugum) -> None:
-        """Kuyrukta iş var ve düğüm boşta — çekişmeye gir.
-
-        🔒 Uçuşta bir paket varken çağrılırsa hiçbir şey yapmaz: aynı anda
-        iki paket uçuşta olamaz ve `Dugum.ucusa_al` bunu değişmez olarak
-        denetler. Burada sessizce dönmek, çağıranların (doğum, teslim,
-        vazgeçme) sıralamayı düşünmek zorunda kalmamasını sağlar.
-        """
+        """Kuyrukta iş var ve düğüm boşta: çekişmeye girer. Uçuşta paket varken
+        çağrılırsa bir şey yapmaz."""
         if (d.olu or d.dcf.durum != "bos" or d.ucustaki is not None
                 or (d.kuyruk.bos_mu and d.kontrol.bos_mu)):
             return
@@ -235,7 +194,7 @@ class Kosu:
         self.geri_cekilmeyi_zamanla(d)
 
     def geri_cekilmeyi_zamanla(self, d: Dugum) -> None:
-        """Sayacı işlet ya da dondur. Her çağrı SÜRÜMÜ artırır."""
+        """Sayacı işletir ya da dondurur. Her çağrı sürümü artırır."""
         t = self.olaylar.simdi
         surum = d.yeni_surum()
         if d.kanal_mesgul_mu(t):
@@ -247,11 +206,10 @@ class Kosu:
         self.olaylar.ekle(bitis, self._geri_cekilme_bitti, d.kimlik, surum)
 
     def dondur(self, d: Dugum, t_s: float) -> None:
-        """Duyulan bir iletim başladı — sayaç DONAR (802.11'in kuralı).
+        """Duyulan bir iletim başladı, sayaç donar (802.11).
 
-        🔴 TAAHHÜTLÜ düğüm dondurulmaz: geri çekilmesi bu ana kadar zaten
-        bitmiştir ve göndermek üzeredir. Dondurulsaydı, aynı slotta biten iki
-        geri çekilmeden ikincisi hiç gönderemez ve çarpışma yok olurdu.
+        Geri çekilmesi bu ana kadar bitmiş düğüm dondurulmaz
+        (`Dugum.taahhutlu_mu`).
         """
         if d.dcf.durum == "geri_cekilme" and not d.taahhutlu_mu(t_s):
             d.bekleyen_slotlari_dus(t_s)

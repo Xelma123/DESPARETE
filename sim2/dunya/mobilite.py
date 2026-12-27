@@ -1,41 +1,23 @@
-"""
-Mobilite — 3B Gauss-Markov, ve onun kapalı hâli olan sabit topoloji.
+"""Mobilite kolları: sabit, 3B Gauss-Markov, görev grupları ve formasyon.
 
-🔒 NEDEN GAUSS-MARKOV
-=====================
-Literatürün FANET için standart saydığı model. Random Waypoint elenmiştir ve
-elenme gerekçesi ölçülmüş bir hatadır: RWP *"sonsuz ivme ve ani yön değişimi
-gibi fiziksel olarak imkânsız davranışlar"* üretir ve ortalama hızı durağan bir
-değere yakınsamaz — yani tarama sessizce başka bir şeyi ölçer.
+Gauss-Markov FANET çalışmalarında yaygın kullanılan modeldir. Random Waypoint
+kullanılmadı: ani yön ve hız değişimleri fiziksel değildir, ortalama hızı da
+durağan bir değere yakınsamaz.
 
     v_n = α·v_{n−1} + (1−α)·v̄ + √(1−α²)·σ·x_n
 
 Aynı özyineleme hız, azimut ve pitch için ayrı ayrı koşar. `(v_n − v̄)`nin
-otokorelasyonu tam olarak `α^k`dır; bu, modülün kapanış ölçütüdür.
+otokorelasyonu `α^k`dır; testler bunu denetler. Üç yenilik ayrı akışlardan
+çekilir, güncelleme sırası sonucu etkilemez.
 
-🔴 ÜÇ AKIŞ AYRI
-===============
-Hız, azimut ve pitch yenilikleri **üç ayrı akıştan** çekilir. Tek akışta
-olsalardı güncelleme sırası (hız → azimut → pitch) sonucu etkilerdi — oysa o
-sıra bir modelleme kararı değil, bir yazım tercihidir.
+`konum(dugum, t)` saf fonksiyondur. Yörünge kurulumda tik çözünürlüğünde
+hesaplanır, tikler arasında doğrusal aradeğerleme yapılır (40 düğüm × 700 tik =
+28 000 nokta).
 
-🔒 YÖRÜNGE ÖNCEDEN HESAPLANIR
-=============================
-`konum(dugum, t)` **saf bir fonksiyon** olmak zorunda: kanal katmanı onu parça
-başına, sıra dışı zamanlarda çağırır. Bu yüzden yörünge kurulumda tik
-çözünürlüğünde hesaplanır ve tikler arası **doğrusal aradeğerleme** yapılır
-(tik boyunca sabit hız — modelin kendi varsayımı). 40 düğüm × 700 tik = 28 000
-nokta; bellek önemsiz, belirlenimcilik tam.
-
-⚠️ MOBİLİTE BİR EKSENDİR
-========================
-`Sabit` kolu silinmez: literatürün U1 sanity testi (*"statik + bağlı →
-PDR ≈ 1"*) yalnızca orada koşabilir.
-
-Kollar: `Sabit` U1 için · `GaussMarkov3B` literatürün standardı ·
-`GorevTabanli3B` koordineli sürü · `Formasyon3B` (Y6) birincil hücrenin
-kolu. Bağlantılılık ve bölünme `yapilandirma/senaryolar.py`nin
-tablolarında.
+Kollar: `Sabit` doğrulama ve U1 kapısı için, `GaussMarkov3B` bağımsız hareket,
+`GorevTabanli3B` koordineli sürü, `Formasyon3B` birincil hücrenin kolu.
+Bağlantılılık ve bölünme değerleri `yapilandirma/senaryolar.py`
+tablolarındadır.
 """
 
 from __future__ import annotations
@@ -51,22 +33,16 @@ __all__ = ["Mobilite", "Sabit", "GaussMarkov3B", "GorevTabanli3B",
            "Formasyon3B", "GecitliMobilite", "mobilite_kur"]
 
 
-# ==========================================================================
-# SINIR DAVRANIŞI — yansımada ORTALAMA YÖN DE AYNALANIR
-# ==========================================================================
-# Yalnız anlık azimutu çevirmek düğümleri duvara yapıştırıyordu (Gauss-Markov
-# ortalama yöne geri çeker; derece artıp bağlantılılık düşüyordu). Bir
-# "sınır marjı" (Camp–Boleng–Davies) ise marj çizgisini bir çekim yüzeyine
-# ya da sürüyü merkeze toplayan bir kuvvete çeviriyordu; ikisi de ölçümle
-# elendi. Aynalamanın ayarlanacak parametresi yok — marjı seçerek sonucu
-# seçme imkânı da yok.
+# Sınır davranışı: yansımada ortalama yön de aynalanır. Yalnız anlık azimutu
+# çevirmek düğümleri duvara yapıştırıyordu, çünkü Gauss-Markov ortalama yöne
+# geri çeker. Sınır marjı (Camp, Boleng ve Davies) da denendi; marj çizgisi bir
+# çekim yüzeyine dönüştüğü için bırakıldı.
 
 
-# 🔒 İSTASYON TUTMA ZAMAN SABİTİ — türetilmiş bir seçim, ayar düğmesi değil.
-# Üye istasyonuna bu zaman sabitiyle yaklaşır. 2 s, mobilite tikinin (0,5 s)
-# dört katıdır: daha kısası tik çözünürlüğünde salınım üretir, daha uzunu
-# üyeyi merkezin arkasında `hız × sabit` kadar geride bırakır (20 m/s'te
-# 2 s → 40 m gecikme, grup yarıçapının altında).
+# İstasyon tutma zaman sabiti: üye istasyonuna bu sabitle yaklaşır. 2 s,
+# mobilite tikinin (0,5 s) dört katıdır. Daha kısası tik çözünürlüğünde salınım
+# üretir, daha uzunu üyeyi merkezin arkasında bırakır (20 m/s'te 2 s, 40 m
+# gecikme demektir).
 ISTASYON_TUTMA_S: float = 2.0
 
 
@@ -74,18 +50,15 @@ def _istasyonlari_izle(*, baslangic: Sequence[Nokta3], hedef, kutu: Kutu,
                        rj, tik_sayisi: int, alfa: float, adim_s: float,
                        gurultu_ms: float, hiz_maks_ms: float
                        ) -> tuple[tuple[tuple[Nokta3, ...], ...], int]:
-    """🔒 İSTASYON TUTMA — görev ve formasyon kollarının ORTAK fiziği.
+    """İstasyon tutma: görev ve formasyon kollarının ortak hareket modeli.
 
-    Düğüm kendi konumuna ve hızına sahiptir; `hedef(i, k)`nin verdiği
-    istasyonuna `ISTASYON_TUTMA_S` zaman sabitiyle çekilir. Hız özyinelemesi
-    Gauss-Markov'unkidir (`alfa`, `gurultu_ms`), hız zarfı `hiz_maks_ms`tir ve
-    düğüm kutuda herkes gibi yansır. İki kol bu fiziği iki kez yazmaz
-    (Y6'da görev kolundan buraya taşındı; görev kolunun satırları regresyonla
-    birebir doğrulandı).
+    Düğüm, `hedef(i, k)`nin verdiği istasyona `ISTASYON_TUTMA_S` zaman
+    sabitiyle çekilir. Hız özyinelemesi Gauss-Markov'unkidir (`alfa`,
+    `gurultu_ms`), hız `hiz_maks_ms` ile sınırlıdır, düğüm kutuda yansır.
 
-    Döner: `(iz, duvar_temasi)` — `duvar_temasi` yansıyan düğüm-tik sayısı.
-    🔒 Gürültü çekim sırası tik → düğüm → eksen (x, y, z); değişirse aynı tohum
-    başka bir yörünge verir.
+    `(iz, duvar_temasi)` döndürür; `duvar_temasi` yansıyan düğüm-tik sayısıdır.
+    Gürültü çekim sırası tik, düğüm, eksen (x, y, z)'dir; sıra değişirse aynı
+    tohum başka bir yörünge verir.
     """
     n = len(baslangic)
     kok = math.sqrt(1.0 - alfa * alfa)
@@ -101,7 +74,7 @@ def _istasyonlari_izle(*, baslangic: Sequence[Nokta3], hedef, kutu: Kutu,
                 cekim = (hdf[e] - simdi[e]) / ISTASYON_TUTMA_S
                 v[i][e] = (alfa * v[i][e] + (1.0 - alfa) * cekim
                            + kok * rj.gauss(0.0, gurultu_ms))
-            # Düğüm kendi uçağının hız zarfını aşamaz.
+            # Düğüm hız sınırını aşamaz.
             buyukluk = math.sqrt(v[i][0] ** 2 + v[i][1] ** 2 + v[i][2] ** 2)
             if buyukluk > hiz_maks_ms:
                 olcek = hiz_maks_ms / buyukluk
@@ -127,10 +100,9 @@ def _istasyonlari_izle(*, baslangic: Sequence[Nokta3], hedef, kutu: Kutu,
 
 
 def _katla(deger: float, alt: float, ust: float) -> float:
-    """`deger`i `[alt, ust]` aralığına YANSITARAK katlar — üçgen dalga.
+    """`deger`i `[alt, ust]` aralığına yansıtarak katlar (üçgen dalga).
 
-    Formasyonun istasyon kayması için: kayan istasyon kenara gelince geri
-    döner; kutuda ışınlanmaz ve kenarda yığılmaz. Saf fonksiyon.
+    Formasyonun istasyon kayması için: istasyon kenara gelince geri döner.
     """
     genislik = ust - alt
     if genislik <= 0.0:
@@ -147,10 +119,8 @@ def _sarmala(aci: float) -> float:
 def _aci_farki(hedef: float, simdi: float) -> float:
     """En kısa yoldan `hedef − simdi`.
 
-    🔴 Ham açı çıkarması yanlış olurdu: azimut +3,0 ve ortalama −3,0 iken
-    doğrusal karışım kısa yolu (±π üzerinden 0,28 rad) değil UZUN yolu
-    (0 üzerinden 6,0 rad) seçer ve düğüm hedefinden uzaklaşırken "hedefe
-    yaklaşmış" olur.
+    Ham çıkarma ±π sınırında uzun yolu seçer: azimut +3,0 ve ortalama −3,0 iken
+    kısa yol 0,28 rad, uzun yol 6,0 rad'dır.
     """
     return _sarmala(hedef - simdi)
 
@@ -164,9 +134,8 @@ class Mobilite(Protocol):
     def konum(self, dugum: int, t_s: float) -> Nokta3: ...
 
 
-# ==========================================================================
 class Sabit:
-    """Konumlar koşu boyunca değişmez — doğrulama ve U1 kolu."""
+    """Konumlar koşu boyunca değişmez; doğrulama ve U1 kolu."""
 
     __slots__ = ("_konumlar", "hareketli", "mobilite_kolu")
 
@@ -179,16 +148,13 @@ class Sabit:
         return self._konumlar[dugum]
 
 
-# ==========================================================================
 class GaussMarkov3B:
-    """3B Gauss-Markov mobilite (FANET literatürünün standardı).
+    """3B Gauss-Markov mobilite.
 
-    Hız zarfı ve α `Konfig`ten (referansta 40–120 km/h; α 0,983 — araç
-    dinamiği, ~30 s hız korelasyonu); pitch ortalama 0, σ 0,05 rad.
-
-    🔒 ORTALAMA PİTCH 0: sıfırdan farklı bir ortalama kalıcı tırmanış demektir
-    (0,05 rad → 350 s'de +299 m) ve dipol anten kararının dayandığı düz uçuş
-    varsayımıyla çelişirdi; σ 0,05 ile tipik |pitch| ≈ 2,3°.
+    Hız sınırları ve α `Konfig`ten gelir (referansta 40-120 km/h; α 0,983,
+    yaklaşık 30 s hız korelasyonu). Pitch ortalaması 0, σ'sı 0,05 rad'dır
+    (tipik |pitch| ≈ 2,3°). Sıfırdan farklı bir ortalama kalıcı tırmanış
+    demektir: 0,05 rad, 350 s'de +299 m eder.
     """
 
     __slots__ = ("_kutu", "_adim_s", "_iz", "_tik_sayisi", "hareketli", "mobilite_kolu")
@@ -208,22 +174,22 @@ class GaussMarkov3B:
         self._kutu = kutu
         self._adim_s = adim_s
         n = len(baslangic)
-        # Son tik, koşu bitişini AŞMALI ki aradeğerleme sınırda kalmasın.
+        # Son tik koşu bitişini aşar; aradeğerleme sınırda kalmaz.
         self._tik_sayisi = int(math.ceil(kosu_bitis_s / adim_s)) + 2
 
         r_h = akislar["mobilite_hiz"]
         r_a = akislar["mobilite_azimut"]
         r_p = akislar["mobilite_pitch"]
 
-        # Düğüm başına ORTALAMA yön: hepsi aynı yöne gitmesin.
+        # Düğüm başına ortalama yön; hepsi aynı yöne gitmesin.
         hiz_ort = [r_h.uniform(hiz_min_ms, hiz_maks_ms) for _ in range(n)]
         azimut_ort = [r_a.uniform(-math.pi, math.pi) for _ in range(n)]
 
         hiz = list(hiz_ort)
         azimut = list(azimut_ort)
         pitch = [pitch_ort_rad] * n
-        # 🔒 Ortalama azimut ve pitch DÜĞÜM BAŞINA tutulur ve yansımada
-        # ANLIK yönle birlikte aynalanır — sınır kuralının ikinci yarısı budur.
+        # Ortalama azimut ve pitch düğüm başına tutulur, yansımada anlık yönle
+        # birlikte aynalanır.
         pitch_ort = [pitch_ort_rad] * n
 
         kok = math.sqrt(1.0 - alfa * alfa)
@@ -235,13 +201,9 @@ class GaussMarkov3B:
                 p_once = p_simdi[i]
                 hiz[i] = (alfa * hiz[i] + (1 - alfa) * hiz_ort[i]
                           + kok * r_h.gauss(0.0, hiz_sigma_ms))
-                # Hız negatife düşerse "geri uçmak" demek olur; modelde yön
-                # azimutta taşınır, hız BÜYÜKLÜKTÜR.
+                # Yön azimutta taşınır, hız büyüklüktür; negatife düşmez.
                 hiz[i] = abs(hiz[i])
-                # 🔴 AÇI FARKI SARMALANIR. Ham açılarda doğrusal karışım,
-                # azimut +3,0 ve ortalama −3,0 iken kısa yol (±π üzerinden
-                # 0,28 rad) yerine UZUN yolu (0 üzerinden 6,0 rad) seçerdi —
-                # düğüm hedefinden uzaklaşarak "hedefe yaklaşmış" olurdu.
+                # Açı farkı sarmalanır (bkz. `_aci_farki`).
                 azimut[i] = _sarmala(
                     azimut[i] + (1 - alfa) * _aci_farki(azimut_ort[i], azimut[i])
                     + kok * r_a.gauss(0.0, azimut_sigma_rad))
@@ -257,9 +219,7 @@ class GaussMarkov3B:
                     x_ayna, y_ayna, z_ayna = kutu.ayna_ekseni(yeni)
                     yeni, azimut[i], pitch[i] = kutu.yansit(
                         yeni, azimut[i], pitch[i])
-                    # 🔴 ORTALAMA YÖN DE AYNALANIR. Yalnız anlık yön
-                    # çevrilseydi özyineleme düğümü duvarı gösteren eski
-                    # ortalamaya geri çeker ve düğüm duvara yapışırdı.
+                    # Ortalama yön de aynalanır, yoksa düğüm duvara yapışır.
                     azimut_ort[i] = Kutu.aci_aynala(
                         azimut_ort[i], x_ayna, y_ayna)
                     if z_ayna:
@@ -269,9 +229,9 @@ class GaussMarkov3B:
 
         self._iz = tuple(tuple(satir) for satir in iz)
 
-    # ------------------------------------------------------------------ okuma
+    # --- okuma ---
     def konum(self, dugum: int, t_s: float) -> Nokta3:
-        """Tikler arası doğrusal aradeğerleme — tik boyunca sabit hız."""
+        """Tikler arası doğrusal aradeğerleme (tik boyunca sabit hız)."""
         if t_s <= 0.0:
             return self._iz[dugum][0]
         ham = t_s / self._adim_s
@@ -294,29 +254,19 @@ class GaussMarkov3B:
         return self._tik_sayisi
 
 
-# ==========================================================================
 class GorevTabanli3B:
-    """Görev tabanlı grup mobilitesi — koordineli sürü.
+    """Görev tabanlı grup mobilitesi: koordineli sürü (RPGM benzeri).
 
-    Bağımsız Gauss-Markov'da her İHA kendi yönünü seçer; gerçek bir operasyonda
-    40 İHA bir sektörü tutar, bir tarama yapar, bir hedefi izler — yani birlikte
-    hareket eder. Bu kol mobilite ekseninin o ucudur.
+    Alan ızgaraya bölünür ve her müfreze bir sektör tutar. Müfrezenin görev
+    merkezi kendi sektöründe, bağımsız kolla aynı Gauss-Markov koduyla dolaşır.
+    Üyeler merkezin çevresinde birer istasyon tutar (küre içinde düzgün,
+    yarıçap `grup_yaricapi_m`, dikey yarıçap yatayın dörtte biri) ve
+    istasyonlarının çevresinde küçük bir titreşim yapar.
 
-    🔒 YAPI (RPGM — Referans Noktası Grup Mobilitesi ruhunda)
-    ========================================================
-      · `grup_sayisi` müfreze; HER MÜFREZE BİR SEKTÖR TUTAR: alan ızgaraya
-        bölünür ve müfrezenin GÖREV MERKEZİ kendi sektöründe, bağımsız kolun
-        kullandığı **aynı Gauss-Markov koduyla** dolaşır. Tek fizik, tek kod yolu.
-      · Üyeler merkezin çevresinde bir İSTASYON tutuyor (küre içinde düzgün,
-        yarıçap `grup_yaricapi_m`; dikey yarıçap yatayın dörtte biri — hava
-        formasyonları yatıktır).
-      · Üyeler istasyonlarının çevresinde küçük, kendilerine ait bir titreşim
-        yapıyor — formasyon rijit değil. Rijit olsaydı kol, kayan bir başlangıç
-        noktasıyla STATİK koldan ibaret olurdu.
-
-    ⚠️ KOLLAR AYNI t=0 YERLEŞİMİNİ PAYLAŞAMAZ: kolları karşılaştırılabilir yapan
-    yoğunluğun eşitliğidir; parametreler ortalama dereceyi eşitleyecek biçimde
-    seçilir (ölçüt `yapilandirma/senaryolar.py`de, taramadan önce).
+    Bu kol öteki kollarla aynı t=0 yerleşimini paylaşamaz. Kolları
+    karşılaştırılabilir yapan yoğunluğun eşitliğidir; parametreler ortalama
+    dereceyi eşitleyecek biçimde seçildi (ölçüt
+    `yapilandirma/senaryolar.py`de).
     """
 
     __slots__ = ("_iz", "_adim_s", "_tik_sayisi", "hareketli", "mobilite_kolu",
@@ -341,10 +291,8 @@ class GorevTabanli3B:
         self.mobilite_kolu = "gorev"
         self._adim_s = adim_s
 
-        # 🔒 TÜRETİLMİŞ, ayar düğmesi değil: formasyon yatıktır ve dikey
-        # yayılımı hem yatay yayılımın hem de irtifa bandının dörtte birini
-        # aşamaz. İkinci kelepçe olmasaydı 300 m yarıçaplı bir formasyon
-        # 100 m'lik bir bandda 150 m dikey yayılım isterdi — imkânsız.
+        # Formasyon yatıktır: dikey yayılım, yatay yayılımın ve irtifa bandının
+        # dörtte birini aşamaz.
         bant = kutu.yukseklik_m - kutu.taban_m
         yaricap_dikey = min(grup_yaricapi_m, bant) / 4.0
         dogrula(2.0 * grup_yaricapi_m < min(kutu.en_m, kutu.boy_m),
@@ -352,11 +300,10 @@ class GorevTabanli3B:
         dogrula(2.0 * yaricap_dikey < bant,
                 "grup dikey çapı irtifa bandından büyük olamaz")
 
-        # --- müfreze merkezleri: TAM kutuda, aynı GM koduyla ---------------
-        # 🔒 HER MÜFREZE BİR SEKTÖR TUTAR: gözetleme görevinde harekât alanı
-        # bölüşülür. Ölçümle elenen iki alternatif: daraltılmış ortak kutu
-        # (sürüyü sıkıştırıyordu) ve serbest dolaşan merkezler (üst üste binip
-        # dereceyi 10–17 arasında oynatıyordu).
+        # --- müfreze merkezleri: tam kutuda, aynı Gauss-Markov koduyla ---
+        # Her müfreze bir sektör tutar. Daraltılmış ortak kutu sürüyü
+        # sıkıştırıyor, serbest dolaşan merkezler ise üst üste binip dereceyi
+        # 10-17 arasında oynatıyordu.
         sutun = math.ceil(math.sqrt(grup_sayisi))
         satir = math.ceil(grup_sayisi / sutun)
         sektor_en = kutu.en_m / sutun
@@ -379,20 +326,20 @@ class GorevTabanli3B:
             hiz_sigma_ms=hiz_sigma_ms, azimut_sigma_rad=azimut_sigma_rad,
             pitch_ort_rad=pitch_ort_rad, pitch_sigma_rad=pitch_sigma_rad)
         self._tik_sayisi = yerel.tik_sayisi
-        # Sektör yereli → dünya koordinatı.
+        # Sektör koordinatından dünya koordinatına.
         merkez_izi = tuple(
             tuple(Nokta3(p.x + self.sektor_kokeni[g][0],
                          p.y + self.sektor_kokeni[g][1], p.z)
                   for p in yerel.tik_konumlari(g))
             for g in range(grup_sayisi))
 
-        # --- üye istasyonları: küre içinde DÜZGÜN -------------------------
+        # --- üye istasyonları: küre içinde düzgün ---
         ri = akislar["gorev_istasyon"]
         self.grup_of = tuple(i % grup_sayisi for i in range(dugum_sayisi))
         istasyon: list[tuple[float, float, float]] = []
         for _ in range(dugum_sayisi):
-            # 🔴 Yarıçap KÜP KÖKLE ölçeklenir. Düz `uniform` olsaydı üyeler
-            # merkeze yığılır ve "grup yarıçapı" ilan edilen şeyi anlatmazdı.
+            # Yarıçap küp kökle ölçeklenir; düz `uniform` üyeleri merkeze
+            # yığardı.
             u = ri.random() ** (1.0 / 3.0)
             aci = ri.uniform(-math.pi, math.pi)
             kos = ri.uniform(-1.0, 1.0)
@@ -401,15 +348,11 @@ class GorevTabanli3B:
                              grup_yaricapi_m * u * sin * math.sin(aci),
                              yaricap_dikey * u * kos))
 
-        # --- üyeler: İSTASYONA UÇARLAR, oraya yerleştirilmezler -----------
-        # 🔒 Üye kendi konumuna ve hızına sahip; istasyonuna doğru
-        # `ISTASYON_TUTMA_S` zaman sabitiyle çekiliyor ve kutuda herkes gibi
-        # yansıyor. Rijit yerleştirme yerine bu seçildi çünkü:
-        #   · konum SÜREKLİ kalır (kanal onu parça başına örnekliyor),
-        #   · üye kutudan taşamaz, dolayısıyla merkezleri daraltmaya —
-        #     yani alanı küçültmeye — gerek kalmaz,
-        #   · rijit formasyon kolu, kayan bir başlangıç noktasıyla STATİK
-        #     koldan ibaret yapardı.
+        # --- üyeler ---
+        # Üye istasyonuna uçar, oraya yerleştirilmez: kendi konumu ve hızı
+        # vardır, istasyonuna `ISTASYON_TUTMA_S` ile çekilir ve kutuda yansır.
+        # Böylece konum sürekli kalır, üye kutudan taşmaz ve formasyon rijit
+        # olmaz.
         rj = akislar["gorev_jitter"]
         p = [Nokta3(
             min(max(merkez_izi[self.grup_of[i]][0].x
@@ -425,14 +368,14 @@ class GorevTabanli3B:
             dx, dy, dz = istasyon[i]
             return (m.x + dx, m.y + dy, m.z + dz)
 
-        # 🔒 Fizik formasyon koluyla ORTAK (`_istasyonlari_izle`).
+        # Hareket modeli formasyon koluyla ortaktır.
         self._iz, _ = _istasyonlari_izle(
             baslangic=p, hedef=hedef, kutu=kutu, rj=rj,
             tik_sayisi=self._tik_sayisi, alfa=alfa, adim_s=adim_s,
             gurultu_ms=jitter_hiz_ms, hiz_maks_ms=hiz_maks_ms)
 
     def konum(self, dugum: int, t_s: float) -> Nokta3:
-        """Tikler arası doğrusal aradeğerleme — bağımsız kolla aynı kural."""
+        """Tikler arası doğrusal aradeğerleme."""
         if t_s <= 0.0:
             return self._iz[dugum][0]
         ham = t_s / self._adim_s
@@ -448,17 +391,12 @@ class GorevTabanli3B:
         return self._iz[dugum]
 
 
-# ==========================================================================
 class GecitliMobilite:
-    """Yere toplama: geçit düğümü sabit bir istasyonda, öteki düğümler iç modelde.
+    """Yere toplama: geçit düğümü sabit istasyonda, öteki düğümler iç modelde.
 
-    Şartname: `v2/07-SIMULATOR-TASARIMI.md` §18 Y4. Geçit, sürü çerçevesinde
-    konum tutan röle İHA'dır; koşu boyunca yeri değişmez.
-
-    🔒 İÇ MODELİN ÇEKİMLERİ DEĞİŞMEZ. Geçidin yerleşim ve yörünge çekimleri,
-    kullanılmasa da, iç modelde eskisi gibi tüketilir. Düğümler birbirinden
-    bağımsız evrildiği için öteki düğümlerin yörüngeleri aynı tohumdaki eşler
-    arası kolla BİREBİR aynıdır; iki desen aynı dünyada karşılaştırılır.
+    Geçit, konum tutan bir röle İHA'dır (`v2/07-SIMULATOR-TASARIMI.md` §18 Y4).
+    Yerleşim ve yörünge çekimleri kullanılmasa da iç modelde tüketilir; öteki
+    düğümlerin yörüngeleri aynı tohumdaki eşler arası kolla birebir aynı kalır.
     """
 
     __slots__ = ("_ic", "_gecit", "_nokta", "hareketli", "mobilite_kolu")
@@ -476,37 +414,26 @@ class GecitliMobilite:
         return self._ic.konum(dugum, t_s)
 
     def tik_konumlari(self, dugum: int) -> tuple[Nokta3, ...]:
-        """Doğrulama için: iç modelin tik dizisi; geçit için sabit nokta."""
+        """Doğrulama için: iç modelin tik dizisi, geçit için sabit nokta."""
         iz = self._ic.tik_konumlari(dugum)
         return (self._nokta,) * len(iz) if dugum == self._gecit else iz
 
 
-# ==========================================================================
 class Formasyon3B:
-    """Formasyon — her düğüm yerleşimdeki noktasını İSTASYON olarak tutar.
+    """Formasyon: her düğüm yerleşimdeki noktasını istasyon olarak tutar.
 
-    Şartname: `v2/07-SIMULATOR-TASARIMI.md` §18 Y6 (öğrenci onayı 11 Eylül
-    2026). Birincil hücrenin kolu: sürü görev alanı üzerinde konum tutar;
-    görünen hareket düğümün istasyonu çevresindeki manevrasıdır.
+    Birincil hücrenin kolu (`v2/07-SIMULATOR-TASARIMI.md` §18 Y6). Sürü görev
+    alanı üzerinde konum tutar; görünen hareket düğümün istasyonu çevresindeki
+    manevrasıdır. İstasyon yerleşim çekiminden gelir, bu yüzden t=0 konumları
+    statik kolla aynıdır. Manevra gürültüsü `gm_alfa` ve `gm_hiz_sigma_ms`ten
+    türer.
 
-    🔒 YENİ SERBEST SAYI YOK
-    ========================
-      · istasyon = yerleşim çekimi → t = 0 konumları statik kolla AYNI,
-        yoğunluk eşit, derece eşitlemesi gerekmez (görev kolunun aksine)
-      · tutma zaman sabiti `ISTASYON_TUTMA_S`; fizik görev koluyla ortak
-        (`_istasyonlari_izle`)
-      · manevra gürültüsü araç dinamiğinin türetilmiş iki sayısından:
-        `gm_alfa` ve `gm_hiz_sigma_ms`
+    `formasyon_jitter` çekim sırası: önce düğüm başına kayma yönü (kayma sıfır
+    olsa da), sonra tik, düğüm, eksen gürültüsü. `istasyon_kayma_hiz_ms`
+    değişse de gürültü dizisi aynı kalır.
 
-    🔒 ÇEKİM SIRASI — `formasyon_jitter`
-    ====================================
-    Önce düğüm başına kayma yönü (kayma sıfır olsa da çekilir), sonra tik →
-    düğüm → eksen gürültüsü. Yön çekimi kaymadan bağımsız olduğu için
-    `istasyon_kayma_hiz_ms` oynatıldığında gürültü dizisi aynı kalır.
-
-    ⚠️ DUVAR TEMASI SIFIR DEĞİL — ölçüldü (`v2/04` K-118). İstasyonu tabana
-    ya da tavana birkaç metreden yakın düşen düğüm, manevra gürültüsüyle
-    arada bir sınıra değer ve yansır. `duvar_temasi` bu düğüm-tik sayısıdır.
+    İstasyonu tabana ya da tavana birkaç metre kalan düğüm arada bir sınıra
+    değer ve yansır (K-118); `duvar_temasi` bu düğüm-tik sayısıdır.
     """
 
     __slots__ = ("_iz", "_adim_s", "_tik_sayisi", "_istasyon", "_kutu",
@@ -525,7 +452,7 @@ class Formasyon3B:
         self.mobilite_kolu = "formasyon"
         self._adim_s = adim_s
         self._kutu = kutu
-        # Son tik, koşu bitişini AŞMALI ki aradeğerleme sınırda kalmasın.
+        # Son tik koşu bitişini aşar; aradeğerleme sınırda kalmaz.
         self._tik_sayisi = int(math.ceil(kosu_bitis_s / adim_s)) + 2
         self._istasyon = tuple(baslangic)
         self._kayma_hiz_ms = kayma_hiz_ms
@@ -550,11 +477,11 @@ class Formasyon3B:
                 _katla(b.y + yol * sin_a, 0.0, self._kutu.boy_m), b.z)
 
     def istasyon_konumu(self, dugum: int, t_s: float) -> Nokta3:
-        """Düğümün `t_s` anındaki istasyonu — saf fonksiyon; kapılar ve teşhis."""
+        """Düğümün `t_s` anındaki istasyonu (saf fonksiyon)."""
         return Nokta3(*self._istasyon_xyz(dugum, t_s))
 
     def konum(self, dugum: int, t_s: float) -> Nokta3:
-        """Tikler arası doğrusal aradeğerleme — öteki kollarla aynı kural."""
+        """Tikler arası doğrusal aradeğerleme."""
         if t_s <= 0.0:
             return self._iz[dugum][0]
         ham = t_s / self._adim_s
@@ -574,17 +501,12 @@ class Formasyon3B:
         return self._tik_sayisi
 
 
-# ==========================================================================
 def mobilite_kur(*, kol: str, baslangic: Sequence[Nokta3],
                  kutu: Kutu, akislar: Akislar, kosu_bitis_s: float,
                  grup_sayisi: int = 8, grup_yaricapi_m: float = 100.0,
                  jitter_hiz_ms: float = 2.0,
                  istasyon_kayma_hiz_ms: float = 0.0, **gm) -> Mobilite:
-    """🔒 Mobilite bir KONFİGÜRASYON BAYRAĞIDIR, kod düzenlemesi değil.
-
-    Kod düzenlemesiyle üretilen bir kol kaynağından ayırt edilemez —
-    kaybolmuş bir deneydir.
-    """
+    """Konfigürasyondaki kola göre mobilite modelini kurar."""
     if kol == "statik":
         return Sabit(baslangic)
     if kol == "bagimsiz":
@@ -596,7 +518,7 @@ def mobilite_kur(*, kol: str, baslangic: Sequence[Nokta3],
             kosu_bitis_s=kosu_bitis_s, grup_sayisi=grup_sayisi,
             grup_yaricapi_m=grup_yaricapi_m, jitter_hiz_ms=jitter_hiz_ms, **gm)
     if kol == "formasyon":
-        # Yalnız istasyon tutmanın kullandığı araç dinamiği sayıları geçer.
+        # Yalnız istasyon tutmanın kullandığı araç dinamiği değerleri geçer.
         return Formasyon3B(
             baslangic=baslangic, kutu=kutu, akislar=akislar,
             kosu_bitis_s=kosu_bitis_s, kayma_hiz_ms=istasyon_kayma_hiz_ms,

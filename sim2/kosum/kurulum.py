@@ -1,26 +1,12 @@
-"""
-Kurulum — bir koşunun bütün parçalarını `Konfig` + tohumdan kurar.
+"""Kurulum: bir koşunun bütün parçalarını `Konfig` ve tohumdan kurar.
 
-🔒 BÜTÜN RASTGELELİK BURADA TÜKENİR
-===================================
-Yerleşim, mobilite, saat, trafik ve beacon fazı **kurulumda** çekilir. Koşu
-sırasında çekim yapan tek şey hash alanlarıdır (kanal kararı, gölgeleme,
-sönümleme, karıştırıcı) ve onlar durumsuzdur. Sonuç: aynı tohumda her
-protokol **birebir aynı dünyayı, aynı trafiği, aynı saatleri** görür.
+Yerleşim, mobilite, saat, trafik ve beacon fazı kurulumda çekilir. Koşu
+sırasında yalnız durumsuz hash alanları (kanal kararı, gölgeleme, sönümleme,
+karıştırıcı) ve düğüm alt akışları (`mac_geri_cekilme`, `protokol_kesif`)
+kullanılır. Aynı tohumda her protokol aynı dünyayı, trafiği ve saatleri görür.
 
-🔴 KOŞU SIRASINDA SIRALI AKIŞTAN ÇEKİM YAPAN TEK YER
-====================================================
-`mac_geri_cekilme` — ve o da **düğüm başına alt akıştan**. Bir düğümün
-kendi dizisi, protokol daha çok ilettiği için ilerler; bu düzeltilebilir bir
-şey değil (iletim sayısı protokolün kendi davranışı). Düzeltilebilir olan
-düğümler arası kuplajdı ve alt akışla kapatıldı.
-
-🔒 KURULUM SIRASI SONUCU ETKİLEMEZ
-==================================
-Her akış kendi ADINDAN tohumlandığı için, hangi bileşenin önce kurulduğu
-çekimleri kaydırmaz. Ölçüldü ve teste bağlandı (`test_yapilandirma.py`).
-Yine de sıra sabit tutulur: değişmesi bir şeyi bozmasa da, sabit olması
-hata ayıklamayı kolaylaştırır.
+Her akış kendi adından tohumlandığı için bileşenlerin kurulum sırası çekimleri
+etkilemez (`test_yapilandirma.py`).
 """
 
 from __future__ import annotations
@@ -52,18 +38,13 @@ __all__ = ["Kurulum", "kurulum_yap", "duyma_turetimi"]
 
 def duyma_turetimi(konfig: Konfig, beacon: Cerceve,
                    menzil_m: float | None = None) -> tuple[float, float]:
-    """`(duyanlar_menzili_m, maks_gecikme_s)` — TEK türetim (K-183).
+    """`(duyanlar_menzili_m, maks_gecikme_s)` (K-183).
 
-    🔴 NEDEN AYRI BİR İŞLEV: `Kurulum`u elle kuran iki kalibrasyon aracı (Li
-    zinciri, iki çift) bu alanları KENDİLERİ hesaplıyordu ve A2/A5/C1'in
-    eklediklerini almamıştı — ikisi de kurulamaz hâldeydi (Faz 4.0'da
-    bulundu). Formül kopyalanırsa ayrışır; araçlar bunu çağırır.
-
-    Duyma menzili girişim menzilinden türer; işlem kazancı açıkken önbelge
-    Eb/N0 çarpanıyla `çarpan^(1/α)` genişler (kapalıyken çarpan 1 → birebir).
-    `menzil_m` verilirse (araçların deneysel geçersiz kılması) o kullanılır.
-    En uzak tek yön gecikmesi yalnız yayılım gecikmesi açıkken sıfırdan
-    büyüktür.
+    `Kurulum`u elle kuran kalibrasyon araçları da (Li zinciri, iki çift) bunu
+    çağırır. Duyma menzili girişim menzilinden türer; işlem kazancı açıkken
+    önbelge Eb/N0 çarpanıyla `çarpan^(1/α)` genişler. `menzil_m` verilirse o
+    kullanılır. En uzak tek yön gecikmesi yalnız yayılım gecikmesi açıkken
+    sıfırdan büyüktür.
     """
     if menzil_m is None:
         menzil_m = konfig.girisim_menzili_m * (
@@ -74,7 +55,7 @@ def duyma_turetimi(konfig: Konfig, beacon: Cerceve,
 
 @dataclass(frozen=True, slots=True)
 class Kurulum:
-    """Bir koşunun bütün parçaları. Dondurulmuş: koşu ortasında değişemez."""
+    """Bir koşunun bütün parçaları."""
 
     konfig: Konfig
     akislar: Akislar
@@ -94,16 +75,16 @@ class Kurulum:
     onay_cercevesi: Cerceve
     beacon_cercevesi: Cerceve
     zamanlar: DcfZamanlari
-    # 🔒 Kimin kimi DUYDUĞU — geometrik girişim menzilinden.
+    # Kimin kimi duyduğu: geometrik girişim menzili.
     duyanlar_menzili_m: float
-    # 🔒 A5 (K-175) — yayılım gecikmesi açık mı; en uzak duyma mesafesinin
-    # tek yön gecikmesi (kapalıyken 0,0 — her toplama birebir).
+    # Yayılım gecikmesi açık mı ve en uzak duyma mesafesinin tek yön gecikmesi
+    # (K-175).
     yayilim_gecikmeli: bool
     maks_gecikme_s: float
-    # 🔒 C1 (K-180) — düğüm başına ölüm anı (`None` = ölmez).
+    # Düğüm başına ölüm anı (`None` = ölmez) (K-180).
     olum_anlari: tuple
     # Yere toplamada düşüşlerin geçide mesafesi (`v2/07` §18 Y4); eşler arası
-    # desende `None` ve hiçbir yerde okunmaz.
+    # desende `None`.
     kayip_yeri: KayipYeri | None
 
     @property
@@ -112,10 +93,10 @@ class Kurulum:
 
 
 def kurulum_yap(konfig: Konfig, tohum: int | None = None) -> Kurulum:
-    """`Konfig` + tohum → koşulmaya hazır bir dünya.
+    """`Konfig` ve tohumdan koşulmaya hazır bir dünya kurar.
 
-    🔴 `tohum` verilmezse `konfig.tohum` kullanılır. İki yerde tohum olması
-    kafa karıştırıcı olurdu; `Konfig`teki tektir ve sonuç satırına o yazılır.
+    `tohum` verilirse `konfig.tohum` ile aynı olmalıdır; sonuç satırına
+    `Konfig`teki yazılır.
     """
     dogrula(tohum is None or tohum == konfig.tohum,
             "tohum `Konfig`ten gelir; ayrı bir tohum vermek sonuç satırındaki "
@@ -130,9 +111,7 @@ def kurulum_yap(konfig: Konfig, tohum: int | None = None) -> Kurulum:
     kanal = Kanal(konfig, topoloji)
     trafik = TrafikUreteci(konfig, akislar)
 
-    # Beacon fazı düğüm başına: hepsi aynı anda yayın yapsaydı her beacon
-    # aralığında bir çarpışma fırtınası olur ve ölçülen şey kontrol
-    # düzleminin değil, fazın yapaylığı olurdu.
+    # Beacon fazı düğüm başınadır, hepsi aynı anda yayın yapmasın.
     r_faz = akislar["beacon_faz"]
     beacon_fazlari = tuple(r_faz.uniform(0.0, konfig.beacon_araligi_s)
                            for _ in range(konfig.dugum_sayisi))
@@ -154,17 +133,13 @@ def kurulum_yap(konfig: Konfig, tohum: int | None = None) -> Kurulum:
         beacon_fazlari=beacon_fazlari,
         veri_cercevesi=veri, onay_cercevesi=onay, beacon_cercevesi=beacon,
         zamanlar=DcfZamanlari.kur(konfig, veri, onay),
-        # 🔒 KİM KİMİ DUYAR — geometrik girişim menzilinden.
-        # Menzil tanımı gereği bu mesafede alınan güç tam olarak gürültü
-        # tabanına eşittir; ötesinde SINR ≤ 0 dB ve önbelge PER'i ≈ 1. Yani
-        # dışarıda bırakılanlar zaten çözemezdi. Gölgeleme sınırı ±3 dB
-        # bulanıklaştırır (mesafede ±%26) ve bu KAPSAM BELGESİNE yazılır:
-        # taşıyıcı dinleme ve alım denemesi kümesi geometrik seçilir, yavaş
-        # kayıpla değil. Yönü belirsizdir, sistematik değil.
-        # 🔒 İŞLEM KAZANCI (A2, K-173): önbelge Eb/N0 = SNR · çarpan (×22);
-        # sınırdaki Eb/N0 eski dünyadakiyle aynı kalsın diye menzil
-        # çarpan^(1/α) kadar genişler (α = 2'de ×4,69). Kazanç kapalıyken
-        # çarpan tam 1 → menzil birebir.
+        # Menzil tanımı gereği bu mesafede alınan güç gürültü tabanına eşittir;
+        # ötesinde SINR ≤ 0 dB ve önbelge PER'i ≈ 1'dir, dışarıda kalanlar
+        # çerçeveyi zaten çözemezdi. Taşıyıcı dinleme ve alım denemesi kümesi
+        # geometriktir; gölgeleme sınırı ±3 dB bulanıklaştırır (mesafede ±%26,
+        # kapsam belgesinde). İşlem kazancında (K-173) önbelge Eb/N0 = SNR ·
+        # çarpan (×22) olduğu için menzil çarpan^(1/α) kadar genişler (α = 2'de
+        # ×4,69).
         duyanlar_menzili_m=duyanlar_menzili_m,
         yayilim_gecikmeli=konfig.yayilim_gecikmesi,
         olum_anlari=olum_anlari(konfig),

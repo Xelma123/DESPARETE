@@ -1,45 +1,18 @@
-"""
-Saat — düğüm başına, senkron DEĞİL.
+"""Saat: düğüm başına, senkron olmayan yerel saatler.
 
-🔴 KUSUR 9: TEK KÜRESEL SAAT YAPISAL BİR KÂHİN KANALIYDI
-========================================================
-Eski simülatörde tek bir zaman vardı ve her düğüm onu görüyordu. Bunun
-sonucu şuydu: bir protokol beacon'a zaman damgası koyduğu anda **bedava
-kusursuz senkronizasyon** kazanıyordu — gerçek bir telsiz ağında en pahalı
-şeylerden biri, simülatörde sıfır bedelle. Ve hiçbir test bunu göremezdi,
-çünkü ortada bir "kural ihlali" yoktu; sadece simülatörün zamanı fazla
-mükemmeldi.
-
-🔒 ÇÖZÜM: YASAK DEĞİL, FİZİK
-============================
-Zaman damgası koymak yasaklanmıyor. Düğümlerin saatleri gerçekten ayrışıyor:
+Her düğümün saati kurulumda çekilen bir ofset ve kristal sapmasıyla ayrışır:
 
     ofset ~ U(−0,5, +0,5) s      açılışta rastgele
     sapma ~ N(0, 20) ppm         kristal toleransı
 
-Protokol beacon'a `saat_s` yazabilir; alıcı onu kendi saatiyle
-karşılaştırdığında **ofseti ve sapmayı görür**. Yani senkronizasyon isteyen
-protokol onu kurmak zorunda kalır — tıpkı gerçekte olduğu gibi. Bedava
-kusursuz senkron yasaklanmadan **imkânsız** hâle gelir.
+Beacon'a zaman damgası koyan bir protokol, alıcıda bu ofseti ve sapmayı görür;
+senkronizasyona ihtiyacı varsa onu kendisi kurmak zorundadır. 350 s'lik koşuda
+20 ppm 7 ms eder, ayrışmanın büyük kısmı ofsetten gelir.
 
-🔒 TİP SINIRI
-=============
-`YerelZaman` ayrı bir tiptir. Küresel zamanla yerel zamanı karıştırmak bir
-tip hatasıdır ve tip denetleyicisi yakalar; çalışma anında ise `Gozlem`in
-`saat_s` alanı yalnız `YerelZaman` kabul eder.
+`YerelZaman` ayrı bir tiptir; küresel ve yerel zamanı karıştırmak tip
+hatasıdır.
 
-⚠️ 20 ppm NE DEMEK
-==================
-350 s'lik bir koşuda 20 ppm = 7 ms sapma. Beacon aralığı 1 s olduğuna göre
-sapma tek başına küçüktür; ASIL ayrışmayı ±0,5 s'lik ofset yapar. İkisi
-birlikte, "komşumun saatine göre şu an" sorusunu ölçüm hatasıyla dolu bir
-soru hâline getirir — gerçekte de öyledir.
-
-🔒 ABLASYON: `Konfig.saat_senkron`
-==================================
-`True` yapıldığında ofset ve sapma sıfırlanır; yerel zaman küresel zamana
-birebir eşit olur. Böylece *"saat senkronizasyonu olsaydı ne olurdu"* sorusu
-ölçülebilir bir kol hâline gelir, bir varsayım olarak kalmaz.
+`Konfig.saat_senkron = True` ofseti ve sapmayı sıfırlar (ablasyon kolu).
 """
 
 from __future__ import annotations
@@ -51,30 +24,24 @@ from sim2.cekirdek.rng import Akislar
 
 __all__ = ["YerelZaman", "Saatler"]
 
-# 🔒 Küresel zamandan AYRI bir tip. Karıştırmak tip hatasıdır.
+# Küresel zamandan ayrı bir tip.
 YerelZaman = NewType("YerelZaman", float)
 
 
 class Saatler:
-    """Düğüm başına saat. Kurulumda çekilir, koşu boyunca değişmez.
+    """Düğüm başına saat. Ofset ve sapma kurulumda çekilir, koşu boyunca
+    değişmez.
 
-    🔒 Ofset ve sapma **kurulumda** çekilir ve `saat_ofset`/`saat_sapma`
-    akışları orada tükenir. Koşu sırasında çekilseydi, çekim sayısı protokole
-    göre değişir ve iki kol farklı saatler görürdü — mobilite ve trafikte
-    olduğu gibi.
+    Koşu sırasında çekilseydi çekim sayısı protokole göre değişir ve kollar
+    farklı saatler görürdü.
     """
 
     __slots__ = ("dugum_sayisi", "_ofset", "_sapma", "senkron")
 
     def __init__(self, *, dugum_sayisi: int, ofset_araligi_s: float,
                  sapma_ppm: float, senkron: bool, akislar: Akislar) -> None:
-        """🔒 `Konfig` ALMAZ — katman yönü gereği.
-
-        `cekirdek` katmanı `yapilandirma`dan öncedir ve onu içe aktaramaz.
-        Parametreler açıkça verilir; `Konfig`ten okuyup buraya taşımak
-        `kosum/` katmanının işidir. İlk yazımda `Konfig` alıyordu ve mimari
-        denetimi katman yönü ihlali olarak yakalardı.
-        """
+        """`Konfig` almaz: `cekirdek` katmanı `yapilandirma`yı içe aktaramaz,
+        parametreleri `kosum/` katmanı verir."""
         dogrula(dugum_sayisi >= 1, "en az bir düğüm gerekli")
         dogrula(ofset_araligi_s >= 0.0, "saat ofset aralığı negatif olamaz")
         dogrula(sapma_ppm >= 0.0, "saat sapması negatif olamaz")
@@ -82,8 +49,8 @@ class Saatler:
         self.senkron = senkron
         n = dugum_sayisi
         if senkron:
-            # 🔒 ABLASYON: kusursuz senkron. Akışlardan ÇEKİM YAPILMAZ ki
-            # ablasyon kolu, öteki kolların rastgeleliğini kaydırmasın.
+            # Ablasyon: kusursuz senkron. Öteki kolların rastgeleliği kaymasın
+            # diye akışlardan çekim yapılmaz.
             self._ofset = (0.0,) * n
             self._sapma = (0.0,) * n
         else:
@@ -92,48 +59,39 @@ class Saatler:
             self._ofset = tuple(
                 r_ofset.uniform(-ofset_araligi_s, ofset_araligi_s)
                 for _ in range(n))
-            # ppm → oransal sapma
+            # ppm'den orana
             self._sapma = tuple(
                 r_sapma.gauss(0.0, sapma_ppm) * 1e-6 for _ in range(n))
 
-    # ------------------------------------------------------------------
     def ofset_s(self, dugum: int) -> float:
-        """Açılış ofseti — ÖLÇÜM içindir, protokol bunu göremez."""
+        """Açılış ofseti. Yalnız ölçüm içindir, protokol göremez."""
         return self._ofset[dugum]
 
     def sapma_ppm(self, dugum: int) -> float:
-        """Kristal sapması, ppm — ÖLÇÜM içindir."""
+        """Kristal sapması (ppm). Yalnız ölçüm içindir."""
         return self._sapma[dugum] * 1e6
 
     def yerel(self, dugum: int, t_kuresel: float) -> YerelZaman:
-        """Düğümün KENDİ saatinin gösterdiği an.
+        """Düğümün kendi saatinin gösterdiği an: `t + ofset + sapma · t`.
 
-            t_yerel = t + ofset + sapma · t
-
-        🔴 Protokolün gördüğü tek zaman budur. İki düğümün aynı anda okuduğu
-        değerler farklıdır ve fark, ofsetle sapmanın toplamıdır.
+        Protokolün gördüğü tek zaman budur.
         """
         return YerelZaman(t_kuresel * (1.0 + self._sapma[dugum])
                           + self._ofset[dugum])
 
     def kuresel(self, dugum: int, t_yerel: float) -> float:
-        """Yerel zamandan küresele — 🔴 YALNIZ ÖLÇÜM İÇİN.
-
-        Protokol bunu çağıramaz: `gozlem/` yüzeyinde yoktur ve `olcum/`
-        dışındaki hiçbir modül `Saatler`i içe aktarmaz (AST testi).
-        """
+        """Yerel zamandan küresele. Yalnız ölçüm içindir: `gozlem/` yüzeyinde
+        yoktur ve `olcum/` dışındaki modüller `Saatler`i içe aktarmaz (AST
+        testi)."""
         return (t_yerel - self._ofset[dugum]) / (1.0 + self._sapma[dugum])
 
     def fark_s(self, a: int, b: int, t_kuresel: float) -> float:
-        """İki düğümün saatleri arasındaki fark — teşhis ve ölçüm.
-
-        Bir protokol `a`nın damgasını `b`nin saatiyle karşılaştırdığında tam
-        olarak bu kadar yanılır.
-        """
+        """İki düğümün saatleri arasındaki fark. Bir protokol `a`nın damgasını
+        `b`nin saatiyle karşılaştırırsa bu kadar yanılır."""
         return float(self.yerel(a, t_kuresel)) - float(self.yerel(b, t_kuresel))
 
     def en_buyuk_fark_s(self, t_kuresel: float) -> float:
-        """Ağdaki en büyük saat ayrışması — sonuç satırına yazılır."""
+        """Ağdaki en büyük saat ayrışması; sonuç satırına yazılır."""
         degerler = [float(self.yerel(i, t_kuresel))
                     for i in range(self.dugum_sayisi)]
         return max(degerler) - min(degerler)

@@ -1,39 +1,34 @@
-"""
-Tehdit senaryosu aileleri — karıştırıcı KÜMESİNİN tanımı (Y5b).
+"""Tehdit senaryosu aileleri: karıştırıcı kümesinin tanımı.
 
-Şartname: `v2/07-SIMULATOR-TASARIMI.md` §05.3.1 · §18 Y5. Öğrenci kararları:
-`v2/04` K-119 (11 Eylül 2026). Mekanizma: `kanal/karistirici.py` (Y5a).
+Şartname `v2/07-SIMULATOR-TASARIMI.md` §05.3.1 ve §18 Y5; kararlar `v2/04`
+K-119. Karıştırıcı sınıfları `kanal/karistirici.py`dedir.
 
-🔒 AİLE BİR TEDAVİ EKSENİDİR
-============================
-`Konfig.tehdit_senaryosu` senaryo adına girmez: sinyal sınıfı senaryo
-adından, kümenin biçimi bu eksenden gelir. Varsayılan `tekli_merkez` hiçbir
-tanım üretmez ve kanal bugünkü tek merkez karıştırıcıyı BİREBİR kurar.
+`Konfig.tehdit_senaryosu` senaryo adına girmez: sinyal sınıfı senaryo adından,
+kümenin biçimi bu eksenden gelir. `tekli_merkez` tanım üretmez, tek merkez
+karıştırıcı kurulur.
 
-🔒 YERLEŞİM EŞİT ARALIK VE SİMETRİDEN TÜRER — serbest sayı yok
-==============================================================
-    aile           K  platform   yer (alan oranı)                  yayın
-    tekli_merkez   1  sabit      alan merkezi, sürünün orta         sürekli
-                                 irtifası (eski tek merkez nesnesi;
-                                 yer–hava kanalı kurulmaz)
-    cephe_hatti    3  sabit yer  x = 1 · y = (2i+1)/6               sürekli
-    derin_sizma    1  araç       merkezden batıya, yalnız susarken  yay–sus–taşın
-    hedef_koruma   2  sabit yer  x = 0,75 · y = (2i+1)/4            sürekli
-    hava_eslik     1  hava       kuzeye; karıştırılmış evrenin       sürekli
+Yerler eşit aralık ve simetriden türer:
+
+    aile           K  platform   yer (alan oranı)                 yayın
+    tekli_merkez   1  sabit      alan merkezi, sürünün orta       sürekli
+                                 irtifası (yer-hava kanalı yok)
+    cephe_hatti    3  sabit yer  x = 1, y = (2i+1)/6              sürekli
+    derin_sizma    1  araç       merkezden batıya, yalnız         yay-sus-taşın
+                                 susarken
+    hedef_koruma   2  sabit yer  x = 0,75, y = (2i+1)/4           sürekli
+    hava_eslik     1  hava       kuzeye; karıştırılmış evrenin    sürekli
                                  ortasında alan merkezinden geçer
+
 Geçit batı kenarındadır; geçit merkezdeyse ve eşler arası desende de aynı
-yerler kullanılır (öğrenci kararı, K-119).
+yerler kullanılır.
 
-🔒 GÜÇ — toplam ORTALAMA yayılan güç her ailede eşit
-====================================================
-Üye güç payı = 1 / (K × açık oranı): görev çevrimli ve yay–sus–taşın üyede
-tepe gücü açık oranına bölünür. Sınıf içindeki darbe telafisinin üstüne
-uygulanır. ρ her ailede bir SONUÇTUR.
+Toplam ortalama yayılan güç her ailede eşittir: üye güç payı = 1 / (K × açık
+oranı). Sınıf içindeki darbe telafisi bunun altında ayrıca uygulanır. ρ her
+ailede bir sonuçtur.
 
-🔒 HIZLAR — araç 60 km/h (DÜNYA TANIMI), hava 200 km/h (KOL TANIMI; köken
-defteri). Referans dünyanın 350 s'lik koşusunda derin sızma aracı (yalnız
-sessiz dönemlerde) ~1,6 km, hava eşlik ~19 km yol alır (15 Ekim 2026,
-ölçüldü). ~2 000 s'lik uzun koşu yok (K-119).
+Araç hızı 60 km/h, hava platformu 200 km/h'dir (köken defteri). 350 s'lik
+koşuda derin sızma aracı yaklaşık 1,6 km (yalnız sessiz dönemlerde), hava eşlik
+yaklaşık 19 km yol alır.
 """
 
 from __future__ import annotations
@@ -47,19 +42,21 @@ __all__ = ["tehdit_tanimlari", "en_buyuk_hiz_ms"]
 
 
 def _olcekli_hiz_ms(konfig: Konfig, gercek_kmh: float) -> float:
-    """Gerçek hız (km/h) → ölçekli çerçevede m/s. Zaman ölçeklenmez."""
+    """Gerçek hızı (km/h) ölçekli çerçevede m/s'ye çevirir. Zaman ölçeklenmez.
+    """
     return gercek_kmh / 3.6 / konfig.olcek
 
 
 def _guc_payi(uye_sayisi: int, yayin: Yayin) -> float:
-    """🔒 1 / (K × açık oranı) — ailenin toplam ORTALAMA gücü tek merkezinkine eşit."""
+    """1 / (K × açık oranı): ailenin toplam ortalama gücü tek merkezinkine eşit
+    olur."""
     oran = (1.0 if yayin.duzen == "surekli"
             else yayin.acik_s / (yayin.acik_s + yayin.sessiz_s))
     return 1.0 / (uye_sayisi * oran)
 
 
 def tehdit_tanimlari(konfig: Konfig) -> tuple[KaristiriciTanimi, ...] | None:
-    """Ailenin üye tanımları; `tekli_merkez` için `None` (bugünkü nesne)."""
+    """Ailenin üye tanımları; `tekli_merkez` için `None`."""
     aile = konfig.tehdit_senaryosu
     if aile == "tekli_merkez":
         return None
@@ -70,16 +67,9 @@ def tehdit_tanimlari(konfig: Konfig) -> tuple[KaristiriciTanimi, ...] | None:
             yorunge=Yorunge(baslangic=(1.0, (2 * i + 1) / 6)),
             yayin=yayin, guc_payi=_guc_payi(3, yayin)) for i in range(3))
     if aile == "hedef_koruma":
-        # 🔴 GÖREV ÇEVRİMİ KALDIRILDI (15 Eylül 2026, K-127) — sert kısıtı
-        # çiğniyordu. Açık oranı %50 olunca eşit ORTALAMA güç payı
-        # 1/(2×0,5) = 1,0'a çıkıyor, yani açıkken toplam TEPE güç tabanın
-        # İKİ KATI oluyordu ve 30 tohumun 2'sinde ağ BÖLÜNÜYORDU
-        # (açık evre 15 s, AODV'nin 3 s'lik rota geçersizlemesinin çok
-        # üstünde). Sebep ÖLÇÜLDÜ: aynı geometri sürekli yayında 0/30
-        # (ρ 0,240); geometriyi batıya kaydırmak (x = 0,60) çevrim
-        # kalırken yine 2/30 verdi. ⚠İ `07` §05.3 bu çevrimi *görev düzeyi
-        # deseni* diye gerekçelendiriyordu; o gerekçe çürütülmedi, sert
-        # kısıtın önceliği altında kaldı (öğrenci kararı, K-127).
+        # Yayın süreklidir (K-127). Görev çevrimli yayında eşit ortalama güç
+        # payı açıkken tepe gücü iki katına çıkarıyor ve 30 tohumun 2'sinde ağı
+        # bölüyordu; sürekli yayında bölünme 0/30, ρ 0,240.
         yayin = Yayin()
         return tuple(KaristiriciTanimi(
             platform="sabit_yer",
@@ -97,7 +87,7 @@ def tehdit_tanimlari(konfig: Konfig) -> tuple[KaristiriciTanimi, ...] | None:
             yayin=yayin, guc_payi=_guc_payi(1, yayin)),)
     if aile == "hava_eslik":
         hiz = _olcekli_hiz_ms(konfig, konfig.tehdit_hava_hiz_kmh)
-        # Karıştırılmış evrenin ortasında alan merkezinin üstünde olacak biçimde.
+        # Karıştırılmış evrenin ortasında alan merkezinin üstünde olur.
         t_orta = 0.5 * (konfig.karistirici_baslangic_s + konfig.olcum_bitis_s)
         yayin = Yayin()
         return (KaristiriciTanimi(
@@ -110,7 +100,7 @@ def tehdit_tanimlari(konfig: Konfig) -> tuple[KaristiriciTanimi, ...] | None:
 
 
 def en_buyuk_hiz_ms(konfig: Konfig) -> float:
-    """En hızlı üyenin ölçekli hızı — kâhin tazelemesi için; sabit ailede 0."""
+    """En hızlı üyenin ölçekli hızı (kâhin tazelemesi için); sabit ailede 0."""
     if konfig.karistirici_sinifi == "yok":
         return 0.0
     tanimlar = tehdit_tanimlari(konfig)

@@ -1,5 +1,3 @@
-
-
 from __future__ import annotations
 
 from collections import deque
@@ -11,14 +9,11 @@ __all__ = ["Kuyruk"]
 
 
 class Kuyruk:
-    """Sonlu FIFO. Dolu kuyruğa gelen paket KABUL EDİLMEZ (kuyruk sonu atma).
+    """Sonlu FIFO. Dolu kuyruğa gelen paket kabul edilmez (kuyruk sonu atma).
 
-     Kuyruk sonu atma (drop-tail) seçildi; alternatifler ve neden elendiği:
-      · *baştan atma* — en eski paket düşer; gecikme dağılımını yapay olarak
-        sıkıştırır ve p95'i olduğundan iyi gösterir
-      · *rastgele erken atma (RED)* — bir tıkanıklık denetimi mekanizmasıdır;
-        buradaki soru yönlendirme, tıkanıklık denetimi değil. Eklenseydi
-        ölçülen fark protokolün değil, RED ayarının farkı olabilirdi
+    Baştan atma gecikme dağılımını sıkıştırıp p95'i olduğundan iyi gösterir;
+    RED ise bir tıkanıklık denetimi mekanizmasıdır. İkisi de bu yüzden
+    kullanılmadı.
     """
 
     __slots__ = ("kapasite", "_sira")
@@ -28,7 +23,6 @@ class Kuyruk:
         self.kapasite = kapasite
         self._sira: deque[Paket] = deque()
 
-    # ------------------------------------------------------------------
     def __len__(self) -> int:
         return len(self._sira)
 
@@ -41,28 +35,25 @@ class Kuyruk:
         return not self._sira
 
     def ekle(self, paket: Paket) -> bool:
-        """Paketi kuyruğa alır. Dolu ise `False` — çağıran DÜŞÜRMEK zorunda.
-
-         Dönüş değeri yok sayılamaz: `False` dönerse paket hiçbir yerde
-        değildir ve defterden geçirilmezse korunum denklemi kırılır. Testi var.
-        """
+        """Paketi kuyruğa alır. Kuyruk doluysa `False` döner; paketi çağıran
+        düşürür ve deftere yazar."""
         if self.dolu_mu:
             return False
         self._sira.append(paket)
         return True
 
     def al(self) -> Paket:
-        """Sıradaki paketi çıkarır. Boş kuyruktan almak bir DEĞİŞMEZ ihlalidir."""
+        """Sıradaki paketi çıkarır. Boş kuyruktan almak değişmez ihlalidir."""
         dogrula(bool(self._sira), "boş kuyruktan paket alınamaz")
         return self._sira.popleft()
 
     def bak(self) -> Paket:
-        """Sıradakine çıkarmadan bakar — MAC iletime hazırlanırken kullanır."""
+        """Sıradaki pakete çıkarmadan bakar (MAC iletime hazırlanırken)."""
         dogrula(bool(self._sira), "boş kuyrukta bakılacak paket yok")
         return self._sira[0]
 
     def tumu(self) -> tuple[Paket, ...]:
-        """Koşu sonunda kuyrukta kalanlar — korunum denkleminin bir terimi."""
+        """Koşu sonunda kuyrukta kalan paketler (korunum denklemi için)."""
         return tuple(self._sira)
 
     def bosalt(self) -> tuple[Paket, ...]:

@@ -1,19 +1,8 @@
-"""
-Gönderim — bir çerçevenin havaya çıkışı ve akıbeti.
+"""Gönderim: bir çerçevenin havaya çıkışı ve sonucu.
 
-🔒 NEDEN AYRI DOSYA
-===================
-`kosu.py` olay döngüsüdür: olayı alır, durumu ilerletir. Bir çerçevenin
-havaya çıkması ise ayrı bir sorumluluk — kimler duyar, kimin geri çekilmesi
-donar, hangi sayaçlar artar. İkisi tek dosyada olduğunda dosya 214 koda
-satırına çıkmıştı ve olay döngüsü, kendi doğurduğu ayrıntının içinde
-kayboluyordu.
-
-🔒 SERBEST FONKSİYON, METOT DEĞİL
-=================================
-Buradaki fonksiyonlar `Kosu`yu ilk argüman olarak alır. Bir karışım sınıfı
-(mixin) da işi görürdü ama yapıyı GİZLERDİ: `Kosu`nun yüzeyine bakan biri,
-metotların nereden geldiğini göremezdi. Açık bir argüman bunu görünür yapar.
+`kosu.py` olay döngüsünü, bu modül çerçevenin havaya verilmesini yürütür:
+kimler duyar, kimin geri çekilmesi donar, hangi sayaçlar artar. Fonksiyonlar
+`Kosu`yu ilk argüman olarak alır.
 """
 
 from __future__ import annotations
@@ -32,10 +21,10 @@ __all__ = ["alim_say", "beacon_cercevesi", "beacon_gonder", "gonder",
 
 
 def rota_adres_bayti(dugumler) -> int:
-    """K-232 — protokolün kaynak rotasında adres başına baytı (yoksa 0).
+    """Protokolün kaynak rotasında adres başına baytı, yoksa 0 (K-232).
 
     DSR ailesinde rota veri paketinin başlığında taşınır; her adres çerçeveyi
-    uzatır ve yönlendirme ek yüküne sayılır (`veri_baslik_bayt`'ın yanında).
+    uzatır ve yönlendirme ek yüküne sayılır.
     """
     degerler = {int(getattr(d.protokol, "rota_adres_bayt", 0))
                 for d in dugumler}
@@ -46,14 +35,12 @@ def rota_adres_bayti(dugumler) -> int:
 
 
 def veri_cercevesi_kur(kur, dugumler) -> tuple:
-    """Y2 · K-151 — koşunun veri çerçevesi: `(çerçeve, başlık baytı, süresi)`.
+    """Koşunun veri çerçevesi: `(çerçeve, başlık baytı, süresi)` (K-151).
 
-    🔒 Protokol sınıfı isteğe bağlı `veri_baslik_bayt` ile her veri paketine
-    eklediği yönlendirme başlığını bildirir (yoksa 0). Kurulum protokolden
-    BAĞIMSIZ kalır (`kurulum_hash` değişmez); başlıklı çerçeve koşuda türer.
-    Başlığın süresi iki çerçevenin FARKIDIR — bit hızı aritmetiği yalnız
-    `kanal/cerceve.py`de yapılır. Başlıksız protokolde kurulumun çerçeve
-    NESNESİ döner: sonuç birebir aynıdır.
+    Protokol sınıfı isteğe bağlı `veri_baslik_bayt` ile her veri paketine
+    eklediği yönlendirme başlığını bildirir. Kurulum protokolden bağımsız
+    kalır, başlıklı çerçeve koşuda türer. Başlığın süresi iki çerçevenin
+    farkıdır.
     """
     basliklar = {int(getattr(d.protokol, "veri_baslik_bayt", 0))
                  for d in dugumler}
@@ -62,8 +49,9 @@ def veri_cercevesi_kur(kur, dugumler) -> tuple:
     dogrula(baslik >= 0, "veri başlığı negatif olamaz")
     k = kur.konfig
     if k.hiz_uyarlamasi:
-        # A4 (K-177): koşunun EN UZUN veri çerçevesi (en düşük hız) — iletim
-        # defterinin budaması bunu kapsamalı; asıl çerçeve gönderimde seçilir.
+        # Hız uyarlamasında koşunun en uzun veri çerçevesi (en düşük hız)
+        # alınır; iletim defterinin budaması bunu kapsamalıdır. Asıl çerçeve
+        # gönderimde seçilir (K-177).
         yuk = cerceve_kur(k, "veri", hiz_bps=HIZLAR_BPS[0])
         cerceve = (cerceve_kur(k, "veri", bayt=k.paket_bayt + baslik,
                                hiz_bps=HIZLAR_BPS[0]) if baslik else yuk)
@@ -75,8 +63,8 @@ def veri_cercevesi_kur(kur, dugumler) -> tuple:
 
 
 def _hizda_veri_cerceveleri(kosu, hiz: float, ek: int = 0) -> tuple:
-    """A4 (K-177): verilen hızda `(başlıklı çerçeve, yük çerçevesi)` —
-    önbellekli (saf memo). `ek` kaynak rotasının baytı (K-232)."""
+    """Verilen hızda `(başlıklı çerçeve, yük çerçevesi)`, önbellekli (K-177).
+    `ek` kaynak rotasının baytıdır (K-232)."""
     anahtar = ("veri", hiz) if not ek else ("veri", hiz, ek)
     c = kosu._cerceve_onbellegi.get(anahtar)
     if c is None:
@@ -91,8 +79,8 @@ def _hizda_veri_cerceveleri(kosu, hiz: float, ek: int = 0) -> tuple:
 
 
 def _rotali_cerceve(kosu, ek: int):
-    """K-232 — hız uyarlaması kapalıyken kaynak rotalı veri çerçevesi
-    (saf memo)."""
+    """Hız uyarlaması kapalıyken kaynak rotalı veri çerçevesi, önbellekli
+    (K-232)."""
     anahtar = ("veri_rota", ek)
     c = kosu._cerceve_onbellegi.get(anahtar)
     if c is None:
@@ -103,11 +91,8 @@ def _rotali_cerceve(kosu, ek: int):
 
 
 def alim_say(kosu, sonuc) -> None:
-    """Bir alım denemesinin sonucunu sayar.
-
-    🔒 `Σ sebep = toplam deneme` kapanış ölçütünün geçtiği TEK yer burasıdır;
-    her sonuç üreticisi (önbelge, gövde, yarım çift) buraya iner.
-    """
+    """Bir alım denemesinin sonucunu sayar. Önbelge, gövde ve yarı çift
+    sonuçlarının hepsi buradan geçer (`Σ sebep = toplam deneme`)."""
     if sonuc is None:
         return
     kosu.kur.sayaclar.artir(sonuc.sebep)
@@ -116,26 +101,10 @@ def alim_say(kosu, sonuc) -> None:
 
 
 def beacon_cercevesi(kosu, ek_bayt: int):
-    """Beacon çerçevesi — protokolün taşıdığı yük KADAR uzar.
+    """Beacon çerçevesi, protokolün taşıdığı yük kadar uzar (K-111).
 
-    🔒 `kosu.py`den buraya TAŞINDI (K-112): davranış birebir aynı,
-    yalnız `kosu.py`nin 150 kod satırı kapanış ölçütü için.
-
-    🔴 ESKİDEN UZAMIYORDU ve bu bir bedel kaçağıydı (K-111 EK-2).
-    Ölçüldü: 250 baytlık bir yükte çerçeve 320 µs yerine **1 320 µs**
-    sürmeliydi (4,12 kat). Yük yalnız sayaçta ödeniyor, kanalda
-    ödenmiyordu.
-
-    🔒 `ek_bayt == 0` yolu kurulumdaki çerçeveyi AYNEN döndürür: bugünkü
-    üç protokol gerçeklemesinin üçü de boş yük taşıdığı için düzeltme
-    ölçülmüş hiçbir sayıyı değiştirmez — parmak izi birebir aynı kalır.
-    Düzeltmenin bugün yapılmasının sebebi de budur: bir protokol yük
-    taşımaya başladıktan sonra yapılsaydı o güne kadarki her sayı
-    bayatlardı.
-
-    ⚠️ Boyuta göre önbelleklenir: beacon koşu başına ~14 000 kez
-    gönderiliyor ve her seferinde `Cerceve` kurmak ölçüme değil hıza
-    mal olurdu. Önbellek SAF bir memo'dur — sonucu değiştiremez.
+    Yük yoksa kurulumdaki çerçeve döner. Boyuta göre önbelleklenir; beacon koşu
+    başına yaklaşık 14 000 kez gönderilir.
     """
     if ek_bayt == 0:
         return kosu.kur.beacon_cercevesi
@@ -148,13 +117,9 @@ def beacon_cercevesi(kosu, ek_bayt: int):
 
 
 def beacon_gonder(kosu, d: Dugum, t: float) -> None:
-    """Beacon'ı havaya verir — çekişme kararı `kosu._beacon`da verilmiştir.
+    """Beacon'ı havaya verir; çekişme kararı `kosu._beacon`da verilmiştir.
 
-    🔒 `kosu.py`den buraya TAŞINDI (23 Eylül 2026, K-151 kapanışı): davranış
-    BİREBİR aynı — aynı çağrılar, aynı sırayla; yalnız `kosu.py`nin 150 kod
-    satırı kapanış ölçütü için. Çerçeveyi havaya vermek bu dosyanın işidir.
-    🔒 TEK KAYNAK: bedel çerçevenin boyutundan okunur. `Dugum` ayrıca
-    saymaz — yoksa yük çift faturalanırdı.
+    Bedel çerçevenin boyutundan okunur.
     """
     yuk, ek_bayt = d.beacon_yuku(t)
     cerceve = beacon_cercevesi(kosu, ek_bayt)
@@ -171,31 +136,29 @@ def beacon_gonder(kosu, d: Dugum, t: float) -> None:
 def gonder(kosu, n: int, iletim: Iletim, yuk) -> None:
     """Çerçeveyi havaya verir: duyanlara olay, gönderene bitiş.
 
-    🔴 Duyma kümesi GEOMETRİKTİR (girişim menzili) — gerekçesi `kurulum.py`de.
-    Aynı küme hem alım denemesini hem geri çekilme donmasını belirler; ikisi
-    ayrı kümeler olsaydı bir düğüm duymadığı bir çerçeve yüzünden donabilir
-    ya da duyduğu bir çerçeveye rağmen sayaç işletebilirdi.
+    Duyma kümesi geometriktir (girişim menzili, `kurulum.py`). Hem alım
+    denemesini hem geri çekilme donmasını aynı küme belirler.
     """
     t = kosu.olaylar.simdi
     if kosu.dugumler[n].olu:
-        return                  # C1: ölümden önce zamanlanmış onay vb. — susar
-    kosu.dugumler[n].mesgul_guncelle(t)          # B3: durum değişmeden önce
-    kosu.dugumler[n].gonderim_ekle(t, iletim.cerceve.sure_s)    # C3
+        return                  # ölümden önce zamanlanmış onay
+    kosu.dugumler[n].mesgul_guncelle(t)          # durum değişmeden önce
+    kosu.dugumler[n].gonderim_ekle(t, iletim.cerceve.sure_s)    # K-180
     kosu.kur.kanal.ortam.ekle(iletim)
     alim_say(kosu, kosu.dugumler[n].alici.gonderime_basla(t))
     bitis = t + iletim.cerceve.sure_s
     for m in range(kosu.kur.dugum_sayisi):
         d = kosu.dugumler[m]
-        if m == n or d.olu or not d.duyar_mi(n, t):      # C1: ölü duymaz
+        if m == n or d.olu or not d.duyar_mi(n, t):      # ölü düğüm duymaz
             continue
-        # 🔒 A5 (K-175): varış d/c sonra; anahtar kapalıyken gecikme 0,0.
+        # Varış d/c sonradır (K-175); anahtar kapalıyken gecikme 0.
         g = d.gecikme_s(n, t)
         kosu.olaylar.ekle(t + g, kosu._cerceve_geldi, m, iletim, yuk)
         kosu.olaylar.ekle(bitis + g, kosu._cerceve_bitti, m, iletim, yuk)
-        # 🔒 A3 güç kipi (K-174): donma alım kararından SONRA, `_cerceve_geldi`de
-        # — önbelge kilitlendiyse ya da enerji ED eşiğini aştıysa.
+        # Güç kipinde (K-174) donma alım kararından sonra, `_cerceve_geldi`de
+        # yapılır: önbelge kilitlendiyse ya da enerji ED eşiğini aştıysa.
         if not d.guc_kipi:
-            if g > 0.0:                 # A5: donma VARIŞ anında
+            if g > 0.0:                 # donma varış anında
                 kosu.olaylar.ekle(t + g, kosu.dondur, d, t + g)
             else:
                 kosu.dondur(d, t)
@@ -203,20 +166,18 @@ def gonder(kosu, n: int, iletim: Iletim, yuk) -> None:
 
 
 def veri_gonder(kosu, d: Dugum, paket, hedef: int) -> None:
-    """Uçuştaki paketi bir kez gönderir — ilk deneme ya da yeniden deneme.
+    """Uçuştaki paketi bir kez gönderir (ilk deneme ya da yeniden deneme).
 
-    🔒 Yük, paketin YANINDA uçuş numarasını taşır: alıcı tekrarları bununla
-    bastırır ve gönderen onayı bununla eşler. Paket kimliğiyle eşlenseydi bir
-    döngüde aynı paketin meşru ikinci ziyareti tekrar sanılırdı.
+    Yük paketin yanında uçuş numarasını taşır; alıcı tekrarları, gönderen onayı
+    bununla eşler.
     """
     cerceve, yuk = kosu.veri_cercevesi, kosu.kur.veri_cercevesi
     baslik_s = kosu.veri_baslik_sure_s
     baslik = kosu.veri_baslik_bayt
-    # 🔒 K-232 — kaynak rotasının adresleri başlıktadır: çerçeveyi uzatır,
-    # yönlendirme ek yüküne sayılır. Rota taşımayan protokolde `ek` 0 ve
-    # aşağıdaki yol eskisinin aynısıdır.
+    # Kaynak rotasının adresleri başlıktadır (K-232): çerçeveyi uzatır ve
+    # yönlendirme ek yüküne sayılır.
     ek = kosu.rota_adres_bayt * len(paket.rota)
-    if d.hiz_denetcisi is not None:                      # A4 (K-177)
+    if d.hiz_denetcisi is not None:                      # K-177
         cerceve, yuk = _hizda_veri_cerceveleri(
             kosu, d.hiz_denetcisi.hiz(hedef), ek)
         baslik_s = cerceve.sure_s - yuk.sure_s
@@ -225,16 +186,15 @@ def veri_gonder(kosu, d: Dugum, paket, hedef: int) -> None:
         baslik_s = cerceve.sure_s - yuk.sure_s
     if ek:
         baslik += ek
-        # İletim defterinin budama penceresi koşunun en uzun çerçevesini
-        # kapsamalı (`kosu.py`); uzun rota çerçeveyi uzatınca pencere büyür.
+        # İletim defterinin budama penceresi en uzun çerçeveyi kapsamalıdır
+        # (`kosu.py`).
         kosu._temizleme_s = max(kosu._temizleme_s, 2.0 * cerceve.sure_s)
     iletim = Iletim(d.kimlik, cerceve, kosu.olaylar.simdi,
                     kosu.kur.kanal.yayilim.verici_gucu_w)
     s = kosu.kur.sayaclar
     s.artir("mac_deneme")
-    # 🔒 Y2 · K-151 — veri düzlemi yalnız YÜKÜ sayar; protokolün başlığı
-    # yönlendirme ek yüküdür ve ayrı sayılır. Başlıksız protokolde çerçeve
-    # ve sayılan değerler eskisiyle BİREBİR aynıdır.
+    # Veri düzlemi yalnız yükü sayar; protokolün başlığı yönlendirme ek yüküdür
+    # ve ayrı sayılır (K-151).
     s.ekle("veri_bayt", yuk.bayt)
     s.ekle("veri_airtime_s", yuk.sure_s)
     if baslik:
@@ -248,31 +208,22 @@ def veri_gonder(kosu, d: Dugum, paket, hedef: int) -> None:
 
 
 def iletime_basla(kosu, d: Dugum) -> None:
-    """Geri çekilme bitti — sıradaki çerçeve havaya çıkıyor.
+    """Geri çekilme bitti, sıradaki çerçeve havaya çıkıyor.
 
-    🔒 PROTOKOLE ATLAMA BAŞINA BİR KEZ SORULUR. Uçuşta bir paket varsa bu bir
-    YENİDEN DENEMEDİR ve aynı komşuya gider; her denemede yeniden sorulsaydı
-    MAC katmanı sessizce bir yönlendirme kararı verir ve ölçülen şey
-    protokolün kararı olmaktan çıkardı.
+    Protokole atlama başına bir kez sorulur; uçuşta paket varsa bu bir yeniden
+    denemedir ve aynı komşuya gider.
 
-    🔒 "BEKLET" KUYRUĞU TIKAMAZ — K-131 (denetim B1).
-    Protokol kuyruk başındaki paket için *"beklet"* derse o paket tampona
-    geçer ve **sıradaki paket sorulur**; döngü ilerletilebilir bir paket
-    bulana ya da kuyruk boşalana kadar sürer. Paket kuyruk başında
-    bekletilseydi tek bir rotasız paket düğümün BÜTÜN kuyruğunu tıkardı
-    (baş-hat tıkanması) — gerçek AODV'de olmayan ve yalnız reaktif aileyi
-    vuran bir ceza.
-
-    ⚠️ `hedef_yok` dalı döngüye GİRMEZ ve bu bilinçli: bugünkü davranış
-    (düşür · DCF'den vazgeç · çekişmeye yeniden başla) korunuyor. Değişseydi
-    `beklet` döndürmeyen bugünkü dört protokolün satırları oynardı.
+    Protokol kuyruk başındaki paket için "beklet" derse paket tampona geçer ve
+    sıradaki sorulur (K-131). Paket kuyruk başında bekletilseydi tek bir
+    rotasız paket bütün kuyruğu tıkardı. Rotası olmayan paket düşerse düğüm
+    çekişmeye yeniden başlar.
     """
     if d.ucustaki is not None:
         veri_gonder(kosu, d, d.ucustaki, d.ucus_hedefi)
         return
     while not d.kuyruk.bos_mu:
-        # 🔒 D-23 · K-231 — eşin sonraki atlaması kopya anında verildi; eş
-        # protokole yeniden SORULMAZ.
+        # Eşin sonraki atlaması kopya anında verilmiştir, protokole yeniden
+        # sorulmaz (D-23, K-231).
         zorunlu = d.kopya_sonraki_al(d.kuyruk.bak())
         if zorunlu is not None:
             kosu.kur.korunum.kuyruktan_al()
@@ -286,16 +237,9 @@ def iletime_basla(kosu, d: Dugum) -> None:
             continue
         if karar.sonraki is None:
             d.kuyruk.al()
-            # 🔒 DÜŞME SEBEBİ BEYANA BAKAR — 16 Eylül 2026 (`04` K-134).
-            # `gozlem/karar.py` bunu baştan söylüyordu (*"protokol rotayı
-            # geçersiz ilan ederse paket düşer ve deftere `rota_gecersiz`
-            # sebebiyle geçer"*) ama DAL KODDA YOKTU. Ölçüldü: 320 beyan,
-            # o sebeple **0** düşüş; hepsi `hedef_yok` yazıyordu.
-            # 🔒 AODV'de ayrım gerçektir: rota HİÇ bulunamadı (keşif
-            # başarısız) ile rota VARDI ve koptu (RFC 3561 §6.11 — ara düğüm
-            # RERR gönderir ve paketi DÜŞÜRÜR) ayrı şeylerdir.
-            # 🔒 `politika` — protokol paketi BİLEREK taşımıyor (K-171);
-            # `Karar` ikisinin birlikte verilmesine izin vermez.
+            # Düşme sebebi beyana göre seçilir (K-134): rota hiç bulunamadıysa
+            # `hedef_yok`, rota vardı ve koptuysa `rota_gecersiz` (RFC 3561
+            # §6.11), protokol paketi bilerek taşımıyorsa `politika` (K-171).
             sebep = ("politika" if karar.beyanlar("politika")
                      else "rota_gecersiz" if karar.beyanlar("rota_gecersiz")
                      else "hedef_yok")
@@ -309,7 +253,7 @@ def iletime_basla(kosu, d: Dugum) -> None:
         if karar.rota is not None:                       # K-232
             paket = replace(paket, rota=karar.rota)
         d.ucusa_al(paket, karar.sonraki)
-        for i, komsu in enumerate(karar.kopyalar):       # D-23 · K-231
+        for i, komsu in enumerate(karar.kopyalar):       # D-23, K-231
             no = kosu.kopya_no.get(paket.kimlik, 0) + 1
             kosu.kopya_no[paket.kimlik] = no
             d.kopya_kuyruga_al(paket, komsu, no,
@@ -317,9 +261,8 @@ def iletime_basla(kosu, d: Dugum) -> None:
                                if karar.kopya_rotalari else None)
         veri_gonder(kosu, d, d.ucustaki, karar.sonraki)
         return
-    # 🔒 Kuyruğun tamamı tampona geçti: gönderilecek veri YOK. DCF'den
-    # vazgeçilir; paketleri tekrar çekişmeye sokacak olan şey tamponun
-    # yeniden sorulmasıdır (`kosum/kontrol.py`) ya da süre tavanıdır.
+    # Kuyruğun tamamı tampona geçti, gönderilecek veri yok. Paketleri tamponun
+    # yeniden sorulması (`kosum/kontrol.py`) ya da süre sınırı geri getirir.
     d.dcf.vazgec()
     kosu.cekismeye_basla(d)
 
@@ -327,9 +270,8 @@ def iletime_basla(kosu, d: Dugum) -> None:
 def vazgec(kosu, d: Dugum) -> None:
     """Yeniden deneme hakkı bitti.
 
-    🔴 Paket EL DEĞİŞTİRDİYSE düşürülmez: kaybolmadı, alıcıya geçti ve
-    defterde artık uçuşta değil. Düşürülseydi defter çift sayardı — üretilen
-    bir paket hem "düşen"e hem alıcının "kuyrukta"sına yazılırdı.
+    Paket el değiştirdiyse düşürülmez: alıcıya geçmiştir ve defterde artık
+    uçuşta değildir.
     """
     devredildi = d.devredildi
     d.ucustan_indir()

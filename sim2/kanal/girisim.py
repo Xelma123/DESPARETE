@@ -1,30 +1,15 @@
-"""
-Girişim — havadaki iletimlerin defteri ve alıcıdaki toplam girişim gücü.
+"""Girişim: havadaki iletimlerin defteri ve alıcıdaki toplam girişim gücü.
 
-🔒 PARÇA SINIRLARININ İKİ KAYNAĞI
-=================================
-Bir çerçeve iki farklı sebeple parçalanır ve ikisi de gereklidir:
+Bir çerçeve iki sebeple parçalanır, sınırların birleşimi alınır:
 
-  1. **Sönümleme ızgarası** — kanal çerçeve süresince değişiyor (ölçüldü:
-     ortancada 1,06, p95'te 1,98 kez). `kanal/sonumleme.py`den gelir.
-  2. **Girişim olayları** — başka bir iletim çerçevenin ORTASINDA başlayabilir
-     ya da bitebilir. O anda SINR sıçrar; parçalanmasaydı sıçrama ortalamaya
-     gömülür ve gizli terminal çarpışmaları sistematik olarak hafif görünürdü.
+  1. Sönümleme ızgarası: kanal çerçeve süresince değişir (`kanal/sonumleme.py`;
+     ortancada 1,06, p95'te 1,98 kez).
+  2. Girişim olayları: başka bir iletim çerçevenin ortasında başlayabilir ya da
+     bitebilir ve SINR o anda sıçrar.
 
-İkisinin BİRLEŞİMİ alınır. Yalnız biri alınsaydı öteki etki sessizce
-ortalamaya karışırdı.
-
-⚠️ GİRİŞİMCİNİN KENDİ BAĞI DA SÖNÜMLENİR
-========================================
-Girişim gücü, girişimcinin alıcıya olan bağının yavaş kaybı ve **kendi**
-hızlı sönümlemesiyle hesaplanır. Sönümlemesiz sayılsaydı girişim gerçekten
-daha kararlı görünür, çarpışmalar sistematik olarak fazla ya da az tahmin
-edilirdi.
-
-🔴 ALICI KENDİ GÜCÜNÜ GİRİŞİME KATAMAZ
-======================================
-Eski simülatörde bu bir `assert` ile korunuyordu ve `-O` altında kalkıyordu.
-Burada `haric` parametresi zorunlu ve `dogrula` ile denetlenir.
+Girişim gücü, girişimcinin alıcıya olan bağının yavaş kaybı ve hızlı
+sönümlemesiyle hesaplanır. Alıcı kendi almakta olduğu çerçeveyi girişim
+sayamaz; `haric` parametresi zorunludur.
 """
 
 from __future__ import annotations
@@ -43,7 +28,7 @@ __all__ = ["Iletim", "Ortam", "Girisim"]
 
 @dataclass(frozen=True, slots=True)
 class Iletim:
-    """Havadaki tek bir çerçeve. Dondurulmuş: süresi sonradan uzatılamaz."""
+    """Havadaki tek bir çerçeve."""
 
     gonderen: int
     cerceve: Cerceve
@@ -62,7 +47,7 @@ class Iletim:
 
 
 class Ortam:
-    """Havadaki iletimlerin defteri — ortamın kendisi, rastgelelik yok."""
+    """Havadaki iletimlerin defteri."""
 
     __slots__ = ("_iletimler",)
 
@@ -74,11 +59,8 @@ class Ortam:
         self._iletimler.append(iletim)
 
     def bitenleri_at(self, t_s: float) -> None:
-        """Artık hiçbir alımı etkileyemeyecek iletimleri düşürür.
-
-        ⚠️ Yalnız BELLEK içindir. Bir iletimi erken atmak onu girişim
-        hesabından da düşürürdü; eşik bu yüzden `bitis_s <= t_s`.
-        """
+        """Artık hiçbir alımı etkileyemeyecek iletimleri düşürür (yalnız bellek
+        için)."""
         self._iletimler = [i for i in self._iletimler if i.bitis_s > t_s]
 
     def aktif(self, t_s: float) -> tuple[Iletim, ...]:
@@ -86,10 +68,11 @@ class Ortam:
 
     def varista(self, t_s: float, maks_gecikme_s: float
                 ) -> tuple[Iletim, ...]:
-        """`t`de bir alıcıya hâlâ ULAŞIYOR olabilecek iletimler — A5 (K-175).
+        """`t`de bir alıcıya hâlâ ulaşıyor olabilecek iletimler (K-175).
 
-        Başlamış (`baslangic ≤ t`) ve sonu en uzak gecikmeyle birlikte
-        geçmemiş olanlar. Gecikme 0 iken `aktif` ile aynı küme."""
+        Başlamış (`baslangic ≤ t`) ve sonu en uzak gecikmeyle birlikte geçmemiş
+        olanlar. Gecikme 0 iken `aktif` ile aynı kümedir.
+        """
         return tuple(i for i in self._iletimler
                      if i.baslangic_s <= t_s < i.bitis_s + maks_gecikme_s)
 
@@ -117,10 +100,10 @@ class Girisim:
         self.ortam = ortam
         self.karistirici = karistirici
 
-    # -------------------------------------------------------- parçalama
+    # --- parçalama ---
     def parca_sinirlari(self, bas_s: float, sure_s: float
                         ) -> tuple[float, ...]:
-        """Sönümleme ızgarası ∪ girişim olayları. Modül başlığındaki nota bak."""
+        """Sönümleme ızgarası ile girişim olaylarının birleşimi."""
         dogrula(sure_s > 0.0, "çerçeve süresi pozitif olmalı")
         bitis_s = bas_s + sure_s
         kenarlar = set(self.sonumleme.parca_sinirlari(bas_s, sure_s))
@@ -134,13 +117,9 @@ class Girisim:
                     kenarlar.add(kenar)
         return tuple(sorted(kenarlar))
 
-    # ------------------------------------------------------- girişim gücü
+    # --- girişim gücü ---
     def girisim_w(self, alici: int, t_s: float, haric: int) -> float:
-        """`alici`de, `haric` dışındaki her kaynaktan gelen toplam güç.
-
-        🔴 `haric` zorunlu: alıcı kendi almakta olduğu çerçeveyi girişim
-        sayarsa SINR yapay olarak 0 dB'e oturur ve hiçbir çerçeve alınamaz.
-        """
+        """`alici`de, `haric` dışındaki her kaynaktan gelen toplam güç."""
         dogrula(haric != alici, "alıcı kendi kendine gönderemez")
         toplam = 0.0
         alici_konum = self.topoloji.konum(alici, t_s)
@@ -159,22 +138,21 @@ class Girisim:
 
     def sinyal_w(self, gonderen: int, alici: int, t_s: float,
                  verici_w: float | None = None) -> float:
-        """İstenen çerçevenin alıcıdaki anlık gücü — yavaş × hızlı."""
+        """İstenen çerçevenin alıcıdaki anlık gücü (yavaş × hızlı)."""
         a = self.topoloji.konum(gonderen, t_s)
         b = self.topoloji.konum(alici, t_s)
         yavas = self.yayilim.yavas_alinan_w(gonderen, alici, a, b,
                                             verici_w=verici_w)
         return yavas * self.sonumleme.guc_kazanci(gonderen, alici, t_s)
 
-    # ------------------------------------------------------------- CSMA
+    # --- CSMA ---
     def kanal_mesgul_mu(self, dinleyen: int, t_s: float,
                         esik_w: float | None = None) -> bool:
-        """Taşıyıcı dinleme. Eşik verilmezse gürültü tabanının kendisi.
+        """Taşıyıcı dinleme. Eşik verilmezse gürültü tabanı kullanılır.
 
-        ⚠️ Karıştırıcının CSMA'ya görünüp görünmediği SINIFA bağlıdır ve
-        `karistirici` modülünde tanımlanır: aldatıcı karıştırıcı geçerli
-        görünümlü önbelge bastığı için taşıyıcı dinleme onu MEŞGUL görmek
-        zorundadır; sürekli gürültü karıştırıcısı için bu geçerli değildir.
+        Karıştırıcının CSMA'ya görünüp görünmediği sınıfına bağlıdır
+        (`karistirici` modülü): aldatıcı geçerli görünümlü önbelge bastığı için
+        görünür, sürekli gürültü karıştırıcısı görünmez.
         """
         esik = self.yayilim.gurultu_w if esik_w is None else esik_w
         alici_konum = self.topoloji.konum(dinleyen, t_s)
@@ -184,8 +162,7 @@ class Girisim:
             if self.sinyal_w(iletim.gonderen, dinleyen, t_s,
                              verici_w=iletim.guc_w) >= esik:
                 return True
-        # 🔒 Y5: yalnız CSMA'ya GÖRÜNEN üyelerin gücü (`csma_guc_w`). Tek
-        # karıştırıcıda eski iki adımlı denetimle birebir aynıdır.
+        # Yalnız CSMA'ya görünen üyelerin gücü sayılır (`csma_guc_w`).
         if self.karistirici is not None and self.karistirici.csma_ya_gorunur(t_s):
             if self.karistirici.csma_guc_w(dinleyen, alici_konum, t_s) >= esik:
                 return True

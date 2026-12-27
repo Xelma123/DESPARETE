@@ -1,21 +1,13 @@
-"""
-Başlangıç yerleşimi — düğümler hacme nasıl dağıtılır.
+"""Başlangıç yerleşimi: düğümlerin hacme dağıtılması.
 
-🔒 BAĞLANTI KOŞULLAMASI YOK
-===========================
-Yerleşim bağlı olsun diye yeniden çekilmez: koşullama hareketin girdiği
-rejimi değiştirmiyor, yalnız beyan edilmiş bir yanlılık ekliyordu; statik
-kolda açılsaydı statik ve hareketli kollar farklı yerleşim dağılımlarından
-örneklenir ve mobilite ekseni karşılaştırılamaz olurdu. Veri taşıyan kanal
-grafiğinde statik kol zaten tek parçadır: alan "kopukluğun sıfır kaldığı en
-büyük alan" ölçütüyle seçildi (referansta 33 km, K-188). Bölünme ana deney
-tohumlarında ölçülüp satırda beyan edilir (`senaryolar.py`).
+Yerleşim bağlı olsun diye yeniden çekilmez. Koşullama statik ve hareketli
+kolların farklı yerleşim dağılımlarından örneklenmesine yol açardı. Statik
+kolda kanal grafiği zaten tek parçadır: alan, kopukluğun sıfır kaldığı en büyük
+alan olarak seçildi (referansta 33 km, K-188). Bölünme ana deney tohumlarında
+ölçülür ve satırda bildirilir (`senaryolar.py`).
 
-🔒 İRTİFA AYRI BİR AKIŞTAN ÇEKİLİR
-==================================
-`yerlesim` (x, y) ve `irtifa` (z) ayrı sıralı akışlardır. Tek akıştan
-çekilselerdi irtifa bandını değiştirmek yatay yerleşimi de kaydırırdı ve
-"yalnız irtifayı değiştirdim" diyen bir tarama aslında başka bir deney olurdu.
+`yerlesim` (x, y) ve `irtifa` (z) ayrı akışlardan çekilir; irtifa bandını
+değiştirmek yatay yerleşimi kaydırmaz.
 """
 
 from __future__ import annotations
@@ -32,13 +24,10 @@ __all__ = ["kutu_kur", "gecit_noktasi", "yerlesim_kur", "komsuluk_listesi",
 
 
 def kutu_kur(konfig: Konfig) -> Kutu:
-    """Operasyon hacmi — `Konfig` alanlarından kurulur.
+    """Operasyon hacmi, `Konfig` alanlarından kurulur.
 
-    Katman yönü gereği bu dönüşüm `dunya`da yapılır: `yapilandirma`nın
-    `dunya`yı içe aktarması yönü tersine çevirirdi.
-
-    🔒 Kutunun dikey sınırı **irtifa bandının kendisidir**. Ayrı bir yükseklik
-    alanı olsaydı bandla ikinci bir doğru kaynağı doğardı.
+    `yapilandirma` `dunya`yı içe aktaramadığı için dönüşüm buradadır. Kutunun
+    dikey sınırı irtifa bandıdır.
     """
     return Kutu(konfig.alan_en_m, konfig.alan_boy_m,
                 yukseklik_m=konfig.irtifa_maks_m,
@@ -46,12 +35,11 @@ def kutu_kur(konfig: Konfig) -> Kutu:
 
 
 def gecit_noktasi(konfig: Konfig) -> Nokta3 | None:
-    """Yere toplamada geçidin sabit istasyonu — konfigden TÜRETİLİR (Y4).
+    """Yere toplamada geçidin sabit istasyonu; konfigden türetilir.
 
-    `kenar`: batı kenarının ortası · `merkez`: alan merkezi. İrtifa bandın
-    ortasıdır; serbest bir sayı yok. Kenarda geçide giden yollar uzar
-    (derinlik, `v2/07` §06.2). Katman yönü gereği `kutu_kur` gibi burada;
-    eşler arası desende geçit yoktur.
+    `kenar` batı kenarının ortası, `merkez` alan merkezidir; irtifa bandın
+    ortasıdır. Kenarda geçide giden yollar uzar (`v2/07` §06.2). Eşler arası
+    desende geçit yoktur.
     """
     if konfig.trafik_deseni != "yere_toplama":
         return None
@@ -61,7 +49,7 @@ def gecit_noktasi(konfig: Konfig) -> Nokta3 | None:
 
 
 def yerlesim_kur(konfig: Konfig, akislar: Akislar) -> tuple[Nokta3, ...]:
-    """Düğümleri hacme düzgün dağıtır. Reddetme YOK — yukarıdaki nota bak."""
+    """Düğümleri hacme düzgün dağıtır; bağlantı için yeniden çekim yapılmaz."""
     yatay = akislar["yerlesim"]
     dikey = akislar["irtifa"]
     noktalar = tuple(
@@ -73,12 +61,9 @@ def yerlesim_kur(konfig: Konfig, akislar: Akislar) -> tuple[Nokta3, ...]:
     return noktalar
 
 
-# ==========================================================================
-# Graf yardımcıları — KÂHİN yüzey (aşağıdaki nota bak)
-# ==========================================================================
-# 🔴 Bunlar GEOMETRİK graf üretir; protokolün gördüğü şey değildir. Protokol
-# yalnız `gozlem/` üzerinden komşu görür ve orada bağ, kanalın verdiği alım
-# başarısıyla tanımlıdır. Buradaki graf ölçüme ve kalibrasyona aittir.
+# --- graf yardımcıları ---
+# Geometrik graf üretirler (kâhin bilgisi). Yalnız ölçüm ve kalibrasyon
+# kullanır; protokol komşularını `gozlem/` üzerinden görür.
 def komsuluk_listesi(konumlar: Sequence[Nokta3], menzil_m: float
                      ) -> tuple[tuple[int, ...], ...]:
     n = len(konumlar)

@@ -1,23 +1,8 @@
-"""
-Değişmezler — `assert`in yerine geçen kontrol.
+"""Değişmezler: `assert` yerine geçen denetimler.
 
-NEDEN `assert` DEĞİL
-====================
-`python -O` altında `assert` satırları **derleme sırasında silinir**. Eski
-simülatörde yedi gerçek değişmez `assert` ile yazılmıştı ve dördü kalktığında
-sessiz bir yanlış cevap üretiyordu: olay zamanı geriye gidebiliyor, ölçüm
-penceresi dışında üretilen paket ölçüme girebiliyor, koşu bitiminden sonra
-beacon görünmeyebiliyor, alıcı kendi gücünü girişime ekleyebiliyordu.
-
-*"Ölçüm koşuları `-O`suz yapılır"* bir disiplindir, koruma değildir. Burada
-disiplin yerine mekanizma var: `dogrula()` her zaman koşar.
-
-MALİYET
-=======
-Sıcak yollarda (parça başına PER, girişim toplama) çağrı başına birkaç
-nanosaniye. Ölçüldüğünde koşu süresinin %1'ini aşarsa, o çağrı **kaldırılmaz**
-— `kritik=False` ile işaretlenir ve `AYRINTILI_DOGRULAMA` kapalıyken atlanır.
-Kaldırmak yerine işaretlemek, kararın görünür kalmasını sağlar.
+`python -O` altında `assert` satırları derlenmez. Buradaki `dogrula()` her
+zaman çalışır. Sıcak yolda pahalı kalan denetimler silinmek yerine
+`dogrula_ayrintili` ile yazılır; `AYRINTILI_DOGRULAMA` kapalıyken atlanırlar.
 """
 
 from __future__ import annotations
@@ -35,36 +20,32 @@ __all__ = [
 
 
 class DegismezHatasi(RuntimeError):
-    """Bir değişmez kırıldı. Koşu geçersizdir."""
+    """Bir değişmez kırıldı; koşu geçersizdir."""
 
 
-# Sıcak yoldaki pahalı kontroller yalnızca bu açıkken koşar.
-# Varsayılan AÇIK: bir korumanın varsayılan olarak kapalı olması, kapalı
-# olduğunu unutmanın en kolay yoludur.
+# Pahalı denetimler yalnız bu açıkken koşar. Varsayılan açık.
 AYRINTILI_DOGRULAMA: bool = os.environ.get("SIM2_AYRINTILI", "1") != "0"
 
 
 def dogrula(kosul: Any, mesaj: str) -> None:
-    """Değişmezi kontrol eder; kırıksa `DegismezHatasi` fırlatır.
+    """Değişmezi denetler, kırıksa `DegismezHatasi` fırlatır.
 
-    `mesaj` çağrı anında değil, **yalnızca kırıldığında** biçimlendirilmeli:
-        dogrula(a >= b, f"...")     # f-string her çağrıda kurulur — YAVAŞ
-        dogrula(a >= b, "a < b")    # sabit dizgi — ucuz
-    Değişken içeren mesaj gerekiyorsa `asla()` kullan.
+    `mesaj` sabit dizgi olmalıdır; f-string her çağrıda kurulur ve sıcak yolu
+    yavaşlatır. Değişken içeren mesaj için `asla()` kullanılır.
     """
     if not kosul:
         raise DegismezHatasi(mesaj)
 
 
 def dogrula_ayrintili(kosul_uretici: Callable[[], Any], mesaj: str) -> None:
-    """Pahalı değişmez — yalnızca `AYRINTILI_DOGRULAMA` açıkken koşar.
+    """Pahalı değişmez; yalnız `AYRINTILI_DOGRULAMA` açıkken koşar.
 
-    Koşul bir **fonksiyon** olarak alınır ki kapalıyken hiç hesaplanmasın.
+    Koşul fonksiyon olarak alınır, kapalıyken hiç hesaplanmaz.
     """
     if AYRINTILI_DOGRULAMA and not kosul_uretici():
         raise DegismezHatasi(mesaj)
 
 
 def asla(mesaj: str) -> NoReturn:
-    """Ulaşılamaz olması gereken dal. Ulaşıldıysa değişmez kırılmıştır."""
+    """Ulaşılmaması gereken dal; ulaşıldıysa değişmez kırılmıştır."""
     raise DegismezHatasi(f"ulaşılamaz dal: {mesaj}")

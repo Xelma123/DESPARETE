@@ -1,5 +1,3 @@
-
-
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
@@ -34,13 +32,8 @@ class Paket:
         dogrula(len(set(self.rota)) == len(self.rota),
                 "kaynak rotası bir düğümü iki kez içeremez")
 
-    # ------------------------------------------------------------------
     def ttl_azalt(self) -> "Paket":
-        """TTL'i bir azaltılmış YENİ paket — kimlik aynı kalır.
-
-        Yerinde değiştirmek yerine yeni nesne: paket dondurulmuş olduğu için
-        bir katman ötekinin gördüğü TTL'i sessizce değiştiremez.
-        """
+        """TTL'i bir azaltılmış yeni paket döndürür; kimlik aynı kalır."""
         dogrula(self.ttl_kalan > 0, "TTL tükenmiş paketin TTL'i azaltılamaz")
         return replace(self, ttl_kalan=self.ttl_kalan - 1)
 
@@ -49,22 +42,16 @@ class Paket:
         return self.ttl_kalan <= 0
 
     def gecikme_s(self, teslim_ani_s: float) -> float:
-        """Uçtan uca gecikme — DOĞUMDAN teslime.
-
-        Kuyruğa giriş anından değil: kuyrukta beklemek gecikmenin parçasıdır
-        ve onu dışarıda bırakmak yükü gizler.
-        """
+        """Uçtan uca gecikme, doğumdan teslime. Kuyrukta bekleme süresi
+        dâhildir."""
         dogrula(teslim_ani_s >= self.dogum_s,
                 "teslim anı doğumdan önce olamaz")
         return teslim_ani_s - self.dogum_s
 
 
 class PaketSayaci:
-    """Koşu boyunca artan benzersiz paket kimliği.
-
-    🔒 Tek örnek: iki sayaç olsaydı iki paket aynı kimliği taşıyabilir ve
-    teslim defteri sessizce yanlış sayardı.
-    """
+    """Koşu boyunca artan benzersiz paket kimliği üretir. Koşu başına tek örnek
+    kullanılır."""
 
     __slots__ = ("_sonraki",)
 

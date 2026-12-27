@@ -1,23 +1,13 @@
-"""
-Kayıp yeri — yere toplamada paketler NEREDE düşüyor?
+"""Kayıp yeri: yere toplamada paketlerin nerede düştüğü
+(`v2/07-SIMULATOR-TASARIMI.md` §18 Y4).
 
-Şartname karşılığı: `v2/07-SIMULATOR-TASARIMI.md` §18 Y4 (teşhis).
+Tek geçitli yere toplamada geçit çevresi doğal bir darboğazdır; oradaki kayıp
+yönlendirmeden bağımsız olabilir (kuyruk, çekişme). Düşüşün geçide mesafesine
+göre dağılımı bu iki kaybı ayırmaya yarar.
 
-🔴 NEDEN VAR
-============
-Tek geçitli yere toplamada geçit çevresi doğal bir darboğazdır. Oradaki kayıp
-yönlendirmeden BAĞIMSIZ olabilir (kuyruk, çekişme) ve "protokol kötü" diye
-okunabilir. Düşen paketin, düştüğü düğümün geçide mesafesine göre dağılımı bu
-iki kaybı ayırmaya yarar.
-
-🔒 BANTLAR İLETİM MENZİLİNDEN TÜRER
-===================================
-    [0, R) · [R, 2R) · [2R, ∞)      R = `nominal_bag_m`
-
-Serbest bir mesafe sayısı yok. Mesafe düşüş ANINDA geometrik konumdan ölçülür;
-bu bir teşhistir, protokolün kararına girmez.
-
-⚠️ Eşler arası desende geçit yoktur ve bu kayıt hiç kurulmaz.
+Bantlar iletim menzilinden türer: [0, R), [R, 2R), [2R, ∞), R =
+`nominal_bag_m`. Mesafe düşüş anındaki geometrik konumdan ölçülür. Eşler arası
+desende kullanılmaz.
 """
 
 from __future__ import annotations
@@ -30,7 +20,7 @@ _BANTLAR: tuple[str, ...] = ("0-R", "R-2R", "2R+")
 
 
 class KayipYeri:
-    """Düşüş sebebi × geçide mesafe bandı sayımı."""
+    """Düşüş sebebi ve geçide mesafe bandına göre sayım."""
 
     __slots__ = ("_menzil_m", "_sayim")
 

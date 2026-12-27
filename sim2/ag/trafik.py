@@ -1,32 +1,20 @@
-"""
-Trafik — sabit bit hızlı (CBR) akışlar: yere toplama (birincil) ve eşler arası.
+"""Trafik: sabit bit hızlı (CBR) akışlar, yere toplama (birincil) ve eşler
+arası.
 
-Yere toplamada her düğümden geçide telemetri (1 pkt/s × 512 B) ve geçitten
-birkaç düğüme komut (0,25 pkt/s); eşler arasında 10 akış × 4 pkt/s. İkisi de
-40 pkt/s sunar (K-126).
+Yere toplamada her düğümden geçide telemetri (1 pkt/s, 512 B) ve geçitten
+birkaç düğüme komut (0,25 pkt/s) gider. Eşler arasında 10 akış, akış başına 4
+pkt/s vardır. İki desenin de toplam yükü 40 pkt/s'dir (K-126).
 
-🔒 DOĞUM ÇİZELGESİ KURULUMDA HESAPLANIR
-=======================================
-Bütün doğum anları kurulumda üretilir ve `trafik_*` akışları orada tükenir.
-Koşu sırasında çekim yapılsaydı çekim sayısı protokole göre değişir ve iki
-kol FARKLI TRAFİK görürdü. Aynı tohumda her protokol **birebir aynı**
-paketleri, aynı anlarda görür.
+Bütün doğum anları kurulumda hesaplanır, koşu sırasında trafik için rastgele
+sayı çekilmez. Böylece aynı tohumda her protokol aynı paketleri aynı anlarda
+görür.
 
-🔴 ÇİFTLER BAĞLANTIYA GÖRE SEÇİLMEZ
-===================================
-Kaynak–hedef çiftleri düzgün rastgele seçilir; "ulaşılabilir olsun" diye
-koşullanmaz. Koşullansaydı seçim zamanla değişen topolojiye bağlanır ve
-kollar arasında farklı çiftler seçilirdi — eşleştirme kırılırdı.
+Eşler arasında kaynak-hedef çiftleri düzgün rastgele seçilir, erişilebilirliğe
+göre koşullanmaz. Bir düğüm en çok bir akışta yer alır (`2 × akış_sayısı ≤
+düğüm_sayısı`, `Konfig`te denetlenir).
 
-⚠️ HER DÜĞÜM EN ÇOK BİR AKIŞTA (eşler arası)
-============================================
-`2 × akış_sayısı ≤ düğüm_sayısı` `Konfig`te denetlenir; aynı düğüm iki
-akışın kaynağı olsaydı ölçülen şey o düğümün darboğazı olurdu.
-
-🔒 TİTREŞİM NEDEN VAR
-=====================
-Saf periyodik doğumlar kilitlenir ve her periyotta bir çarpışma fırtınası
-olurdu. Faz akış başına rastgele, doğum anı ± `cbr_titresim_s`.
+Doğumların kilitlenip her periyotta çarpışmaması için faz akış başına
+rastgeledir ve her doğum anına ± `cbr_titresim_s` eklenir.
 """
 
 from __future__ import annotations
@@ -43,7 +31,7 @@ __all__ = ["Akis", "Dogum", "TrafikUreteci"]
 
 @dataclass(frozen=True, slots=True)
 class Akis:
-    """Bir kaynak–hedef çifti ve onun CBR üretimi."""
+    """Bir kaynak-hedef çifti ve onun CBR üretimi."""
     kimlik: int
     kaynak: int
     hedef: int
@@ -64,12 +52,11 @@ class TrafikUreteci:
     @staticmethod
     def _yere_toplama(konfig: Konfig, r_cift
                       ) -> tuple[tuple[Akis, ...], tuple[float, ...]]:
-        """Geçit dışındaki her düğümden geçide telemetri; geçitten
-        `komut_akis_sayisi` düğüme komut (`v2/07` §06.2 · §18 Y4).
+        """Geçit dışındaki her düğümden geçide telemetri, geçitten
+        `komut_akis_sayisi` düğüme komut (`v2/07` §06.2, §18 Y4).
 
-        ⚠️ "Her düğüm en çok bir akışta" değişmezi burada GEVŞER: geçit bütün
-        telemetrinin hedefi ve komutların kaynağıdır; komut alan düğüm aynı
-        zamanda telemetri kaynağıdır. Bedeli şartnamede beyan edilir.
+        Bu desende bir düğüm birden çok akışta yer alabilir: geçit bütün
+        telemetrinin hedefi ve komutların kaynağıdır.
         """
         gecit = konfig.gecit
         digerleri = [i for i in range(konfig.dugum_sayisi) if i != gecit]
@@ -83,8 +70,9 @@ class TrafikUreteci:
 
     def __init__(self, konfig: Konfig, akislar: Akislar) -> None:
         self.konfig = konfig
-        # kaynak → sıradaki `kaynak_sira` (K-157). Akış başına değil KAYNAK
-        # başına: yere toplamada geçit birden çok komut akışının kaynağıdır.
+        # kaynak → sıradaki `kaynak_sira` (K-157). Akış başına değil kaynak
+        # başına tutulur; yere toplamada geçit birden çok komut akışının
+        # kaynağıdır.
         self._kaynak_sira: dict[int, int] = {}
         r_cift = akislar["trafik_ciftleri"]
         r_zaman = akislar["trafik_zamani"]
@@ -94,7 +82,7 @@ class TrafikUreteci:
         else:
             dogrula(2 * konfig.akis_sayisi <= konfig.dugum_sayisi,
                     "her düğüm en çok bir akışta yer alabilir")
-            # --- çiftler: 2N ayrık düğüm, ikişer eşlenir ------------------
+            # çiftler: 2N ayrık düğüm, ikişer eşlenir
             secilen = r_cift.sample(range(konfig.dugum_sayisi),
                                     2 * konfig.akis_sayisi)
             self.akislar = tuple(
@@ -106,7 +94,7 @@ class TrafikUreteci:
                     "titreşim periyodun yarısını aşamaz — doğumlar akış içinde "
                     "sıra değiştirir ve IPDV ölçümü anlamını yitirir")
 
-        # --- doğum çizelgesi ---------------------------------------------
+        # doğum çizelgesi
         cizelge: list[Dogum] = []
         for akis in self.akislar:
             periyot = 1.0 / self._hizlar[akis.kimlik]
@@ -121,12 +109,11 @@ class TrafikUreteci:
                 if 0.0 <= t < konfig.olcum_bitis_s:
                     cizelge.append(Dogum(t, akis.kimlik))
                 k += 1
-        # (zaman, akış) ile sıralanır: aynı ana düşen iki doğumun sırası
-        # tohumdan bağımsız ve belirlenimci olmalı.
+        # Aynı ana düşen doğumların sırası belirlenimci olsun diye (zaman,
+        # akış) ile sıralanır.
         cizelge.sort(key=lambda d: (d.t_s, d.akis_kimligi))
         self._cizelge = tuple(cizelge)
 
-    # ------------------------------------------------------------------
     @property
     def cizelge(self) -> tuple[Dogum, ...]:
         return self._cizelge
@@ -148,9 +135,8 @@ class TrafikUreteci:
                      dogum_s=dogum.t_s, boyut_bayt=self.konfig.paket_bayt,
                      ttl_kalan=self.konfig.ttl_baslangic, kaynak_sira=sira)
 
-    # ---------------------------------------------------------------- teşhis
     def sunulan_hiz_hz(self) -> float:
-        """Ölçülen üretim hızı — ilan edilenle karşılaştırmak için."""
+        """Üretilen paket hızı (ilan edilen hızla karşılaştırmak için)."""
         if self.konfig.olcum_bitis_s <= 0.0:
             return 0.0
         return self.toplam_dogum / self.konfig.olcum_bitis_s

@@ -1,33 +1,13 @@
-"""
-Karar — protokolün dönüş tipi. Ve `Beyan`: teşhis ↔ karar sınırı.
+"""Karar: protokolün bir gözleme verdiği cevap.
 
-🔴 NEDEN DÖNÜŞ TİPİ `int | None` DEĞİL
-======================================
-Eski simülatörde protokol yalnız "sonraki atlama"yı döndürüyordu. Ama
-literatürün asgari metrik kümesi üç kopma sayacı, Δ (rota kurtarma gecikmesi)
-ve COR istiyor — ve üçü de protokolün *"rotam koptu"*, *"rotayı kurtardım"*
-diyebilmesini gerektiriyor. Bu beyanlar bir yere yazılmak zorunda.
+Paketin yolunu yalnız `Karar.sonraki` belirler. `Karar.beyan` protokolün "rotam
+koptu", "rotayı kurdum" gibi bildirimlerini taşır; kopma sayaçları, Δ (rota
+kurtarma gecikmesi) ve COR bundan hesaplanır.
 
-Yazılacakları yer `Karar.beyan`dır ve o alan **yalnız ölçüme gider**:
-simülatörün davranışını değiştirmez, hiçbir paketin yolunu belirlemez.
-Tek eylem `Karar.sonraki`dir.
-
-🔴 RİSK 3: `Beyan` KÂHİN SIZINTISININ YENİ KAPISI
-=================================================
-Tehlike şu: hiç beyan etmeyen bir protokolün kopma sayacı **0** çıkar ve
-tabloda *"hiç kopma yaşamadı"* gibi görünür — oysa yalnızca susmuştur.
-
-Üç ölçüm bunu kapatır ve üçü de ön-kayıtta ilan edilir:
-  a) `algilama_duyarliligi = kopma_algilanan / kopma_fiziksel` her koşuda
-     raporlanır. Payda kâhin sayaçtır. Oran 0 ise kol *"beyan etmiyor"* diye
-     ETİKETLENİR ve Δ `None` döner — 0 değil.
-  b) 30 tohumda beyan sayısı ↔ PDR korelasyonu ölçülür.
-  c) `olcum/` dışında hiçbir modül `Beyan`ı içe aktaramaz (AST testi).
-
-🔒 Δ HİÇ BEYAN EDİLMEZSE `None`, SIFIR DEĞİL
-============================================
-*"Ölçüm yok"* ile *"gecikme sıfır"* aynı şey değildir. Sıfır döndürmek,
-ölçülmemiş bir hücreyi ortalamaya sokmak olurdu.
+Hiç beyan etmeyen bir protokolün kopma sayacı 0 çıkar, ama bu hiç kopma
+yaşamadığını göstermez. Bu yüzden `algilama_duyarliligi = kopma_algilanan /
+kopma_fiziksel` her koşuda raporlanır (payda kâhin sayaçtır) ve beyan yoksa Δ
+`None` döner. `olcum/` dışındaki modüller `Beyan`ı kullanmaz (AST testi).
 """
 
 from __future__ import annotations
@@ -38,9 +18,8 @@ from sim2.cekirdek.degismezler import dogrula
 from sim2.gozlem.kontrol import (BEYAN_TIPLERI, Beyan,  # noqa: F401
                                  niyetleri_dogrula)
 
-# `Beyan` ve `BEYAN_TIPLERI` `gozlem/kontrol.py`dedir (K-134: kancalar da
-# beyan döndürür; tersi bir içe aktarma döngüsü olurdu) ve buradan
-# yeniden dışa verilir.
+# `Beyan` ve `BEYAN_TIPLERI` `gozlem/kontrol.py`dedir: kontrol kancaları da
+# beyan döndürür (K-134). Buradan yeniden dışa verilir.
 __all__ = ["BEYAN_TIPLERI", "Beyan", "Karar"]
 
 
@@ -48,55 +27,42 @@ __all__ = ["BEYAN_TIPLERI", "Beyan", "Karar"]
 class Karar:
     """Protokolün bir gözleme verdiği cevap.
 
-    🔒 ÜÇ SONUÇ (denetim B1, K-131)
-    ===============================
-        sonraki = n              → "şu komşuya gönder"
-        sonraki = None           → "gönderme"; paket DÜŞER
-        beklet  = True           → "bekleme tamponunda tut, birazdan yine sor"
+        sonraki = n              paketi n komşusuna gönder
+        sonraki = None           gönderme, paket düşer
+        beklet  = True           bekleme tamponunda tut, sonra yeniden sor
 
-    🔒 DÜŞME SEBEBİ BEYANA BAKAR (K-134)
-    ====================================
-        sonraki=None                              → `hedef_yok`
-        sonraki=None + Beyan("rota_gecersiz")     → `rota_gecersiz`
-        sonraki=None + Beyan("politika")          → `politika` (K-171)
+    Düşme sebebi beyana göre seçilir:
 
-    AODV'de bu gerçek bir ayrımdır: rota HİÇ bulunamadı ile rota VARDI ve
-    koptu (RFC 3561 §6.11) ayrı şeylerdir; karıştırma altında oranları
-    protokolün davranışını anlatır.
+        sonraki=None                              `hedef_yok`
+        sonraki=None + Beyan("rota_gecersiz")     `rota_gecersiz`
+        sonraki=None + Beyan("politika")          `politika`
 
-    Bekletme RFC 3561 §6.3'ün şartıdır: tamponsuz bir tepkisel protokol
-    her kopmadan sonra keşif bitene kadar doğan paketi kaybeder, proaktif
-    protokol kaybetmezdi — gizli bir asimetri (`06` §8 koşul 3).
+    `hedef_yok` rotanın hiç bulunamadığını, `rota_gecersiz` var olan rotanın
+    koptuğunu gösterir (RFC 3561 §6.11). Bekletme RFC 3561 §6.3'ün gereğidir:
+    tamponsuz tepkisel protokol keşif bitene kadar doğan paketleri kaybederdi.
     """
 
     sonraki: int | None = None
     beyan: tuple[Beyan, ...] = field(default_factory=tuple)
-    # 🔒 KONTROL DÜZLEMİ NİYETLERİ — K-112, `gozlem/kontrol.py`.
-    # `KontrolIstegi` ya da `Uyandirma`. Varsayılan BOŞ: bugünkü dört
-    # gerçekleme bu alanı hiç doldurmaz ve davranışları birebir aynı kalır.
-    # Doldurmak kontrol kancalarının HEPSİNİ gerektirir (`kosum/kontrol.py`).
+    # Kontrol düzlemi niyetleri: `KontrolIstegi` ya da `Uyandirma` (K-112,
+    # `gozlem/kontrol.py`). Varsayılan boş. Doldurmak kontrol kancalarının
+    # hepsini gerektirir (`kosum/kontrol.py`).
     niyetler: tuple = field(default_factory=tuple)
 
-    # 🔒 "KUYRUKTA TUT" — paket düşmez, düğümün rota bekleme tamponuna geçer.
-    # Tavanı (paket sayısı VE süre) simülatör uygular ve aşımı ayrı bir düşme
-    # sebebiyle (`tampon_asimi`) deftere yazar; disiplin, uyandırma tavanında
-    # kurulmuş olanın aynısıdır (`13` §03.5). Protokol sessizce sonsuza kadar
-    # bekletemez.
+    # Paket düşmez, düğümün rota bekleme tamponuna geçer. Paket sayısı ve süre
+    # sınırını simülatör uygular; aşımda paket `tampon_asimi` ile düşer.
     beklet: bool = False
 
-    # 🔒 UÇTAN UCA KOPYA — D-23 · K-231 (`13` §07). Gönderilen paketin eşleri
-    # bu komşulara da gider: her eş düğümün kuyruğunun SONUNA girer ve kuyruk
-    # başına gelince protokole yeniden sorulmadan o komşuya iletilir (karar
-    # kopya anında verildi). Hedefte ilk varan teslim sayılır; eşlerin yayın
-    # süresi VERİ yüküdür. Varsayılan BOŞ: kopya istemeyen protokolün
-    # davranışı ve sonuç satırı birebir aynı.
+    # Uçtan uca kopya (D-23, K-231, `13` §07). Paketin eşleri bu komşulara da
+    # gider: her eş kuyruğun sonuna girer, sırası gelince protokole yeniden
+    # sorulmadan iletilir. Hedefte ilk varan teslim sayılır; eşlerin yayın
+    # süresi veri yüküdür.
     kopyalar: tuple[int, ...] = ()
 
-    # 🔒 KAYNAK ROTASI — K-232 (DSR ailesi, RFC 4728 §6.7). `rota` verilirse
-    # gönderilen paketin başlığındaki kaynak rotası odur; `kopya_rotalari`
-    # (boş ya da `kopyalar` kadar) eşlerinkini verir. Başlıkta yazan adres
-    # başına bayt çerçeveyi uzatır ve yönlendirme ek yüküne sayılır. Varsayılan
-    # `None`: paketin rotası değişmez — rota taşımayan protokol birebir aynı.
+    # Kaynak rotası (K-232, DSR ailesi, RFC 4728 §6.7). `rota` paketin
+    # başlığındaki rotadır, `kopya_rotalari` (boş ya da `kopyalar` kadar)
+    # eşlerinkini verir. Adres başına bayt çerçeveyi uzatır ve yönlendirme ek
+    # yüküne sayılır. `None` paketin rotasını değiştirmez.
     rota: tuple[int, ...] | None = None
     kopya_rotalari: tuple[tuple[int, ...], ...] = ()
 
@@ -115,16 +81,12 @@ class Karar:
         if self.kopya_rotalari:
             dogrula(len(self.kopya_rotalari) == len(self.kopyalar),
                     "`kopya_rotalari` her eş için bir rota vermeli")
-        # 🔴 "Hem gönder hem beklet" bir NİYET DEĞİLDİR. İzin verilseydi
-        # çağıranın hangisini uygulayacağı belirsiz kalırdı ve belirsizliği
-        # MAC katmanı kendi seçimiyle kapatırdı — yani yönlendirme kararını
-        # sessizce simülatör verirdi.
+        # Hem gönder hem beklet anlamsızdır.
         dogrula(not (self.beklet and self.sonraki is not None),
                 "`beklet` ve `sonraki` birlikte verilemez — bekleyen paket "
                 "gönderilmez")
-        # 🔒 `politika` bir DÜŞME beyanıdır (K-171): gönderilen ya da
-        # bekletilen pakette anlamsızdır, `rota_gecersiz` ile birlikte
-        # verilirse düşme sebebi belirsiz kalırdı.
+        # `politika` paketi düşürür (K-171); `sonraki`, `beklet` ya da
+        # `rota_gecersiz` ile birlikte verilemez.
         if any(b.tip == "politika" for b in self.beyan):
             dogrula(self.sonraki is None and not self.beklet,
                     "`Beyan('politika')` yalnız `sonraki=None` ve "

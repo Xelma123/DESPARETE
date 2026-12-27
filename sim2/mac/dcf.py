@@ -1,39 +1,14 @@
-"""
-DCF — 802.11 dağıtık koordinasyon fonksiyonu (CSMA/CA, temel erişim).
+"""DCF: 802.11 dağıtık koordinasyon fonksiyonu (CSMA/CA, temel erişim).
 
-🔒 BU DOSYADA TEK BİR FİZİK FORMÜLÜ YOK
-=======================================
-Kusur 5, MAC'in Kat 2 ile Kat 3'ü karıştırmasıydı: `alim_per`, `_girisim_w`,
-`_parca_sinirlari` aslında kanal fiziğiydi ve `mac.py` içinde duruyordu.
-Burada yalnız **çekişme mantığı** var: geri çekilme sayacı, çekişme
-penceresinin katlanması, yeniden deneme sayacı. SINR, PER, güç ve süre
-soruları `kanal/`a sorulur; süreler `Cerceve`den hazır gelir. Bir test AST ile
-denetler.
+Yalnız çekişme mantığı vardır: geri çekilme sayacı, çekişme penceresinin
+katlanması, yeniden deneme sayacı. SINR, PER ve güç `kanal/` katmanındadır,
+süreler `Cerceve`den hazır gelir (AST testi).
 
-🔒 TEMEL ERİŞİM (RTS/CTS YOK) — beyan edilir
-============================================
-RTS/CTS açılsaydı gizli terminal tablosu kökten değişirdi ve ölçülen fark
-yönlendirmenin değil, el sıkışmanın farkı olabilirdi. Ayrıca Bianchi'nin
-doygunluk modeli de temel erişim içindir; kapanış ölçütü onunla
-karşılaştırma olduğu için ikisi aynı varsayımda olmak zorunda.
-Kapsam belgesine yazılır.
+RTS/CTS modellenmez (kapsam belgesinde beyanlı). Doğrulamada kullanılan Bianchi
+modeli de temel erişim içindir.
 
-🔒 GERİ ÇEKİLME AKIŞI DÜĞÜM BAŞINA
-==================================
-`mac_geri_cekilme` sıralı bir akıştır ve **düğüm başına alt akış** kullanılır.
-Tek akış olsaydı, çok ileti yapan bir düğüm ötekilerin geri çekilme dizisini
-kaydırır ve düğümler arasında sessiz bir kuplaj doğardı — `protokol_kesif`
-ile aynı sebep.
-
-⚠️ Aynı düğümün kendi dizisi, protokol daha çok ilettiği için ilerler. Bu
-DÜZELTİLEBİLİR bir şey değil: iletim sayısı protokolün kendi davranışıdır.
-Düzeltilebilir olan düğümler arası kuplajdır ve o kapatıldı.
-
-🔴 KAZANIM: `alim_red_yari_cift` İLK KEZ BURADA ATEŞLENİR
-=========================================================
-Adım 6a'da alıcı zinciri yazıldı ama hiçbir düğüm göndermediği için yarım
-çiftlik dalı hiç koşmuyordu (ölçüldü: %0,0). DCF gönderime başlayınca
-alıcı zinciri `gonderime_basla()` çağrısını görür ve dal ateşlenir.
+`mac_geri_cekilme` akışı düğüm başına alt akış olarak kullanılır; çok ileti
+gönderen bir düğüm ötekilerin geri çekilme dizisini kaydırmaz.
 """
 
 from __future__ import annotations
@@ -57,11 +32,8 @@ DCF_DURUMLARI: tuple[str, ...] = (
 
 @dataclass(frozen=True, slots=True)
 class DcfZamanlari:
-    """DCF'nin süreleri. Hepsi `Konfig`ten ve `Cerceve`den GELİR.
-
-    🔒 Burada hiçbir çerçeve süresi HESAPLANMAZ — `Cerceve` hazır getirir.
-    Hesaplansaydı kusur 1'in ikinci bir kopyası doğardı.
-    """
+    """DCF'nin süreleri. `Konfig`ten ve `Cerceve`den hazır gelir, burada süre
+    hesaplanmaz."""
 
     slot_s: float
     sifs_s: float
@@ -72,18 +44,15 @@ class DcfZamanlari:
 
     @property
     def basari_turu_s(self) -> float:
-        """Başarılı bir iletimin kanalı meşgul ettiği toplam süre.
-
-        DIFS + veri + SIFS + onay. Bianchi'nin `T_s`si.
-        """
+        """Başarılı bir iletimin kanalı meşgul ettiği süre: DIFS + veri + SIFS
+        + onay (Bianchi'nin `T_s`si)."""
         return self.difs_s + self.veri_s + self.sifs_s + self.onay_s
 
     @property
     def carpisma_turu_s(self) -> float:
-        """Çarpışmanın kanalı meşgul ettiği süre — Bianchi'nin `T_c`si.
+        """Çarpışmanın kanalı meşgul ettiği süre (Bianchi'nin `T_c`si).
 
-        Temel erişimde gönderen, onay zaman aşımına kadar bekler; eşit
-        uzunluklu çerçevelerde bu DIFS + veri kadardır.
+        Eşit uzunluklu çerçevelerde DIFS + veri kadardır.
         """
         return self.difs_s + self.veri_s
 
@@ -96,12 +65,12 @@ class DcfZamanlari:
 
 
 class Dcf:
-    """Bir düğümün çekişme durumu. Fizik yok, yalnız sayaçlar.
+    """Bir düğümün çekişme durumu.
 
-    🔒 DEĞİŞMEZLER
-      · geri çekilme sayacı asla negatif olmaz
-      · çekişme penceresi `[cw_min, cw_max]` dışına çıkmaz
-      · `gonderime_hazir` yalnız sayaç sıfırken doğrudur
+    Değişmezler:
+      - geri çekilme sayacı negatif olmaz
+      - çekişme penceresi `[cw_min, cw_max]` dışına çıkmaz
+      - `gonderime_hazir` yalnız sayaç sıfırken doğrudur
     """
 
     __slots__ = ("dugum", "konfig", "_akis", "_cw", "_sayac", "_deneme",
@@ -113,14 +82,14 @@ class Dcf:
                 "çekişme penceresi tutarsız")
         self.dugum = dugum
         self.konfig = konfig
-        # 🔒 Düğüm başına ALT AKIŞ — modül başlığındaki nota bak.
+        # Düğüm başına alt akış (modül başlığı).
         self._akis = akislar.dugum("mac_geri_cekilme", dugum)
         self._cw = konfig.cw_min
         self._sayac = 0
         self._deneme = 0
         self._durum = "bos"
 
-    # ------------------------------------------------------------- durum
+    # --- durum ---
     @property
     def durum(self) -> str:
         return self._durum
@@ -141,9 +110,9 @@ class Dcf:
     def gonderime_hazir(self) -> bool:
         return self._durum == "geri_cekilme" and self._sayac == 0
 
-    # ---------------------------------------------------------- geçişler
+    # --- geçişler ---
     def cerceve_hazir(self) -> None:
-        """Kuyruğa çerçeve geldi — çekişme başlar, pencere sıfırlanır."""
+        """Kuyruğa çerçeve geldi: çekişme başlar, pencere sıfırlanır."""
         dogrula(self._durum == "bos",
                 "boşta olmayan DCF'ye yeni çerçeve verilemez")
         self._cw = self.konfig.cw_min
@@ -152,16 +121,11 @@ class Dcf:
         self._sayac = self._geri_cekilme_cek()
 
     def slot_gecti(self, adet: int = 1) -> None:
-        """Kanal `adet` slot boyunca BOŞ kaldı — sayaç o kadar azalır.
+        """Kanal `adet` slot boyunca boş kaldı, sayaç o kadar azalır.
 
-        🔴 Kanal meşgulken bu çağrılmaz: 802.11'de sayaç donar. Donmasaydı
-        meşgul kanalda bekleyen düğümler sırayla değil aynı anda patlar ve
-        çarpışma oranı yapay olarak yükselirdi.
-
-        ⚠️ `adet` toplu azaltma içindir: olay güdümlü sürücü slot slot olay
-        üretmez (350 s × 20 µs = 17,5 milyon olay/düğüm olurdu), boş kalan
-        aralığı bir kerede geçirir. Tek tek çağırmakla BİREBİR aynı sonucu
-        vermek zorunda ve testi var.
+        Kanal meşgulken çağrılmaz, 802.11'de sayaç donar. Olay güdümlü sürücü
+        boş aralığı bir kerede geçirir; sonuç tek tek çağırmakla aynıdır (testi
+        var).
         """
         dogrula(self._durum == "geri_cekilme",
                 "geri çekilmede olmayan DCF'de slot işlenemez")
@@ -187,11 +151,11 @@ class Dcf:
         self._durum = "bos"
 
     def onay_gelmedi(self) -> bool:
-        """Başarısızlık. Dönen değer: **vazgeçildi mi**.
+        """Başarısızlık; vazgeçildiyse `True` döner.
 
-        Çekişme penceresi katlanır (`cw_max`te doyar) ve yeni bir geri
-        çekilme çekilir. Yeniden deneme sınırı aşılırsa `True` döner ve
-        çağıran paketi `iletim_basarisiz` sebebiyle DÜŞÜRMEK zorundadır.
+        Çekişme penceresi katlanır (`cw_max`te doyar) ve yeni bir geri çekilme
+        çekilir. Yeniden deneme sınırı aşılırsa çağıran paketi
+        `iletim_basarisiz` sebebiyle düşürür.
         """
         dogrula(self._durum in ("gonderiyor", "onay_bekliyor"),
                 "beklenmeyen durumda başarısızlık")
@@ -213,13 +177,10 @@ class Dcf:
         self._sayac = 0
         self._durum = "bos"
 
-    # ------------------------------------------------------------- içsel
+    # --- içsel ---
     def _geri_cekilme_cek(self) -> int:
-        """`[0, cw]` aralığında düzgün — 802.11'in kuralı.
-
-        `cw` kapsayıcıdır: `cw_min = 31` iken 32 olası değer vardır ve
-        Bianchi'nin `W = 32`si budur.
-        """
+        """`[0, cw]` aralığında düzgün çekim (802.11). `cw` dâhildir; `cw_min =
+        31` iken 32 olası değer vardır (Bianchi'nin `W = 32`si)."""
         deger = self._akis.randint(0, self._cw)
         dogrula(0 <= deger <= self._cw, "geri çekilme aralık dışı")
         return deger

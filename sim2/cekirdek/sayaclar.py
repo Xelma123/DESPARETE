@@ -1,46 +1,26 @@
-"""
-Sayaç kayıt defteri — TEK KAYNAK.
+"""Sayaç kayıt defteri.
 
-🔴 NEDEN BU DOSYA VAR
-=====================
-Eski simülatörde 25 sayaç ifadesi **iki yerde birebir tekrarlanıyordu**: bir
-kez anlık görüntü alan fonksiyonda, bir kez sonuç sözlüğünde. Kod bunu
-*"ikinci bir doğru kaynağı"* olarak kabul edip bir testle bağlamıştı — yani
-borç biliniyordu ama yapısaldı. Ayrıca `*_pencere` ikizlerinin hangi sayaçlar
-için üretileceği **elle tutulan ikinci bir listeydi** ve o listeye eklenmeyen
-bir sayaç sessizce tüm-koşu değerine düşüyordu.
+Bütün sayaçlar `TANIMLAR` listesinde tanımlanır. Tek bir `Sayaclar` nesnesi
+vardır; MAC, kanal, kuyruk ve sürücü onu artırır. Anlık görüntü, pencere ikizi
+ve sonuç sözlüğü `TANIMLAR`dan türer, ikinci bir sayaç listesi tutulmaz.
 
-🔒 BURADA ÇÖZÜM YAPISAL
-=======================
-Sayaçlar hiçbir sınıfın **niteliği değildir**. Tek bir `Sayaclar` nesnesi
-vardır; MAC, kanal, kuyruk, sürücü hepsi onu artırır. Anlık görüntü, pencere
-ikizi ve sonuç sözlüğü **hepsi `TANIMLAR`dan türer**. İkinci bir liste yoktur,
-dolayısıyla iki listenin ayrışması da mümkün değildir.
+Pencere ikizi (`*_pencere`) her sayacın ölçüm penceresindeki değeridir. Kontrol
+baytının %16,62-23,03'ü pencere dışında üretildiği ve bu oran kola göre
+değiştiği için kollar tüm koşu değerleriyle karşılaştırılamaz.
 
-⚠️ NEDEN PENCERE İKİZİ ZORUNLU
-==============================
-Ölçüldü: kontrol baytının **%16,62–23,03'ü** ölçüm penceresi DIŞINDA üretiliyor
-ve çarpıklık **kola göre değişiyor** (1,1993–1,2993). Yani tüm koşu hâliyle
-yapılan eşleştirilmiş bir kol karşılaştırması **yanlıdır**. Pencere ikizi bir
-kolaylık değil, geçerlilik şartıdır.
+Üç sayaç türü vardır:
 
-⚠️ ÜÇ TÜR, ÜÇÜ DE FARKLI TÜRETİLİR
-==================================
-    sayim    tam sayı, monoton artan   → pencere ikizi = FARK
-    birikim  float, monoton artan      → pencere ikizi = FARK
-    tepe     maksimum                  → 🔴 FARKLA TÜRETİLEMEZ, ayrı izlenir
+    sayim    tam sayı, monoton artan   ikiz = fark
+    birikim  float, monoton artan      ikiz = fark
+    tepe     maksimum                  farkla türetilemez, ayrı izlenir
 
-🔒 İKİZ PENCEREDE BİTER (denetim B2)
-====================================
-İkiz `[pencere başı, pencere SONU)` aralığını sayar. Boşalma aralığı da
-sayılsaydı periyodik kontrol trafiği (OLSR HELLO/TC) boşalmada akmaya
-devam eder, tepkisel ailenin keşfi susar — NRL iki protokol ailesinde
-sistematik olarak farklı şişerdi (~%10; H1.1'in baktığı yer).
+İkiz `[pencere başı, pencere sonu)` aralığını sayar, boşalma aralığını saymaz.
+Periyodik kontrol trafiği boşalmada da sürer, tepkisel protokollerin keşfi ise
+susar; boşalma sayılsaydı NRL iki protokol ailesinde farklı şişerdi (~%10).
 
-🔴 `pencere_icinde_olculdu` — koşu bittikten sonra yazılan ama ölçüm
-PENCERESİNDE ölçülmüş sayaçlar (`kopma_fiziksel`) değeri hem ham sayaca hem
-pencere anlık görüntüsüne yazar; naif bir dondurma ikizde 0 yapardı. İkinci
-bir sayaç listesi değildir — tek bir çağrı yolu.
+`pencere_icinde_olculdu`, koşu bittikten sonra yazılan ama pencerede ölçülmüş
+sayaçlar içindir (`kopma_fiziksel`): değeri hem ham sayaca hem pencere anlık
+görüntüsüne yazar.
 """
 
 from __future__ import annotations
@@ -65,30 +45,25 @@ class SayacTanimi:
     ad: str
     tur: Tur
     aciklama: str
-    # 🔒 Varsayılan AÇIK. Kapatmak İSTEYEREK yapılan bir iştir ve
-    # `ikizsiz_gerekce` yazmayı zorunlu kılar (aşağıdaki yükleme denetimi).
-    # Böylece "unutmak" mümkün değildir — risk 2'nin yapısal panzehiri.
+    # Varsayılan açık. Kapatmak `ikizsiz_gerekce` yazmayı gerektirir (aşağıdaki
+    # yükleme denetimi).
     pencere_ikizi: bool = True
     ikizsiz_gerekce: str = ""
-    # 🔴 Kâhin sayaç: simülatörün her şeyi bilen tarafından yazılır, YALNIZ
-    # rapora girer. Protokolün kararına giremez.
+    # Kâhin sayaç: simülatörün bilgisiyle yazılır, yalnız rapora girer;
+    # protokol göremez.
     kahin: bool = False
-    # 🔒 KAPALI KÜME ÜYELİĞİ. Bazı sayaçlar bir bütünün parçalarıdır ve
-    # toplamları denetlenir (ör. alım sonuçları: `Σ sebep = toplam deneme`).
-    # Üyelik BURADA tanımlanır; başka bir modülde ikinci bir liste tutmak
-    # kusur 6'nın ta kendisi olurdu. Yeni bir sonuç sayacı eklemek onu
-    # otomatik olarak kümeye ve toplam denetimine sokar.
+    # Kapalı küme üyeliği. Bazı sayaçlar bir bütünün parçalarıdır ve toplamları
+    # denetlenir (ör. alım sonuçları: `Σ sebep = toplam deneme`). Kümeye
+    # eklenen sayaç toplam denetimine kendiliğinden girer.
     kume: str = ""
 
 
 @dataclass(frozen=True, slots=True)
 class Turev:
-    """İki sayacın oranı. Tam koşu VE pencere sürümü otomatik türer.
+    """İki sayacın oranı. Tüm koşu ve pencere sürümü birlikte türer.
 
-    🔒 `ek_pay` — paya EKLENEN sayaçlar (22 Eylül 2026, K-151 · Y2). Aynı
-    bedelin iki kalemini tek bir sayaçta toplamak için bir artırımı iki yerde
-    yazmak gerekirdi (`03` §B5'in hata sınıfı); toplam burada türer. Boş
-    demette oran eskisiyle BİREBİR aynıdır ve şema özetine girmez.
+    `ek_pay`: paya eklenen sayaçlar (K-151). Boş demette oran değişmez ve şema
+    özetine girmez.
     """
     ad: str
     pay: str
@@ -98,16 +73,14 @@ class Turev:
     ek_pay: tuple[str, ...] = ()
 
 
-# ===========================================================================
-# 🔒 TEK KAYNAK — sayaç eklemek TEK SATIRDIR
-# ===========================================================================
+# --- sayaç tanımları ---
 TANIMLAR: tuple[SayacTanimi | Turev, ...] = (
-    # ---------------------------------------------------------- veri düzlemi
+    # --- veri düzlemi ---
     SayacTanimi("uretilen_paket", "sayim", "ölçüm penceresinde doğan paket"),
     SayacTanimi("teslim_paket", "sayim", "hedefine ulaşan benzersiz paket"),
     SayacTanimi("aktarilan_paket", "sayim", "ara düğümde ileri iletilen"),
 
-    # -------------------------------------------------------------- MAC / PHY
+    # --- MAC / PHY ---
     SayacTanimi("mac_gonderim_istegi", "sayim",
                 "MAC'e verilen çerçeve — paket-atlama başına BİR kez, "
                 "yeniden denemeler HARİÇ"),
@@ -116,18 +89,16 @@ TANIMLAR: tuple[SayacTanimi | Turev, ...] = (
                 "`mac_basari_orani`nın payı",
                 kume="iletim_sonucu"),
     SayacTanimi("mac_deneme", "sayim", "yeniden denemeler dâhil iletim"),
-    # 🔒 PSR'NİN PAYI ALICI TARAFINDA — öğrencinin tanımı (K-113, `07` §18 Y1).
-    # PSR bağlantı düzeyinde, gönderilen çerçevenin alıcı tarafından CRC
-    # denetiminden geçerek alınma oranıdır. Onaya dayalı oran bunu ölçmez:
-    # onayı kaybolan bir iletimde veri ALINMIŞTIR ama gönderen başarısız sayar.
-    # Tekrarlar DÂHİL, çünkü payda `mac_deneme` de yeniden denemeleri sayıyor.
+    # PSR'nin payı alıcı tarafında sayılır (K-113, `07` §18 Y1): çerçevenin
+    # alıcıda CRC denetiminden geçmesi. Onayı kaybolan iletimde veri alınmıştır
+    # ama gönderen başarısız sayar, bu yüzden onaya dayalı oran PSR değildir.
+    # Tekrarlar dâhildir, payda `mac_deneme` de yeniden denemeleri sayar.
     SayacTanimi("veri_alim_hedefte", "sayim",
                 "adreslenen alıcının gövdesini hatasız çözdüğü veri iletimi — "
                 "tekrarlar dâhil; PSR'nin payı"),
     SayacTanimi("mac_vazgecme", "sayim", "yeniden deneme hakkı bitti"),
-    # Tek bir "çarpışma" sayacı bir mekanizma iddia edip belirti sayardı
-    # (onay penceresi boş geçti); iki sayaç ayırır: veri alıcıya ULAŞMADI ↔
-    # ulaştı ama ONAY kayboldu (`Dugum.devredildi` zaten biliyor).
+    # Onay gelmemesinin iki sebebi ayrı sayılır: veri alıcıya ulaşmadı ya da
+    # ulaştı ama onay kayboldu (`Dugum.devredildi`).
     SayacTanimi("mac_onaysiz_veri", "sayim",
                 "onay gelmedi ve veri çerçevesi alıcıya ULAŞMADI — "
                 "çarpışma, gövde hatası, alıcı meşgul ya da yarı çift yönlü",
@@ -140,7 +111,7 @@ TANIMLAR: tuple[SayacTanimi | Turev, ...] = (
                 "Gönderen bunu bilemez ve yeniden dener; 802.11'in temel "
                 "ikilemi", kume="iletim_sonucu"),
 
-    # 🔴 Alım başarısızlık sebepleri — kapalı küme, toplamı denetlenir
+    # Alım sonuçları: kapalı küme, toplamı denetlenir.
     SayacTanimi("alim_basarili", "sayim", "gövde başarıyla çözüldü",
                 kume="alim_sonucu"),
     SayacTanimi("alim_red_yari_cift", "sayim", "alıcı o an gönderiyordu",
@@ -153,7 +124,7 @@ TANIMLAR: tuple[SayacTanimi | Turev, ...] = (
                 kume="alim_sonucu"),
     SayacTanimi("alim_yakalama", "sayim", "güçlü çerçeve zayıfı ezdi (capture)"),
 
-    # ------------------------------------------------------- kontrol düzlemi
+    # --- kontrol düzlemi ---
     SayacTanimi("kontrol_cerceve", "sayim", "gönderilen kontrol çerçevesi"),
     SayacTanimi("kontrol_bayt", "birikim", "kontrol düzlemi baytı"),
     SayacTanimi("kontrol_airtime_s", "birikim", "kontrol düzlemi kanal zamanı"),
@@ -161,29 +132,29 @@ TANIMLAR: tuple[SayacTanimi | Turev, ...] = (
                 "veri düzlemi baytı — protokolün veri BAŞLIĞI HARİÇ (K-151)"),
     SayacTanimi("veri_airtime_s", "birikim",
                 "veri düzlemi kanal zamanı — protokol başlığı HARİÇ (K-151)"),
-    # 🔒 Y2 · K-151 — protokolün her veri paketine eklediği YÖNLENDİRME
-    # başlığı. Fiziksel çerçevenin parçasıdır (süreyi ve hataya açık biti
-    # büyütür), ama bedeli veri değil yönlendirme ek yüküdür: `nrl_bayt` ve
-    # `nrl_airtime`in payına girer. Başlık taşımayan protokolde 0 kalır.
+    # Protokolün her veri paketine eklediği yönlendirme başlığı (K-151).
+    # Çerçevenin süresini ve hataya açık bitlerini artırır, ama maliyeti
+    # yönlendirme ek yükü sayılır ve `nrl_bayt` ile `nrl_airtime`in payına
+    # girer. Başlık taşımayan protokolde 0 kalır.
     SayacTanimi("veri_baslik_bayt", "birikim",
                 "veri paketindeki protokol başlığı baytı"),
     SayacTanimi("veri_baslik_airtime_s", "birikim",
                 "veri paketindeki protokol başlığının kanal zamanı"),
-    # 🔒 Y1 · K-151 — her unicast sonucunun protokole bildirimi.
+    # Her unicast sonucunun protokole bildirimi (K-151).
     SayacTanimi("sonuc_bildirimi", "sayim",
                 "protokole bildirilen unicast sonucu (veri ve kontrol)"),
-    # 🔒 `v2/15` B1 — çözülen her çerçevenin protokole bildirimi.
+    # Çözülen her çerçevenin protokole bildirimi (`v2/15` B1).
     SayacTanimi("duyma_bildirimi", "sayim",
                 "protokole bildirilen çözülmüş çerçeve (`cerceve_duyuldu`)"),
     SayacTanimi("beacon_gonderilen", "sayim", "yayınlanan beacon"),
     SayacTanimi("beacon_alinan", "sayim", "başarıyla alınan beacon"),
 
-    # -------------------------------------------- kontrol defteri (K-112 · Y1)
-    # 🔒 `kosum/kontrol_durum.py`deki DÜĞÜM defterinin koşu toplamı. Defterin
-    # alan adları buradan türer (`kontrol_` öneki atılır) ve
-    # `KontrolDurumu.say` düğüm defteri ile bu sayacı AYNI çağrıda artırır.
-    # Kümenin denetimi: koşu sonunda her alanda Σ düğüm defteri = sayaç.
-    # Kontrol düzlemi kullanmayan protokolde hepsi sıfır kalır.
+    # --- kontrol defteri (K-112) ---
+    # `kosum/kontrol_durum.py`deki düğüm defterinin koşu toplamı. Defterin alan
+    # adları buradan türer (`kontrol_` öneki atılır); `KontrolDurumu.say` düğüm
+    # defterini ve bu sayacı aynı çağrıda artırır. Koşu sonunda her alanda Σ
+    # düğüm defteri = sayaç olmalıdır. Kontrol düzlemi kullanmayan protokolde
+    # hepsi sıfır kalır.
     SayacTanimi("kontrol_istenen", "sayim",
                 "protokolün istediği kontrol mesajı", kume="kontrol_defteri"),
     SayacTanimi("kontrol_kuyruk_tasmasi", "sayim",
@@ -213,14 +184,12 @@ TANIMLAR: tuple[SayacTanimi | Turev, ...] = (
                 "istenen dinamik uyandırma", kume="kontrol_defteri"),
     SayacTanimi("kontrol_dinamik_ates", "sayim",
                 "ateşlenen dinamik uyandırma", kume="kontrol_defteri"),
-    # 🔒 Y3 · R3 — MAC bir unicast çerçeveden vazgeçti ve protokole haber
-    # verildi. Bildirim SAYILIR: sayılmasaydı, kancanın hiç çağrılmadığı bir
-    # koşu ile her seferinde çağrıldığı koşu satırdan ayırt edilemezdi.
+    # MAC'in bir unicast çerçeveden vazgeçtiği protokole bildirildi.
     SayacTanimi("kontrol_basarisiz_bildirim", "sayim",
                 "protokole bildirilen MAC vazgeçmesi",
                 kume="kontrol_defteri"),
-    # 🔒 Y3 · R4 — titreşimle geciktirilen kontrol mesajı. İkisi kapalı bir
-    # denklem kurar: istenen = ateşlenen + bekleyen (`kontrol_durum.py`).
+    # Titreşimle geciktirilen kontrol mesajı. İstenen = ateşlenen + bekleyen
+    # (`kontrol_durum.py`).
     SayacTanimi("kontrol_jitter_istenen", "sayim",
                 "titreşimle geciktirilen kontrol mesajı",
                 kume="kontrol_defteri"),
@@ -228,11 +197,11 @@ TANIMLAR: tuple[SayacTanimi | Turev, ...] = (
                 "titreşimi dolup kuyruğa giren kontrol mesajı",
                 kume="kontrol_defteri"),
 
-    # ------------------------------------------------------------- kuyruk/TTL
+    # --- kuyruk ve TTL ---
     SayacTanimi("kuyruk_tasmasi", "sayim", "kuyruk dolu, paket atıldı"),
     SayacTanimi("ttl_olumu", "sayim", "TTL tükendi"),
     SayacTanimi("hedef_yok", "sayim", "protokol sonraki atlamayı seçemedi"),
-    # 🔒 Adı düşme sebebiyle aynı DEĞİL — `tampon_dusen`in geleneği (aşağıda).
+    # Adı, `tampon_dusen` gibi, düşme sebebinden ayrı tutulur.
     SayacTanimi("dugum_kaybi_dusen", "sayim",
                 "düğüm öldü, paketi düştü — düşme sebebi `dugum_kaybi` "
                 "(K-180)"),
@@ -241,22 +210,20 @@ TANIMLAR: tuple[SayacTanimi | Turev, ...] = (
                 "`politika` (K-171)"),
     SayacTanimi("en_yuksek_doluluk", "tepe", "kuyruktaki en yüksek paket sayısı"),
 
-    # -------------------------------------- rota bekleme tamponu (K-131 · B1)
-    # 🔒 `tampon_giris` SAYILIR ve sebebi `basarisiz_bildirim`inkiyle aynı:
-    # sayılmasaydı *"protokol hiç tamponlamadı"* ile *"tamponladı ve hep
-    # çözdü"* satırdan AYIRT EDİLEMEZDİ. Tamponsuz bir protokolde üçü de
-    # sıfır kalır ve satır birebir aynıdır.
+    # --- rota bekleme tamponu (K-131) ---
+    # `tampon_giris` hiç tamponlamayan protokolü, tamponlayıp hep çözenden
+    # ayırır. Tamponsuz protokolde üçü de sıfır kalır.
     SayacTanimi("tampon_giris", "sayim",
                 "rota bekleme tamponuna giren paket — yeniden girişler dâhil"),
-    # Adı düşme sebebinden (`tampon_asimi`) ayrı: sayaç adlarının ikinci bir
-    # listesi doğmasın (`test_IKINCI_bir_sayac_listesi_YOK`).
+    # Adı düşme sebebinden (`tampon_asimi`) ayrıdır
+    # (`test_IKINCI_bir_sayac_listesi_YOK`).
     SayacTanimi("tampon_dusen", "sayim",
                 "tamponun paket ya da süre tavanı aşıldı, paket düştü — "
                 "düşme sebebi `tampon_asimi`"),
     SayacTanimi("en_yuksek_tampon", "tepe",
                 "rota bekleme tamponundaki en yüksek paket sayısı"),
 
-    # ------------------------------------------- rota olayları (Δ · COR · kopma)
+    # --- rota olayları ---
     SayacTanimi("kopma_fiziksel", "sayim",
                 "SINR eşiği altına inen bağ — GEOMETRİDEN bilinir", kahin=True),
     SayacTanimi("kopma_algilanan", "sayim",
@@ -266,20 +233,19 @@ TANIMLAR: tuple[SayacTanimi | Turev, ...] = (
     SayacTanimi("rota_kurtarildi", "sayim", "COR'un PAYI — yeniden kurulan yol"),
     SayacTanimi("rota_etkilendi", "sayim", "COR'un PAYDASI — etkilenen yol"),
 
-    # ------------------------------------------------------------------ ölçüm
+    # --- ölçüm ---
     SayacTanimi("islenen_olay", "sayim", "olay kuyruğunda işlenen olay",
                 pencere_ikizi=False,
                 ikizsiz_gerekce="Bir performans/teşhis sayacıdır, bir ölçüm "
                                 "büyüklüğü değil; pencere payı bir sonuca "
                                 "girmiyor."),
 
-    # =================================================================== türev
-    # PDR burada DEĞİL: yalnız paket defterinden, DOĞUM kohortuyla
-    # (`olcum/metrikler.py`) — ikiz farkı teslimi ve doğumu ayrı kümelerde
-    # sayar, gecikmesi uzun protokolü iki kez cezalandırırdı.
-    # PSR (öğrencinin tanımı, K-115): pay ALICI tarafı (onayı kaybolan
-    # iletimde veri alınmıştır), payda `mac_deneme` (yeniden denemeler
-    # dâhil). Onaya dayalı oran `mac_basari_orani`; farkları onay kaybıdır.
+    # --- türevler ---
+    # PDR burada değil, yalnız paket defterinden doğum kohortuyla hesaplanır
+    # (`olcum/metrikler.py`). İkiz farkı teslimi ve doğumu ayrı kümelerde
+    # sayardı.
+    # PSR (K-115): pay alıcı tarafı, payda `mac_deneme`. Onaya dayalı oran
+    # `mac_basari_orani`dır; ikisinin farkı onay kaybıdır.
     Turev("psr", "veri_alim_hedefte", "mac_deneme",
           "PSR — alıcının hatasız çözdüğü veri iletimi / deneme, yeniden "
           "denemeler dâhil. PDR ile BİRLİKTE okunur"),
@@ -299,7 +265,7 @@ TANIMLAR: tuple[SayacTanimi | Turev, ...] = (
     Turev("cor", "rota_kurtarildi", "rota_etkilendi",
           "iletişim kurtarma oranı"),
     Turev("algilama_duyarliligi", "kopma_algilanan", "kopma_fiziksel",
-          "🔴 protokol gerçek kopmaların ne kadarını GÖRÜYOR"),
+          "protokol gerçek kopmaların ne kadarını GÖRÜYOR"),
 )
 
 _SAYACLAR: tuple[SayacTanimi, ...] = tuple(
@@ -308,7 +274,7 @@ _TUREVLER: tuple[Turev, ...] = tuple(
     t for t in TANIMLAR if isinstance(t, Turev))
 _ADLAR: frozenset[str] = frozenset(t.ad for t in _SAYACLAR)
 
-# Kurulum denetimi — modül yüklenirken bir kez.
+# Kurulum denetimi: modül yüklenirken bir kez.
 dogrula(len(_ADLAR) == len(_SAYACLAR), "sayaç adı tekrarlı")
 for _t in _TUREVLER:
     dogrula(_t.pay in _ADLAR, f"türev payı tanımsız sayaç: {_t.pay}")
@@ -317,9 +283,7 @@ for _t in _TUREVLER:
         dogrula(_e in _ADLAR, f"türev ek payı tanımsız sayaç: {_e}")
 dogrula(len({t.ad for t in _TUREVLER}) == len(_TUREVLER), "türev adı tekrarlı")
 dogrula(not (_ADLAR & {t.ad for t in _TUREVLER}), "sayaç ve türev adı çakışıyor")
-# 🔒 RİSK 2'NİN YAPISAL PANZEHİRİ — yükleme anında, koşuda değil.
-# Pencere ikizini kapatmak GEREKÇE yazmayı zorunlu kılar. Varsayılan açık
-# olduğu için "unutmak" ikizi silmez; silmek bilinçli bir eylemdir.
+# Pencere ikizi kapatılan sayacın gerekçesi yazılı olmalıdır.
 for _t in _SAYACLAR:
     dogrula(_t.pencere_ikizi or _t.ikizsiz_gerekce.strip(),
             f"{_t.ad!r}: pencere ikizi kapatılmış ama `ikizsiz_gerekce` boş. "
@@ -332,12 +296,7 @@ for _t in _SAYACLAR:
 
 
 def kume_uyeleri(kume: str) -> tuple[str, ...]:
-    """Bir kapalı kümenin üyeleri — TANIMLAR'dan türetilir.
-
-    🔒 Kusur 6'nın kuralı: sayaç adlarının ikinci bir listesi yoktur. Alım
-    sonuçları gibi kapalı kümeler de buradan okunur; `mac/alici.py` kendi
-    listesini tutsaydı iki liste ayrışabilirdi.
-    """
+    """Bir kapalı kümenin üyeleri; `TANIMLAR`dan türetilir."""
     dogrula(bool(kume), "küme adı boş olamaz")
     uyeler = tuple(t.ad for t in _SAYACLAR if t.kume == kume)
     dogrula(bool(uyeler), f"boş küme: {kume!r}")
@@ -345,10 +304,9 @@ def kume_uyeleri(kume: str) -> tuple[str, ...]:
 
 
 def sayac_semasi_hash() -> str:
-    """`TANIMLAR`ın parmak izi — sonuç satırına yazılır.
+    """`TANIMLAR`ın parmak izi; sonuç satırına yazılır.
 
-    Şema sessizce değişirse iki sonuç satırı **karşılaştırılamaz**; bu özet o
-    karşılaştırmayı bir kapıya bağlar.
+    Şema özeti farklı olan iki satır karşılaştırılamaz.
     """
     import hashlib
     h = hashlib.blake2b(digest_size=8)
@@ -373,16 +331,15 @@ class Sayaclar:
     def __init__(self) -> None:
         self._deger: dict[str, float] = {t.ad: 0.0 for t in _SAYACLAR}
         self._pencere_bas: dict[str, float] | None = None
-        # 🔒 Pencere KAPANDIĞI andaki anlık görüntü. `None` ise pencere henüz
-        # kapanmamıştır ve ikiz bugünkü değere göre okunur — koşu bitmeden
-        # bir ara rapor alınırsa doğru davranış budur.
+        # Pencere kapandığı andaki anlık görüntü. `None` ise pencere henüz
+        # kapanmamıştır ve ikiz şimdiki değere göre okunur.
         self._pencere_son: dict[str, float] | None = None
-        # `tepe` farkla türetilemez — pencere boyunca AYRI izlenir.
+        # `tepe` farkla türetilemez, pencere boyunca ayrı izlenir.
         self._tepe_pencere: dict[str, float] = {
             t.ad: 0.0 for t in _SAYACLAR if t.tur == "tepe"}
         self._pencere_acik = False
 
-    # ------------------------------------------------------------- artırma
+    # --- artırma ---
     def artir(self, ad: str, adet: int = 1) -> None:
         try:
             self._deger[ad] += adet
@@ -408,30 +365,22 @@ class Sayaclar:
 
     @property
     def pencere_basladi(self) -> bool:
-        """Pencere açıldı mı — KAPANMIŞ OLSA BİLE.
+        """Pencere açıldı mı (sonradan kapanmış olsa bile).
 
-        🔒 Yalnız *"ikiz var mı"* sorusunun cevabıdır: pencere hiç açılmadıysa
-        ikiz `0` değil `None` olur (`disa_ver`). Bir şeyin ikize GİRİP
-        girmediğini soran çağıran `pencere_acik` kullanmalıdır — ikisi 16
-        Eylül 2026'dan önce aynı şeydi ve bu, biçim dökümünde sessiz bir
-        kaçaktı (aşağıya bak).
+        Yalnız ikizin var olup olmadığını söyler: pencere hiç açılmadıysa ikiz
+        `None` olur (`disa_ver`). Bir olayın ikize girip girmediği
+        `pencere_acik` ile sorulur.
         """
         return self._pencere_bas is not None
 
     @property
     def pencere_acik(self) -> bool:
-        """Pencere ŞU AN açık mı — ikize giren şeyin ölçütü.
-
-        🔴 `kosum/kontrol.py` mesaj biçimi dökümünü `pencere_basladi` ile
-        çağırıyordu; yani dökümün "pencere" kipi boşalmada da birikiyordu.
-        İkizler dondurulup döküm dondurulmasaydı `Σ bicim["pencere"].cerceve`
-        ile `kontrol_iletim_pencere` AYRIŞIRDI ve `v2/13` §03.11'in
-        *"toplamı `kontrol_iletim` ile denetlenir"* taahhüdü kırılırdı.
-        İkisi tek kavrama bağlandı.
-        """
+        """Pencere şu an açık mı. Mesaj biçimi dökümü (`kosum/kontrol.py`) de
+        bu ölçütü kullanır; dökümün toplamı `kontrol_iletim` ile denetlenir
+        (`v2/13` §03.11)."""
         return self._pencere_acik
 
-    # -------------------------------------------------------------- pencere
+    # --- pencere ---
     def pencere_baslat(self) -> None:
         self._pencere_bas = dict(self._deger)
         self._pencere_son = None
@@ -439,40 +388,31 @@ class Sayaclar:
         self._pencere_acik = True
 
     def pencere_bitir(self) -> None:
-        """🔒 SAYAÇLAR BURADA DONAR — ikiz pencerede biter (modül başlığı)."""
+        """Pencere ikizini dondurur (modül başlığı)."""
         dogrula(self._pencere_bas is not None,
                 "pencere_bitir çağrıldı ama pencere hiç açılmamıştı")
         self._pencere_son = dict(self._deger)
         self._pencere_acik = False
 
     def pencere_icinde_olculdu(self, ad: str, adet: float) -> None:
-        """Koşu SONUNDA yazılan ama PENCEREDE ölçülmüş bir büyüklük.
+        """Koşu sonunda yazılan ama pencerede ölçülmüş bir büyüklük.
 
-        🔴 Tek çağıranı `kosum/kosu.py::_fiziksel_kopmalari_say`dır ve
-        gerekçesi orada yazılı: `kopma_fiziksel` geometriden, koşu bittikten
-        sonra, `[pencere başı, pencere sonu]` aralığı için hesaplanır. Sıradan
-        `artir` ile yazılsaydı pencere çoktan donmuş olurdu ve ikiz **0**
-        çıkardı — ölçüldü, ve `algilama_duyarliligi_pencere` `None`a düşerdi.
-
-        🔒 Ham değere ve pencere anlık görüntüsüne AYNI çağrıda yazar; ikisi
-        ayrışamaz. Pencere hiç açılmadıysa yalnız ham değer artar ve ikiz
-        `None` kalır — *"ölçüm yok"*.
+        Tek çağıranı `kosum/kosu.py::_fiziksel_kopmalari_say`dır.
+        `kopma_fiziksel` koşu bittikten sonra geometriden, pencere aralığı için
+        hesaplanır; `artir` ile yazılsaydı donmuş pencerenin ikizi 0 çıkardı.
+        Pencere hiç açılmadıysa yalnız ham değer artar, ikiz `None` kalır.
         """
         self.artir(ad, adet)
         if self._pencere_son is not None:
             self._pencere_son[ad] += adet
 
-    # --------------------------------------------------------------- çıktı
+    # --- çıktı ---
     def disa_ver(self) -> dict[str, float | None]:
-        """Ham sayaçlar + **otomatik** pencere ikizleri + türevler.
-
-        🔒 Buradaki hiçbir ad elle yazılmaz; hepsi `TANIMLAR`dan gelir.
-        """
+        """Ham sayaçlar, pencere ikizleri ve türevler; adların hepsi
+        `TANIMLAR`dan gelir."""
         cikti: dict[str, float | None] = {}
         bas = self._pencere_bas
-        # 🔒 Pencere KAPANDIYSA oradaki anlık görüntü, kapanmadıysa bugünkü
-        # değer. İkiz böylece `[pencere başı, pencere sonu)` aralığını sayar
-        # ve boşalma aralığı DIŞARIDA kalır (modül başlığı, B2).
+        # Pencere kapandıysa oradaki anlık görüntü, kapanmadıysa şimdiki değer.
         son = self._pencere_son if self._pencere_son is not None else self._deger
 
         for t in _SAYACLAR:
@@ -481,7 +421,7 @@ class Sayaclar:
                 continue
             ikiz = t.ad + PENCERE_SONEKI
             if bas is None:
-                # 🔴 "0" DEĞİL: pencere hiç açılmadıysa ölçüm YOKTUR.
+                # Pencere hiç açılmadıysa ölçüm yoktur (0 değil).
                 cikti[ikiz] = None
             elif t.tur == "tepe":
                 cikti[ikiz] = self._tepe_pencere[t.ad]
@@ -497,14 +437,7 @@ class Sayaclar:
         return cikti
 
     def ikizsiz_rapor(self) -> dict[str, tuple[float, str]]:
-        """Isınmada artmış, ikizi olmayan sayaçlar — GEREKÇESİYLE.
-
-        🔴 Risk 2 iki katmanda karşılanır:
-          1. **Yükleme anında** (yukarıda): ikizi kapatmak gerekçe zorunlu
-             kılar → *unutmak* imkânsız.
-          2. Burada: ikizsiz bir sayaç ısınmada gerçekten artıyorsa, gerekçesi
-             sonuç satırına **yazılır** ve okuyan onu görür.
-        """
+        """Isınmada artmış ama ikizi olmayan sayaçlar, gerekçeleriyle."""
         bas = self._pencere_bas
         if bas is None:
             return {}
@@ -513,7 +446,7 @@ class Sayaclar:
 
 
 def _pay(cikti: dict, tv: Turev, sonek: str) -> float | None:
-    """Türevin payı — `pay` + `ek_pay`. Birinden biri `None`sa `None`."""
+    """Türevin payı: `pay` + `ek_pay`. Biri `None` ise sonuç `None`."""
     toplam = cikti.get(tv.pay + sonek)
     for e in tv.ek_pay:
         deger = cikti.get(e + sonek)
@@ -524,10 +457,7 @@ def _pay(cikti: dict, tv: Turev, sonek: str) -> float | None:
 
 
 def _oran(pay: float | None, payda: float | None, olcek: float) -> float | None:
-    """🔴 Payda sıfırsa `None` — `0.0` DEĞİL.
-
-    *"Ölçüm yok"* ile *"oran sıfır"* aynı şey değildir; `0.0` döndürmek
-    ölçülmemiş bir hücreyi ortalamaya sokar.
+    """Payda sıfırsa `None` döner; `0.0` ölçülmemiş hücreyi ortalamaya sokardı.
     """
     if pay is None or payda is None or payda == 0:
         return None

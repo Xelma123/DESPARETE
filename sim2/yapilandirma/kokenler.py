@@ -1,19 +1,13 @@
-"""
-Parametre kökenleri — her sayının nereden geldiği, tek kaynakta.
+"""Parametre kökenleri: her sayının nereden geldiği.
 
-`Konfig`in her alanı ve davranış belirleyen her modül sabiti burada
-tam olarak bir kovaya yazılır. Kaydı olmayan `Konfig` alanı kurulumu
-durdurur; modül sabitlerini `kalibrasyon/mimari_denetimi.py` tarar.
+`Konfig`in her alanı ve davranış belirleyen her modül sabiti burada tam olarak
+bir kovaya yazılır. Kaydı olmayan `Konfig` alanı kurulumu durdurur; modül
+sabitlerini `kalibrasyon/mimari_denetimi.py` tarar.
 
-🔒 GEREKÇELER REFERANS DÜNYANIN DEĞERİNİ ANLATIR (K-203)
-=======================================================
-Deneyler `kanal/dunya.py::referans_2026`de koşar (`v2/14`). `Konfig`in
-varsayılanı eski 1:50 dünyadır ve yalnız regresyonun eski vakaları
-için yaşar; değeri farklıysa gerekçede "eski dünyada …" diye anılır.
-Eski dünyanın uzun gerekçeleri: `arsiv/kokenler-2026-09-30-eski-dunya.py`.
-
-🔒 ÖN-KAYIT MÜHÜRLENMEDEN ÖNCE `SINANMAMIS` = 0 VE DUYARLILIK BORCU BOŞ
-(borçlu kol tanımı ya ölçülür ya eksen/kapsam ilan edilir).
+Gerekçeler referans dünyanın değerini anlatır (K-203); deneyler
+`kanal/dunya.py::referans_2026`de koşar (`v2/14`). `Konfig`in varsayılanı eski
+1:50 dünyadır; değeri farklıysa gerekçede "eski dünyada" diye anılır. Eski
+dünyanın gerekçeleri `arsiv/kokenler-2026-09-30-eski-dunya.py`dedir.
 """
 
 from __future__ import annotations
@@ -22,9 +16,7 @@ __all__ = ["KOVALAR", "KOKENLER", "MODUL_KOKENLERI", "DUYARLILIK_BEKLEYEN",
            "KAPSAM_ILANI",
            "kova_sayimi", "eksik_alanlar", "duyarlilik_borcu"]
 
-# ===========================================================================
-# KOVALAR
-# ===========================================================================
+# --- kovalar ---
 KOVALAR: dict[str, str] = {
     "TURETILMIS": "başka parametrelerden hesaplanıyor; serbest değil",
     "OLCULMUS": "bir kalibrasyon betiği üretti — üretici komut yazılı",
@@ -39,31 +31,24 @@ KOVALAR: dict[str, str] = {
     "DUNYA_TANIMI": "öğrencinin onayladığı referans dünya tanımı ve birincil hücre "
         "(`v2/14`; K-169 · K-186 · K-203) — projenin KAPSAMI: sonuçlar bu "
         "dünyaya koşullu, kapsam beyanıyla; duyarlılık borcu taşımaz",
-    "SINANMAMIS": "🔴 gerekçesi yok ya da yetersiz — mühürden önce boşalmalı",
+    "SINANMAMIS": "gerekçesi yok ya da yetersiz — mühürden önce boşalmalı",
 }
 
-# `TEDAVI` tam olarak `kosum/sonuc.py::TEDAVI_ALANLARI`dır (test sınar):
-# iki kolun meşru olarak ayrılabildiği alanlar. Bir kolun NE OLDUĞUNU
-# tanımlayan sabit `KOL_TANIMI`dır ve `kurulum_hash`in içindedir.
+# `TEDAVI`, `kosum/sonuc.py::TEDAVI_ALANLARI` ile aynıdır (test): iki kolun
+# ayrılabildiği alanlar. Bir kolu tanımlayan sabit `KOL_TANIMI`dır ve
+# `kurulum_hash`e girer.
 
-# 🔴 DUYARLILIK BORCU — `KOL_TANIMI`ndaki bir sabit sonucu belirleyebilir
-# (eski dünyada darbeli ve taramalı sabitleri DUYARLI çıktı, 8 Eylül).
-# Borç burada sayılır; mühürden önce ölçülür ya da eksen/kapsam ilan
-# edilir. Bir adı silmek, gerekçesine ölçümün üretici komutunu ya da
-# kapsam kararını (`KAPSAM_ILANI`) yazmayı gerektirir. `DUYARSIZ` gerekçeleri ölçülen |Δ|'yı taşır (D12 sayar) ve
-# referans dünyanın eşleştirilmiş çözünürlüğüne karşı verilir (Faz 4.4).
+# Duyarlılık borcu: sonucu belirleyebilecek ama henüz ölçülmemiş `KOL_TANIMI`
+# sabitleri. Bir ad ancak gerekçesine ölçümün üretici komutu ya da kapsam
+# kararı (`KAPSAM_ILANI`) yazılarak çıkarılır. `DUYARSIZ` gerekçeleri ölçülen
+# |Δ| değerini taşır (D12 sayar).
 DUYARLILIK_BEKLEYEN: frozenset[str] = frozenset()
 
-# 🔒 KAPSAM İLANI (K-204, öğrenci 30 Eylül) — borç ölçülmeden kapanmadı,
-# kapsam olarak beyan edildi: keşifsel sınıfların (darbeli · reaktif ·
-# taramalı), tekli merkezin ve hava eşliğin tanım sabitleri. Hiçbiri
-# birincil hücrenin kod yoluna girmez (yalnız kendi sınıfı ya da ailesi
-# okur); o kolların sonucu bu değerlere koşulludur ve eski dünyada darbeli
-# ile taramalı sabitleri DUYARLI çıkmıştı — rapor kapsam bölümünde yazar.
-# Test: her ad `KOL_TANIMI`nda ve gerekçesi K-204'ü taşır.
-# K-215 (öğrenci, 6 Ekim): iki mobilite kolu tanımı daha — görev kolunun
-# müfreze sayısı ve bağımsız/görev kollarının GM eğim gürültüsü; ikisini de
-# formasyon (birincil hücre) okumaz, Faz 4.4'te iz birebir.
+# Kapsam ilanı (K-204, K-215): duyarlılığı ölçülmeden kapsam olarak beyan
+# edilen sabitler. Keşifsel karıştırıcı sınıflarının (darbeli, reaktif,
+# taramalı), tekli merkezin ve hava eşliğin tanım sabitleri ile görev kolunun
+# müfreze sayısı ve bağımsız/görev kollarının pitch gürültüsüdür. Birincil
+# hücre bunları okumaz; ilgili kolların sonucu bu değerlere koşulludur.
 KAPSAM_ILANI: frozenset[str] = frozenset({
     "darbe_gorev_cevrimi",
     "gm_pitch_sigma_rad",
@@ -80,9 +65,7 @@ KAPSAM_ILANI: frozenset[str] = frozenset({
     "tehdit_hava_hiz_kmh",
 })
 
-# ===========================================================================
-# KÖKENLER — `Konfig`in her alanı, tam olarak bir kez
-# ===========================================================================
+# --- `Konfig` alanlarının kökenleri ---
 KOKENLER: dict[str, tuple[str, str]] = {
     "kol": ("TEDAVI",
         "koşum etiketi; kurulum_hash dışında"),
@@ -497,16 +480,16 @@ KOKENLER: dict[str, tuple[str, str]] = {
         "birincil hücre)"),
     "telemetri_paket_hizi_hz": ("TEDAVI",
         "TEDAVİ ekseni — trafik yoğunluğu (`v2/15` C2, K-180). Varsayılan 1,0"
-        " pkt/s. 🟢 C3 KOSTU (15 Eylul 2026, K-126). Uretici: `python -u "
+        " pkt/s. C3 KOSTU (15 Eylul 2026, K-126). Uretici: `python -u "
         "kalibrasyon/yere_toplama_yuku.py`. Olcut TARAMADAN ONCE ilan edildi "
         "(K-124): karistiricisiz kolda kahin PDR >= 0,95 tutan EN BUYUK "
         "telemetri hizi. Olcut harfiyen 2,0 seciyordu (PDR 0,9841) ama eksen "
         "dengesini BOZUYORDU: 39x1,0 + 4x0,25 = 40,0 pkt/s ve `esler_arasi` "
         "da 10x4,0 = 40,0 sunuyor; `trafik_deseni` bir TEDAVI ekseni oldugu "
         "icin 2,0 o ekseni IKI KAT YUKLE karistirirdi. Ogrenci 1,0'da kaldi. "
-        "🔒 OLCUM HIZI SECMEDI, DOGRULADI: 1,0 esigi 0,9923 ile geciyor ve "
+        "OLCUM HIZI SECMEDI, DOGRULADI: 1,0 esigi 0,9923 ile geciyor ve "
         "ucurumdan %150 uzakta (2,5'te tek tohumlar esigin altina dusuyor, "
-        "3,0'da cokuyor). ⚠️ `02` §S4 kaynak boslugu KAPANMADI — 1,0 hala "
+        "3,0'da cokuyor). `02` §S4 kaynak boslugu KAPANMADI — 1,0 hala "
         "literatur capasi tasimiyor; degisen sey olculmus bir UST SINIRI ve "
         "beyan edilmis bir gerekcesi olmasidir"),
     "komut_akis_sayisi": ("DUNYA_TANIMI",
@@ -535,7 +518,7 @@ KOKENLER: dict[str, tuple[str, str]] = {
         "30,0 s — uygulama kaynağı (K-198): ns-3 `MaxQueueTime` varsayılanı "
         "`Seconds(30)`; süresi dolan paket `Purge`da düşer. Süre tavanı AYRI "
         "bir tavandır ve gereklidir: sayı tavanı az sayıda paketin sonsuza "
-        "kadar beklemesini engellemez. ⚠️ Ölçüm penceresine göre 30 s ÖNEMLİ "
+        "kadar beklemesini engellemez. Ölçüm penceresine göre 30 s ÖNEMLİ "
         "bir süre — PDR'yi ve gecikmeyi doğrudan oynatabilir; etkisi birincil"
         " hücrede 30 ↔ 60 s ölçülecek (İ-8c)"),
     "kuyruk_kapasitesi": ("DUYARSIZ",
@@ -573,7 +556,7 @@ KOKENLER: dict[str, tuple[str, str]] = {
         "kalibrasyon/duyarlilik.py --dunya referans_2026 birincil …` (2 "
         "Ekim 2026, K-214). Bir protokol beacon açarsa yeniden ölçülür"),
     "karistirici_guc_override_dbm": ("KOL_TANIMI",
-        "karıştırıcı şiddeti. 🔒 DUYARLILIK BORCU TAŞIMAZ ve sebebi ölçüm: bu "
+        "karıştırıcı şiddeti. DUYARLILIK BORCU TAŞIMAZ ve sebebi ölçüm: bu "
         "sabit duyarlılık denetimini BEKLEMİYOR, çünkü ρ taraması onu zaten "
         "yedi güçte oynatıyor (−30 … −6 dBm) ve çalışma noktası o taramanın "
         "sonucudur. Varsayılanı `None`: koşu, kalibre edilmiş tabanı "
@@ -612,12 +595,9 @@ KOKENLER: dict[str, tuple[str, str]] = {
         " · KAPSAM (K-204): keşifsel kolun tanımı — o kolun sonucu bu değere koşullu; birincil hücrenin kod yoluna girmez"),
 }
 
-# ===========================================================================
-# MODÜL SABİTLERİ — davranış ya da ölçüm belirleyen sabitler
-# ===========================================================================
-# Anahtar `dosya::AD`; `mimari_denetimi.py` (D12, D13) bu dosyaları
-# tarar ve burada olmayanı bulgu sayar. Yalnız dizgi tutar, hiçbir şey
-# içe aktarmaz.
+# --- modül sabitleri ---
+# Anahtar `dosya::AD`. `mimari_denetimi.py` (D12, D13) bu dosyaları tarar,
+# burada olmayanı bulgu sayar.
 MODUL_KOKENLERI: dict[str, tuple[str, str]] = {
     "sim2/yapilandirma/konfig.py::DSSS_KANAL_BANDI_HZ": ("KAYNAK",
         "22 MHz — `02` G1 (Pei & Henderson 2009): 802.11b gürültüsü 22 "
@@ -658,7 +638,7 @@ MODUL_KOKENLERI: dict[str, tuple[str, str]] = {
         "(K-185'teki 35 km hatalı gölgeleme birimiyle ölçülmüştü.) `v2/14` "
         "§3'ün ~6–8 km'si 10 dB paylı nominal bağa dayanıyordu; simülatörün "
         "kanalında bağ ~9–10 km. Öğrenci gerçekçiliği öne koydu, karar ajanın"
-        " (K-185). ⚠️ Gövde gölgelemesi ve anten yönelimi modellenmiyor — bağ"
+        " (K-185). Gövde gölgelemesi ve anten yönelimi modellenmiyor — bağ"
         " üst sınır, alan da öyle"),
     "sim2/kanal/dunya.py::REFERANS_KARISTIRICI_DBM": ("DUNYA_TANIMI",
         "40 dBm (10 W) — öğrenci kararı K-186; `karistirici_taban_dbm` bunu "
@@ -703,7 +683,7 @@ MODUL_KOKENLERI: dict[str, tuple[str, str]] = {
         " işlemle yeniden hesaplanır; yalnız süreyi ve belleği belirler. "
         "Birebirlik regresyonla gösterilir"),
     "sim2/kanal/yayilim.py::KOSE_ONBELLEK_SINIRI": ("OLCULMUS",
-        "1<<19 gölgeleme köşe önbelleği. 🟢 18 Eylül 2026'da ÖLÇÜLDÜ (`python "
+        "1<<19 gölgeleme köşe önbelleği. 18 Eylül 2026'da ÖLÇÜLDÜ (`python "
         "-u kalibrasyon/sonumleme_onbellegi.py 4`): sınır 1 024 ↔ 4 194 304 "
         "arasında **4 096 kat** oynatıldı, DÖRT değerde de sonuç satırı VE "
         "ham teslim imzası BİREBİR aynı çıktı (hareketli kol, `bagimsiz-yok` "
@@ -824,9 +804,9 @@ MODUL_KOKENLERI: dict[str, tuple[str, str]] = {
         "`derin_sizma`nın 15 s açık · 15 s kapalı çizelgesinin üçte biri — "
         "her evre en az iki dilimle örneklenir. Başarısız bağlar dilimsiz, "
         "düşüş anında okunur. Simülasyona ve protokol kararına girmez"),
-    # Faz 5-2 teşhis (d), karıştırmanın yerel işaretleri (16 Kasım 2026); tanımlar
-    # `arsiv/teshis/faz5_2_isaretler_2026-11-16/beklenti.md`. Hepsi yalnız TEŞHİS:
-    # simülasyona ve protokol kararına girmez (18 Kasım'da yazıldı, D13).
+    # Karıştırmanın yerel işaretleri (Faz 5-2 teşhisi); tanımlar
+    # `arsiv/teshis/faz5_2_isaretler_2026-11-16/beklenti.md`dedir. Yalnız
+    # teşhis içindir.
     "kalibrasyon/karistirma_isaretleri.py::DILIM_S": ("TURETILMIS",
         "1 s — düğüm-saniye birimi: telsiz sayaçlarının (kanal meşgul "
         "süresi, çözülen çerçeve, CRC hatası) okunduğu ölçek; "
@@ -954,7 +934,7 @@ MODUL_KOKENLERI: dict[str, tuple[str, str]] = {
         " cevap HAYIR çıktı (K-127)"),
     "kalibrasyon/yere_toplama_yuku.py::MARJ_HIZLARI": ("TURETILMIS",
         "(2,25 · 2,50) — ilan edilmiş ızgaranın 2,0 ile 3,0 arasındaki "
-        "boşluğunu dolduran iki nokta. 🔒 Bir ÖLÇÜT DEĞİL: seçilen hızı "
+        "boşluğunu dolduran iki nokta. Bir ÖLÇÜT DEĞİL: seçilen hızı "
         "büyütemez, yalnız çalışma noktasının uçuruma uzaklığını ölçer "
         "(K-126)"),
     "kalibrasyon/yere_toplama_yuku.py::ESLER_HIZLARI": ("TURETILMIS",
@@ -995,7 +975,7 @@ MODUL_KOKENLERI: dict[str, tuple[str, str]] = {
         "0,90 — U1'in statik koldaki ölçütü (`06` §4.3): AODV'nin PDR'si, "
         "AYNI konfigürasyonda koşan ETX kâhininin PDR'sine bu orandan az "
         "olamaz. Ölçütün kendisi; öğrenci kararı (K-136), ölçülen bir sayı "
-        "DEĞİL. ⚠️ Ölçüm GÖRÜLDÜKTEN SONRA seçildi ve bu, ön-kayıt "
+        "DEĞİL. Ölçüm GÖRÜLDÜKTEN SONRA seçildi ve bu, ön-kayıt "
         "disiplininin zayıf tarafıdır — U1 bir kabul kapısı olduğu ve hiçbir "
         "sonuç iddiası ona dayanmadığı için taşınıyor; gerekçe dosyanın "
         "başlığında açık. Üretici: `python -u kalibrasyon/aodv_uygunluk.py`"),
@@ -1022,7 +1002,7 @@ MODUL_KOKENLERI: dict[str, tuple[str, str]] = {
         "madde 3 · K-137 · K-142: bir protokolün açıklaması öbürünü aklamaz)."
         " Bir eşik değil, bir MUAFİYET listesi ve girmesinin şartı ÖLÇÜM: "
         "kaybın protokolün kendi mekanizmasından geldiği gösterilmiş olmalı. "
-        "🔒 Liste iki yönden denetleniyor — listede olmayan düşük hücre ve "
+        "Liste iki yönden denetleniyor — listede olmayan düşük hücre ve "
         "artık düşük olmayan liste kaydı, ikisi de kapıyı kırmızı yakar"),
     "kalibrasyon/aodv_uygunluk.py::ACIKLANMIS_DUSUK_REFERANS": ("TEDAVI",
         "Referans dünyada U1-B'nin açıklanmış düşük hücreleri, anahtar "
@@ -1119,12 +1099,12 @@ MODUL_KOKENLERI: dict[str, tuple[str, str]] = {
         "geliyor ve küçük. Ölçüldü: 2 SE değerleri 0,19–4,68 pkt/s"),
     "kalibrasyon/yeniden_kullanim.py::BAG_M": ("TURETILMIS",
         "280 m = eski dünyanın `nominal_bag_m`i — Li replikasyonunun eski "
-        "dünya açık sınavı (`09`); ⚠️ elle kopya"),
+        "dünya açık sınavı (`09`); elle kopya"),
     "kalibrasyon/yeniden_kullanim.py::AYRIMLAR": ("TEDAVI",
         "çiftler arası mesafe TARAMASININ ekseni; yeniden kullanım mesafesi "
         "bu taramanın SONUCU"),
     "kalibrasyon/yeniden_kullanim.py::ALFALAR": ("TEDAVI",
-        "(2,0; 3,0; 4,0) — yol kaybı üsteli taramasının ekseni. 🔒 α = 3 ve 4 "
+        "(2,0; 3,0; 4,0) — yol kaybı üsteli taramasının ekseni. α = 3 ve 4 "
         "bu projede KULLANILMIYOR; tarama bir öneri değil, girişim/iletim "
         "oranı türetmesinin SINAVI"),
     "kalibrasyon/yeniden_kullanim.py::ESIK": ("TURETILMIS",
@@ -1173,9 +1153,7 @@ MODUL_KOKENLERI: dict[str, tuple[str, str]] = {
 }
 
 
-# ===========================================================================
-# DENETİM
-# ===========================================================================
+# --- denetim ---
 def eksik_alanlar(alan_adlari) -> tuple[tuple[str, ...], tuple[str, ...]]:
     """`(kökeni yazılmamış alanlar, artık var olmayan köken kayıtları)`."""
     adlar = set(alan_adlari)
@@ -1184,17 +1162,12 @@ def eksik_alanlar(alan_adlari) -> tuple[tuple[str, ...], tuple[str, ...]]:
 
 
 def duyarlilik_borcu() -> tuple[str, ...]:
-    """Faz 1 duyarlılık denetiminin HÂLÂ oynatmadığı kol tanımı sabitleri.
-
-    🔒 Bu, `SINANMAMIS`in kardeş sayacıdır. `KOL_TANIMI` kovası hiç boşalmaz
-    (bir kolun tanımı silinmez), ama borç bu kümede durur ve BOŞALIR.
-    Ön-kayıt mührü ikisinin de sıfır olmasını ister.
-    """
+    """Duyarlılığı henüz ölçülmemiş kol tanımı sabitleri."""
     return tuple(sorted(DUYARLILIK_BEKLEYEN))
 
 
 def kova_sayimi() -> dict[str, int]:
-    """Kova başına parametre sayısı — sonuç satırına yazılır."""
+    """Kova başına parametre sayısı; sonuç satırına yazılır."""
     sayim = {k: 0 for k in KOVALAR}
     for kova, _ in KOKENLER.values():
         sayim[kova] += 1

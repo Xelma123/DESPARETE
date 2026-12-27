@@ -1,111 +1,60 @@
-"""
-Evre metrikleri — şok · toparlanma · tespit. Adım ⑤.
+"""Evre metrikleri: şok, toparlanma, tespit.
 
-Tasarım kararı: `v2/08-EVRE-METRIKLERI.md`.
-Doğrulama kapıları: `python kalibrasyon/evre_metrikleri_kapilari.py`
+Tasarım `v2/08-EVRE-METRIKLERI.md`, doğrulama `python
+kalibrasyon/evre_metrikleri_kapilari.py`.
 
-🔴 NEDEN BU MODÜL VAR
-=====================
-Bir anti-jamming yönlendirme protokolünün asıl iddiası *"ne kadar
-bozuldum"* değil, **"ne kadar hızlı toparlandım"**dır. Karıştırıcının bir
-AÇILMA ANI olduğu için (`kanal/karistirici.py`) bu artık ölçülebilir — ama
-yalnız evre sınırları ve "toparlandı" ölçütü **sonuç görülmeden** tanımlıysa.
+Karıştırıcının bir açılma anı olduğu için ağın ne kadar bozulduğu ve ne kadar
+hızlı toparlandığı ayrı ölçülebilir. Evre sınırları ve "toparlandı" ölçütü
+önceden tanımlıdır.
 
-🔒 TEK α — iki anlamlılık sabiti ondan TÜRER (Y10)
-==================================================
-`ALFA` evre metriklerinin tek anlamlılık sabitidir ve ön-kayıttan gelir.
-M3'ün bandı `z(1 − α/2)`, M4'ün eşiği pencere başına `α / taranan pencere`
-(Bonferroni). Eskiden iki ayrı sabit vardı (2,0 ve 0,01); ikisi de
-gerekçesizdi ve M4'ün aile düzeyi yanlış alarmı %37–70'e çıkıyordu.
+Anlamlılık. `ALFA` tek sabittir ve ön-kayıttan gelir. M3'ün bandı `z(1 − α/2)`,
+M4'ün eşiği pencere başına `α / taranan pencere`dir (Bonferroni).
 
-🔴 HATA PAYI KÜMELENMEYE DAYANIKLI (K-196, 28 Eylül 2026)
-=========================================================
-İlk hâl paket ve beyan BAĞIMSIZLIĞI varsayıyordu: M1/M3'ün SE'si yalnız
-Agresti–Caffo (binom), M4'ün boş hipotezi yalnız Poisson. Kâhinle (G1) doğru
-— kayıplar bağımsız. Gerçek protokolde kayıp ve kopma beyanı zamanda
-KÜMELENİYOR (rota boşalması, komşu kaybı dalgaları): karıştırıcısız kolda
-OLSR 3/3 tohumda "tespit" etti, şok derinliği ±0,06–0,09 çıktı (K-193).
-Düzeltme SERBEST PARAMETRE GETİRMEZ, iki moment de koşunun KENDİ temiz
-evresinden kestirilir:
-    M1 · M3   SE = max(Agresti–Caffo, s_L · √(1 + L/T))  — `_kume_se`
-    M4        1 s kova sayımlarının ortalaması VE varyansıyla negatif binom
-              (varyans ≤ ortalama ise Poisson — bağımsız kolda eşik aynı)
-`s_L`: temiz evredeki kayan `L` pencerelerinin PDR'lerinin standart sapması;
-`√(1 + L/T)`: temizin kendi kestirim hatası (T/L bağımsız blok varsayımı).
-⚠️ Beyan edilen bedel: kümelenen kolda band ve eşik genişler — gerçek bir
-etki daha geç "tespit" edilir, "toparlandı" demek kolaylaşır. Alternatifi,
-karıştırıcısız kolda tespit gören bir metrikti.
+Hata payı (K-196). Kayıplar ve kopma beyanları zamanda kümelendiği için iki
+moment de koşunun kendi temiz evresinden kestirilir:
 
-🔒 SIFIR SERBEST PARAMETRE — ölçüm kafesi iki RFC sabitinden türer
-==================================================================
-    ızgara adımı  S = 1 s   — RFC 3561, AODV HELLO_INTERVAL
-    pencere       L = 15 s  — RFC 3626, OLSR TOP_HOLD_TIME
+    M1, M3   SE = max(Agresti-Caffo, s_L · √(1 + L/T)), bkz. `_kume_se`
+    M4       1 s kova sayımlarının ortalaması ve varyansıyla negatif binom
+             (varyans ≤ ortalama ise Poisson)
 
-`S` ÇÖZÜNÜRLÜKTÜR: hiçbir taban çizgisi komşu bilgisini bundan hızlı
-tazeleyemez, dolayısıyla daha ince bir ızgara gürültü ölçer.
-`L` DURAĞANLIKTIR: *"ağ artık kararlı"* denebilecek en kısa süre; daha dar
-bir pencere geçici bir sıçramayı toparlanma sanar.
+`s_L` temiz evredeki kayan `L` pencerelerinin PDR'lerinin standart sapmasıdır,
+`√(1 + L/T)` temizin kendi kestirim hatasıdır. Kümelenen kolda band ve eşik
+genişler: gerçek bir etki daha geç tespit edilir, "toparlandı" demek
+kolaylaşır.
 
-⚠️ İkisinin farklı taban çizgilerinden gelmesi tutarsızlık DEĞİL: *"ne
-sıklıkta bakabilirim"* ile *"ne kadar bakarsam kararlı bir sayı görürüm"*
-ayrı sorulardır. Tek çapaya indirmenin ikisinden birini nasıl bozduğu
-`08-EVRE-METRIKLERI.md` §06/1'de ölçülerek yazılı.
+Zaman sabitleri iki RFC'den gelir:
 
-🔴 İLK TASARIMDA ŞOK PENCERESİ 3 s İDİ — GEREKÇE YANLIŞTI
-==========================================================
-Gerekçe şuydu: *"3 s = AODV ACTIVE_ROUTE_TIMEOUT; en hızlı taban çizgisi
-bile bu süreden önce tepki veremez."* **Yanlış.** O sabit, bir rotanın
-KULLANILMADIĞI için geçersizleşme süresidir; bağ arızası tespiti değildir.
-AODV bir bağ koptuğunda MAC yeniden deneme sınırı dolar dolmaz RERR üretir —
-milisaniyeler mertebesinde.
+    ızgara adımı  S = 1 s     RFC 3561, AODV HELLO_INTERVAL
+    pencere       L = 15 s    RFC 3626, OLSR TOP_HOLD_TIME
 
-🔒 Sonucu: *"hiçbir protokolün tepki veremeyeceği pencere"* diye bir şey
-YOKTUR ve şok derinliğini toparlanma hızından bir zaman penceresiyle tamamen
-ayırmak İMKÂNSIZDIR. Hızlı toparlanan bir protokolün çukuru gerçekten daha
-sığdır; bu fizik, kusur değil. Doğru yol ayırmaya çalışmak değil, **ne
-ölçüldüğünü açıkça söylemektir** — `sok_derinligi`nin belgesine bak.
+`S` çözünürlüktür; hiçbir taban protokol komşu bilgisini bundan hızlı
+tazelemez. `L` ağın kararlı sayılabileceği en kısa süredir. İkisinin ayrı
+protokollerden alınmasının gerekçesi `08-EVRE-METRIKLERI.md` §06/1'dedir.
 
-🔒 PAKET, DOĞUM ANINA GÖRE KOVALANIR
-====================================
-`pdr_pencere`nin tanımıyla aynı: bir evrenin PDR'si, o evrede DOĞAN
-paketlerin kaçının teslim edildiğidir. Teslim anı evreden sonraya düşse bile
-paket doğduğu evreye yazılır — sorulan şey *"o anda sunulan trafiğin ne
-kadarı geçti"*dir.
+Şok derinliği toparlanma hızından tam ayrılamaz: AODV bağ kopunca MAC yeniden
+deneme sınırı dolar dolmaz RERR ürettiği için hiçbir protokolün tepki
+veremeyeceği bir pencere yoktur (bkz. `sok_derinligi`).
 
-⚠️ Evre sınırı, uçtan uca gecikme kadar bulanıklaşır. Bugün ölçülen p99
-5–6 ms, ızgara adımı 1 s: **%0,6**. 🔴 Ama bu sayı PROTOKOLE BAĞLIDIR —
-gerçek bir AODV rota keşfi sırasında paketi kuyrukta tutar. `G4` kapısı bunu
-her kolda yeniden ölçtürür (`bulaniklik_orani`).
+Paketler doğum anına göre kovalanır: bir evrenin PDR'si o evrede doğan
+paketlerin teslim oranıdır. Evre sınırı uçtan uca gecikme kadar bulanıklaşır;
+`bulaniklik_orani` bunu her kolda ölçer (G4).
 
-🔴 SANSÜR SAYIYA ÇEVRİLMEZ
-==========================
-Toparlanmayan bir koşu *"pencere sonunda toparlandı"* diye ortalamaya
-girmez; `None` döner. Aksi hâlde hiç toparlanmayan bir protokol, ölçüm
-penceresinin uzunluğu kadar iyi görünürdü. `rota_olaylari.py`nin Δ için
-kurduğu kuralın aynısı; ikinci bir kural koymak ikisinin ayrışabileceği
-anlamına gelirdi.
+Toparlanmayan koşu `None` döndürür, pencere sonunda toparlanmış sayılmaz.
 
-🔒 ÇİZELGELİ KARIŞTIRICI (K-207 onayı · K-209) — `cizelge=(açık_s, sessiz_s)`
-=================================================================================
-Tek basamaklı tanım (TEMİZ · ŞOK · TOPARLANMA) karıştırıcı açılıp kapanınca
-bozulur: TOPARLANMA açık ve sessiz dönemleri karıştırır. Çizelge verilince
-(birincil hücrenin `derin_sizma`sı; boş kolda "hayalet" çizelge):
-    M1  aynı — ŞOK `[T_j; T_j + min(L, açık))`, yani ilk açık dönem
+Çizelgeli karıştırıcı (K-207, K-209), `cizelge=(açık_s, sessiz_s)`. Birincil
+hücrenin `derin_sizma`sı böyledir; karıştırıcısız kolda aynı çizelge hayalet
+olarak kullanılır:
+
+    M1  ŞOK `[T_j; T_j + min(L, açık))`, yani ilk açık dönem
     M2  `PDR(bütün sessiz dönemler) / PDR(TEMİZ)`
-    M3  TANIMSIZ (`None`, sebep `cizelgeli`): sessiz dönem durağanlık
-        penceresinden (L) uzun değil — yerine bir metrik uydurulmaz
-    M4  tarama İLK açık dönemle sınırlı; Bonferroni sayısı ondan türer
-Sürekli karıştırıcıda dördü ve satırın alanları BİREBİR aynı kalır; yeni
-alanlar yalnız çizelgeli satırda. Betimleyici teşhis (karar kuralı yok):
-çevrim başına açık/sessiz PDR, katlanmış ızgara profili, evre sızıntısı.
-Öneri ve gerekçe `arsiv/teshis/faz4_kapanis_2026-09-30/evre_cizelgeli_oneri.md`.
+    M3  tanımsız (`None`, sebep `cizelgeli`): sessiz dönem L'den uzun değil
+    M4  tarama ilk açık dönemle sınırlı; Bonferroni sayısı ondan türer
 
-🔒 BU MODÜL SON İŞLEMDİR — sıcak yola dokunmaz
-==============================================
-Paket defteri zaten paket başına doğum ve teslim anını, rota defteri zaten
-beyanları zaman damgasıyla tutuyor. Yeni sayaç yok, yeni olay yok. Bu bir
-tercih değil KISIT: metrikler sıcak yola sayaç eklemeyi gerektirseydi,
-ölçümün maliyeti sonuca karışırdı.
+Çizelgeli satırda ayrıca betimleyici teşhis bulunur: çevrim başına açık ve
+sessiz PDR, katlanmış ızgara profili, evre sızıntısı. Gerekçe
+`arsiv/teshis/faz4_kapanis_2026-09-30/evre_cizelgeli_oneri.md`.
+
+Metrikler koşu bittikten sonra paket defteri ve rota defterinden hesaplanır.
 """
 
 from __future__ import annotations
@@ -122,40 +71,34 @@ from sim2.olcum.rota_olaylari import RotaDefteri
 __all__ = ["IZGARA_ADIMI_S", "PENCERE_S", "ALFA", "BANT_SE_KATI",
            "Evreler", "evre_sozlugu"]
 
-# 🔒 RFC 3561 · AODV HELLO_INTERVAL = 1 000 ms. ÇÖZÜNÜRLÜK.
+# AODV HELLO_INTERVAL = 1 000 ms (RFC 3561).
 IZGARA_ADIMI_S: float = 1.0
 
-# 🔒 RFC 3626 · OLSR TOP_HOLD_TIME = 3 × TC_INTERVAL = 15 s. DURAĞANLIK.
+# OLSR TOP_HOLD_TIME = 3 × TC_INTERVAL = 15 s (RFC 3626).
 PENCERE_S: float = 15.0
 
-# 🔒 TEK α — Y10 (`v2/07` §18 Y10 · `08` §05.3 · `04` K-123).
-# Ön-kayıt (`06` §7) TEK bir aile düzeyi hedefi ilan ediyor; evre
-# metriklerinin iki eski sabiti (bant için 2,0 · tespit için 0,01) artık
-# buradan TÜRER. İkisi ayrı dururken birbirinden habersizdi: biri %2,5'lik
-# bir kuyruk, öteki %1'lik başka bir kuyruk varsayıyordu ve ikisi de
-# gerekçesizdi.
+# Tek anlamlılık düzeyi (`v2/07` §18 Y10, `08` §05.3, `04` K-123); ön-kaydın
+# (`06` §7) aile düzeyi hedefi.
 ALFA: float = 0.05
 
-# 🔒 M3'ün bandı — TÜRETİLMİŞ: iki yanlı `z(1 − α/2)` = 1,95996. Elle 1,96
-# yazmak α ile İKİNCİ bir doğru kaynağı doğururdu; α değişirse band da
-# değişmek zorunda.
+# M3'ün bandı: iki yanlı `z(1 − α/2)` = 1,95996.
 BANT_SE_KATI: float = NormalDist().inv_cdf(1.0 - ALFA / 2.0)
 
 
 def _negatif_binom_esigi(ort: float, var: float, alfa: float) -> int:
-    """En küçük k öyle ki P(X > k) ≤ alfa; X negatif binom, ortalaması `ort`,
-    varyansı `var` (momentlerle: `r = ort² / (var − ort)`, `p = ort / var`).
+    """P(X > k) ≤ alfa olan en küçük k; X negatif binom, ortalaması `ort`,
+    varyansı `var`.
 
-    🔒 `var ≤ ort` ise aşırı yayılım YOK → `_poisson_esigi(ort)`; yani
-    beyanları zamanda bağımsız olan bir kolda eşik eskisiyle BİREBİR aynı.
-    Olasılıklar log uzayında toplanır (büyük `ort`ta alt taşma olmasın).
+    Momentlerle `r = ort² / (var − ort)`, `p = ort / var`. `var ≤ ort` ise
+    aşırı yayılım yoktur ve `_poisson_esigi(ort)` kullanılır. Olasılıklar log
+    uzayında toplanır.
     """
     dogrula(ort >= 0.0 and var >= 0.0, "moment negatif olamaz")
     if var <= ort:
         return _poisson_esigi(ort, alfa)
     r = ort * ort / (var - ort)
-    # 🔒 `1 − p` doğrudan `(var − ort) / var` — `log1p` bu depoda PER
-    # gövdesinin imzası, `kanal.py` dışında yasak (`test_TEK_per_govdesi_VAR`).
+    # `log1p` yalnız `kanal.py`deki PER gövdesinde kullanılır
+    # (`test_TEK_per_govdesi_VAR`), burada `1 − p` doğrudan yazılır.
     log_p, log_q = math.log(ort / var), math.log((var - ort) / var)
     sabit = r * log_p - math.lgamma(r)
     birikim = 0.0
@@ -163,20 +106,16 @@ def _negatif_binom_esigi(ort: float, var: float, alfa: float) -> int:
     while True:
         birikim += math.exp(sabit + math.lgamma(k + r) - math.lgamma(k + 1)
                             + k * log_q)
-        if 1.0 - birikim <= alfa or k > 100_000:    # patolojiye karşı emniyet
+        if 1.0 - birikim <= alfa or k > 100_000:  # sonsuz döngüye karşı sınır
             return k
         k += 1
 
 
 def _poisson_esigi(lam: float, alfa: float) -> int:
-    """En küçük k öyle ki P(X > k) ≤ alfa, X ~ Poisson(lam).
+    """P(X > k) ≤ alfa olan en küçük k, X ~ Poisson(lam). `lam = 0` ise 0.
 
-    🔒 Kapalı formda: kuyruk toplanır. `lam = 0` ise eşik 0'dır.
-    🔴 K-249: M4 bu fonksiyona artık 0 VERMEZ. Temiz evrede hiç beyan yoksa
-    hız "0" değil, sıfır gözlemle uyumlu üst güven sınırıdır
-    (`Evreler._sifir_gozlem_ust_siniri`). Eski okuma ("boş hipotez 'hiç beyan
-    yok' ise bir beyan onu çürütür") sonlu bir temiz evrede yanlıştı: G1-P'de
-    karıştırıcısız Babel'in koşudaki TEK beyanı "tespit" sayılıyordu.
+    M4 buraya 0 vermez: temiz evrede hiç beyan yoksa hız için üst güven sınırı
+    kullanılır (`Evreler._sifir_gozlem_ust_siniri`, K-249).
     """
     dogrula(lam >= 0.0, "Poisson ortalaması negatif olamaz")
     if lam == 0.0:
@@ -188,7 +127,7 @@ def _poisson_esigi(lam: float, alfa: float) -> int:
         k += 1
         terim *= lam / k
         birikim += terim
-        if k > 10_000:                     # patolojik lam'a karşı emniyet
+        if k > 10_000:                     # sonsuz döngüye karşı sınır
             break
     return k
 
@@ -196,11 +135,11 @@ def _poisson_esigi(lam: float, alfa: float) -> int:
 class Evreler:
     """Ölçüm penceresinin üç evresi ve üstünde tanımlı dört metrik.
 
-    🔒 Evre sınırları KONFİGDEN türer, elle yazılmaz:
+    Sınırlar konfigden türer ve boşluk bırakmaz:
+
         TEMİZ       [ölçüm başı; T_j)
         ŞOK         [T_j; T_j + L)
         TOPARLANMA  [T_j + L; ölçüm sonu)
-    Bölümleme TAMDIR — boşluk yok.
     """
 
     __slots__ = ("bas_s", "acilma_s", "bitis_s", "izgara_s", "pencere_s",
@@ -225,26 +164,22 @@ class Evreler:
             dogrula(cizelge[0] > 0.0 and cizelge[1] > 0.0,
                     f"çizelgede açık ve sessiz süre pozitif olmalı: {cizelge}")
         self.cizelge = cizelge
-        # Doğum anları (payda) ve teslim edilenlerin doğum anları (pay).
-        # 🔒 İkisi de AYNI kümeden türer — pay ile paydanın farklı kümelerden
-        # gelmesi, `pdr_pencere`de bir kez düzeltilmiş bir kusurdu.
+        # Doğum anları (payda) ve teslim edilenlerin doğum anları (pay); ikisi
+        # aynı kümeden türer.
         self._dogum = sorted(d for _, _, d in paket_defteri.dogumlar())
         self._teslim = sorted(t.dogum_s for t in paket_defteri.kayitlar())
         self._teslim_cift = tuple((t.dogum_s, t.teslim_s)
                                   for t in paket_defteri.kayitlar())
 
-    # ------------------------------------------------------------ yardımcı
+    # --- yardımcı ---
     @staticmethod
     def _aralikta(sirali: list[float], a: float, b: float) -> int:
         from bisect import bisect_left
         return bisect_left(sirali, b) - bisect_left(sirali, a)
 
     def pdr(self, a: float, b: float) -> tuple[float | None, int]:
-        """`[a; b)` aralığında DOĞAN paketlerin teslim oranı ve payda.
-
-        🔴 Payda 0 ise `None` — 0,0 DEĞİL. Ölçülmemiş bir hücreyi ortalamaya
-        sokmak, kollar arası karşılaştırmayı yanlı yapar.
-        """
+        """`[a; b)` aralığında doğan paketlerin teslim oranı ve payda. Payda 0
+        ise oran `None`."""
         payda = self._aralikta(self._dogum, a, b)
         if payda == 0:
             return None, 0
@@ -252,24 +187,11 @@ class Evreler:
 
     @staticmethod
     def _se(p1: float, n1: int, p2: float, n2: int) -> float:
-        """İki oranın FARKININ standart hatası — Agresti–Caffo.
+        """İki oranın farkının standart hatası (Agresti-Caffo).
 
-        🔴 WALD KESTİRİCİSİ BU PROJEDE YAPISAL OLARAK BOZUK — ilk yazımda
-        oradaydı ve bir kapıyı düşürdü.
-
-        Wald: `SE² = p(1−p)/n`. `p = 1` olduğunda **tam olarak sıfır** verir.
-        Ve bu projede `p = 1` istisna değil KURAL: karıştırıcısız kolda kâhin
-        PDR'si 1,000 ölçülüyor — gerçekçilik kapısının (§10/4) talebi tam
-        olarak budur. Yani hata payı, en çok ihtiyaç duyulduğu yerde çöküyor.
-
-        🔒 Agresti–Caffo, iki oranın FARKI için belgelenmiş düzeltmedir: her
-        örneğe bir başarı ve bir başarısızlık eklenir. Sınırda çökmez ve
-        SERBEST PARAMETRE GETİRMEZ — ek, tam olarak sıfır/bir sınırındaki
-        dejenerasyonu kaldıracak kadardır.
-
-        ⚠️ Bunun bedeli beyan edilir: band, Wald'a göre biraz GENİŞTİR, yani
-        "toparlandı" demek biraz daha kolaydır. Alternatifi, sıfır genişlikte
-        bir bandın hiçbir zaman sağlanmamasıydı.
+        Wald kestiricisi p = 1'de tam sıfır verir; karıştırıcısız kolda kâhin
+        PDR'si 1,000 olduğu için kullanılamaz. Agresti-Caffo her örneğe bir
+        başarı ve bir başarısızlık ekler. Band Wald'a göre biraz geniştir.
         """
         x1, x2 = p1 * n1, p2 * n2
         m1, m2 = n1 + 2, n2 + 2
@@ -277,19 +199,17 @@ class Evreler:
         return math.sqrt(t1 * (1.0 - t1) / m1 + t2 * (1.0 - t2) / m2)
 
     def _kume_se(self) -> float | None:
-        """TEMİZ ile tek bir `L` penceresinin PDR farkının KÜMELENMEYE
-        DAYANIKLI standart hatası (K-196): `s_L · √(1 + L/T)`.
+        """TEMİZ ile tek bir `L` penceresinin PDR farkının kümelenmeye
+        dayanıklı standart hatası: `s_L · √(1 + L/T)` (K-196).
 
         `s_L` temiz evredeki kayan pencerelerin (ızgara adımıyla, `[t; t+L)`
-        temizin içinde) PDR'lerinin örneklem standart sapmasıdır — pencere
-        düzeyindeki GERÇEK oynaklık, paket bağımsızlığı varsaymaz. `L/T`
-        temizin kendi kestirim hatası (T/L bağımsız blok). Temizde iki
-        pencere yoksa `None` → yalnız Agresti–Caffo.
+        temizin içinde) PDR'lerinin örneklem standart sapmasıdır. `L/T` temizin
+        kendi kestirim hatasıdır. Temizde iki pencere yoksa `None` döner,
+        yalnız Agresti-Caffo kullanılır.
 
-        ⚠️ Beyanlı sınırlar: kayan pencereler örtüşür (s_L'nin kendisi
-        gürültülüdür); temiz evre kümelenmenin karakteristik süresinden kısa
-        ise s_L aşağı yanlıdır. Pencere ile temiz arasındaki ilinti yok
-        sayılır — pozitifse band gereğinden geniş (tutucu).
+        Kayan pencereler örtüştüğü için s_L'nin kendisi gürültülüdür. Temiz
+        evre kümelenme süresinden kısaysa s_L küçük çıkar. Pencere ile temiz
+        arasındaki ilinti yok sayılır; pozitifse band gereğinden geniştir.
         """
         uzunluk = self.acilma_s - self.bas_s
         pdrler: list[float] = []
@@ -311,15 +231,13 @@ class Evreler:
 
     def _fark_se(self, p1: float, n1: int, p2: float, n2: int,
                  kume: float | None) -> float:
-        """🔒 M1 ve M3'ün TEK hata payı: Agresti–Caffo ile kümelenmeye
-        dayanıklı SE'nin BÜYÜĞÜ. Kayıplar bağımsızsa ikisi AYNI büyüklüğü
-        (binom) kestirir — max yalnız kestirim gürültüsü kadar genişletir;
-        temizde PDR = 1 ise (kâhin) `s_L = 0` ve eski davranış birebir."""
+        """M1 ve M3'ün hata payı: Agresti-Caffo ile kümelenmeye dayanıklı
+        SE'nin büyüğü. Temizde PDR = 1 ise `s_L = 0`dır."""
         se = self._se(p1, n1, p2, n2)
         return se if kume is None else max(se, kume)
 
     def donemler(self, acik: bool) -> tuple[tuple[float, float], ...]:
-        """Çizelgenin açık (ya da sessiz) dönemleri, `[T_j; ölçüm sonu)`na
+        """Çizelgenin açık ya da sessiz dönemleri, `[T_j; ölçüm sonu)`na
         kırpılmış; son kısmi dönem dâhil. Çizelge yoksa boş."""
         if self.cizelge is None:
             return ()
@@ -337,7 +255,7 @@ class Evreler:
         return tuple(cikti)
 
     def pdr_birlesim(self, araliklar) -> tuple[float | None, int]:
-        """Birden çok aralıkta DOĞAN paketlerin havuzlanmış teslim oranı."""
+        """Birden çok aralıkta doğan paketlerin havuzlanmış teslim oranı."""
         payda = sum(self._aralikta(self._dogum, a, b) for a, b in araliklar)
         if payda == 0:
             return None, 0
@@ -345,7 +263,7 @@ class Evreler:
         return pay / payda, payda
 
     def izgara(self) -> tuple[float, ...]:
-        """Açılmadan sonraki ızgara anları; pencere ölçüm sonunu AŞMAZ."""
+        """Açılmadan sonraki ızgara anları; pencere ölçüm sonunu aşmaz."""
         anlar: list[float] = []
         k = 0
         while True:
@@ -356,11 +274,10 @@ class Evreler:
             k += 1
         return tuple(anlar)
 
-    # ------------------------------------------------------------- evreler
+    # --- evreler ---
     @property
     def sok_araligi(self) -> tuple[float, float]:
-        # 🔒 Çizelgede ŞOK ilk açık dönemden taşmaz (`min(L, açık)`); birincil
-        # hücrede açık = L = 15 s, yani ŞOK bugünküyle birebir.
+        # Çizelgede ŞOK ilk açık dönemden taşmaz (`min(L, açık)`).
         uzunluk = (self.pencere_s if self.cizelge is None
                    else min(self.pencere_s, self.cizelge[0]))
         return (self.acilma_s, min(self.acilma_s + uzunluk, self.bitis_s))
@@ -370,19 +287,14 @@ class Evreler:
         return (min(self.acilma_s + self.pencere_s, self.bitis_s),
                 self.bitis_s)
 
-    # ------------------------------------------------------------ metrikler
+    # --- metrikler ---
     def sok_derinligi(self) -> tuple[float | None, float | None]:
-        """M1 — `PDR(temiz) − PDR(şok)` ve farkın standart hatası.
+        """M1: `PDR(temiz) − PDR(şok)` ve farkın standart hatası.
 
-        🔴 NE ÖLÇTÜĞÜ AÇIKÇA YAZILIR: bu sayı *"darbe ne kadar sertti"* ile
-        *"ilk `L` saniyede ne kadar toparlandım"*ı BİRLİKTE ölçer. Hızlı
-        toparlanan bir protokolün şoku gerçekten daha sığdır ve bu gerçek bir
-        üstünlüktür, artefakt değil. Ayrıştıran şey `toparlanma_suresi`dir;
-        ikisi BİRLİKTE okunur.
-
-        🔴 "En dip nokta" burada DEĞİL: bir eğrinin minimumu aşağı yanlı bir
-        kestiricidir (pencere sayısı arttıkça düşer). Teşhis olarak
-        `en_dip()`te duruyor, sonuç olarak değil.
+        Darbenin sertliği ile ilk `L` saniyedeki toparlanmayı birlikte ölçer;
+        `toparlanma_suresi` ile birlikte okunur. Pencere PDR'lerinin en küçüğü
+        aşağı yanlı bir kestirici olduğu için burada kullanılmaz, teşhis olarak
+        `en_dip()`tedir.
         """
         temiz, n_t = self.pdr(self.bas_s, self.acilma_s)
         sok, n_s = self.pdr(*self.sok_araligi)
@@ -392,12 +304,10 @@ class Evreler:
                                           self._kume_se())
 
     def toparlanma_tamligi(self) -> float | None:
-        """M2 — `PDR(toparlanma) / PDR(temiz)`.
-
-        🔒 `> 1` KIRPILMAZ: kırpmak bozuk bir ölçümü gizlemek olurdu.
+        """M2: `PDR(toparlanma) / PDR(temiz)`. 1'in üstündeki değer kırpılmaz.
         """
         temiz, _ = self.pdr(self.bas_s, self.acilma_s)
-        # 🔒 Çizelgede TOPARLANMA = bütün sessiz dönemlerin birleşimi (K-209).
+        # Çizelgede TOPARLANMA bütün sessiz dönemlerin birleşimidir (K-209).
         top, _ = (self.pdr(*self.toparlanma_araligi) if self.cizelge is None
                   else self.pdr_birlesim(self.donemler(acik=False)))
         if temiz is None or top is None or temiz == 0.0:
@@ -405,22 +315,15 @@ class Evreler:
         return top / temiz
 
     def toparlanma_suresi(self) -> float | None:
-        """M3 — PDR'nin temizin `z(1−α/2)·SE` bandına döndüğü İLK an.
+        """M3: PDR'nin temizin `z(1−α/2)·SE` bandına döndüğü ilk an; dönmezse
+        `None`.
 
-        Dönmezse `None`; sansür sayıya çevrilmez.
-
-        🔴 Şartnamedeki *"temizin %X'i"* ölçütü ÖLDÜRÜLDÜ. `%X` serbest bir
-        parametredir ve serbest bir parametre eğriler görüldükten sonra
-        seçilir. Band, koşunun KENDİ paket sayımlarından hesaplanır.
-
-        ⚠️ Beyan edilen sınır: band, `p̂` 0 ya da 1'e yakın olmadığında
-        genişler; gürültülü bir kolda "toparlandı" demek daha kolaydır. Bu
-        yüzden `sok_derinligi`nin SE'si sonuç sözlüğünde birlikte durur.
-        K-196'dan beri SE kümelenmeye dayanıklı (`_fark_se`) — kümelenen
-        kolda band o koşunun KENDİ temiz oynaklığı kadar genişler.
+        Band koşunun kendi paket sayımlarından hesaplanır, serbest bir eşik
+        kullanılmaz. Gürültülü kolda band genişler ve "toparlandı" demek
+        kolaylaşır; bu yüzden şok derinliğinin SE'si de sonuçta verilir.
         """
-        # 🔒 Çizelgede TANIMSIZ (K-209): sessiz dönem `L`den uzun değil;
-        # sebep sözlükte `toparlanma_suresi_tanimsiz` alanında.
+        # Çizelgede tanımsızdır (K-209): sessiz dönem `L`den uzun değil. Sebep
+        # `toparlanma_suresi_tanimsiz` alanındadır.
         if self.cizelge is not None:
             return None
         temiz, n_t = self.pdr(self.bas_s, self.acilma_s)
@@ -437,11 +340,10 @@ class Evreler:
         return None
 
     def en_dip(self) -> tuple[float | None, int]:
-        """🔴 TEŞHİS — sonuç değil. Izgara üzerindeki EN DÜŞÜK pencere PDR'si.
+        """Izgara üzerindeki en düşük pencere PDR'si ve pencere sayısı (yalnız
+        teşhis).
 
-        Kestirici aşağı yanlıdır ve yanlılık pencere sayısına bağlıdır; bu
-        yüzden pencere sayısı DEĞERLE BİRLİKTE döner. Yanlılığın büyüklüğü
-        boş kolda (G1) doğrudan görünür.
+        Kestirici aşağı yanlıdır ve yanlılığı pencere sayısına bağlıdır.
         """
         degerler = [p for p in (self.pdr(t, t + self.pencere_s)[0]
                                 for t in self.izgara()) if p is not None]
@@ -450,37 +352,26 @@ class Evreler:
         return min(degerler), len(degerler)
 
     def tespit_gecikmesi(self, rota_defteri: RotaDefteri) -> float | None:
-        """M4 — beyan hızının temiz evrenin Poisson kuyruğunu aştığı ilk an.
+        """M4: beyan hızının temiz evredeki dağılımın kuyruğunu aştığı ilk an.
 
-        🔴 "AÇILMADAN SONRAKİ İLK BEYAN" YETMEZ: protokoller karıştırıcı
-        olmadan da sürekli kopma beyan eder (sönümleme, hareket). İlk beyanı
-        almak çoğu zaman karıştırıcıyla İLGİSİ OLMAYAN bir olayı ölçmektir.
-        Boş hipotez bu yüzden AYNI KOŞUNUN kendi temiz evresinden kestirilir.
-
-        🔒 Susan protokol hızlı görünemez: `beyan_etmiyor` ise `None` döner.
-        `algilama_duyarliligi` ile aynı disiplin; ikinci bir kural koymak
-        ikisinin ayrışabileceği anlamına gelirdi.
-
-        🔴 K-196: boş hipotez temiz kovaların ortalaması VE varyansıyla
-        negatif binom — beyanlar kümeleniyorsa Poisson kuyruğu fazla incedir
-        (karıştırıcısız OLSR 3/3 tohumda "tespit" ediyordu, K-193).
+        Protokoller karıştırıcı olmadan da kopma beyan eder (sönümleme,
+        hareket), bu yüzden açılmadan sonraki ilk beyan yetmez; boş hipotez
+        aynı koşunun temiz evresinden kestirilir. Beyanlar kümelenebildiği için
+        negatif binom kullanılır (K-196). Hiç beyan etmeyen protokolde `None`
+        döner.
         """
         if rota_defteri.beyan_etmiyor:
             return None
         sirali = sorted(rota_defteri.beyan_anlari("kopma"))
         ort, var = self._kova_momentleri(sirali)
         if ort == 0.0:
-            # 🔴 K-249 (G1-P, 17 Ekim 2026): temizde SIFIR beyan → hız 0
-            # değil, sıfır gözlemle uyumlu üst sınır; Poisson (var = ort).
-            # Yalnız tespiti kaldırabilir ya da geciktirebilir.
+            # Temizde hiç beyan yoksa hız 0 alınmaz, sıfır gözlemle uyumlu üst
+            # sınır kullanılır (Poisson, var = ort; K-249).
             ort = var = self._sifir_gozlem_ust_siniri()
-        # 🔒 BONFERRONI (Y10): eşik pencere BAŞINA `α / taranan pencere`.
-        # Tek bir pencere için α kullanmak, ~170 pencere tarandığında aile
-        # düzeyi yanlış alarmı %37–70'e çıkarıyordu — ölçüldü, üretici:
-        # `python -u kalibrasyon/anlamlilik_sabitleri.py`.
-        # 🔒 Çizelgede tarama İLK açık dönemle sınırlı (K-209): sonraki
-        # dönemlerdeki bir tespit "ilk açılmayı kaçırdı" demektir, gecikme
-        # değil (K-200 partisinde tespitlerin hepsi 2. ya da 3. dönemdeydi).
+        # Bonferroni: eşik pencere başına `α / taranan pencere`. Tek pencerenin
+        # α'sı ~170 pencerede aile düzeyi yanlış alarmı %37-70'e çıkarırdı
+        # (`kalibrasyon/anlamlilik_sabitleri.py`). Çizelgede tarama ilk açık
+        # dönemle sınırlıdır (K-209).
         son = (self.bitis_s if self.cizelge is None
                else min(self.acilma_s + self.cizelge[0], self.bitis_s))
         taranan = max(int((son - self.acilma_s) / self.izgara_s), 1)
@@ -495,11 +386,12 @@ class Evreler:
             k += 1
 
     def cizelge_teshisi(self) -> dict[str, object]:
-        """🔴 BETİMLEYİCİ — karar kuralı yok (K-209). Çizelgeli satırda:
-        çevrim başına açık/sessiz PDR · katlanmış ızgara profili (çevrimler
-        havuzlanır; özdeş çevrim varsayımı beyanlı — karıştırıcı her sessizde
-        taşınır) · evre sızıntısı (teslim edilen paketlerden doğduğu evreden
-        BAŞKA evrede teslim edilenlerin oranı; G4ç'nin ölçüsü)."""
+        """Çizelgeli satırın betimleyici teşhisi (K-209).
+
+        Çevrim başına açık ve sessiz PDR, katlanmış ızgara profili (çevrimler
+        özdeş varsayılıp havuzlanır) ve evre sızıntısı: teslim edilen
+        paketlerden doğduğu evreden başka evrede teslim edilenlerin oranı.
+        """
         acik_s, sessiz_s = self.cizelge
         periyot = acik_s + sessiz_s
         acik, sessiz = self.donemler(True), self.donemler(False)
@@ -533,13 +425,11 @@ class Evreler:
                 "evre_sizinti": sizinti}
 
     def _sifir_gozlem_ust_siniri(self) -> float:
-        """Temiz evrede sıfır beyan: kova başına hızın tek yanlı (1 − α) üst
-        güven sınırı, `−ln α / n` (Poisson; n = temiz evrenin kova sayısı).
+        """Temiz evrede sıfır beyan varken kova başına hızın tek yanlı (1 − α)
+        üst güven sınırı: `−ln α / n` (Poisson, n = temiz evrenin kova sayısı).
 
-        🔒 Sıfır sayım "hız 0" demek değildir; yalnız hızın bu sınırın
-        altında olduğunu söyler. Yeni sabit yok: α modülün tek α'sı (K-123).
-        G1-P'de (100 kova) λ ≈ 0,030 → eşik 2, yani bir saniyede en az üç
-        beyan tespit sayılır.
+        100 kovada λ ≈ 0,030 ve eşik 2'dir; bir saniyede en az üç beyan tespit
+        sayılır.
         """
         n = max((self.acilma_s - self.bas_s) / self.izgara_s, 1.0)
         return -math.log(ALFA) / n
@@ -548,10 +438,8 @@ class Evreler:
         """TEMİZ evrenin ızgara kovalarındaki beyan sayısının ortalaması ve
         örneklem varyansı (n − 1).
 
-        🔒 Kovalar `[bas + i·S; bas + (i+1)·S)`, yalnız TAM olanlar. İki tam
-        kova yoksa varyans kestirilemez: ortalama eskisi gibi (kesirli kova
-        sayısıyla) ve varyans = ortalama döner → Poisson, yani K-196 öncesi
-        davranış birebir.
+        Yalnız tam kovalar sayılır. İki tam kova yoksa varyans kestirilemez,
+        varyans = ortalama döner (Poisson).
         """
         tam = int((self.acilma_s - self.bas_s) / self.izgara_s + 1e-9)
         if tam < 2:
@@ -578,15 +466,14 @@ def evre_sozlugu(paket_defteri: PaketDefteri, rota_defteri: RotaDefteri,
                  ) -> dict[str, object]:
     """Sonuç satırına giren evre metrikleri.
 
-    🔒 Karıştırıcısız kolda açılma anı ölçüm penceresine düşse bile evreler
-    TANIMLIDIR ve bu KASTEN böyle: G1 kapısı (*"boş kolda metrikler susuyor
-    mu"*) ancak metrikler orada da hesaplanırsa çalışır. Boş kolda beklenen
-    şey metriğin YOKLUĞU değil, SIFIRA YAKIN OLMASIDIR.
+    Karıştırıcısız kolda da hesaplanır; metriklerin orada sıfıra yakın çıkması
+    beklenir (G1).
     """
     e = Evreler(paket_defteri, bas_s, acilma_s, bitis_s, izgara_s, pencere_s,
                 cizelge)
     derinlik, derinlik_se = e.sok_derinligi()
-    # 🔴 En dip çizelgede açık/sessizi karıştıran pencerelerden olurdu → yok.
+    # Çizelgede en dip, açık ve sessizi karıştıran pencerelerden oluşurdu;
+    # verilmez.
     dip, dip_pencere = e.en_dip() if cizelge is None else (None, 0)
     temiz, temiz_n = e.pdr(bas_s, acilma_s)
     sok, sok_n = e.pdr(*e.sok_araligi)
@@ -603,16 +490,16 @@ def evre_sozlugu(paket_defteri: PaketDefteri, rota_defteri: RotaDefteri,
         "toparlanma_tamligi": e.toparlanma_tamligi(),
         "toparlanma_suresi_s": e.toparlanma_suresi(),
         "tespit_gecikmesi_s": e.tespit_gecikmesi(rota_defteri),
-        # 🔴 TEŞHİS — sonuç değil; yanlılığı pencere sayısına bağlı.
+        # Teşhis; yanlılığı pencere sayısına bağlı.
         "en_dip_pdr": dip,
         "en_dip_pencere_sayisi": dip_pencere,
-        # 🔴 G4 KAPISI: doğum-anına-göre kovalamanın bulanıklığı. 1'i
-        # aşarsa evre atfetme kuralı yeniden yazılmalıdır.
+        # G4: doğum anına göre kovalamanın bulanıklığı. 1'i aşarsa evre atfetme
+        # kuralı geçersizdir.
         "bulaniklik_orani": (None if gecikme_p99_s is None
                              else gecikme_p99_s / izgara_s),
     }
     if cizelge is not None:
-        # 🔒 Yalnız çizelgeli satırda — sürekli karıştırıcının satırı birebir.
+        # Yalnız çizelgeli satırda.
         acik_p, acik_n = e.pdr_birlesim(e.donemler(acik=True))
         sessiz_p, sessiz_n = e.pdr_birlesim(e.donemler(acik=False))
         cikti.update({
@@ -620,16 +507,15 @@ def evre_sozlugu(paket_defteri: PaketDefteri, rota_defteri: RotaDefteri,
             "pdr_acik": acik_p, "pdr_acik_n": acik_n,
             "pdr_sessiz": sessiz_p, "pdr_sessiz_n": sessiz_n,
             "toparlanma_suresi_tanimsiz": "cizelgeli",
-            # G4ç: M1 ve M2 bütün-evre toplamları → ölçüt p99 < açık süre.
+            # M1 ve M2 bütün evre toplamlarıdır; ölçüt p99 < açık süre.
             "bulaniklik_orani_evre": (None if gecikme_p99_s is None
                                       else gecikme_p99_s / cizelge[0]),
             **e.cizelge_teshisi(),
         })
-        # 🔒 KR-2 (K-257): birincil metrik yalnız TELEMETRİ. Sınıf başına
-        # açık ve sessiz dönem oranları — aynı çizelge ve aynı dönemler,
-        # defterin sınıfa süzülmüş görünümünden (`SinifGorunumu`). Bütün
-        # trafiğin `pdr_acik`ı (artık ön-kayıtlı ikincil) ve öteki evre
-        # metrikleri değişmez. Eşler arası desende harita yok → alan yok.
+        # Birincil metrik yalnız telemetridir (K-257). Sınıf başına açık ve
+        # sessiz dönem oranları aynı çizelgeyle, defterin sınıfa süzülmüş
+        # görünümünden (`SinifGorunumu`) hesaplanır. Bütün trafiğin `pdr_acik`ı
+        # ikincildir. Eşler arası desende sınıf yoktur.
         if akis_siniflari is not None:
             for sinif in sorted(set(akis_siniflari.values())):
                 akislar = frozenset(a for a, s in akis_siniflari.items()

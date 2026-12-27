@@ -1,50 +1,40 @@
-"""
-Karıştırıcı — beş sınıf. İkisi mimariyi değiştiriyor.
+"""Karıştırıcı: beş sınıf ve küme.
 
-🔴 KARIŞTIRICI ZAMANIN SAF FONKSİYONU DEĞİL
-===========================================
-  · **reaktif** — kanalı dinler; enerji sürdükçe sezer (16 µs) ve patlar
-    (144 µs), sonra yeniden sezer. ORTAMA bağlıdır, saatine değil.
-  · **aldatıcı** — geçerli görünümlü önbelge basar; taşıyıcı dinleme onu
-    MEŞGUL görmek zorundadır.
+`surekli`, `surekli_darbeli` ve `taramali` yalnız zamana bağlıdır. İki sınıf
+farklıdır:
 
-🔒 REAKTİF KARIŞTIRICININ RASTGELELİĞİ HASH'TEN
-===============================================
-Sezme başarısı `reaktif_sezme` HASH alanından çekilir, sıralı akıştan değil:
-bir koşudaki iletim sayısı protokole göre değişir; sıralı akış kolları
-desenkronize eder ve karşılaştırmayı yapısal olarak kırardı.
+  - `reaktif` kanalı dinler; enerji sürdükçe sezer (16 µs), patlar (144 µs) ve
+    yeniden sezer. Sezme başarısı `reaktif_sezme` hash alanından çekilir, çünkü
+    iletim sayısı protokole göre değişir ve sıralı akış kolları birbirinden
+    koparırdı.
+  - `aldatici` geçerli görünümlü önbelge basar; taşıyıcı dinleme onu meşgul
+    görür.
 
-🔒 GÜÇ EŞİTLEMESİ — hangi sınıf neyi eşitliyor, AÇIKÇA
-======================================================
-  · `surekli_darbeli` **ortalama gücü** `surekli` ile eşitler (tepe telafisi
-    `Konfig.tepe_telafisi_db`). Soru: *aynı ortalama güçte darbeli olmak fark
-    eder mi?*
-  · `taramali` **tepe gücü** eşit tutar; ortalaması konak sayısına bölünür
-    (−4,77 dB, `06` H1.3'te beyanlı). Ortalamayı da eşitlemek onu darbelinin
-    kopyası yapardı.
-Sınıflara ayrı güç verilmez: her sınıfa aynı etkiyi verdirmek, aranan
-mekanizma farkını kalibrasyonla silmek olurdu. Taban güç referans dünyada
-`Konfig.karistirici_taban_dbm` (10 W, K-186), eski dünyada
-`senaryolar.KARISTIRICI_GUCU_DBM`. Güç ölçülmemişse (`None`) koşum durur.
+Güç eşitlemesi:
 
-🔒 ÇOKLU VE HAREKETLİ KARIŞTIRICI (Y5a, K-119)
-==============================================
-Bir karıştırıcı bir `KaristiriciTanimi`dan kurulabilir: platform × yörünge ×
-yayın düzeni × sınıf × güç payı. Birden çok tanım `KaristiriciKumesi` olur ve
-tek karıştırıcının arayüzünü AYNEN sunar; aileler `kanal/tehdit.py`de.
-Tanım verilmediğinde `karistirici_kur` tek merkez karıştırıcıyı kurar.
+  - `surekli_darbeli` ortalama gücü `surekli` ile eşitler
+    (`Konfig.tepe_telafisi_db`).
+  - `taramali` tepe gücü eşit tutar, ortalaması konak sayısına bölünür (−4,77
+    dB, `06` H1.3).
 
-  · Konum ve yayın çizelgesi zamanın SAF fonksiyonudur; rastgelelik yok.
-  · Gölgeleme kimliği üye başına `-(indeks + 1)`; ilk üye `-1`.
-  · Aynı sınıftan birden çok üyenin hash çekimleri bağımsızdır (indeks > 0
-    anahtara eklenir).
-  · Taşıyıcı dinleme yalnız CSMA'ya görünen üyelerin gücüne bakar
+Taban güç referans dünyada `Konfig.karistirici_taban_dbm` (10 W, K-186), eski
+dünyada `senaryolar.KARISTIRICI_GUCU_DBM`dir. Güç tanımsızsa (`None`) koşum
+durur.
+
+Karıştırıcı `KaristiriciTanimi`dan kurulabilir (K-119): platform, yörünge,
+yayın düzeni, sınıf ve güç payı. Birden çok tanım tek karıştırıcının arayüzünü
+sunan `KaristiriciKumesi` olur; aileler `kanal/tehdit.py`dedir. Tanım
+verilmezse alanın merkezinde tek karıştırıcı kurulur.
+
+  - Konum ve yayın çizelgesi zamanın saf fonksiyonudur.
+  - Gölgeleme kimliği üye başına `-(indeks + 1)`dir.
+  - Aynı sınıftan üyelerin hash çekimleri bağımsızdır (indeks > 0 anahtara
+    eklenir).
+  - Taşıyıcı dinleme yalnız CSMA'ya görünen üyelerin gücüne bakar
     (`csma_guc_w`).
 
-🔒 ÇERÇEVE: alan yere göre sabit bir görev alanıdır; sürü onun üzerinde kalır
-(ortak transiti modellenmez — `v2/12` §5 gelecek çalışma). Karıştırıcılar
-yer ya da hava platformudur ve bu çerçevede sabit durur ya da kendi
-yörüngesini izler (birincil hücrenin aracı yalnız sessizken 60 km/h).
+Alan yere göre sabit bir görev alanıdır, sürü onun üzerinde kalır; sürünün
+ortak transiti modellenmez (`v2/12` §5).
 """
 
 from __future__ import annotations
@@ -70,11 +60,9 @@ __all__ = ["Karistirici", "KaristiriciTabani", "Surekli", "Darbeli",
 
 class Karistirici(Protocol):
     sinif: str
-    # 🔒 SINIF DÜZEYİNDE BEYAN. `csma_ya_gorunur(t)` ANLIK durumu söyler;
-    # bu bayrak sınıfın taşıyıcı dinlemeyi HİÇ tetikleyip tetiklemediğini.
-    # İkisi ayrı sorudur: geri çekilme donması, karıştırıcının kapalı olduğu
-    # anlarda bile "bu sınıf beni dondurabilir mi" bilgisine ihtiyaç duyar ve
-    # bunu her seferinde geçiş anlarını tarayarak sormak pahalıdır.
+    # Sınıfın taşıyıcı dinlemeyi hiç tetikleyip tetiklemediği.
+    # `csma_ya_gorunur(t)` ise anlık durumu söyler. Geri çekilme donması bu
+    # bilgiye karıştırıcı kapalıyken de ihtiyaç duyar.
     csma_gorunur: bool
 
     def alinan_guc_w(self, alici: int, alici_konum: Nokta3,
@@ -93,13 +81,11 @@ class Karistirici(Protocol):
 
     @property
     def hareketli(self) -> bool:
-        """Konumu zamanla değişiyor mu — A3 yeniden denetimi (K-174)."""
+        """Konumu zamanla değişiyor mu (K-174)."""
         ...
 
 
-# ==========================================================================
-# Y5a · TANIM
-# ==========================================================================
+# --- tanım ---
 _PLATFORMLAR: tuple[str, ...] = ("sabit_yer", "arac", "hava")
 _YORUNGELER: tuple[str, ...] = ("sabit", "dogrusal", "sessizde")
 _YAYIN_DUZENLERI: tuple[str, ...] = ("surekli", "gorev_cevrimli",
@@ -108,16 +94,14 @@ _YAYIN_DUZENLERI: tuple[str, ...] = ("surekli", "gorev_cevrimli",
 
 @dataclass(frozen=True, slots=True)
 class Yorunge:
-    """Konumun zaman fonksiyonu — rastgelelik yok.
+    """Konumun zaman fonksiyonu.
 
-    `baslangic` alan oranıdır ([0, 1]²); irtifa bandın ortasıdır, bugünkü
-    karıştırıcıyla aynı. `dogrusal`da hız ölçekli çerçevededir (m/s) ve hareket
-    koşunun başından başlar: karıştırıcı yayın yapmadan önce de oradadır.
-    Alanın dışına çıkabilir (alan bir duvar değildir).
+    `baslangic` alan oranıdır ([0, 1]²); irtifa bandın ortasıdır. `dogrusal`da
+    hız ölçekli çerçevededir (m/s) ve hareket koşunun başından başlar;
+    karıştırıcı alanın dışına çıkabilir.
 
-    `sessizde` (Y5b, `v2/04` K-119): hız YALNIZ yayın çizelgesinin sessiz
-    dönemlerinde işler — yay–sus–taşın. Açılmadan önce ve açık dönemlerde
-    yerinde durur; yol = hız × o ana kadar sessiz geçen süre.
+    `sessizde` (K-119) yörüngesinde platform yalnız yayın çizelgesinin sessiz
+    dönemlerinde ilerler; açılmadan önce ve yayındayken yerinde durur.
     """
     baslangic: tuple[float, float]
     tur: str = "sabit"
@@ -127,16 +111,16 @@ class Yorunge:
 
 @dataclass(frozen=True, slots=True)
 class Yayin:
-    """Görev düzeyinde yayın çizelgesi — senaryonun açılma anına göre.
+    """Görev düzeyinde yayın çizelgesi, senaryonun açılma anına göre.
 
     `surekli`: `ofset_s`ten sonra hep devrede. `gorev_cevrimli` ve
     `yay_sus_tasin`: `acik_s` devrede, `sessiz_s` sessiz, tekrar. İkisinin
-    zaman çizelgesi aynıdır; fark platformun sessizlikte yer değiştirmesidir
-    ve o `Yorunge`den gelir.
+    çizelgesi aynıdır; platformun sessizlikte yer değiştirmesi `Yorunge`den
+    gelir.
 
-    ⚠️ Çizelge geçişleri parça sınırlarına EKLENMEZ — açılma anıyla aynı beyan:
-    en çok bir parça (~190 µs) geç çözülür. Fiziksel katmandaki
-    `surekli_darbeli` sınıfından ayrı bir desendir.
+    Çizelge geçişleri parça sınırlarına eklenmez, en çok bir parça (~190 µs)
+    geç çözülür. Fiziksel katmandaki `surekli_darbeli` sınıfından ayrı bir
+    desendir.
     """
     duzen: str = "surekli"
     ofset_s: float = 0.0
@@ -146,11 +130,10 @@ class Yayin:
 
 @dataclass(frozen=True, slots=True)
 class KaristiriciTanimi:
-    """Bir karıştırıcı: platform × yörünge × yayın × sinyal sınıfı × güç payı.
+    """Bir karıştırıcı: platform, yörünge, yayın, sinyal sınıfı, güç payı.
 
-    `sinif` boşsa senaryo adındaki sınıf kullanılır. `guc_payi`, ailenin
-    toplam gücünden bu üyenin payıdır; ailenin eşitlemesi Y5b'de belirlenir,
-    tek karıştırıcıda 1'dir.
+    `sinif` boşsa senaryo adındaki sınıf kullanılır. `guc_payi` bu üyenin
+    ailenin toplam gücünden aldığı paydır; tek karıştırıcıda 1'dir.
     """
     platform: str
     yorunge: Yorunge
@@ -184,27 +167,17 @@ def _tanim_dogrula(t: KaristiriciTanimi) -> None:
     dogrula(t.guc_payi > 0.0, "güç payı pozitif olmalı")
 
 
-# ==========================================================================
 class KaristiriciTabani:
     """Ortak yayılım: güç karıştırıcının konumundan alıcıya taşınır.
 
-    🔒 VARSAYILAN KONUM ALANIN MERKEZİ — rastgele bir konum tohumlar arası
-    varyansa *karıştırıcının nereye düştüğünü* de katardı ve protokol farkını
-    gizlerdi. Tanım verilirse konum `Yorunge`den gelir (sabit ya da hareketli;
-    çerçeve modül başlığında).
-
-    🔴 AÇILMA ANI — geçici tepkiyi ölçülebilir yapan şey
-    ===================================================
-    Karıştırıcı `karistirici_baslangic_s`de açılır; ölçüm penceresi TEMİZ ve
-    KARIŞTIRILMIŞ evrelere ayrılır ve şok/toparlanma ölçülebilir olur (bir
-    anti-jamming protokolünün iddiası "ne kadar hızlı toparlanıyor"dur).
-    Tanımlı üyede ayrıca `Yayin` çizelgesi uygulanır (birincil hücre: 15 s açık
-    · 15 s sessiz). Açılma anı `gecis_anlari`na eklenmez: en çok bir parça
-    süresi (190 µs) geç çözülür, beyanlı.
-
-    🔒 Y5a: `tanim` verilirse konum `Yorunge`den, devrede olma `Yayin`dan, güç
-    `guc_payi`ndan gelir; `indeks` gölgeleme kimliğini ve hash anahtarını
+    Varsayılan konum alanın merkezidir; rastgele konum tohumlar arası varyansı
+    artırırdı. `tanim` verilirse konum `Yorunge`den, devrede olma `Yayin`dan,
+    güç `guc_payi`ndan gelir. `indeks` gölgeleme kimliğini ve hash anahtarını
     ayırır.
+
+    Karıştırıcı `karistirici_baslangic_s`de açılır; ölçüm penceresi temiz ve
+    karıştırılmış evrelere ayrılır, şok ve toparlanma böyle ölçülür. Açılma anı
+    `gecis_anlari`na eklenmez, en çok bir parça (190 µs) geç çözülür.
     """
 
     sinif = "taban"
@@ -235,11 +208,11 @@ class KaristiriciTabani:
             _tanim_dogrula(tanim)
             x = tanim.yorunge.baslangic[0] * konfig.alan_en_m
             y = tanim.yorunge.baslangic[1] * konfig.alan_boy_m
-        # Başlangıç konumu; hareketli üyede zamanla `konum_t` değişir.
+        # Başlangıç konumu; hareketli üyede `konum_t` zamanla değişir.
         self.konum = Nokta3(x, y, 0.5 * (konfig.irtifa_min_m
                                          + konfig.irtifa_maks_m))
-        # 🔒 A6 (K-176): yer platformu yerde ve bağı yer–hava kanalıyla;
-        # sönümleme `karistirici_kur` bağlar. Kapalıyken ikisi de yok.
+        # Gerçekçi kipte (K-176) yer platformu yerdedir ve bağı yer-hava
+        # kanalından geçer; sönümlemeyi `karistirici_kur` bağlar.
         self._sonumleme = None
         self._a2g = None
         if (konfig.karistirici_gercekci and tanim is not None
@@ -252,22 +225,21 @@ class KaristiriciTabani:
         self._baslangic_s = konfig.karistirici_baslangic_s
         self._tanim = tanim
         self._indeks = indeks
-        # 🔒 Üye başına gölgeleme kimliği; ilk üye bugünkü `-1`.
+        # Üye başına gölgeleme kimliği.
         self._golge_kimligi = -(indeks + 1)
 
-    # ------------------------------------------------------------------
     @property
     def _uye_anahtari(self) -> tuple[int, ...]:
-        """Hash anahtarına eklenen üye kimliği — ilk üyede BOŞ (bugünkü çekim)."""
+        """Hash anahtarına eklenen üye kimliği; ilk üyede boş."""
         return () if self._indeks == 0 else (self._indeks,)
 
     @property
     def hareketli(self) -> bool:
-        """Konumu zamanla değişiyor mu — A3 yeniden denetimi (K-174)."""
+        """Konumu zamanla değişiyor mu (K-174)."""
         return self._tanim is not None and self._tanim.yorunge.tur != "sabit"
 
     def konum_t(self, t_s: float) -> Nokta3:
-        """Karıştırıcının `t` anındaki konumu — zamanın saf fonksiyonu."""
+        """Karıştırıcının `t` anındaki konumu."""
         if self._tanim is None or self._tanim.yorunge.tur == "sabit":
             return self.konum
         y = self._tanim.yorunge
@@ -277,10 +249,10 @@ class KaristiriciTabani:
                       self.konum.y + yol * math.sin(y.yon_rad), self.konum.z)
 
     def _sessiz_gecen_s(self, t_s: float) -> float:
-        """Açılmadan `t_s`e kadar SESSİZ geçen toplam süre (`sessizde` yörünge).
+        """Açılmadan `t_s`e kadar sessiz geçen toplam süre (`sessizde`
+        yörünge).
 
-        Çizelge `devrede_mi` ile aynıdır: açılma + ofsetten sonra `acik_s`
-        açık, `sessiz_s` sessiz, tekrar. Açılmadan önce 0.
+        Çizelge `devrede_mi` ile aynıdır; açılmadan önce 0.
         """
         y = self._tanim.yayin
         t0 = self._baslangic_s + y.ofset_s
@@ -291,22 +263,21 @@ class KaristiriciTabani:
 
     def _yayilim_kaybi_w(self, alici: int, alici_konum: Nokta3,
                          t_s: float) -> float:
-        """Karıştırıcıdan alıcıya gelen güç — TEPE güçte, kapalıysa çarpan 0.
+        """Karıştırıcıdan alıcıya gelen güç, tepe güçte.
 
-        🔴 Gölgeleme bağ kimliğine bağlı olduğu için karıştırıcıya sabit ve
-        düğümlerden ayrı bir kimlik verilir (`-1`): aksi hâlde karıştırıcı
-        bağının gölgelemesi bir düğüm çiftininkiyle çakışırdı. Kümede her
-        üyenin kimliği ayrıdır.
+        Gölgeleme bağ kimliğine bağlıdır; karıştırıcının kimliği negatiftir ve
+        düğüm çiftleriyle çakışmaz.
         """
         g = self.tepe_w / (10.0 ** (self._kayip_db(alici, alici_konum, t_s)
                                     / 10.0))
-        if self._sonumleme is not None:                     # A6
+        if self._sonumleme is not None:                     # K-176
             g *= self._sonumleme.karistirici_kazanci(
                 self._golge_kimligi, alici, t_s, self._bagil_hiz_ms(alici, t_s))
         return g
 
     def _kayip_db(self, dugum: int, dugum_konum: Nokta3, t_s: float) -> float:
-        """Yavaş kayıp; yer platformunda + yer–hava ek kaybı (A6)."""
+        """Yavaş kayıp; yer platformunda yer-hava ek kaybı da eklenir (K-176).
+        """
         kaynak = self.konum_t(t_s)
         kayip = self.yayilim.yavas_kayip_db(self._golge_kimligi, dugum,
                                             kaynak, dugum_konum)
@@ -315,7 +286,8 @@ class KaristiriciTabani:
         return kayip
 
     def _bagil_hiz_ms(self, dugum: int, t_s: float) -> float:
-        """Karıştırıcı ile düğümün bağıl hız büyüklüğü — sönümlemenin Doppler'i."""
+        """Karıştırıcı ile düğümün bağıl hız büyüklüğü (sönümlemenin Doppler'i
+        için)."""
         h = 1e-3
         a0, a1 = self.konum_t(t_s), self.konum_t(t_s + h)
         b0 = self.topoloji.konum(dugum, t_s)
@@ -327,23 +299,19 @@ class KaristiriciTabani:
 
     def sahte_cerceveler(self, dugum: int, dugum_konum: Nokta3, t_s: float
                          ) -> tuple[tuple[float, float, int], ...]:
-        """`t`de süren sahte çerçeveler — `(başlangıç, alınan güç, kimlik)`.
-        Yalnız aldatıcı üretir (A6)."""
+        """`t`de süren sahte çerçeveler: `(başlangıç, alınan güç, kimlik)`.
+        Yalnız aldatıcı üretir (K-176)."""
         return ()
 
     def acik_mi(self, t_s: float) -> bool:
-        """Sınıfın KENDİ zamanlaması — darbe, reaktif, taramalı vb."""
+        """Sınıfın kendi zamanlaması (darbe, reaktif, taramalı)."""
         raise NotImplementedError
 
     def devrede_mi(self, t_s: float) -> bool:
-        """Karıştırıcı AÇILDI MI? Sınıf zamanlamasından bağımsız kapı.
+        """Karıştırıcı açıldı mı. Sınıf zamanlamasından bağımsızdır.
 
-        🔒 Tek kapı: `alinan_guc_w` bunu uygular ve karıştırıcının BÜTÜN
-        etkileri güçten geçer — girişim de, taşıyıcı dinleme de
-        (`Dugum.karistirici_mesgul_mu` gücün gürültü tabanını aşmasını arar).
-        İkinci bir kapı koymak, ikisinin ayrışabileceği anlamına gelirdi.
-
-        Y5a: tanımlı üyede kapı `Yayin` çizelgesini de uygular.
+        `alinan_guc_w` bunu uygular; karıştırıcının girişim ve taşıyıcı dinleme
+        etkisi bu güçten geçer. Tanımlı üyede `Yayin` çizelgesi de uygulanır.
         """
         if self._tanim is None:
             return t_s >= self._baslangic_s
@@ -364,17 +332,14 @@ class KaristiriciTabani:
     csma_gorunur: bool = False
 
     def csma_ya_gorunur(self, t_s: float) -> bool:
-        """Varsayılan: HAYIR. Gürültü karıştırıcısı geçerli bir önbelge
+        """Varsayılan `False`: gürültü karıştırıcısı geçerli bir önbelge
         basmadığı için taşıyıcı dinleme onu çerçeve olarak görmez."""
         return False
 
     def csma_guc_w(self, alici: int, alici_konum: Nokta3,
                    t_s: float) -> float:
-        """Taşıyıcı dinlemenin gördüğü güç — CSMA'ya görünmüyorsa 0.
-
-        🔒 Tek karıştırıcıda `csma_ya_gorunur` + `alinan_guc_w` ile birebir
-        aynıdır; kümede yalnız görünen üyeler toplanır.
-        """
+        """Taşıyıcı dinlemenin gördüğü güç; CSMA'ya görünmüyorsa 0. Kümede
+        yalnız görünen üyeler toplanır."""
         if not self.csma_ya_gorunur(t_s):
             return 0.0
         return self.alinan_guc_w(alici, alici_konum, t_s)
@@ -383,9 +348,8 @@ class KaristiriciTabani:
         return ()
 
 
-# ==========================================================================
 class Surekli(KaristiriciTabani):
-    """Kesintisiz gürültü. Referans sınıf."""
+    """Kesintisiz gürültü; referans sınıf."""
 
     sinif = "surekli"
     __slots__ = ()
@@ -394,12 +358,11 @@ class Surekli(KaristiriciTabani):
         return True
 
 
-# ==========================================================================
 class Darbeli(KaristiriciTabani):
-    """Aynı ORTALAMA güçte darbeli — tepe, görev çevriminden telafi edilir.
+    """`surekli` ile aynı ortalama güçte darbeli; tepe gücü görev çevriminden
+    telafi edilir.
 
-    ⚠️ Kümede aynı sınıftan üyeler aynı fazda darbelenir (eşgüdümlü); faz
-    ayrımı bir aile kararıdır (Y5b).
+    Kümede aynı sınıftan üyeler aynı fazda darbelenir.
     """
 
     sinif = "surekli_darbeli"
@@ -416,10 +379,9 @@ class Darbeli(KaristiriciTabani):
         return (t_s % self._periyot) < self._acik_sure
 
     def gecis_anlari(self, bas_s: float, bitis_s: float) -> tuple[float, ...]:
-        """Açılma/kapanma anları — parça sınırlarına eklenir.
+        """Açılma ve kapanma anları; parça sınırlarına eklenir.
 
-        Eklenmeseydi darbenin çerçeve ORTASINDA başlaması ortalamaya gömülür
-        ve darbeli karıştırıcı sürekli olanın zayıf bir kopyası gibi ölçülürdü.
+        Eklenmeseydi çerçevenin ortasında başlayan darbe ortalamaya karışırdı.
         """
         cikti: list[float] = []
         k = math.floor(bas_s / self._periyot)
@@ -431,19 +393,15 @@ class Darbeli(KaristiriciTabani):
         return tuple(sorted(cikti))
 
 
-# ==========================================================================
 class Reaktif(KaristiriciTabani):
-    """🔴 ORTAMA tepki verir — zamanın saf fonksiyonu DEĞİL.
+    """Ortama tepki verir.
 
     Bir iletim başladıktan `reaktif_sezme_s` sonra sezer, `reaktif_patlama_s`
-    boyunca patlar ve enerji sürdükçe yeniden sezer (YENİDEN SİLAHLANIR).
-    Çevrim sezme + patlama = 160 µs, görev çevrimi %90: gövdenin ~%91'i
-    kapsanır. Tek atışlık bir reaktif (iletim başına bir patlama) 192 µs'lik
-    önbelge bitmeden susar ve gövdeye hiç değmezdi.
+    boyunca patlar ve enerji sürdükçe yeniden sezer. Çevrim 160 µs, görev
+    çevrimi %90'dır; gövdenin yaklaşık %91'i kapsanır. İletim başına tek
+    patlama 192 µs'lik önbelge bitmeden susar ve gövdeye değmezdi.
 
-    Sezme başarısı `reaktif_sezme` HASH alanından çekilir: bir koşudaki iletim
-    sayısı protokole göre değiştiği için sıralı bir akış kolları desenkronize
-    ederdi.
+    Sezme başarısı `reaktif_sezme` hash alanından çekilir (modül başlığı).
     """
 
     sinif = "reaktif"
@@ -460,8 +418,8 @@ class Reaktif(KaristiriciTabani):
                 "reaktif sezme/patlama süreleri geçersiz")
 
     def _sezildi_mi(self, iletim) -> bool:
-        """Sezme olasılığı (köken defterinde, A6) — gerçekçide ayrıca iletimin
-        karıştırıcıda alınan gücü eşiği aşmalı (menzilsiz duyma yok)."""
+        """Sezme olasılığını uygular; gerçekçi kipte iletimin karıştırıcıda
+        alınan gücü de eşiği aşmalıdır."""
         dilim = int(iletim.baslangic_s / self.konfig.kanal_dilimi_s)
         if hash_cekimi("reaktif_sezme", self.konfig.tohum, iletim.gonderen,
                        "sezme", dilim, *self._uye_anahtari
@@ -478,7 +436,8 @@ class Reaktif(KaristiriciTabani):
         for iletim in self.ortam.aktif(t_s):
             if not self._sezildi_mi(iletim):
                 continue
-            # Çevrim içindeki konum: [0, sezme) sessiz, [sezme, çevrim) patlama.
+            # Çevrim içindeki konum: [0, sezme) sessiz, [sezme, çevrim)
+            # patlama.
             faz = (t_s - iletim.baslangic_s) % self._cevrim
             if faz >= self._sezme:
                 return True
@@ -500,14 +459,11 @@ class Reaktif(KaristiriciTabani):
         return tuple(sorted(set(cikti)))
 
 
-# ==========================================================================
 class Aldatici(KaristiriciTabani):
-    """🔴 CSMA'YA GÖRÜNÜR — geçerli görünümlü çerçeve basar.
+    """CSMA'ya görünür: geçerli görünümlü çerçeve basar.
 
-    Sahte çerçeveler arka arkaya, aralarında bir DIFS boşlukla gönderilir:
-    ortalığı sürekli meşgul gösteren, kurallara uyuyormuş gibi davranan
-    açgözlü bir istasyon taklidi. Taşıyıcı dinleme onu meşgul GÖRMEK
-    ZORUNDADIR; eski *"karıştırıcı CSMA'yı tetiklemez"* beyanı burada kalkar.
+    Sahte çerçeveler aralarında bir DIFS boşlukla arka arkaya gönderilir;
+    kanalı sürekli dolduran bir istasyon taklidi.
     """
 
     sinif = "aldatici"
@@ -539,11 +495,8 @@ class Aldatici(KaristiriciTabani):
                  self._golge_kimligi),)
 
     def sahte_icerik(self, t_s: float) -> float:
-        """Sahte çerçevenin içeriği — `aldatici_icerik` hash alanından.
-
-        İçerik alıcının önbelge kilidini kurup kurmayacağını etkiler
-        (Adım 6a); burada yalnız üretilir ve sınıfın hash alanını kullanır.
-        """
+        """Sahte çerçevenin içeriği (`aldatici_icerik` hash alanı); alıcının
+        önbelge kilidini etkiler."""
         return hash_cekimi("aldatici_icerik", self.konfig.tohum,
                            self._cerceve_indeksi(t_s), *self._uye_anahtari)
 
@@ -558,13 +511,11 @@ class Aldatici(KaristiriciTabani):
         return tuple(sorted(cikti))
 
 
-# ==========================================================================
 class Taramali(KaristiriciTabani):
     """Konaklar arasında gezinir; yalnız bizim kanalımızdayken etkilidir.
 
-    🔒 TEPE gücü `surekli` ile eşittir, ortalaması konak sayısına bölünür —
-    modül başlığındaki güç eşitlemesi notuna bak. Konak dizisi
-    `taramali_konak` hash alanından gelir.
+    Tepe gücü `surekli` ile eşittir, ortalaması konak sayısına bölünür. Konak
+    dizisi `taramali_konak` hash alanından gelir.
     """
 
     sinif = "taramali"
@@ -598,14 +549,13 @@ class Taramali(KaristiriciTabani):
         return tuple(cikti)
 
 
-# ==========================================================================
 class KaristiriciKumesi:
-    """Birden çok karıştırıcı — tek karıştırıcının arayüzünü AYNEN sunar.
+    """Birden çok karıştırıcı; tek karıştırıcının arayüzünü sunar.
 
-    Şartname: `v2/07-SIMULATOR-TASARIMI.md` §18 Y5. Alınan güç üyelerin
-    toplamı, geçiş anları birleşimleridir. 🔒 Taşıyıcı dinleme yalnız CSMA'ya
-    görünen üyelerin gücüne bakar (`csma_guc_w`). Tek üyeli bir küme
-    kurulmaz: `karistirici_kur` o üyeyi doğrudan döndürür.
+    Şartname `v2/07-SIMULATOR-TASARIMI.md` §18 Y5. Alınan güç üyelerin toplamı,
+    geçiş anları birleşimleridir. Taşıyıcı dinleme yalnız CSMA'ya görünen
+    üyelerin gücüne bakar (`csma_guc_w`). Tek üyeli küme kurulmaz;
+    `karistirici_kur` o üyeyi doğrudan döndürür.
     """
 
     sinif = "kume"
@@ -650,7 +600,6 @@ class KaristiriciKumesi:
         return any(u.acik_mi(t_s) for u in self.uyeler)
 
 
-# ==========================================================================
 _SINIFLAR = {
     "surekli": Surekli,
     "surekli_darbeli": Darbeli,
@@ -664,15 +613,10 @@ def karistirici_kur(konfig: Konfig, yayilim: Yayilim, topoloji: Topoloji,
                     ortam: Ortam,
                     tanimlar: tuple[KaristiriciTanimi, ...] | None = None,
                     sonumleme=None) -> Karistirici | None:
-    """Senaryodan karıştırıcı. `yok` için `None` — sarmalayıcı DEĞİL.
+    """Senaryodan karıştırıcıyı kurar; `yok` için `None` döner.
 
-    Boş bir "hiçbir şey yapmayan karıştırıcı" nesnesi döndürmek, her girişim
-    hesabına ölü bir çağrı eklerdi ve "karıştırıcı var mı" sorusu koddan
-    okunamaz olurdu.
-
-    Y5a: `tanimlar` verilmezse bugünkü tek merkez karıştırıcı BİREBİR kurulur.
-    Verilirse her tanım bir üye olur; tek üye doğrudan, birden çoğu
-    `KaristiriciKumesi` olarak döner.
+    `tanimlar` verilmezse alanın merkezinde tek karıştırıcı kurulur. Verilirse
+    her tanım bir üye olur; birden çok üye `KaristiriciKumesi` olarak döner.
     """
     sinif = konfig.karistirici_sinifi
     if sinif == "yok":
@@ -691,7 +635,7 @@ def karistirici_kur(konfig: Konfig, yayilim: Yayilim, topoloji: Topoloji,
             dogrula(tip is not None,
                     f"bilinmeyen karıştırıcı sınıfı: {uye_sinifi!r}")
             uyeler.append(tip(konfig, yayilim, topoloji, ortam, tanim, indeks))
-    # 🔒 A6 (K-176): karıştırıcı bağlarına sönümleme — yalnız gerçekçide.
+    # Karıştırıcı bağlarına sönümleme, yalnız gerçekçi kipte (K-176).
     if konfig.karistirici_gercekci:
         for u in uyeler:
             u._sonumleme = sonumleme

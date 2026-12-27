@@ -1,40 +1,25 @@
-"""
-Kanal — **TEK** `per()`. Kâhin ve gerçek alım aynı gövdeyi çağırır.
+"""Kanal: PER hesabı ve SINR izi.
 
-🔴 KUSUR 1'İN İKİNCİ YARISI
-===========================
-`kanal/cerceve.py` bit sayısını tek yerde tanımladı. Burada da PER tek yerde
-hesaplanır: `Kanal.per(cerceve, sinr_izi)`. Kâhin ile gerçek alım arasındaki
-TEK fark girdideki izin uzunluğudur —
+Kâhin ile gerçek alım aynı `Kanal.per(cerceve, sinr_izi)` gövdesini kullanır;
+fark yalnız izin uzunluğundadır:
 
     kâhin        : ((hataya_acik_bit, sinr),)                    tek parça
     gerçek alım  : ((bit₁, sinr₁), (bit₂, sinr₂), …)             çok parça
 
-İkisi ayrı fonksiyon olsaydı sistematik olarak ayrışırlardı; eski simülatörde
-tam bu oldu ve ölçüldü (yeni parametrelerde %9,38).
+Parçalı PER sabit γ'da tek parçalı hesaba cebirsel olarak eşittir (`Σ bit_k =
+hataya_acik_bit`):
 
-🔒 PARÇALI PER == TEK PARÇA (kapanış ölçütü a)
-==============================================
     PER = 1 − Π_k (1 − BER(γ_k))^(bit_k)
-Sabit γ'da bu tam olarak `1 − (1−BER)^(Σ bit_k)`ya indirgenir. Eşitlik
-yaklaşık değil, **cebirsel**: `Σ bit_k = hataya_acik_bit` olduğu sürece.
-Bit paylaşımı süreye göre yapılır ve önbelge payı sıfırdır — önbelge gövde
-biti taşımaz.
 
-🔒 MODÜLASYON: DQPSK (2 Mb/s), DBPSK DEĞİL
-==========================================
-Eski kod `BER = ½·e^(−γ)` kullanıyordu; bu 802.11b'nin **1 Mb/s** modülasyonu
-olan DBPSK'nın formülüdür. 2 Mb/s'te DQPSK kullanılır ve kapalı formu farklıdır:
+Bit paylaşımı süreye göre yapılır, önbelgeye gövde biti düşmez.
+
+2 Mb/s'te DQPSK kullanılır (DBPSK 1 Mb/s'in modülasyonudur):
 
     Pb = Q₁(a, b) − ½·I₀(ab)·e^(−(a²+b²)/2)
     a = √(2γ(1 − 1/√2)),   b = √(2γ(1 + 1/√2))
 
-Q₁ Marcum-Q, I₀ değiştirilmiş Bessel. Kapalı form olduğu için yayınlanmış
-BER eğrileriyle **analitik olarak** doğrulanır (bir test bunu yapar).
-
-⚠️ `scipy` bağımlılığı bilinçlidir: Marcum-Q'yu elle yazmak, doğrulanması
-gereken ikinci bir sayısal gövde eklerdi. Sürüm `ortam_ozeti()`ne yazılır ki
-sonuç satırı hangi kütüphaneyle üretildiğini taşısın.
+Q₁ Marcum-Q, I₀ değiştirilmiş Bessel fonksiyonudur; ikisi scipy'den alınır,
+sürümü `ortam_ozeti()` sonuç satırına yazar.
 """
 
 from __future__ import annotations
@@ -65,30 +50,22 @@ _KOK_YARIM = math.sqrt(0.5)
 
 
 def ber_dbpsk(sinr_lin: float) -> float:
-    """Eşevresiz DBPSK — 802.11b'nin 1 Mb/s modülasyonu.
-
-    Pb = ½·e^(−γ). Ablasyon ve literatür karşılaştırması için duruyor.
-    """
+    """Eşevresiz DBPSK, 802.11b'nin 1 Mb/s modülasyonu: Pb = ½·e^(−γ)."""
     if sinr_lin <= 0.0:
         return 0.5
     return 0.5 * math.exp(-sinr_lin)
 
 
 def ber_dqpsk_dizi(sinr_lin: Sequence[float]) -> "np.ndarray":
-    """Diferansiyel eşevresiz QPSK — 802.11b'nin 2 Mb/s modülasyonu.
+    """Diferansiyel eşevresiz QPSK, 802.11b'nin 2 Mb/s modülasyonu.
 
-    Pb = Q₁(a,b) − ½·I₀(ab)·e^(−(a²+b²)/2)
+        Pb = Q₁(a,b) − ½·I₀(ab)·e^(−(a²+b²)/2)
 
-    🔒 Sayısal kararlılık: `I₀(ab)·e^(−(a²+b²)/2)` büyük γ'da taşar/altta
-    kalır. `i0e(x) = I₀(x)·e^(−x)` kullanılarak çarpım
-    `i0e(ab)·e^(−(a−b)²/2)` biçimine getirilir — matematiksel olarak aynı,
-    sayısal olarak güvenli.
+    `I₀(ab)·e^(−(a²+b²)/2)` büyük γ'da taşar. `i0e(x) = I₀(x)·e^(−x)` ile
+    çarpım `i0e(ab)·e^(−(a−b)²/2)` biçiminde hesaplanır.
 
-    🔴 GÖVDE BURADA, DİZİ ÜZERİNDE — skaler sürüm bunu çağırır.
-    İkinci bir skaler gövde yazmak kusur 1'in geri gelmesi olurdu. Dizi
-    olmasının sebebi ölçüm: `ncx2.sf`in ÇAĞRI BAŞINA sabit maliyeti
-    hesabın kendisinden büyük ve bir SINR izinde ortalama 6,6 parça var.
-    Skaler çağrılar koşu süresinin %24'ünü yiyordu.
+    Dizi üzerinde çalışır, çünkü `ncx2.sf`in çağrı başına sabit maliyeti
+    yüksektir ve bir SINR izinde ortalama 6,6 parça vardır.
     """
     g = np.asarray(sinr_lin, dtype=float)
     cikti = np.full(g.shape, 0.5)
@@ -105,31 +82,27 @@ def ber_dqpsk_dizi(sinr_lin: Sequence[float]) -> "np.ndarray":
 
 
 def ber_dqpsk(sinr_lin: float) -> float:
-    """Tek bir SINR için DQPSK BER — gövdesi `ber_dqpsk_dizi`dir."""
+    """Tek bir SINR için DQPSK BER (`ber_dqpsk_dizi`yi çağırır)."""
     return float(ber_dqpsk_dizi((sinr_lin,))[0])
 
 
 def ber_dbpsk_dizi(sinr_lin: Sequence[float]) -> list[float]:
-    """DBPSK'nın dizi sürümü — skaler gövdeyi DÖNGÜYLE çağırır.
-
-    🔒 DQPSK'nın aksine burada vektörleştirme YOK: `math.exp` zaten ucuz ve
-    `np.exp`e geçmek son basamakta ayrışma riski taşırdı. Kazanç sıfıra
-    yakınken sayısal bir risk almak, ölçmeden yapılan bir takas olurdu.
-    """
+    """DBPSK'nın dizi sürümü. `math.exp` ucuz olduğu için vektörleştirilmez,
+    sonuç skaler sürümle birebir aynı kalır."""
     return [ber_dbpsk(g) for g in sinr_lin]
 
 
-# 🔒 CCK — 5,5 ve 11 Mb/s (`v2/15` A4, K-177). ns-3 `DsssErrorRateModel`in
-# GSL sürümü (G1 Pursley–Royster; depodaki kopya): 5,5 Mb/s Eb/N0 = SINR·4,
-# 16'lık sembol hatası SEP₁₆(2·Eb/N0), başarı (1 − SEP)^(bit/4); 11 Mb/s
-# Eb/N0 = SINR·2, SEP₂₅₆ = 1 − (1 − SEP₁₆(2·Eb/N0))², başarı
-# (1 − SEP₂₅₆)^(bit/8). İkisi de BİT BAŞINA aynı biçime iner:
+# CCK, 5,5 ve 11 Mb/s (K-177). ns-3 `DsssErrorRateModel`in GSL sürümü izlenir
+# (G1, Pursley ve Royster). 5,5 Mb/s: Eb/N0 = SINR·4, 16'lık sembol hatası
+# SEP₁₆(2·Eb/N0), başarı (1 − SEP)^(bit/4). 11 Mb/s: Eb/N0 = SINR·2, SEP₂₅₆ = 1
+# − (1 − SEP₁₆(2·Eb/N0))², başarı (1 − SEP₂₅₆)^(bit/8). İkisi de bit başına
+# aynı biçime iner:
 #     b = 1 − (1 − SEP₁₆(2·Eb/N0))^(1/4)
-# fark yalnız Eb/N0 çarpanındadır (B/R: ×4, ×2) ve o çerçeveden gelir.
+# Fark yalnız Eb/N0 çarpanındadır (×4, ×2) ve çerçeveden gelir.
 #     SEP₁₆(e) = 1 − ∫_{−β}^{∞} (2Φ(x+β) − 1)^7 φ(x) dx ,  β = √(2e)
 # Sayısal kararlılık için Φ(−β) + ∫ [1 − (1 − 2Q(x+β))^7] φ(x) dx biçiminde
-# log-ızgarada bir kez hesaplanır (ilk CCK çağrısında) ve aradeğerlenir;
-# doğrudan integralle örtüşmesi bir testle bağlanır.
+# log-ızgarada bir kez hesaplanır ve aradeğerlenir. Doğrudan integralle
+# örtüşmesini bir test denetler.
 _SEP16_LOG_E = np.linspace(-3.0, 2.5, 1101)
 _sep16_log: "np.ndarray | None" = None
 
@@ -155,12 +128,12 @@ def _sep16_tablosu() -> "np.ndarray":
 
 
 def sep16(e: "np.ndarray") -> "np.ndarray":
-    """SEP₁₆ — tablodan, log-ızgarada doğrusal aradeğerleme."""
+    """SEP₁₆, tablodan log-ızgarada doğrusal aradeğerleme ile."""
     return np.exp(np.interp(np.log10(e), _SEP16_LOG_E, _sep16_tablosu()))
 
 
 def ber_cck_dizi(ebn0: Sequence[float]) -> "np.ndarray":
-    """CCK'nın bit başına eşdeğer hatası — yukarıdaki biçim."""
+    """CCK'nın bit başına eşdeğer hatası."""
     g = np.asarray(ebn0, dtype=float)
     cikti = np.full(g.shape, 0.5)
     gecerli = g > 0.0
@@ -175,7 +148,7 @@ _BER = {"dbpsk": ber_dbpsk_dizi, "dqpsk": ber_dqpsk_dizi,
 
 
 class Kanal:
-    """Kanalın tek giriş noktası. `per()` burada TEKTİR."""
+    """Kanalın giriş noktası: PER, SINR izi, karıştırıcı."""
 
     __slots__ = ("konfig", "topoloji", "yayilim", "sonumleme", "ortam",
                  "girisim", "karistirici", "_ber")
@@ -191,11 +164,9 @@ class Kanal:
         self.yayilim = Yayilim(konfig)
         self.sonumleme = Sonumleme(konfig, topoloji)
         self.ortam = Ortam() if ortam is None else ortam
-        # 🔒 Karıştırıcı SENARYODAN kurulur, dışarıdan verilmez: elle
-        # verilebilseydi "statik-surekli" etiketli iki koşu farklı karıştırıcı
-        # taşıyabilir ve sonuç satırındaki etiket yalan söylerdi.
-        # Y5b: kümenin biçimi `tehdit_senaryosu`ndan (`kanal/tehdit.py`);
-        # `tekli_merkez` tanım üretmez ve bugünkü nesne birebir kurulur.
+        # Karıştırıcı senaryodan kurulur, dışarıdan verilmez; böylece sonuç
+        # satırındaki etiket koşan karıştırıcıyı gösterir. Kümenin biçimi
+        # `tehdit_senaryosu`ndan gelir (`kanal/tehdit.py`).
         self.karistirici = karistirici_kur(konfig, self.yayilim, topoloji,
                                            self.ortam,
                                            tanimlar=tehdit_tanimlari(konfig),
@@ -204,28 +175,18 @@ class Kanal:
                                self.ortam, self.karistirici)
         self._ber = _BER[konfig.modulasyon]
 
-    # ==================================================================
-    # 🔒 TEK PER GÖVDESİ
-    # ==================================================================
+    # --- PER ---
     @staticmethod
     def _hata_olasiligi(sinr_izi: Sequence[tuple[float, float]],
                         beklenen_bit: int, ber_dizi_fn,
                         ebn0_carpani: float = 1.0) -> float:
-        """🔒 PROJEDEKİ TEK OLASILIK GÖVDESİ.
+        """Hata olasılığı: `1 − Π_k (1 − BER(γ_k))^(bit_k)`.
 
-            hata = 1 − Π_k (1 − BER(γ_k))^(bit_k)
-
-        Üç çağıranı var ve üçü de buraya iner: gövde PER'i (`per`), önbelge
-        PER'i (`onbelge_per`) ve kâhin PER'i (`kahin_per`). Aralarındaki tek
-        fark **bit sayısı ve BER fonksiyonu**; hesabın kendisi tektir.
-        İkinci bir gövde yazmak kusur 1'in geri gelmesi olurdu.
-
-        Bit toplamı `beklenen_bit`e eşit OLMALIDIR: eşitlik bozulursa parçalı
-        hesap sessizce tek parçadan ayrışır.
-
-        🔒 BER'in girdisi Eb/N0 = SINR · `ebn0_carpani` (`v2/15` A2, K-173).
-        Çarpan çerçeveden gelir (`cerceve_kur` — bit hızı aritmetiğinin tek
-        yeri); işlem kazancı kapalıyken 1,0 ve çarpma birebir.
+        Gövde (`per`), önbelge (`onbelge_per`) ve kâhin (`kahin_per`) PER'i
+        buradan hesaplanır; aralarında yalnız bit sayısı ve BER fonksiyonu
+        değişir. Bit toplamı `beklenen_bit`e eşit olmalıdır. BER'in girdisi
+        Eb/N0 = SINR · `ebn0_carpani`dır (K-173); çarpan çerçeveden gelir,
+        işlem kazancı kapalıyken 1,0'dır.
         """
         dogrula(len(sinr_izi) > 0, "boş SINR izi ile hata olasılığı hesaplanamaz")
         toplam_bit = math.fsum(bit for bit, _ in sinr_izi)
@@ -246,54 +207,41 @@ class Kanal:
 
     def per(self, cerceve: Cerceve,
             sinr_izi: Sequence[tuple[float, float]]) -> float:
-        """GÖVDE PER'i — çerçevenin yükü, `Konfig.modulasyon` ile."""
-        # 🔒 A4: modülasyon çerçeveden (hız uyarlaması kapalıyken
-        # `Konfig.modulasyon` — `self._ber` ile aynı fonksiyon).
+        """Gövde PER'i, çerçevenin modülasyonuyla."""
         return self._hata_olasiligi(sinr_izi, cerceve.hataya_acik_bit,
                                     _BER[cerceve.govde_modulasyonu],
                                     cerceve.govde_ebn0_carpani)
 
     def onbelge_per(self, cerceve: Cerceve,
                     sinr_izi: Sequence[tuple[float, float]]) -> float:
-        """ÖNBELGE PER'i — 192 bit, **TEMEL HIZDA DBPSK**.
+        """Önbelge PER'i: 192 bit, temel hızda DBPSK.
 
-        🔒 Gövdeden ayrı olması bir kolaylık değil, fizik: önbelge 1 Mb/s
-        DBPSK ile gönderilir, gövde 2 Mb/s DQPSK ile. Ölçülen fark büyük —
-        SINR 10 dB'de önbelge %99,6 kilitlenirken gövde %75
-        hata alıyor. Tek bir PER'e indirgemek `alim_red_onbelge` ile
-        `alim_red_per`i aynı şey saymak olurdu.
+        SINR 10 dB'de önbelge %99,6 kilitlenir, gövde %75 hata alır;
+        `alim_red_onbelge` ile `alim_red_per` bu yüzden ayrı sayılır.
         """
         return self._hata_olasiligi(sinr_izi, cerceve.onbelge_bit,
                                     ber_dbpsk_dizi,
                                     cerceve.onbelge_ebn0_carpani)
 
     def sahte_onbelge_per(self, cerceve: Cerceve, guc_w: float) -> float:
-        """A6 (K-176) — aldatıcının sahte önbelgesinin PER'i; yalnız gürültüye
-        karşı (beyan: öteki girişim ihmal). Aynı önbelge gövdesi."""
+        """Aldatıcının sahte önbelgesinin PER'i (K-176). Yalnız gürültüye karşı
+        hesaplanır, öteki girişim ihmal edilir."""
         return self.onbelge_per(
             cerceve, ((float(cerceve.onbelge_bit), guc_w / self.yayilim.gurultu_w),))
 
     def kahin_per(self, cerceve: Cerceve, sinr_lin: float) -> float:
-        """Tek parçalı kâhin PER — **aynı** `per()` gövdesini çağırır.
-
-        Ayrı bir gövdesi olsaydı kusur 1 geri gelirdi. Kâhin sayaçları buradan
-        beslenir ve gerçek alımla aynı tanımı kullanır.
-        """
+        """Tek parçalı kâhin PER; gerçek alımla aynı gövdeyi kullanır."""
         return self.per(cerceve, ((float(cerceve.hataya_acik_bit), sinr_lin),))
 
-    # ==================================================================
-    # SINR İZİ
-    # ==================================================================
+    # --- SINR izi ---
     def _iz(self, gonderen: int, alici: int, cerceve: Cerceve, bas_s: float,
             aralik: tuple[float, float], toplam_bit: int,
             verici_w: float | None) -> tuple[tuple[float, float], ...]:
-        """🔒 SINR İZİNİN TEK ÜRETİCİSİ — gövde ve önbelge aynı gövdeden.
+        """SINR izini üretir (gövde ve önbelge için ortak).
 
-        Çerçevenin TAMAMI parçalanır (girişim ve sönümleme sınırları çerçeve
-        boyunca geçerlidir), ama bit payı yalnız `aralik` içinde dağıtılır.
-        Aralık dışına düşen parçaların payı sıfırdır; böylece bit toplamı her
-        zaman tam olarak `toplam_bit` olur ve sabit SINR'de parçalı hesap tek
-        parçaya **cebirsel olarak** eşitlenir.
+        Çerçevenin tamamı parçalanır, bit payı yalnız `aralik` içinde
+        dağıtılır. Aralık dışındaki parçaların payı sıfırdır; bit toplamı her
+        zaman `toplam_bit`tir.
         """
         dogrula(gonderen != alici, "düğüm kendine gönderemez")
         aralik_bas, aralik_bitis = aralik
@@ -312,7 +260,7 @@ class Kanal:
             s = self.girisim.sinyal_w(gonderen, alici, ortasi, verici_w)
             g = self.girisim.girisim_w(alici, ortasi, haric=gonderen)
             iz.append((bit, s / (gurultu + g)))
-        # Kayan nokta artığını son parçaya yükle: bit toplamı TAM olmalı.
+        # Kayan nokta artığı son parçaya eklenir, bit toplamı tam olsun.
         if iz:
             fark = toplam_bit - math.fsum(b for b, _ in iz)
             bit, sinr = iz[-1]
@@ -322,7 +270,7 @@ class Kanal:
     def sinr_izi(self, gonderen: int, alici: int, cerceve: Cerceve,
                  bas_s: float, verici_w: float | None = None
                  ) -> tuple[tuple[float, float], ...]:
-        """GÖVDE izi — bit payı gövde aralığında dağıtılır, önbelgede sıfır."""
+        """Gövde izi: bit payı gövde aralığında dağıtılır."""
         return self._iz(gonderen, alici, cerceve, bas_s,
                         cerceve.govde_araligi(bas_s),
                         cerceve.hataya_acik_bit, verici_w)
@@ -330,10 +278,10 @@ class Kanal:
     def onbelge_izi(self, gonderen: int, alici: int, cerceve: Cerceve,
                     bas_s: float, verici_w: float | None = None
                     ) -> tuple[tuple[float, float], ...]:
-        """ÖNBELGE izi — bit payı yalnız önbelge aralığında.
+        """Önbelge izi: bit payı yalnız önbelge aralığında.
 
-        Alıcı zinciri kilidi bununla kurar: önbelge o aralıkta çözülemezse
-        çerçeve hiç alınmaz ve bu `alim_red_onbelge` olarak sayılır.
+        Alıcı zinciri kilidi bununla kurar; önbelge çözülemezse çerçeve alınmaz
+        (`alim_red_onbelge`).
         """
         return self._iz(gonderen, alici, cerceve, bas_s,
                         cerceve.onbelge_araligi(bas_s),
@@ -347,21 +295,21 @@ class Kanal:
 
     def alim_per(self, gonderen: int, alici: int, cerceve: Cerceve,
                  bas_s: float, verici_w: float | None = None) -> float:
-        """Gerçek alım PER'i — izi kurar, `per()`e verir. Başka gövde yok."""
+        """Gerçek alım PER'i: izi kurar, `per()`e verir."""
         return self.per(cerceve, self.sinr_izi(gonderen, alici, cerceve,
                                                bas_s, verici_w))
 
-    # ------------------------------------------------------------- teşhis
+    # --- teşhis ---
     def menzilde_per(self, cerceve: Cerceve) -> float:
-        """Menzil sınırında, girişimsiz, sönümlemesiz PER — analitik hedef."""
+        """Menzil sınırında, girişimsiz ve sönümlemesiz PER (analitik hedef).
+        """
         return self.kahin_per(cerceve, 10.0 ** (self.konfig.sinr_esigi_db / 10.0))
 
 
 def cerceve_per(cerceve: Cerceve, sinr_lin: float) -> float:
-    """Tek parçalı PER — `Kanal.per`in AYNI gövdesi, kanal nesnesi olmadan.
+    """Kanal nesnesi olmadan tek parçalı PER (`Kanal.per` ile aynı gövde).
 
-    🔒 A7 (K-178): referans dünyanın türetimleri (`kanal/dunya.py`) kanal
-    kurmadan PER ister; ikinci bir gövde yazılmaz, statik gövde çağrılır.
+    Referans dünyanın türetimleri (`kanal/dunya.py`) bunu kullanır (K-178).
     """
     return Kanal._hata_olasiligi(
         ((float(cerceve.hataya_acik_bit), sinr_lin),),

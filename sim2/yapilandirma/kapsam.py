@@ -1,39 +1,12 @@
-"""
-KAPSAM BEYANI — her sonuç satırı kendi sınırlarını taşır.
+"""Kapsam beyanı: her sonuç satırı kendi sınırlarını taşır
+(`v2/07-SIMULATOR-TASARIMI.md` §12).
 
-Şartname karşılığı: `v2/07-SIMULATOR-TASARIMI.md` §12 *(KAPSAM DIŞI — beyan
-edilir, gizlenmez)*.
+  - `MODELLENMEYEN`: modelin yapısal sınırları, elle yazılır (şartname §12).
+    Her giriş, sınırın sonucu hangi yöne çektiğini söyler.
+  - `bu_kosumda_kapali()`: konfigden türer (ör. sönümlemesi kapalı koşu).
 
-🔴 NEDEN SATIRIN İÇİNDE, BELGENİN İÇİNDE DEĞİL
-==============================================
-Kapsam sınırları bugüne kadar yalnız şartnamedeydi. Bir `.jsonl` satırı
-aylar sonra açıldığında — ya da `analiz/` katmanı onu okurken — hangi
-sınırlarla üretildiği **satırdan okunamıyordu**. Bir sayının yanında kendi
-sınırı yoksa, o sayı olduğundan geniş okunur.
-
-🔒 İKİ LİSTE VAR VE FARKLARI ÖNEMLİ
-===================================
-  · `MODELLENMEYEN`  — aletin YAPISAL sınırları. Elle yazılır, şartname
-    §12'nin aynasıdır. Bir gün biri hız uyarlaması eklerse buradan da
-    silmek zorundadır; unutulursa satır YANLIŞ beyan eder.
-  · `bu_kosumda_kapali()` — KONFİGDEN TÜRER, bayatlayamaz. Sönümlemesi
-    kapalı bir koşu bunu kendi satırında söyler; kimsenin hatırlamasına
-    gerek yoktur.
-
-⚠️ İkincisi birincisinden daha güvenilirdir ve bu bilinçlidir: elle yazılan
-her liste bayatlar. Birincisi de bir gün türetilebilir hâle gelmeli — ama
-"hız uyarlaması YOK" gibi bir cümlenin kodda karşılığı bir alan değil, bir
-YOKLUKTUR ve yokluk türetilemez.
-
-🔴 A8 (K-181) — YOKLUK ARTIK BİR ANAHTAR. Faz 1 (`v2/15` A2–A5) dört
-sınırı anahtarın arkasında modelledi, ama bu liste güncellenmedi: anahtarı
-açık koşular da "hız uyarlaması yok" diye YANLIŞ beyan ediyordu (tam olarak
-yukarıdaki uyarı). Artık `_ANAHTARLI` o sınırı satırın kendi konfiginden
-okur: anahtar açıksa sınır o satırda beyan edilmez.
-
-🔴 BURASI BİR MAZERET LİSTESİ DEĞİL. Her satır, o sınırın sonucu HANGİ YÖNE
-çektiğini söyler — çünkü "yayılma kazancı yok" demek yetmez; okuyucunun
-bilmesi gereken şey, bunun karıştırıcıyı olduğundan GÜÇLÜ gösterdiğidir.
+Anahtarla açılabilen sınırlar (`_ANAHTARLI`, K-181) satırın konfiginden okunur;
+anahtar açıksa sınır o satırda beyan edilmez.
 """
 
 from __future__ import annotations
@@ -43,10 +16,8 @@ from sim2.yapilandirma.senaryolar import bolunme_payi, mobilite_theta
 __all__ = ["MODELLENMEYEN", "modellenmeyen", "bu_kosumda_kapali",
            "kapsam_bolumu"]
 
-# ===========================================================================
-# YAPISAL SINIRLAR — şartname §12'nin aynası
-# ===========================================================================
-# Biçim: (ne yok, sonucu HANGİ YÖNE çekiyor)
+# --- yapısal sınırlar ---
+# Biçim: (ne yok, sonucu hangi yöne çekiyor)
 MODELLENMEYEN: tuple[tuple[str, str], ...] = (
     ("hiz_uyarlamasi",
      "kötü bağda 1 Mb/s'ye düşme yok; gerçek bir savunma eksik — "
@@ -59,7 +30,7 @@ MODELLENMEYEN: tuple[tuple[str, str], ...] = (
      "güçlü gürültü karıştırıcısı ertelemeye yol açmıyor; yalnız aldatıcı "
      "sınıf taşıyıcı dinlemeyi tetikler"),
     ("coklu_kanal",
-     "🔒 PROJENİN ÖNCÜLÜ — çözüm yönlendirme katmanında aranıyor, frekans "
+     "PROJENİN ÖNCÜLÜ — çözüm yönlendirme katmanında aranıyor, frekans "
      "çevikliğinde değil"),
     ("rts_cts",
      "temel erişim; Bianchi doğrulaması da temel erişim için yapıldı"),
@@ -80,28 +51,24 @@ MODELLENMEYEN: tuple[tuple[str, str], ...] = (
      "CBR; gerçek telemetri patlamalıdır"),
 )
 
-# 🔒 A8 (K-181) — anahtarı AÇIK olan sınır o koşuda modellendi.
+# Anahtarı açık olan sınır o koşuda modellenmiştir (K-181).
 _ANAHTARLI = {
-    "hiz_uyarlamasi": lambda k: k.hiz_uyarlamasi,             # A4 · K-177
-    "yayilma_kazanci": lambda k: k.islem_kazanci,             # A2 · K-173
-    "enerji_sezmeli_cca": lambda k: k.tasiyici_dinleme == "guc",  # A3 · K-174
-    "yayilim_gecikmesi": lambda k: k.yayilim_gecikmesi,       # A5 · K-175
+    "hiz_uyarlamasi": lambda k: k.hiz_uyarlamasi,             # K-177
+    "yayilma_kazanci": lambda k: k.islem_kazanci,             # K-173
+    "enerji_sezmeli_cca": lambda k: k.tasiyici_dinleme == "guc",  # K-174
+    "yayilim_gecikmesi": lambda k: k.yayilim_gecikmesi,       # K-175
 }
 
 
 def modellenmeyen(konfig) -> dict[str, str]:
     """Bu satırın yapısal sınırları: `MODELLENMEYEN` eksi anahtarı açık
-    olanlar. Varsayılan konfigde (`olcek_1_50`) liste tam."""
+    olanlar."""
     return {ad: yon for ad, yon in MODELLENMEYEN
             if not (ad in _ANAHTARLI and _ANAHTARLI[ad](konfig))}
 
 
 def bu_kosumda_kapali(konfig) -> tuple[str, ...]:
-    """🔒 KONFİGDEN TÜRER — bayatlayamaz.
-
-    `MODELLENMEYEN` elle yazılır ve bir gün yanlışlanabilir; burası
-    yanlışlanamaz, çünkü satırın kendi konfigürasyonunu okur.
-    """
+    """Koşuda kapatılmış model bileşenleri, konfigden türer."""
     kapali: list[str] = []
     if not konfig.golgeleme_acik:
         kapali.append("golgeleme")
@@ -123,36 +90,24 @@ def kapsam_bolumu(konfig) -> dict[str, object]:
     return {
         "modellenmeyen": modellenmeyen(konfig),
         "bu_kosumda_kapali": bu_kosumda_kapali(konfig),
-        # 🔴 Karıştırıcının açılma anı BURAYA DA yazılır ve bilerek:
-        # evre metriklerinin tamamı ona bağlı, ve bir satır okunurken
-        # "hangi ana göre şok" sorusunun cevabı satırın içinde olmalı.
+        # Evre metrikleri açılma anına bağlıdır, satırda da yazılır.
         "karistirici_baslangic_s": konfig.karistirici_baslangic_s,
-        # 🔒 A7 (K-178) — satır hangi dünyadan: sayılar dünyalar arasında
-        # karşılaştırılamaz (birimler, güç, menzil farklı).
+        # Hangi dünya (K-178); sayılar dünyalar arasında karşılaştırılamaz.
         "dunya": konfig.dunya,
         "olcum_penceresi_s": konfig.olcum_penceresi,
-        # 🔒 Y7 — Θ her taban protokol için AYRI (`v2/07` §03.3). Üçüncü
-        # sayı, Θ'nın kolu ne kadar TEMSİL ettiğini söyler: hiç kopmayan
-        # çift oranı yüksekse Θ yalnız eşiğin kıyısındaki çiftlerden
-        # hesaplanmıştır ve aşağı yanlıdır (formasyon kolu, K-122).
+        # Θ her taban protokol için ayrıdır (`v2/07` §03.3). Üçüncü sayı hiç
+        # kopmayan çiftlerin oranıdır; yüksekse Θ yalnız eşiğin kıyısındaki
+        # çiftlerden hesaplanmıştır ve aşağı yanlıdır (formasyon kolu, K-122).
         **dict(zip(("theta_olsr", "theta_aodv", "theta_kopmayan_oran"),
                    mobilite_theta(konfig.mobilite_kolu, konfig.dunya))),
-        # 🔴 B6 (K-132) — BU TOHUMDA AĞ BÖLÜNMÜŞ MÜYDÜ.
-        # Çalışma noktası kopukluk uçurumunun kenarında (K-125) ve ölçüldü:
-        # ana deney tohumlarının 15 (kol, tohum) çiftinde ağ ölçüm penceresi
-        # içinde bölünüyor. Böyle bir koşuda teslim kaybının bir kısmı
-        # YÖNLENDİRMEDEN BAĞIMSIZDIR; satır bunu söylemezse okuyucu onu
-        # protokole yazar.
-        # 🔒 `None` = ÖLÇÜLMEDİ (kalibrasyon tohumu), `0.0` = ölçüldü ve
-        # bölünme yok. Tablo ve sınırları `senaryolar.py`de.
+        # Bu tohumda ağ ölçüm penceresi içinde bölünmüş müydü (K-132).
+        # Bölünmede kaybın bir kısmı yönlendirmeden bağımsızdır. `None`
+        # ölçülmediğini, `0.0` bölünme olmadığını gösterir (`senaryolar.py`).
         "bolunme_payi": bolunme_payi(konfig.mobilite_kolu, konfig.tohum,
                                      konfig.dunya),
         "trafik_deseni": konfig.trafik_deseni,
-        # 🔒 K-131 — rota bekleme tamponu SİMÜLATÖRÜN sağladığı bir imkândır,
-        # protokolün değil: bütün kollarda aynıdır ve iki tavanı da satırda
-        # beyan edilir. Beyan edilmeseydi, tamponu dolduran bir protokolün
-        # kaybı ile tamponu olmayan bir protokolün kaybı aynı sütunda okunur
-        # ve farkın nereden geldiği satırdan görülemezdi.
+        # Rota bekleme tamponunu simülatör sağlar, bütün kollarda aynıdır
+        # (K-131).
         "rota_tamponu": {
             "kapasite_paket": konfig.rota_tamponu_kapasitesi,
             "omur_s": konfig.rota_tamponu_omru_s,
@@ -160,7 +115,7 @@ def kapsam_bolumu(konfig) -> dict[str, object]:
                       "30 s), köken KAYNAK (K-198); birincil hücrede "
                       "bağlamıyor (K-200)",
         },
-        # 🔒 Y5b — karıştırıcı kümesinin biçimi ve ailenin sınırları (K-119).
+        # Karıştırıcı kümesinin biçimi ve ailenin sınırları (K-119).
         "tehdit_senaryosu": konfig.tehdit_senaryosu,
         **({"tehdit_sinirlari": {
             "yerlesim": "eşit aralık ve simetriden türetildi; geçit konumu ve "
@@ -173,8 +128,7 @@ def kapsam_bolumu(konfig) -> dict[str, object]:
             "uzun_kosu": "yok — hareketin koşu içi etkisi yayın düzeni ve "
                          "hava geçişiyle sınırlı ölçülür",
         }} if konfig.tehdit_senaryosu != "tekli_merkez" else {}),
-        # 🔒 Yere toplamanın beş riskinden dördü satırda beyan edilir
-        # (`v2/07` §18 Y4, öğrencinin dürüstlük ve gerçekçilik şartı).
+        # Yere toplamanın sınırları (`v2/07` §18 Y4).
         **({"desen_sinirlari": {
             "gecit_yer_bagi": "ideal — uçtan uca teslimi olduğundan İYİ "
                               "gösterir; bütün kollarda ortak, sıralamayı "

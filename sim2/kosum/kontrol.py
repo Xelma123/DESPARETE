@@ -1,35 +1,21 @@
-"""
-Kontrol düzlemi DAVRANIŞI — niyetlerin uygulanması. K-112.
+"""Kontrol düzleminin davranışı: niyetlerin uygulanması (K-112).
 
-Sözleşme: `v2/13-KONTROL-DUZLEMI.md`. Durum: `kosum/kontrol_durum.py`.
+Sözleşme `v2/13-KONTROL-DUZLEMI.md`, durum `kosum/kontrol_durum.py`dedir.
 
-🔒 AYNI KANAL, AYNI MAC, AYNI KAYIP (sözleşme kararı 3)
-=======================================================
-Kontrol çerçevesi ayrı bir yoldan havaya ÇIKMAZ. Veri çerçevesiyle aynı DCF
-geri çekilmesine girer (aynı düğüm alt akışı), aynı `gonderim.gonder` ile
-havaya verilir, aynı alıcı zincirinden (önbelge · gövde PER · yakalama ·
-yarım çift) geçer. UNICAST kontrol onaylanır ve `yeniden_deneme_siniri`ne
-kadar yeniden denenir; YAYIN onaylanmaz — 802.11'in kuralı.
+Kontrol çerçevesi veri çerçevesiyle aynı DCF geri çekilmesine girer, aynı
+`gonderim.gonder` ile havaya verilir ve aynı alıcı zincirinden geçer. Unicast
+kontrol onaylanır ve `yeniden_deneme_siniri`ne kadar yeniden denenir; yayın
+onaylanmaz.
 
-🔒 TESLİM YALNIZ BAŞARIDA (sözleşme kararı 4)
-=============================================
-`kontrol_alindi` alıcı zinciri `alim_basarili` dediğinde ve çerçeve o
-düğüme ait olduğunda çağrılır. Yayında her başarılı alıcı AYRI bir teslim
-üretir. Başkasına adresli unicast çerçeve fiziksel olarak çözülse de
-teslim EDİLMEZ (`baskasina_adresli`); unicast tekrarı onaylanır ama ikinci
-kez teslim edilmez (`tekrar_bastirilan`).
+`kontrol_alindi` yalnız alıcı zinciri `alim_basarili` dediğinde ve çerçeve o
+düğüme ait olduğunda çağrılır. Yayında her başarılı alıcı ayrı teslim üretir.
+Başkasına adresli unicast teslim edilmez (`baskasina_adresli`); unicast tekrarı
+onaylanır ama ikinci kez teslim edilmez (`tekrar_bastirilan`). Onayı yalnız
+gönderenin kendisi çözdüğünde sayılır (K-115).
 
-🔴 ONAY, YALNIZ GÖNDERENİN KENDİSİ ÇÖZDÜĞÜNDE SAYILIR
-====================================================
-Kontrol ve veri onayı `n == gönderen` şartıyla işlenir (Y2, K-115):
-onayı başka bir düğüm çözdüyse gönderen onu duymamıştır.
-
-🔒 BELİRLENİMCİLİK
-==================
-Periyodik zamanlayıcı fazı düğüm başına `beacon_faz` ALT AKIŞINDAN çekilir
-(`akislar.dugum`): kurulumdaki beacon fazları o akışın ANA dizisinden
-çekildiği için hiçbiri kaymaz. Kontrol düzlemi kullanmayan protokolde bu
-alt akış hiç yaratılmaz, hiçbir olay eklenmez — sonuç birebir aynı kalır.
+Periyodik zamanlayıcının fazı düğüm başına `beacon_faz` alt akışından çekilir,
+kurulumdaki beacon fazları kaymaz. Kontrol düzlemi kullanmayan protokolde bu
+alt akış hiç yaratılmaz.
 """
 
 from __future__ import annotations
@@ -50,33 +36,21 @@ __all__ = ["BEKLEYEN_UYANDIRMA_TAVANI", "sirada_mi", "zamanlayicilari_kur",
            "iletim_sonucu", "cerceve_duyuldu", "kontrol_teshisi",
            "kontrol_korunumu"]
 
-# 🔒 Düğüm başına bekleyen DİNAMİK uyandırma tavanı — köken defterinde.
-# Aşılırsa koşu durur; tamamlanan hiçbir koşunun sonucunu değiştiremez.
+# Düğüm başına bekleyen dinamik uyandırma tavanı (köken defterinde). Aşılırsa
+# koşu durur.
 BEKLEYEN_UYANDIRMA_TAVANI: int = 256
 
 
 def _gozlem(kosu, d):
-    """Kanca için gözlem — 16 Eylül 2026, K-131 (denetim B4).
-
-    🔒 Eskiden kancalara `(dugum, …, saat_s)` geçiliyordu; `Gozlem` ikisini de
-    taşıdığı için HİÇBİR BİLGİ EKSİLMEDİ, donanım ölçümleri eklendi. Yüzey
-    büyümedi (`05` §5) — değişen tek şey, pencerenin artık tek bir yerde
-    değil her kancada sunulması.
-
-    ⚠️ `paket=None`: bu anlarda elde taşınan bir paket yoktur ve `Gozlem`
-    onu zaten isteğe bağlı tutuyor.
-    """
+    """Kanca için gözlem (K-131). Bu anlarda taşınan paket yoktur."""
     return d.gozlem(kosu.olaylar.simdi, None)
 
 
 def _uygula(kosu, d, niyetler) -> None:
-    """Bir kancanın döndürdüğü niyetleri SIRAYLA uygular.
+    """Bir kancanın döndürdüğü niyetleri sırayla uygular.
 
-    🔒 KANCALAR BEYAN DA DÖNDÜREBİLİR — 16 Eylül 2026 (`04` K-134).
-    `beyan_izinli=True`: protokol kopmayı ÖĞRENDİĞİ anda söyleyebilsin diye.
-    Öncesinde beyanın tek kanalı veri gönderme kararıydı ve kuyruğu boş bir
-    düğüm hiçbir şey bildiremezdi — ölçülen sonucu, `algilama_duyarliligi`nin
-    proaktif aileyi sistematik olarak düşük göstermesiydi.
+    Kancalar beyan da döndürebilir (K-134), protokol kopmayı öğrendiği anda
+    bildirir.
     """
     niyetleri_dogrula(niyetler, beyan_izinli=True)
     k, t = d.kontrol, kosu.olaylar.simdi
@@ -88,9 +62,8 @@ def _uygula(kosu, d, niyetler) -> None:
                                       and h != d.kimlik):
                 raise KontrolDuzlemiHatasi(
                     f"düğüm {d.kimlik}: geçersiz unicast hedefi {h}")
-            # 🔒 Y3 · R4 — titreşim kuyruğa GİRMEYİ geciktirir. Mesaj o ana
-            # kadar deftere `istenen` yazılmaz; `jitter_istenen`de bekler ve
-            # kapalı denklem onu görünür tutar.
+            # Titreşim kuyruğa girmeyi geciktirir; mesaj o ana kadar
+            # `jitter_istenen` sayılır.
             if niyet.jitter_s > 0.0:
                 k.jitter_istendi()
                 kosu.olaylar.ekle(
@@ -100,14 +73,10 @@ def _uygula(kosu, d, niyetler) -> None:
             kuyruga_girdi |= k.kuyruga_al(niyet)
             continue
         if not isinstance(niyet, Uyandirma):
-            # 🔒 Geriye yalnız `Beyan` kalır ve bu GÜVENCEDİR, tahmin değil:
-            # `niyetleri_dogrula` kapalı bir küme uygular. Tip burada İÇE
-            # AKTARILMIYOR — `kosum/` onu görmesi gereken katman değil.
+            # Geriye yalnız `Beyan` kalır (`niyetleri_dogrula`).
             d.beyan_isle(niyet, t)
             continue
-        # 🔒 Alt sınır bir MAC slotu: daha kısa bir zamanlayıcı MAC'in
-        # çözemeyeceği bir şey ister ve aynı anda sonsuz döngüye kapı açar.
-        # Titreşim bu sınırın ÜSTÜNE eklenir, altını oymaz.
+        # Alt sınır bir MAC slotudur. Titreşim bu sınırın üstüne eklenir.
         if niyet.gecikme_s < kosu.kur.zamanlar.slot_s:
             raise KontrolDuzlemiHatasi(
                 f"düğüm {d.kimlik}: uyandırma gecikmesi {niyet.gecikme_s!r} "
@@ -125,42 +94,25 @@ def _uygula(kosu, d, niyetler) -> None:
 def _tamponu_yeniden_sor(kosu, d) -> None:
     """Rota bekleyen paketleri yeniden sorulmak üzere kuyruğa döker (K-131).
 
-    🔒 YALNIZ `uyandi`DAN SONRA (K-135). Her dış olayda (kontrol alımı,
-    iletim başarısızlığı) dökmek, RREQ selini duyan AODV'de tamponu kontrol
-    trafiği hızında dönen bir yoklama döngüsüne çevirmişti (1 598 paket →
-    146 678 tampon girişi) ve her tur DCF'yi yeniden çekişmeye sokuyordu.
-
-    🔒 Yeni kural tektir ve protokole aittir: **yeniden sorulmak isteyen
-    protokol bir `Uyandirma` döndürür.** Sözleşmenin zaten istediği disiplin
-    budur (`13` §03.5) ve simülatör "rota bulundu mu" diye TAHMİN ETMEZ —
-    bilen taraf protokoldür.
-
-    🔴 `Beyan("rota_kuruldu")`ya BAĞLANMADI, oysa anlamı tam oydu: `Beyan`
-    *"YALNIZ ÖLÇÜME GİDER, simülatörün davranışını değiştirmez"* diye
-    sözleşmelidir (`gozlem/karar.py`). Ölçüm kanalını bir eyleme bağlamak o
-    sözleşmeyi kırardı ve beyan etmeyen bir protokol sessizce farklı
-    davranırdı.
-
-    ⚠️ Kontrol kancası taşımayan protokolde bu fonksiyon hiç çağrılmaz; onu
-    yalnız süre tavanı kurtarır ve bu, `Karar.beklet`in belgesinde yazılıdır.
+    Yalnız `uyandi`den sonra çağrılır (K-135). Her kontrol alımında ya da
+    iletim başarısızlığında dökmek, tamponu kontrol trafiği hızında dönen bir
+    yoklama döngüsüne çeviriyordu (1 598 pakete 146 678 tampon girişi). Yeniden
+    sorulmak isteyen protokol bir `Uyandirma` döndürür (`13` §03.5); kontrol
+    kancası taşımayan protokolde paketi yalnız süre sınırı düşürür.
     """
     if d.bekleyenler and d.tamponu_kuyruga_dok():
         kosu.cekismeye_basla(d)
 
 
 def _titresim(kosu, n: int, jitter_s: float) -> float:
-    """🔒 `U(0, jitter_s)` — `protokol_kesif`in DÜĞÜM ALT AKIŞINDAN (R4).
-
-    Alt akış ZORUNLU: tek akışta çok mesaj gönderen düğüm ötekilerin
-    dizisini kaydırır ve düğümler arası sessiz bir kuplaj doğar
-    (`cekirdek/rng.py`). Titreşim kullanılmayan koşuda bu akıştan HİÇ çekim
-    yapılmaz; bugünkü satırlar birebir aynı kalır.
-    """
+    """`U(0, jitter_s)`, `protokol_kesif`in düğüm alt akışından çekilir
+    (`cekirdek/rng.py`). Titreşim kullanılmayan koşuda bu akıştan çekim
+    yapılmaz."""
     return kosu.kur.akislar.dugum("protokol_kesif", n).uniform(0.0, jitter_s)
 
 
 def _jitter_doldu(kosu, n: int, istek) -> None:
-    """Titreşim doldu: mesaj ŞİMDİ kuyruğa girer ve deftere yazılır."""
+    """Titreşim doldu; mesaj kuyruğa girer ve deftere yazılır."""
     d = kosu.dugumler[n]
     d.kontrol.jitter_atesledi()
     if d.kontrol.kuyruga_al(istek):
@@ -168,29 +120,28 @@ def _jitter_doldu(kosu, n: int, istek) -> None:
 
 
 def iletim_basarisiz(kosu, d, hedef: int | None, tur: str) -> None:
-    """MAC bir unicast çerçeveden VAZGEÇTİ — protokole haber ver (R3).
+    """MAC bir unicast çerçeveden vazgeçti; protokole bildirilir.
 
-    🔒 Kontrol düzlemi taşımayan protokolde hiçbir şey yapmaz; o protokolün
-    satırları birebir aynı kalır. Çağrı SAYILIR: `basarisiz_bildirim`.
+    Kontrol düzlemi taşımayan protokolde bir şey yapmaz. Çağrı
+    `basarisiz_bildirim` ile sayılır.
     """
     if not d.kontrol.etkin:
         return
     d.kontrol.say("basarisiz_bildirim")
-    # 🔒 Yeniden sorma YOK (K-135): bağ kopması bir rota KAZANDIRMAZ,
-    # kaybettirir. Buradan sorulsaydı paketler boşuna tura girerdi.
+    # Bağ kopması rota kazandırmaz, bu yüzden tampon burada yeniden sorulmaz
+    # (K-135).
     _uygula(kosu, d, d.protokol.iletim_basarisiz(
         _gozlem(kosu, d), hedef, tur))
 
 
 def iletim_sonucu(kosu, d, hedef: int | None, basarili: bool, deneme: int,
                   tur: str) -> None:
-    """Y1 · K-151 — bir unicast çerçevenin sonucunu isteyen protokole bildirir.
+    """Bir unicast çerçevenin sonucunu isteyen protokole bildirir (K-151).
 
-    🔒 `deneme` DCF'nin bu çerçeve için yaptığı iletim sayısıdır ve DCF
-    sayacı SIFIRLANMADAN önce okunmuş olmalıdır; protokole ilk denemeden
-    sonraki yeniden iletim sayısı gider (`deneme - 1`).
-    🔒 Kontrol düzleminden BAĞIMSIZDIR: kontrol kancası taşımayan protokol de
-    bu bildirimi isteyebilir. Taşımayanda hiçbir şey yapılmaz.
+    `deneme` DCF'nin bu çerçeve için yaptığı iletim sayısıdır ve sayaç
+    sıfırlanmadan önce okunmalıdır; protokole ilk denemeden sonraki tekrar
+    sayısı gider (`deneme - 1`). Kontrol kancası taşımayan protokol de bu
+    bildirimi isteyebilir.
     """
     if not d.sonuc_kancasi or hedef is None:
         return
@@ -205,13 +156,11 @@ def iletim_sonucu(kosu, d, hedef: int | None, basarili: bool, deneme: int,
 
 def cerceve_duyuldu(kosu, d, gonderen: int, tip: str, bilgi,
                     guc_w: float) -> None:
-    """`v2/15` B1 · B2 — çözülen çerçeveyi isteyen protokole bildirir.
+    """Çözülen çerçeveyi isteyen protokole bildirir (`v2/15` B1, B2).
 
-    🔒 RSSI = alıcının kilitlendiği güç + N(0, σ²), tamsayı dBm. Hata
-    DURUMSUZ hash çekimidir (`kanal_karar` alanı, `rssi` anahtarı — yeni
-    alan açılmaz, eski çekimler kaymaz): aynı tohumda aynı çerçevenin
-    RSSI'ı protokolden bağımsız aynıdır. Alım kararına GİRMEZ.
-    🔒 Taşımayan protokolde hiçbir şey yapılmaz.
+    RSSI alıcının kilitlendiği güç + N(0, σ²)'dir, tamsayı dBm. Hata durumsuz
+    hash çekimidir (`kanal_karar` alanı, `rssi` anahtarı); alım kararına
+    girmez.
     """
     if not d.duyma_kancasi:
         return
@@ -247,7 +196,7 @@ def sirada_mi(d) -> bool:
 
 
 def gelenleri_uygula(kosu, d) -> None:
-    """`Karar.niyetler` — kararın ardından, veri çerçevesi havaya çıktıktan sonra."""
+    """`Karar.niyetler`, veri çerçevesi havaya çıktıktan sonra uygulanır."""
     if not d.kontrol.gelen:
         return
     niyetler = tuple(d.kontrol.gelen)
@@ -255,11 +204,9 @@ def gelenleri_uygula(kosu, d) -> None:
     _uygula(kosu, d, niyetler)
 
 
-# ======================================================================
-# ZAMANLAYICILAR — iki AYRI mekanizma (sözleşme kararı 5)
-# ======================================================================
+# --- zamanlayıcılar: periyodik ve dinamik ---
 def zamanlayicilari_kur(kosu) -> None:
-    """PERİYODİK ilan — kurulumda BİR KEZ, etiket sırasıyla."""
+    """Periyodik zamanlayıcıları kurulumda bir kez, etiket sırasıyla kurar."""
     slot, bitis = kosu.kur.zamanlar.slot_s, kosu.kur.konfig.kosu_bitis_s
     for d in kosu.dugumler:
         if not d.kontrol.etkin:
@@ -300,14 +247,13 @@ def _uyandir(kosu, n: int, etiket: str) -> None:
     _tamponu_yeniden_sor(kosu, d)
 
 
-# ======================================================================
-# GÖNDERİM — veri yoluyla AYNI DCF ve AYNI `gonder`
-# ======================================================================
+# --- gönderim: veriyle aynı DCF ve aynı `gonder` ---
 def iletime_basla(kosu, d) -> None:
-    """Geri çekilme bitti ve sıra kontrolde. Uçuştaki varsa YENİDEN DENEME."""
+    """Geri çekilme bitti ve sıra kontrolde. Uçuşta istek varsa yeniden
+    denemedir."""
     k = d.kontrol
     istek = k.ucustaki if k.ucustaki is not None else k.ucusa_al()
-    # A4 (K-177): yayın temel hızda, unicast ARF hızıyla; kapalıyken hız yok.
+    # Yayın temel hızda, unicast ARF hızıyla gider (K-177).
     hiz = None
     if d.hiz_denetcisi is not None:
         hiz = (kosu.kur.konfig.temel_bit_hizi_bps if istek.yayin_mi
@@ -321,10 +267,8 @@ def iletime_basla(kosu, d) -> None:
     s.ekle("kontrol_bayt", cerceve.bayt)
     s.ekle("kontrol_airtime_s", cerceve.sure_s)
     k.say("iletim")
-    # 🔒 `pencere_acik`, `pencere_basladi` DEGIL — 16 Eylul 2026 (B2).
-    # Ikincisi pencere kapandiktan sonra da True doner; bu cagri onunla
-    # yapildigi surece bicim dokumunun "pencere" kipi bosalmada da birikirdi
-    # ve toplami `kontrol_iletim_pencere` ile AYRISIRDI.
+    # `pencere_acik` kullanılır; `pencere_basladi` pencere kapandıktan sonra da
+    # doğrudur ve dökümün toplamı `kontrol_iletim_pencere` ile ayrışırdı.
     k.bicim_say(istek.bicim.ad, cerceve.bayt, cerceve.sure_s,
                 s.pencere_acik)
     d.dcf.gonderime_basladi()
@@ -344,17 +288,17 @@ def iletim_bitti(kosu, d, yuk) -> None:
         return
     z = kosu.kur.zamanlar
     kosu.olaylar.ekle(kosu.olaylar.simdi + z.sifs_s + z.onay_s + z.slot_s
-                      + 2.0 * kosu.kur.maks_gecikme_s,     # A5 (K-175)
+                      + 2.0 * kosu.kur.maks_gecikme_s,     # K-175
                       kosu._onay_penceresi, d.kimlik, d.surum)
 
 
 def onay_zaman_asimi(kosu, d) -> None:
     d.kontrol.onay_bekleniyor = False
-    if d.kontrol.ucustaki is not None:                     # A4 (K-177)
+    if d.kontrol.ucustaki is not None:                     # K-177
         d.arf_bildir(d.kontrol.ucustaki.hedef, False)
-    deneme = d.dcf.deneme               # 🔒 Y1 — sayaç sıfırlanmadan önce
+    deneme = d.dcf.deneme               # sayaç sıfırlanmadan önce okunur
     if d.dcf.onay_gelmedi():
-        # 🔒 Y3 · R3 — hedef, uçuştan İNDİRİLMEDEN önce okunur.
+        # Hedef uçuştan indirilmeden önce okunur.
         hedef = d.kontrol.ucustaki.hedef if d.kontrol.ucustaki else None
         d.kontrol.ucustan_indir("unicast_vazgecilen")
         iletim_sonucu(kosu, d, hedef, False, deneme, "kontrol")
@@ -364,9 +308,7 @@ def onay_zaman_asimi(kosu, d) -> None:
         kosu.geri_cekilmeyi_zamanla(d)
 
 
-# ======================================================================
-# ALIM — yalnız alıcı zinciri başarı dediğinde buraya gelinir
-# ======================================================================
+# --- alım: yalnız alıcı zinciri başarı dediğinde ---
 def cerceve_alindi(kosu, d, gonderen: int, tip: str, bilgi) -> None:
     if tip == "konay":
         _onay_alindi(kosu, d, bilgi)
@@ -387,17 +329,15 @@ def cerceve_alindi(kosu, d, gonderen: int, tip: str, bilgi) -> None:
             return
         k.son_gorulen[gonderen] = no
         k.say("teslim_unicast")
-    # 🔒 Yeniden sorma YOK (K-135): her kontrol mesajında sormak tamponu
-    # kontrol trafiği hızında bir yoklama döngüsüne çeviriyordu — ölçüldü,
-    # 1 598 pakete karşı 146 678 tampon girişi. Rota kurulduğunu BİLEN taraf
-    # protokoldür ve bir `Uyandirma` döndürerek söyler.
+    # Tampon burada yeniden sorulmaz (K-135). Rotanın kurulduğunu bilen
+    # protokol `Uyandirma` döndürür.
     _uygula(kosu, d, d.protokol.kontrol_alindi(
         _gozlem(kosu, d), gonderen, istek.bicim.ad, istek.yuk,
         istek.yayin_mi))
 
 
 def _onay_zamanla(kosu, d, gonderen: int, no: int) -> None:
-    """SIFS sonra onay — veri yolunun `teslim._onay_zamanla`sıyla aynı fizik."""
+    """SIFS sonra onay; veri yolunun `teslim._onay_zamanla`sıyla aynı."""
     cerceve = kosu.kur.onay_cercevesi
     onay = Iletim(d.kimlik, cerceve,
                   kosu.olaylar.simdi + kosu.kur.zamanlar.sifs_s,
@@ -412,27 +352,26 @@ def _onay_zamanla(kosu, d, gonderen: int, no: int) -> None:
 
 def _onay_alindi(kosu, d, bilgi) -> None:
     hedef, no = bilgi
-    if d.kimlik != hedef:                 # 🔒 yalnız gönderenin kendisi
+    if d.kimlik != hedef:                 # yalnız gönderenin kendisi
         return
     k = d.kontrol
     if not k.onay_bekleniyor or no != k.ucus_no:
         return                            # bayat onay
-    komsu = k.ucustaki.hedef if k.ucustaki else None   # 🔒 Y1 — indirmeden
+    komsu = k.ucustaki.hedef if k.ucustaki else None   # uçuştan indirilmeden
     deneme = d.dcf.deneme                              # önce okunur
-    d.arf_bildir(komsu, True)                          # A4 (K-177)
+    d.arf_bildir(komsu, True)                          # K-177
     k.ucustan_indir("unicast_onaylanan")
     d.dcf.onay_geldi()
     iletim_sonucu(kosu, d, komsu, True, deneme, "kontrol")
     kosu.cekismeye_basla(d)
 
 
-# ======================================================================
-# RAPOR — yalnız kontrol düzlemi KULLANILDIYSA satıra girer
-# ======================================================================
+# --- rapor: yalnız kontrol düzlemi kullanıldıysa ---
 def kontrol_teshisi(dugumler) -> dict | None:
     if not any(d.kontrol.etkin for d in dugumler):
         return None
-    # Mesaj biçimi dökümü (`v2/07` §18 Y1) — düğümlerin toplamı, ada göre sıralı.
+    # Mesaj biçimi dökümü (`v2/07` §18 Y1): düğümlerin toplamı, ada göre
+    # sıralı.
     bicim: dict = {}
     for kip in ("tum", "pencere"):
         toplam: dict[str, list] = {}
@@ -451,8 +390,7 @@ def kontrol_teshisi(dugumler) -> dict | None:
         "tepe_bekleyen_uyandirma": max(d.kontrol.tepe_bekleyen
                                        for d in dugumler),
         "bekleyen_uyandirma_tavani": BEKLEYEN_UYANDIRMA_TAVANI,
-        # 🔒 Y3 · R2 — beacon kapalı düğüm sayısı SATIRDA beyan edilir;
-        # kapalıysa gözlemdeki komşu listesi boş kalır ve bu bir kapsamdır.
+        # Koşum beacon'ı kapalı düğümlerde gözlemdeki komşu listesi boştur.
         "kosum_beaconi_kapali_dugum": sum(
             1 for d in dugumler if not d.kontrol.kosum_beaconi),
     }

@@ -1,13 +1,11 @@
-"""
-Topoloji — zamana bağlı: `konum(dugum, t)` zamanın SAF fonksiyonudur. Kanal
-katmanı onu parça başına, sıra dışı zamanlarda çağırır; çağrı sırası sonucu
-değiştiremez.
+"""Topoloji: zamana bağlı konumlar ve geometrik graf.
 
-🔴 BU MODÜL BİR KÂHİN YÜZEYİDİR
-===============================
-Buradaki graf geometriktir (menzil içi = bağ) ve ölçüme, kalibrasyona,
-teşhise aittir. Protokol komşuyu yalnız `gozlem/` üzerinden, kanalın verdiği
-gerçek alım başarısıyla görür. Fiziksel kopma buradan değil kanalın yavaş
+`konum(dugum, t)` zamanın saf fonksiyonudur. Kanal katmanı onu parça başına ve
+sıra dışı zamanlarda çağırır; çağrı sırası sonucu değiştirmez.
+
+Buradaki graf geometriktir (menzil içi = bağ) ve kâhin bilgisidir: yalnız
+ölçüm, kalibrasyon ve teşhis kullanır. Protokol komşularını `gozlem/`
+üzerinden, gerçek alım başarısıyla görür. Fiziksel kopma kanalın yavaş
 SINR'inden tanımlanır (`olcum/kopma.py`).
 """
 
@@ -29,7 +27,7 @@ __all__ = ["Anlik", "Topoloji", "topoloji_kur"]
 
 @dataclass(frozen=True, slots=True)
 class Anlik:
-    """Tek bir andaki geometrik graf. Dondurulmuş: kimse üzerine yazamaz."""
+    """Tek bir andaki geometrik graf."""
     t_s: float
     konumlar: tuple[Nokta3, ...]
     komsular: tuple[tuple[int, ...], ...]
@@ -52,7 +50,7 @@ class Anlik:
 
     @property
     def baglar(self) -> frozenset[tuple[int, int]]:
-        """Yönsüz bağ kümesi — bağ olaylarını çıkarmak için."""
+        """Yönsüz bağ kümesi."""
         return frozenset((i, j) for i, ks in enumerate(self.komsular)
                          for j in ks if i < j)
 
@@ -60,8 +58,8 @@ class Anlik:
 class Topoloji:
     """Zamana bağlı geometrik topoloji.
 
-    `konum` sıcak yoldur (parça başına çağrılır) ve doğrudan mobiliteye iner.
-    `anlik` O(n²)dir ve teşhis/kalibrasyon içindir; sıcak yolda çağrılmaz.
+    `konum` sıcak yoldadır (parça başına çağrılır). `anlik` O(n²)'dir, yalnız
+    teşhis ve kalibrasyon içindir.
     """
 
     __slots__ = ("mobilite", "menzil_m", "dugum_sayisi")
@@ -74,7 +72,7 @@ class Topoloji:
         self.menzil_m = menzil_m
         self.dugum_sayisi = dugum_sayisi
 
-    # ------------------------------------------------------------ sıcak yol
+    # --- sıcak yol ---
     @property
     def hareketli(self) -> bool:
         return self.mobilite.hareketli
@@ -86,10 +84,10 @@ class Topoloji:
         return mesafe(self.konum(i, t_s), self.konum(j, t_s))
 
     def menzilde_mi(self, i: int, j: int, t_s: float) -> bool:
-        """🔴 GEOMETRİK bağ — kanalın verdiği gerçek bağ DEĞİL."""
+        """Geometrik bağ; kanalın verdiği gerçek bağ değildir."""
         return self.mesafe(i, j, t_s) <= self.menzil_m
 
-    # -------------------------------------------------------------- teşhis
+    # --- teşhis ---
     def anlik(self, t_s: float) -> Anlik:
         konumlar = tuple(self.konum(i, t_s) for i in range(self.dugum_sayisi))
         return Anlik(t_s, konumlar, komsuluk_listesi(konumlar, self.menzil_m))
@@ -103,13 +101,12 @@ class Topoloji:
 
     @staticmethod
     def baglantililik_ozeti(seri: tuple[Anlik, ...]) -> dict[str, float]:
-        """Geometrik grafiğin bağlantılılık özeti — TEŞHİS.
+        """Geometrik grafiğin bağlantılılık özeti (teşhis).
 
-        🔴 Bu grafik veri yolunda hiçbir yeri kapamaz (K-096): kimin duyacağını
-        alınan güç, alınıp alınmadığını SINR belirler. Buradaki
-        `tam_bagli_zaman_orani`nı bir bağlantılılık SONUCU diye okumak, kimsenin
-        kullanmadığı bir ağı raporlamaktır; veri taşıyan grafiğin bölünmesi
-        `yapilandirma/senaryolar.py`nin tablolarında.
+        Veri yolu bu grafiği kullanmaz (K-096); kimin duyacağını alınan güç ve
+        SINR belirler. `tam_bagli_zaman_orani` bu yüzden bir bağlantılılık
+        sonucu değildir; veri taşıyan grafiğin bölünmesi
+        `yapilandirma/senaryolar.py` tablolarındadır.
         """
         dogrula(len(seri) > 0, "boş zaman serisi özetlenemez")
         return {
@@ -124,12 +121,10 @@ class Topoloji:
 
     @staticmethod
     def bag_olaylari(seri: tuple[Anlik, ...]) -> dict[str, int]:
-        """Ardışık anlar arasında açılan/kapanan geometrik bağ sayısı.
+        """Ardışık anlar arasında açılan ve kapanan geometrik bağ sayısı.
 
-        ⚠️ Bu `kopma_fiziksel` DEĞİLDİR — modül başlığındaki açık taahhüde bak.
-        Örnekleme adımından daha kısa süren bir kopma bu sayımda görünmez;
-        adım küçüldükçe sayım artar ve bu, sayının bir ÖZELLİĞİDİR, hatası
-        değil. Raporlanırken adım da yazılır.
+        `kopma_fiziksel` değildir. Örnekleme adımından kısa süren kopmalar
+        sayılmaz, bu yüzden sayı adıma bağlıdır ve adımla birlikte raporlanır.
         """
         acilan = kapanan = 0
         for onceki, simdi in zip(seri, seri[1:]):
@@ -139,9 +134,8 @@ class Topoloji:
         return {"acilan": acilan, "kapanan": kapanan}
 
 
-# ==========================================================================
 def topoloji_kur(konfig: Konfig, akislar: Akislar) -> Topoloji:
-    """`Konfig` + tohum → dünya. Adım 3'ün tek giriş noktası."""
+    """`Konfig` ve tohumdan dünyayı kurar."""
     baslangic = yerlesim_kur(konfig, akislar)
     mobilite = mobilite_kur(
         kol=konfig.mobilite_kolu,
@@ -163,7 +157,7 @@ def topoloji_kur(konfig: Konfig, akislar: Akislar) -> Topoloji:
         istasyon_kayma_hiz_ms=konfig.istasyon_kayma_hiz_ms,
     )
     if konfig.yere_toplama:
-        # 🔒 Geçit sabit istasyonda; iç modelin çekimleri değişmez (Y4).
+        # Geçit sabit istasyondadır; iç modelin çekimleri değişmez.
         mobilite = GecitliMobilite(mobilite, konfig.gecit,
                                    gecit_noktasi(konfig))
     return Topoloji(mobilite=mobilite, menzil_m=konfig.nominal_bag_m,
