@@ -1,20 +1,12 @@
-"""
-Y6 — formasyon kolu ve istasyon tutma.
+"""Formasyon kolu ve istasyon tutma (`v2/07` §18 Y6, K-118).
 
-Şartname: `v2/07-SIMULATOR-TASARIMI.md` §18 Y6 (öğrenci onayı 11 Eylül 2026).
-Karar kaydı: `v2/04` K-118.
+  - t = 0 konumları statik kolla aynıdır; istasyonlar yerleşim çekimleridir.
+  - İstasyondan sapma sınırlıdır, bütün konumlar kutudadır.
+  - Aynı tohum birebir aynı yörüngeyi verir.
 
-Onaylı yapının kapıları:
-  · t = 0 konumları statik kolla AYNI — istasyonlar yerleşim çekimleridir
-  · istasyondan sapma sınırlı, bütün konumlar kutuda
-  · aynı tohumda birebir aynı yörünge
-
-🔴 "DUVARA TEMAS 0" KAPISI KATI HÂLİYLE TUTMADI — ölçüldü.
-Prototip (10 tohum × 350 s, gürültü akışı taklit): 280 400 düğüm-tikin 59'unda
-temas (%0,021), 400 düğümün 12'sinde. İstasyonu tabana ya da tavana birkaç
-metre yakın düşen düğüm, manevra gürültüsüyle arada bir sınıra değip yansıyor.
-Kapı burada "temas nadir ve SAYILIYOR" biçiminde; sayaç ayrıca sınanıyor —
-hep sıfır dönen bir sayaç "nadir" kapısını kendiliğinden geçerdi.
+Duvara temas sıfır değil, nadirdir: tabana ya da tavana birkaç metre yakın
+istasyon, manevra gürültüsüyle arada bir sınıra değer (280 400 düğüm-tikin
+59'u, %0,021). Temas sayacı ayrıca sınanır.
 """
 
 from __future__ import annotations
@@ -51,7 +43,8 @@ def _top(tohum: int = 1000, senaryo: str = "formasyon-yok", **ek):
 
 
 def _olcum(tohum: int) -> tuple[list[float], int, int]:
-    """(istasyondan sapmalar, duvar teması, düğüm-tik) — konumların hepsi kutuda."""
+    """(istasyondan sapmalar, duvar teması, düğüm-tik); konumların hepsi kutuda
+    olmalıdır."""
     k = _konfig(tohum)
     m = topoloji_kur(k, Akislar(tohum)).mobilite
     kutu = kutu_kur(k)
@@ -82,7 +75,8 @@ def test_Y6_t0_konumlari_STATIK_KOLLA_AYNI():
 
 
 def test_Y6_istasyondan_SAPMA_SINIRLI_ve_hepsi_KUTUDA():
-    """Prototip: ortalama 0,87 m · p99 1,92 m · en büyük 2,83 m (10 tohum)."""
+    """Ölçülen sapma: ortalama 0,87 m, p99 1,92 m, en büyük 2,83 m (10 tohum).
+    """
     tum: list[float] = []
     for t in TOHUMLAR:
         tum.extend(_olcum(t)[0])
@@ -117,7 +111,8 @@ def test_Y6_ayni_tohum_BIREBIR():
 
 
 def test_Y6_istasyon_KAYMASI_sifirda_SABIT_pozitifte_KAYAR():
-    """Keşifsel eksen. 🔒 Yön çekimi kaymadan bağımsız: gürültü dizisi aynı."""
+    """Keşifsel eksen. Yön çekimi kaymadan bağımsızdır, gürültü dizisi aynıdır.
+    """
     a0, a1 = Akislar(1000), Akislar(1000)
     m0 = topoloji_kur(_konfig(), a0).mobilite
     m1 = topoloji_kur(_konfig(istasyon_kayma_hiz_ms=0.05), a1).mobilite

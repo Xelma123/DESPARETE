@@ -1,10 +1,8 @@
-"""
-KR-2 · K-257 (2 Aralık 2026) — birincil metrik yalnız telemetri.
+"""Birincil metriğin yalnız telemetri olması (K-257).
 
-🔴 ORTAK SORU: yön ayrımı ölçüm aracına eklenirken eski hiçbir alan değişti
-mi, ve sınıf başına açık dönem oranı iki gerçeklemede (satırın evre
-sözlüğü ↔ `analiz/satir.py`'nin ham listesi) TAM aynı mı? Sentetik
-defterlerle çalışır; simülatör koşturmaz. Gerçek satırlardaki denetim
+Yön ayrımı eski alanları değiştirmemeli ve sınıf başına açık dönem oranı iki
+gerçeklemede (satırın evre sözlüğü ve `analiz/satir.py`nin ham listesi) tam
+aynı olmalıdır. Sentetik defterlerle çalışır; gerçek satırlardaki denetim
 regresyonla yapılır (`arsiv/teshis/faz6_kr2_yon_2026-12-02/`).
 """
 
@@ -28,7 +26,7 @@ from sim2.olcum.rota_olaylari import RotaDefteri  # noqa: E402
 
 BAS, ACILMA, BITIS = 50.0, 150.0, 320.0
 CIZELGE = (15.0, 15.0)
-# İki telemetri akışı (geçide), bir komut akışı (geçitten) — yere toplama.
+# İki telemetri akışı (geçide) ve bir komut akışı (geçitten); yere toplama.
 AKIS = {1: "telemetri", 2: "telemetri", 9: "komut"}
 
 
@@ -39,9 +37,9 @@ def _acikta(t: float) -> bool:
 
 
 def _defter() -> PaketDefteri:
-    """Telemetri açık dönemde yarı yarıya, komut açık dönemde hiç ulaşmaz;
-    sessiz dönemde ve karıştırıcıdan önce hepsi ulaşır. Bir koşu başlangıcı
-    paketi (40 s) pencerenin dışındadır."""
+    """Telemetri açık dönemde yarı yarıya ulaşır, komut hiç ulaşmaz; sessiz
+    dönemde ve karıştırıcıdan önce hepsi ulaşır. Bir başlangıç paketi (40 s)
+    pencerenin dışındadır."""
     d = PaketDefteri(pencere_bas_s=BAS, pencere_bitis_s=BITIS)
     kimlik = 0
     t = 40.0
@@ -110,8 +108,8 @@ def test_K257_evre_SINIF_ORANLARI_toplamla_tutarli_oteki_metrikler_DEGISMEZ():
         pay = round(s[f"pdr_{donem}"] * n)
         assert round(s[f"pdr_{donem}_telemetri"] * nt) + \
             round(s[f"pdr_{donem}_komut"] * nk) == pay
-    # Kurgunun cevabı önceden bilinir: açık dönemde komut hiç ulaşmaz,
-    # telemetrinin yarısı ulaşır; sessiz dönemde hepsi ulaşır.
+    # Beklenen: açık dönemde komut hiç, telemetrinin yarısı ulaşır; sessiz
+    # dönemde hepsi ulaşır.
     assert s["pdr_acik_komut"] == 0.0
     assert s["pdr_acik_telemetri"] == pytest.approx(0.5, abs=0.02)
     assert s["pdr_sessiz_telemetri"] == 1.0 and s["pdr_sessiz_komut"] == 1.0
@@ -147,8 +145,7 @@ def test_K257_sinifsiz_cagri_BUGUNKU_tanim_ve_haritasiz_satirda_HATA():
     assert donem_pdr(yonlu, True) == donem_pdr(yonsuz, True) == \
         yonsuz["metrikler"]["pdr_acik"]
     assert "pdr_acik_telemetri" not in yonsuz["metrikler"]
-    # Yön ayrımı olmayan satırdan birincil metrik HESAPLANMAZ — sessizce
-    # bütün trafiğe düşmek, metriği fark edilmeden eski tanıma çevirirdi.
+    # Yön ayrımı olmayan satırdan birincil metrik hesaplanmaz.
     with pytest.raises(AnalizHatasi):
         donem_sayim(yonsuz, True, sinif="telemetri")
     with pytest.raises(AnalizHatasi):

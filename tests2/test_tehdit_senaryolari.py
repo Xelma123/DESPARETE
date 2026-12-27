@@ -1,13 +1,9 @@
-"""
-Y5b — tehdit senaryosu aileleri (`v2/07` §05.3.1 · §18 Y5).
+"""Tehdit senaryosu aileleri (`v2/07` §05.3.1, §18 Y5; K-119, K-120): beş aile,
+çekirdek süreler 15 s açık / 15 s sessiz, derin sızma aracı yalnız susarken
+taşınır.
 
-Öğrenci kararları: `v2/04` K-119 (11 Eylül 2026) — beş aile ve üye sayıları ·
-çekirdek süreler 15 s açık / 15 s sessiz / %50 görev çevrimi 30 s · derin
-sızma aracı yalnız susarken taşınır · yerleşim türetme kuralları. Uygulama
-kaydı: K-120.
-
-🔒 HİÇBİR KAPI BOŞ GEÇMEZ (K-110): hareket sınanan her yerde hareket, güç
-sınanan her yerde sıfırdan büyük güç bulunmuş olmalı.
+Hareket sınanan yerde hareketin, güç sınanan yerde sıfırdan büyük gücün
+bulunduğu da denetlenir.
 """
 
 from __future__ import annotations
@@ -55,7 +51,6 @@ def _acik_orani(t: KaristiriciTanimi) -> float:
     return 1.0 if y.duzen == "surekli" else y.acik_s / (y.acik_s + y.sessiz_s)
 
 
-# ==========================================================================
 def test_Y5b_bes_AILE_ve_varsayilan_TEKLI_MERKEZ():
     assert TEHDIT_SENARYOLARI == ("tekli_merkez", "cephe_hatti", "derin_sizma",
                                   "hedef_koruma", "hava_eslik")
@@ -75,7 +70,8 @@ def test_Y5b_tekli_merkez_TANIMSIZ_bugunku_nesne_BIREBIR():
 
 
 def test_Y5b_uye_SAYILARI_ve_ORTALAMA_GUC_ESITLEMESI():
-    """Her ailede Σ (güç payı × açık oranı) = 1 — toplam ORTALAMA güç eşit."""
+    """Her ailede Σ (güç payı × açık oranı) = 1; toplam ortalama güç eşittir.
+    """
     for aile, k_uye in UYE_SAYISI.items():
         tanimlar = tehdit_tanimlari(_konfig(aile))
         assert len(tanimlar) == k_uye, aile
@@ -92,8 +88,8 @@ def test_Y5b_YERLESIM_KURALLARI():
     koruma = tehdit_tanimlari(_konfig("hedef_koruma"))
     assert [t.yorunge.baslangic for t in koruma] == [(0.75, 0.25),
                                                      (0.75, 0.75)]
-    # 🔒 K-127: görev çevrimi KALDIRILDI; iki üye sürekli yayar ve payları
-    # 1/(2×1) = 0,5, yani açıkken toplam TEPE güç tabanı AŞMAZ.
+    # İki üye sürekli yayar ve payları 1/(2×1) = 0,5'tir; açıkken toplam tepe
+    # güç tabanı aşmaz (K-127).
     assert all(t.yayin.duzen == "surekli" and t.guc_payi == 0.5
                for t in koruma)
     (sizma,) = tehdit_tanimlari(_konfig("derin_sizma"))
@@ -138,14 +134,16 @@ def test_Y5b_derin_sizma_YALNIZ_SUSARKEN_TASINIR():
 
 
 def test_K197_CIZELGELI_uye_HAREKETLI_sayilir_geciste_uyanma_SINIRLI():
-    """🔒 K-197 · Yayın çizelgesinin geçişleri (açık ↔ sessiz) ve açılma anı
-    `gecis_anlari`na GİRMEZ. Güç kipinde karıştırıcıyla donan düğüm, susma
-    anını ancak yeniden denetimle görür: hareketli karıştırıcıda
-    `karistirici_denetim_araligi_s` (10 ms), hareketsizde bir beacon aralığı
-    (1 s) sonra. Bugün çizelgeli tek aile `derin_sizma` ve üyesi hareketli →
-    gecikme ≤ 10 ms (30 s'lik çevrimde ≤ %0,07). Hareketsiz ve çizelgeli bir
-    aile eklenirse bu test kırılır: ya geçişler `gecis_anlari`na eklenir
-    (`sim2/` yapısı) ya da gecikme ölçülüp beyan edilir."""
+    """Yayın çizelgesinin geçişleri ve açılma anı `gecis_anlari`na girmez
+    (K-197). Güç kipinde karıştırıcıyla donan düğüm susma anını ancak yeniden
+    denetimle görür: hareketli karıştırıcıda `karistirici_denetim_araligi_s`
+    (10 ms), hareketsizde bir beacon aralığı (1 s) sonra.
+
+    Çizelgeli tek aile `derin_sizma`dır ve üyesi hareketlidir (gecikme ≤ 10
+    ms). Hareketsiz ve çizelgeli bir aile eklenirse bu test kırılır; o durumda
+    geçişler `gecis_anlari`na eklenmeli ya da gecikme ölçülüp beyan
+    edilmelidir.
+    """
     for aile in TEHDIT_SENARYOLARI:
         tanimlar = tehdit_tanimlari(_konfig(aile)) or ()
         for t in tanimlar:
@@ -168,23 +166,18 @@ def test_Y5b_KUME_kurulur_ve_ACIK_DONEMDE_guc_verir():
 
 
 def test_Y5b_hedef_koruma_SUREKLI_ve_TEPE_GUC_TABANI_ASMAZ():
-    """🔒 K-127 KAPISI — çevrimin geri gelmesini yasaklar.
+    """Hedef korumada görev çevrimi yoktur (K-127). Çevrimli hâlde ortalama güç
+    payı 1,0'a, açıkken toplam tepe güç tabanın iki katına çıkıyor ve 30
+    tohumun 2'sinde ağ bölünüyordu.
 
-    Çevrimli hâlde açık oranı %50 olduğu için eşit ORTALAMA güç payı
-    1/(2×0,5) = 1,0'a çıkıyordu ve açıkken toplam TEPE güç tabanın iki
-    katıydı; 30 tohumun 2'sinde ağ bölünüyordu (açık evre 15 s, AODV'nin
-    3 s'lik rota geçersizlemesinin çok üstünde).
-
-    ⚠️ Kapı AİLEYE ÖZELDİR, genel bir "tepe ≤ taban" kuralı değildir:
-    `derin_sizma` payı 2,0 ile yayar (tek üye, %50 açık) ve açık evreye
-    kilitlenmiş ölçümde 30 tohumun HİÇBİRİNDE bölünme vermedi (ρ 0,382).
-    Bölünmeyi üreten şey tepe gücü değil, tepe gücü + iki noktalı duvar.
+    Kural yalnız bu aileye aittir: `derin_sizma` payı 2,0 ile yayar ve 30
+    tohumun hiçbirinde bölünme vermemiştir (ρ 0,382).
     """
     kanal = _kanal("hedef_koruma")
     k = kanal.konfig
     t0 = k.karistirici_baslangic_s
     konum = kanal.topoloji.konum(0, t0)
-    # Sürekli: hem erken hem geç anda güç VAR (eskiden geç anda 0 idi).
+    # Sürekli: hem erken hem geç anda güç vardır.
     assert kanal.karistirici.alinan_guc_w(0, konum, t0 + 1.0) > 0.0
     assert kanal.karistirici.alinan_guc_w(0, konum, t0 + 16.0) > 0.0
     tanimlar = tehdit_tanimlari(k)

@@ -1,9 +1,8 @@
-"""Kayıp anatomisi — etki alanı (29 Eylül 2026, Faz 5.0).
+"""Kayıp anatomisi aletinin testleri.
 
-Anlık bölge sessiz evrede her düğümü "uzak" sayar (karıştırıcı 0 W); etki
-alanı, karıştırıcı açık olsaydı alınacak ortalama güçle okunur ve sessiz
-evrede de karıştırıcının alanını gösterir. Açık evrede ikisi aynı düğümleri
-işaretler (fark yalnız hızlı sönümlemeden).
+Etki alanı, karıştırıcı açık olsaydı alınacak ortalama güçle okunur ve sessiz
+evrede de karıştırıcının alanını gösterir. Açık evrede anlık bölgeyle aynı
+düğümleri işaretler (fark yalnız hızlı sönümlemeden).
 """
 
 
@@ -51,9 +50,9 @@ def test_ETKI_ALANI_karistiricisiz_kolda_uzak(monkeypatch):
 
 
 def test_DESPARETE_ONARIM_BOLUMLERI_aclik_adaysiz_ve_sonlari():
-    """Faz 5.0 teşhisi: onarıma giriş açlık mı (aynı turdan geçerli ama
-    uygulanamaz ilan var) adaysız mı; bölüm aynı turda mı yeni turla mı
-    kapandı, ulaşılamaz oldu mu. Saf tablo — simülasyon yok."""
+    """Onarıma giriş açlık mı (aynı turdan geçerli ama uygulanamaz ilan var)
+    adaysız mı; aynı turda mı yeni turla mı kapandı, ulaşılamaz oldu mu.
+    Simülasyon yok."""
     from types import SimpleNamespace
 
     from kalibrasyon.kayip_anatomisi import (_desparete_onarim_sar,
@@ -138,7 +137,7 @@ def test_DD11_ACLIK_protokolun_KENDI_tanimiyla():
 
 
 def test_DOGUM_EVRESI_dusen_paket_yollari():
-    """Faz 5.0 (10 Ekim): düşen paket, düşüşün yoluna göre bulunur."""
+    """Düşen paket, düşüşün yoluna göre bulunur."""
     from types import SimpleNamespace as N
 
     from kalibrasyon.kayip_anatomisi import _dusen_paket
@@ -162,9 +161,9 @@ def test_DOGUM_EVRESI_dusen_paket_yollari():
 
 
 def test_DOGUM_EVRESI_simulatorun_dusus_yollari_degismedi():
-    """`_dusen_paket` simülatörün düşüş yollarındaki yerel adlara dayanır;
-    bir ad değişirse bu test kırılır (atıf sessizce yanlış paketi bulmasın).
-    Sıra "eski" → "p" → "paket": taşma yolunda `eski` düşer, `paket` değil."""
+    """`_dusen_paket` simülatörün düşüş yollarındaki yerel adlara dayanır; bir
+    ad değişirse bu test kırılır. Sıra "eski", "p", "paket": taşma yolunda
+    `eski` düşer."""
     from sim2.kosum import gonderim, teslim
     from sim2.kosum.dugum import Dugum
 
@@ -224,8 +223,8 @@ def test_DOGUM_EVRESI_atif_kalan_ve_celiski():
 
 
 def test_DOGUM_EVRESI_kopyali_kosuda_son_dusus_ve_teslimli_es():
-    """D-23 · K-231: kopyalı koşuda teslim edilmiş paketin düşen eşi kayıp
-    değildir; teslim edilmemiş paketin kaybı SON düşen eşine yazılır."""
+    """Kopyalı koşuda (K-231) teslim edilmiş paketin düşen kopyası kayıp
+    değildir; teslim edilmemiş paketin kaybı son düşen kopyasına yazılır."""
     from collections import Counter
 
     from kalibrasyon.kayip_anatomisi import _dogum_evresi
@@ -246,7 +245,7 @@ def test_DOGUM_EVRESI_kopyali_kosuda_son_dusus_ve_teslimli_es():
 
 
 def test_DESPARETE_KOLU_v041_ustune_yalniz_adi_verileni_acar():
-    """Faz 5-2 · `desparete~hedefli_canlilik+onarim_edinimi`."""
+    """`desparete~hedefli_canlilik+onarim_edinimi`."""
     from dataclasses import replace
     from types import SimpleNamespace
 
@@ -269,14 +268,14 @@ def test_DESPARETE_KOLU_v041_ustune_yalniz_adi_verileni_acar():
 
 
 def test_IKINCIL_cizelge_basina_dogan_teslim_ve_gecikme_tavani():
-    """Faz 5-2 · açık/sessiz dönemde doğan paketlerin sayımı satırın `ham`ından
-    (`analiz.satir.donem_sayim`); karıştırıcısız kolda hayalet çizelgelerle."""
+    """Açık ve sessiz dönemde doğan paketler satırın `ham`ından sayılır
+    (`analiz.satir.donem_sayim`); karıştırıcısız kolda verilen çizelgelerle."""
     from kalibrasyon.kayip_anatomisi import _cizelge_oku, _ikincil
 
     assert _cizelge_oku("") == ()
     assert _cizelge_oku("10:20,15:15") == ((10.0, 20.0), (15.0, 15.0))
-    # pencere 50–110 s · açılma 60 s · çizelge 10 s açık / 20 s sessiz:
-    # önce [50, 60) · açık [60, 70) · [90, 100) · sessiz [70, 90) · [100, 110)
+    # pencere 50-110 s, açılma 60 s, çizelge 10 s açık / 20 s sessiz: önce [50,
+    # 60), açık [60, 70) ve [90, 100), sessiz [70, 90) ve [100, 110)
     satir = {"kapsam": {"olcum_penceresi_s": [50.0, 110.0]},
              "konfig": {"karistirici_baslangic_s": 60.0},
              "metrikler": {"evre_cizelge_s": [10.0, 20.0]},
@@ -300,6 +299,6 @@ def test_IKINCIL_cizelge_basina_dogan_teslim_ve_gecikme_tavani():
     assert list(h) == ["15/15", "10/20"]
     assert all(v["hayalet"] for v in h.values())
     assert h["10/20"]["acik"] == c["10/20"]["acik"]
-    # 15/15: açık [60, 75) · [90, 105) → doğan 61 · 65 · 95
+    # 15/15: açık [60, 75) ve [90, 105); doğan 61, 65, 95
     assert h["15/15"]["acik"]["dogan"] == 3
-    assert h["15/15"]["sessiz"]["dogan"] == 2            # 75 · 105
+    assert h["15/15"]["sessiz"]["dogan"] == 2            # 75, 105

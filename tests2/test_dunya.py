@@ -1,9 +1,5 @@
-"""
-ADIM 2 — `sim2/dunya/` kapanış ölçütleri.
-
-Kapanış ölçütü: *"GM hız otokorelasyonu ölçülen ρ(k) = α^k ile ±%5
-(10⁴ adım). Tüm konumlar kutu içinde; sınır kuralı beyan edilmiş."*
-"""
+"""`sim2/dunya/` testleri. Gauss-Markov hız otokorelasyonu ρ(k) = α^k ile ±%5
+uyuşmalı (10⁴ adım), bütün konumlar kutu içinde kalmalıdır."""
 
 from __future__ import annotations
 
@@ -43,9 +39,7 @@ def _gm(tohum: int = 1, n: int = 40, bitis: float = 350.0) -> GaussMarkov3B:
                          akislar=Akislar(tohum), kosu_bitis_s=bitis)
 
 
-# ==========================================================================
-# GEOMETRİ
-# ==========================================================================
+# --- geometri ---
 
 def test_mesafe_3B_irtifayi_hesaba_katiyor():
     a, b = Nokta3(0.0, 0.0, 0.0), Nokta3(3.0, 4.0, 12.0)
@@ -84,18 +78,14 @@ def test_yansima_YONU_de_ceviriyor():
     assert pit == pytest.approx(-0.1), "z sınırında pitch işaret değiştirmeli"
 
 
-# ==========================================================================
-# MOBİLİTE — kapanış ölçütü
-# ==========================================================================
+# --- mobilite ---
 
 def test_gauss_markov_hiz_otokorelasyonu_alfa_ussu():
-    """🔴 ADIM 2'NİN KAPANIŞ ÖLÇÜTÜ — ρ(k) = α^k, ±%5, 10⁴ adım.
-
-    Bu tutmuyorsa model Gauss-Markov değildir; adı öyle olsa bile.
-    """
+    """Hız otokorelasyonu ρ(k) = α^k, ±%5, 10⁴ adım; tutmuyorsa model
+    Gauss-Markov değildir."""
     tek = GaussMarkov3B(
         baslangic=[Nokta3(500.0, 500.0, 60.0)],
-        kutu=Kutu(1e9, 1e9, 1e9),          # sınırsız: yansıma otokorelasyonu bozar
+        kutu=Kutu(1e9, 1e9, 1e9),  # sınırsız: yansıma otokorelasyonu bozar
         akislar=Akislar(7), kosu_bitis_s=5000.0)
     iz = tek.tik_konumlari(0)
     hiz = [mesafe(iz[i], iz[i + 1]) / ADIM_S for i in range(len(iz) - 1)]
@@ -167,9 +157,7 @@ def test_dugumler_AYNI_yone_gitmiyor():
     assert math.hypot(cx, cy) < 0.6, "düğümler tek yöne akıyor"
 
 
-# ==========================================================================
-# MOBİLİTE BİR EKSENDİR
-# ==========================================================================
+# --- sabit kol ---
 
 def test_sabit_kol_gercekten_hareketsiz():
     bas = _baslangic()
@@ -196,9 +184,7 @@ def test_gecersiz_alfa_ve_adim_reddediliyor():
         GaussMarkov3B(adim_s=0.0, **ortak)
 
 
-# ==========================================================================
-# ÇALIŞMA NOKTASI — ölçülerek seçildi, testle sabitlenir
-# ==========================================================================
+# --- çalışma noktası ---
 
 def _derece_ve_bagli(konumlar: list[Nokta3], menzil: float) -> tuple[float, bool]:
     n = len(konumlar)
@@ -218,14 +204,12 @@ def _derece_ve_bagli(konumlar: list[Nokta3], menzil: float) -> tuple[float, bool
 
 
 def test_calisma_noktasi_ESKI_2B_yogunlugunu_koruyor():
-    """🔒 3B'ye geçmek ağı SEYRELTİYOR — çalışma noktası bu yüzden ölçüldü.
+    """Üçüncü boyut ağı seyreltir; irtifa bandı 2B yoğunluğunu koruyacak
+    biçimde seçildi.
 
-        eski 2B (1000×1000, R=280)      : derece 7,44 · bağlı %82,9
-        3B 1000×1000×300, R=280         : derece 6,13 · bağlı %62,7   🔴
-        3B 1000×1000×120, R=280 (seçilen): derece 7,25 · bağlı %81,0   🟢
-
-    Telafi edilmeseydi ölçülen şey karıştırma değil **ağın seyrelmesi**
-    olurdu.
+        2B (1000×1000, R=280)              derece 7,44, bağlı %82,9
+        3B 1000×1000×300, R=280            derece 6,13, bağlı %62,7
+        3B 1000×1000×120, R=280 (seçilen)  derece 7,25, bağlı %81,0
     """
     dereceler, bagli = [], 0
     for tohum in range(1, 61):

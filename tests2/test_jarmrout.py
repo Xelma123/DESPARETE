@@ -1,8 +1,8 @@
-"""JarmRout (Pu 2018) — biçimler, denklemler ve uçtan uca koşu.
+"""JarmRout (Pu 2018) testleri: biçimler, denklemler ve uçtan uca koşu.
 
-Sadakatin ölçüsü (`arsiv/teshis/jarmrout_2026-10-11/tasarim.md`): mesaj
-boyutları kaynakların bastığı baytlarla, denklemler makalenin çözümlü
-örnekleriyle birebir tutmalı.
+Mesaj boyutları kaynakların bastığı baytlarla, denklemler makalenin çözümlü
+örnekleriyle birebir tutmalıdır
+(`arsiv/teshis/jarmrout_2026-10-11/tasarim.md`).
 """
 
 from __future__ import annotations
@@ -22,11 +22,11 @@ from sim2.kosum.sonuc import korunum_bolumu
 from sim2.yapilandirma.konfig import Konfig
 
 
-# ---------------------------------------------------------------- biçimler
+# --- biçimler ---
 @pytest.mark.parametrize("n", [0, 1, 4, 9])
 def test_RREQ_boyutu_makalenin_sekil_2si(n):
-    """S_id 4 · D_id 4 · pkt_seq 2 · C_hop 1 · H_route 4n · P_coord 4n ·
-    L_qt 4 · T_ld 4 = 19 + 8n bayt."""
+    """S_id 4, D_id 4, pkt_seq 2, C_hop 1, H_route 4n, P_coord 4n, L_qt 4, T_ld
+    4 = 19 + 8n bayt."""
     yuk = {"kaynak": 1, "hedef": 2, "pkt_seq": 3, "c_hop": n, "l_qt": 0.0,
            "t_ld": 0.0, "h_route": tuple(range(n)), "x": (0,) * n,
            "y": (0,) * n}
@@ -35,8 +35,8 @@ def test_RREQ_boyutu_makalenin_sekil_2si(n):
 
 @pytest.mark.parametrize("n,m", [(1, 0), (3, 2), (5, 4)])
 def test_RREP_ve_RERR_boyutu_RFC_4728(n, m):
-    """RREP: DSR başlığı 4 + Route Reply 3 + 4n + Source Route 4 + 4m +
-    IP hedef 4 · RERR: 4 + 16 + 4 + 4m (§6.1 · §6.3 · §6.4 · §6.7)."""
+    """RREP: DSR başlığı 4 + Route Reply 3 + 4n + Source Route 4 + 4m + IP
+    hedef 4. RERR: 4 + 16 + 4 + 4m (§6.1, §6.3, §6.4, §6.7)."""
     rrep = {"dsr_baslik": 0, "rrep_secenek": 0, "kaynak_rota_secenek": 0,
             "ip_hedef": 1, "yol": tuple(range(n)), "donus": tuple(range(m))}
     assert RREP.bayt(rrep) == 15 + 4 * n + 4 * m
@@ -47,7 +47,7 @@ def test_RREP_ve_RERR_boyutu_RFC_4728(n, m):
     assert (VERI_BASLIK_BAYT, ROTA_ADRES_BAYT) == (8, 4)
 
 
-# ---------------------------------------------------------------- denklemler
+# --- denklemler ---
 def test_BAG_KALITESI_es_5_makalenin_tablo_1i():
     """Tablo 1 (Pu 2018): komşudan en son dört paketin RSSI'ı → LQ."""
     assert bag_kalitesi([-55, -56, -58, -62]) == pytest.approx(7.1875)   # n_a
@@ -58,8 +58,8 @@ def test_BAG_KALITESI_es_5_makalenin_tablo_1i():
 
 
 def test_YOL_UZAKLIGI_sekil_1_ve_tablo_3():
-    """Şekil 1'in koordinatları → Tablo 3 (Pu 2018): Υ(p, r) 10,0 ·
-    Υ(p, q) 6,4 · Υ(q, r) 6,4 (tablo bir ondalıkla basıyor)."""
+    """Şekil 1'in koordinatları, Tablo 3 (Pu 2018): Υ(p, r) 10,0, Υ(p, q) 6,4,
+    Υ(q, r) 6,4 (tablo bir ondalıkla basar)."""
     p = ((10, 15), (20, 15), (30, 15), (40, 15))
     q = ((18, 10), (32, 10))
     r = ((10, 5), (20, 5), (30, 5), (40, 5))
@@ -71,9 +71,9 @@ def test_YOL_UZAKLIGI_sekil_1_ve_tablo_3():
 
 
 def test_CIFT_ONCELIGI_es_13_sekil_3_ornegi():
-    """Şekil 3 (Pu 2018): X (L 7,19 · T 7,75), Y (7,25 · 11,63), Z (7,25 ·
-    8,91); Υ(X,Y) 6,5 · Υ(X,Z) 10,0 · Υ(Y,Z) 6,4 → P 7,4638 · 6,8831 ·
-    7,7095 ve seçilen çift X–Z (en küçük)."""
+    """Şekil 3 (Pu 2018): X (L 7,19, T 7,75), Y (7,25, 11,63), Z (7,25, 8,91);
+    Υ(X,Y) 6,5, Υ(X,Z) 10,0, Υ(Y,Z) 6,4 → P 7,4638, 6,8831, 7,7095; seçilen
+    çift X-Z (en küçük)."""
     assert (AGIRLIK_BAG, AGIRLIK_YUK, AGIRLIK_UZAKLIK) == (0.2, 0.2, 0.6)
     xy = cift_onceligi(7.19, 7.25, 7.75, 11.63, 6.5)
     xz = cift_onceligi(7.19, 7.25, 7.75, 8.91, 10.0)
@@ -86,17 +86,17 @@ def test_CIFT_ONCELIGI_es_13_sekil_3_ornegi():
 
 
 def test_TRAFIK_YUKU_es_8_tablo_2():
-    """Tablo 2 (Pu 2018): T_busy ms · Q_buf paket → TL; γ 0,5 · ε 0,02."""
+    """Tablo 2 (Pu 2018): T_busy (ms) ve Q_buf (paket) → TL; γ 0,5, ε 0,02."""
     assert round(trafik_yuku(7.3619, 15), 4) == 11.6282               # n_a
     assert round(trafik_yuku(6.8976, 8), 4) == 7.7468                 # n_b
     assert round(trafik_yuku(7.1257, 10), 4) == 8.9054                # n_c
 
 
 def test_YUK_SUZGECI_yalniz_kendi_erisiminde():
-    """Eş. 6 · 7 — ölçüm "son ortama erişimden" (K-234). Atılan RREQ
-    erişim değildir, süzgeci güncellemez; yeniden yayın günceller. Taşınan
-    T_ld süzgeçlerin yayından önceki hâlinden (makale: "current traffic
-    load")."""
+    """Eş. 6 ve 7: ölçüm son ortam erişimindendir (K-234). Atılan RREQ erişim
+    değildir ve süzgeci güncellemez; yeniden yayın günceller. Taşınan T_ld
+    süzgeçlerin yayından önceki hâlindendir (makale: "current traffic load").
+    """
     from types import SimpleNamespace
 
     def gozlem(t, mesgul_s, kuyruk):
@@ -118,19 +118,19 @@ def test_YUK_SUZGECI_yalniz_kendi_erisiminde():
     # İlk erişim: süzgeçler boş → T_ld 0; ölçümün başlangıcı (meşgul 100 ms).
     assert t_ld(j.kontrol_alindi(gozlem(1.0, 0.100, 4), 2, "RREQ",
                                  rreq(7, (2,)), True)) == 0.0
-    # Yinelenen, C_hop'u büyük RREQ atılır — erişim yok, süzgeç aynı.
+    # Yinelenen, C_hop'u büyük RREQ atılır; erişim yoktur, süzgeç aynı kalır.
     assert j.kontrol_alindi(gozlem(1.002, 0.101, 4), 6, "RREQ",
                             rreq(7, (3, 4, 6)), True) == ()
-    # İkinci erişim: T_ld bugünkü süzgeçten (T 0 · Q 2) → 1,04; sonra ölçüm
-    # önceki erişimden bu yana 10 ms (atılan RREQ araya girmedi).
+    # İkinci erişim: T_ld o anki süzgeçten (T 0, Q 2) → 1,04; sonra ölçüm
+    # önceki erişimden bu yana 10 ms.
     assert t_ld(j.kontrol_alindi(gozlem(2.0, 0.110, 0), 2, "RREQ",
                                  rreq(8, (2,)), True)) == pytest.approx(1.04)
-    # Üçüncü: T 0,5·10 = 5 ms · Q 0,5·2 = 1 → TL 3,12.
+    # Üçüncü: T 0,5·10 = 5 ms, Q 0,5·2 = 1 → TL 3,12.
     assert t_ld(j.kontrol_alindi(gozlem(3.0, 0.120, 0), 2, "RREQ",
                                  rreq(9, (2,)), True)) == pytest.approx(3.12)
 
 
-# ---------------------------------------------------------------- uçtan uca
+# --- uçtan uca ---
 _V = Konfig(kol="t")
 _N = 14
 _EN = _V.alan_en_m * (_N / _V.dugum_sayisi) ** 0.5
@@ -164,5 +164,5 @@ def test_JARMROUT_uctan_uca_defter_kopya_ve_kaynak_rotasi():
     # J8: iki yol bulunan oturumda aynı paket ikinci yoldan da gider.
     if toplam["iki_yol"]:
         assert r.get("kopya_uretilen", 0) > 0
-    # J13: kaynak rotası başlıkta — yönlendirme ek yükü sayıldı.
+    # J13: kaynak rotası başlıktadır, yönlendirme ek yüküne sayılır.
     assert kur.sayaclar.disa_ver().get("veri_baslik_bayt", 0) > 0

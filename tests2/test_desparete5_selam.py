@@ -1,5 +1,5 @@
-"""DESPARETE 5 · selam ve ara ilan (KK-02): ileti boyutu, kodlama,
-uyarlanır aralık, sıklık sınırı, gönderemezken kurulmama."""
+"""DESPARETE 5: selam ve ara ilan (KK-02); ileti boyutu, kodlama, uyarlanır
+aralık, sıklık sınırı, gönderemezken kurulmama."""
 
 from __future__ import annotations
 
@@ -100,7 +100,7 @@ def test_ONEMLI_DEGISIM_yuzde_15_ve_sonsuz(yeni, ilan, beklenen):
 
 
 def test_EGIM_BICIMI_tur_yok_7_bayt_arti_komsu_basina_2_bayt():
-    """KK-02 (19 Kasım): eğimde tur alanı yok; sabit 49 bit → 7 bayt."""
+    """KK-02: eğimde tur alanı yoktur; sabit 49 bit, 7 bayt."""
     bos = KontrolIstegi.kur(None, SELAM_E, selam_yuku(0, 2.2, None, 0, False,
                                                        (), ()))
     assert bos.mesaj_bayt == 7

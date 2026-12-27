@@ -1,18 +1,7 @@
-"""
-AODV — RFC 3561 uygunluk kapıları (U1–U4) ve gerçekleme değişmezleri.
+"""AODV: RFC 3561 uygunluk testleri (U1-U4) ve gerçekleme değişmezleri.
 
-🔴 BU DOSYA BİR KABUL KAPISIDIR
-===============================
-`v2/06` §4.3 dört uygunluk testi tanımlıyor ve §4.4'ün sadakat protokolü
-*"U1–U4 koşulur; geçilmeden protokol kabul edilmez"* diyor. Burası onların
-**bağlayıcı** karşılığıdır — P1–P8'in test takımındaki karşılığı gibi. Tam
-ölçekli kanıt ayrıca `kalibrasyon/`da koşar.
-
-🔒 BOYUT KAPISI ÖNCE GELİR
-==========================
-*"RFC'ye sadık"* bir cümle değil, bir ölçüm olmalı. İlk testler mesaj
-boyutlarını RFC 3561 §5'in bastığı bayt sayılarına karşı sınar; bir alan
-genişliği yanlış yazılırsa toplam tutmaz ve kapı konuşur.
+U1-U4 `v2/06` §4.3'te tanımlıdır; geçmeden protokol kabul edilmez (§4.4). Tam
+ölçekli ölçüm `kalibrasyon/aodv_uygunluk.py`dedir.
 """
 
 from __future__ import annotations
@@ -45,7 +34,7 @@ from test_kosum import _konfig  # noqa: E402
 
 def _gozlem(dugum: int, saat_s: float, paket_hedefi: int | None = None,
             paket_kaynagi: int | None = None, paket_sira: int = 0) -> Gozlem:
-    """Kanca çağrıları için gözlem. `paket_hedefi=None` → elde paket yok."""
+    """Kanca çağrıları için gözlem. `paket_hedefi=None`: elde paket yok."""
     gorunum = None
     if paket_hedefi is not None:
         gorunum = PaketGorunumu(
@@ -71,20 +60,12 @@ def _uyandirmalar(niyetler) -> list[Uyandirma]:
     return [n for n in niyetler if isinstance(n, Uyandirma)]
 
 
-# ==========================================================================
-# MESAJ BOYUTLARI — RFC 3561 §5, birincil belgeden
-# ==========================================================================
+# --- mesaj boyutları (RFC 3561 §5) ---
 def test_RFC_mesaj_boyutlari_BIREBIR():
-    """🔒 RFC'nin bastığı bayt sayıları: RREQ 24 · RREP 20 · RERR 4 + 8n.
+    """RFC'nin bayt sayıları: RREQ 24, RREP 20, RERR 4 + 8n.
 
-    Alan genişlikleri `aodv_bicim.py`de bit bit yazılı; bu test toplamların
-    RFC'ye oturduğunu bağlar. Bir genişlik yanlış yazılırsa burada kırılır.
-
-    ⚠️ RREQ'te BİR BAYT FAZLA ödeniyor ve bu beyanlıdır: RFC'de TTL **IP
-    başlığındadır** ve o başlık `KONTROL_KAPSULLEME`de zaten faturalanıyor,
-    ama simülatörde bir çerçeveye "IP TTL" koymanın yolu yok — yük biçimle
-    birebir eşleşmek zorunda. Yönü AODV'yi olduğundan PAHALI gösterir, yani
-    `nrl_*` karşılaştırmasında AODV'nin LEHİNE bir sapma yok.
+    RREQ'te bir bayt fazla ödenir: RFC'de TTL IP başlığındadır, simülatörde
+    yükte taşınır.
     """
     y_rreq = {"tip": TIP_RREQ, "bayraklar": 0, "ayrilmis": 0, "atlama": 0,
               "rreq_kimlik": 1, "hedef": 2, "hedef_sira": 0, "kaynak": 3,
@@ -104,7 +85,7 @@ def test_RFC_mesaj_boyutlari_BIREBIR():
 
 
 def test_RFC_sabitleri_TURETMELERI_belgeye_uyuyor():
-    """🔒 RFC §10'un formülleri — birebir, elle hesaplanmadan."""
+    """RFC §10'un formülleri."""
     assert NET_TRAVERSAL_TIME_S == pytest.approx(
         2 * NODE_TRAVERSAL_TIME_S * NET_DIAMETER)
     assert PATH_DISCOVERY_TIME_S == pytest.approx(2 * NET_TRAVERSAL_TIME_S)
@@ -113,17 +94,13 @@ def test_RFC_sabitleri_TURETMELERI_belgeye_uyuyor():
     assert halka_suresi_s(1) == pytest.approx(2 * NODE_TRAVERSAL_TIME_S * 3)
 
 
-# ==========================================================================
-# U2 · TEK BAĞ KOPTUĞUNDA — RERR üretilir ve yeni RREQ başlar (§6.11)
-# ==========================================================================
+# --- U2: tek bağ koptuğunda RERR üretilir ve yeni RREQ başlar (§6.11) ---
 def test_U2_bag_koptugunda_RERR_ve_KOPMA_BEYANI():
-    """🔴 `06` §4.3 U2. Ön koşulu 14 Eylül'de (kanca), beyan kanalı 16
-    Eylül'de (K-134) karşılandı; ikisi olmadan bu kapı ifade edilemezdi."""
+    """Bağ kopunca RERR ve kopma beyanı (`06` §4.3 U2, K-134)."""
     p = AODV(0)
     p._komsu[1] = 0.0
-    # 🔒 Öncül 3: bu rotayı 3 kullanıyor. §6.11 RERR'i YALNIZ öncülü olan
-    # hedefler için gönderir (K-143); öncülsüz kurulum RFC'de RERR üretmez.
-    # Öncül komşudur (rotayı ters yoldan kurmuştur): tek atlamalı rota.
+    # Öncül 3 bu rotayı kullanıyor. §6.11 RERR'i yalnız öncülü olan hedefler
+    # için gönderir (K-143).
     p._rota[9] = Rota(sonraki=1, atlama=2, hedef_sira=5,
                       son_gecerli_s=100.0, oncular={3})
     p._rota[3] = Rota(sonraki=3, atlama=1, hedef_sira=0, son_gecerli_s=100.0)
@@ -136,16 +113,17 @@ def test_U2_bag_koptugunda_RERR_ve_KOPMA_BEYANI():
     rerr = [i for i in _istekler(cikti) if i.bicim is RERR]
     assert len(rerr) == 1, "RERR üretilmedi"
     assert dict(rerr[0].yuk)["ulasilamaz"] == (9,)
-    # K-244: tek öncül → ona tek-yayın (§6.11 MAY · ns-3 `SendRerrMessage`).
+    # K-244: tek öncüle tek alıcılı gönderim (§6.11 MAY; ns-3
+    # `SendRerrMessage`).
     assert rerr[0].hedef == 3 and not rerr[0].yayin_mi
-    # §6.11 — rota geçersizleşir ve SIRA NUMARASI artar; girdi SİLİNMEZ.
+    # §6.11: rota geçersizleşir ve sıra numarası artar; girdi silinmez.
     assert not p._rota[9].gecerli
     assert p._rota[9].hedef_sira == 6, "geçersizleşen rotanın sırası artmalı"
     assert 9 in p._rota, "girdi DELETE_PERIOD dolmadan silinmemeli"
 
 
 def test_U2_kopmadan_sonra_YENI_RREQ_baslar():
-    """U2'nin ikinci yarısı: kaynak yeni bir keşif başlatır ve paket BEKLER."""
+    """Kaynak yeni bir keşif başlatır ve paket bekler."""
     p = AODV(0)
     p._komsu[1] = 0.0
     p._rota[9] = Rota(sonraki=1, atlama=2, hedef_sira=5, son_gecerli_s=100.0)
@@ -158,16 +136,15 @@ def test_U2_kopmadan_sonra_YENI_RREQ_baslar():
     assert len(rreq) == 1, "yeni keşif başlamadı"
     y = dict(rreq[0].yuk)
     assert y["hedef"] == 9 and y["kaynak"] == 0
-    # 🔒 §6.4 (K-208 H7): geçersiz girdi varsa ilk TTL *"the Hop Count plus
-    # TTL_INCREMENT"* — burada 2 + 2. İlk yazımda hep TTL_START idi.
+    # §6.4 (K-208 H7): geçersiz girdi varsa ilk TTL "the Hop Count plus
+    # TTL_INCREMENT", burada 2 + 2.
     assert y["ttl"] == 2 + TTL_INCREMENT, "halka son atlamadan başlamalı"
     assert _uyandirmalar(karar.niyetler), "keşif zaman aşımı kurulmadı"
 
 
 def test_DD04_ONCEKI_ATLAMA_omru_ve_komsulugu_TAZELENIR():
-    """K-242 (DD-04) · §6.2: veri iletilirken kaynağa giden girdinin sonraki
-    atlamasının (önceki atlama) rotası ve komşuluğu tazelenir; komşu
-    değilse diriltilmez."""
+    """§6.2 (DD-04, K-242): veri iletilirken önceki atlamanın rotası ve
+    komşuluğu tazelenir; komşu değilse diriltilmez."""
     from protokoller.aodv_bicim import ACTIVE_ROUTE_TIMEOUT_S
     p = AODV(5)
     p._rota[9] = Rota(sonraki=6, atlama=1, hedef_sira=5, son_gecerli_s=100.0)
@@ -184,9 +161,9 @@ def test_DD04_ONCEKI_ATLAMA_omru_ve_komsulugu_TAZELENIR():
 
 
 def test_K242_BASARISIZ_KESIFIN_TAMPONU_DUSER():
-    """K-242 · RFC §6.3: RREQ_RETRIES denemeden sonra o hedefe giden
-    tampondaki paketler düşer (ns-3 `DropPacketWithDst`); sonra doğan paket
-    yeni bir keşif başlatır."""
+    """RFC §6.3 (K-242): RREQ_RETRIES denemeden sonra o hedefe giden tampondaki
+    paketler düşer (ns-3 `DropPacketWithDst`); sonra doğan paket yeni bir keşif
+    başlatır."""
     p = AODV(0)
     karar = p.sonraki_atlama(_gozlem(0, 1.0, paket_hedefi=9, paket_sira=5))
     assert karar.beklet
@@ -203,9 +180,9 @@ def test_K242_BASARISIZ_KESIFIN_TAMPONU_DUSER():
 
 
 def test_DD04_YAYINLAR_TITRESIMLI_ve_MY_ROUTE_TIMEOUT_MUST():
-    """K-242 (DD-04): RREQ, HELLO ve RERR yayınları ns-3 gibi U(0, 10 ms)
-    titreşimli; unicast RREP titreşimsiz. MY_ROUTE_TIMEOUT RFC §10'un
-    MUST'ı: en az 2 · PATH_DISCOVERY_TIME (11,2 s)."""
+    """RREQ, HELLO ve RERR yayınları ns-3 gibi U(0, 10 ms) titreşimlidir, tek
+    alıcılı RREP titreşimsizdir (DD-04, K-242). MY_ROUTE_TIMEOUT en az 2 ·
+    PATH_DISCOVERY_TIME'dır (RFC §10, MUST)."""
     from protokoller.aodv_bicim import (MY_ROUTE_TIMEOUT_S,
                                         PATH_DISCOVERY_TIME_S,
                                         YAYIN_TITRESIMI_S)
@@ -226,13 +203,10 @@ def test_DD04_YAYINLAR_TITRESIMLI_ve_MY_ROUTE_TIMEOUT_MUST():
 
 
 def test_U2_ARA_dugum_kesif_BASLATMAZ_paketi_DUSURUR():
-    """🔒 §6.11 — geçersiz rotası olan ARA düğüm RERR gönderir ve DÜŞÜRÜR.
-
-    Keşif KAYNAĞIN işidir. Ara düğüm keşif başlatsaydı her kopma ağ çapında
-    bir sel doğururdu. Düşme sebebi `hedef_yok` DEĞİL `rota_gecersiz`dir.
-    """
+    """§6.11: geçersiz rotası olan ara düğüm RERR gönderir ve paketi düşürür;
+    keşif kaynağın işidir. Düşme sebebi `rota_gecersiz`dir."""
     p = AODV(5)
-    # 🔒 Öncül 0: paketin kaynağı bu rotayı kullanıyordu (K-143).
+    # Öncül 0: paketin kaynağı bu rotayı kullanıyordu (K-143).
     p._rota[9] = Rota(sonraki=1, atlama=2, hedef_sira=5, son_gecerli_s=100.0,
                       gecerli=False, oncular={0})
     karar = p.sonraki_atlama(
@@ -243,16 +217,10 @@ def test_U2_ARA_dugum_kesif_BASLATMAZ_paketi_DUSURUR():
     assert [i for i in _istekler(karar.niyetler) if i.bicim is RERR]
 
 
-# ==========================================================================
-# U4 · OLAY İZLERİ — RFC'nin öngördüğü mesaj sırası ve zamanlayıcılar
-# ==========================================================================
+# --- U4: olay izleri (mesaj sırası ve zamanlayıcılar) ---
 def test_U4_genisleyen_halka_TTL_dizisi_RFC_kadar():
-    """§6.4 · TTL_START → +TTL_INCREMENT → … → TTL_THRESHOLD → NET_DIAMETER.
-
-    🔒 Genişleyen halka araması OLMASAYDI her keşif ağ çapında sel olurdu ve
-    AODV'nin kontrol yükü olduğundan YÜKSEK ölçülürdü — `03` §2 ilke 4'ün
-    yasakladığı *"eksik uygulamadan doğan straw-man"*.
-    """
+    """Genişleyen halka araması (§6.4): TTL_START → +TTL_INCREMENT → … →
+    TTL_THRESHOLD → NET_DIAMETER. Olmasaydı her keşif ağ çapında sel olurdu."""
     p = AODV(0)
     karar = p.sonraki_atlama(_gozlem(0, 1.0, paket_hedefi=9))
     ttl_dizisi = [dict(_istekler(karar.niyetler)[0].yuk)["ttl"]]
@@ -271,12 +239,8 @@ def test_U4_genisleyen_halka_TTL_dizisi_RFC_kadar():
 
 
 def test_U4_RREQ_RETRIES_asilinca_kesif_BIRAKILIR():
-    """§6.3 — deneme hakkı bitince protokol keşfi bırakır.
-
-    🔒 Paketleri protokol SİLMEZ: tamponun süre tavanı onları alır ve düşüş
-    `tampon_asimi` sebebiyle deftere geçer. RFC de *"uygulamaya haber
-    verilir"* der; paketleri protokolün kendisi atmaz.
-    """
+    """Deneme hakkı bitince protokol keşfi bırakır (§6.3). Paketleri protokol
+    silmez, tamponun süre sınırı düşürür (`tampon_asimi`)."""
     p = AODV(0)
     p.sonraki_atlama(_gozlem(0, 1.0, paket_hedefi=9))
     t = 1.0
@@ -288,13 +252,11 @@ def test_U4_RREQ_RETRIES_asilinca_kesif_BIRAKILIR():
 
 
 def test_U4_HELLO_RREP_bicimindedir_ve_ILETILMEZ():
-    """§6.9 — HELLO, TTL 1 olan, hedefi KENDİSİ olan bir RREP'tir.
+    """HELLO, TTL 1 olan ve hedefi kendisi olan bir RREP'tir (§6.9).
 
-    🔴 Bu kapı bir HATADAN sonra yazıldı. Ayıraç önce *"hedef gönderen ve
-    atlama 1"* idi ve GERÇEK bir RREP'i de yakalıyordu: hedefin komşusu olan
-    ara düğüm, hedeften gelen RREP'i tam olarak böyle görür. Ölçüldü —
-    `rrep_uretilen = 95` ama **`rrep_iletilen = 0`**, yani çok atlamalı keşif
-    hiç tamamlanmıyordu (PDR 0,40). Doğru ayıraç `kaynak == hedef`tir.
+    Ayıraç `kaynak == hedef`tir. "Hedef gönderen ve atlama 1" koşulu, hedefin
+    komşusundaki gerçek bir RREP'i de yakalardı ve çok atlamalı keşif
+    tamamlanmazdı.
     """
     p = AODV(7)
     hello = _istekler(p.zamanlayici_doldu(_gozlem(7, 5.0), "hello"))
@@ -311,9 +273,9 @@ def test_U4_HELLO_RREP_bicimindedir_ve_ILETILMEZ():
     assert not _istekler(cikti), "HELLO iletilmemeli"
     assert 7 in alan._komsu, "HELLO komşuluğu kurmalı"
 
-    # …ama GERÇEK bir RREP (kaynak ≠ hedef) İLETİLİR. 🔒 §6.7 (K-208 H5):
-    # RREP yalnız ileri rotayı kurduysa ya da güncellediyse iletilir; HELLO
-    # 7'ye rotayı sıra 1 ile kurdu, bu RREP sıra 2 getiriyor.
+    # Gerçek bir RREP (kaynak ≠ hedef) iletilir. §6.7 (K-208 H5): yalnız ileri
+    # rotayı kurduysa ya da güncellediyse; HELLO 7'ye rotayı sıra 1 ile kurdu,
+    # bu RREP sıra 2 getiriyor.
     alan._rota[3] = Rota(sonraki=9, atlama=1, hedef_sira=1,
                          son_gecerli_s=100.0)
     gercek = dict(hello[0].yuk) | {"kaynak": 3, "hedef_sira": 2}
@@ -324,11 +286,8 @@ def test_U4_HELLO_RREP_bicimindedir_ve_ILETILMEZ():
 
 
 def test_U4_HELLO_son_aralikta_YAYIN_yapildiysa_ATLANIR():
-    """§6.9 — *"yalnız son HELLO_INTERVAL içinde başka bir yayın yoksa"*.
-
-    🔒 Gerçek bir tasarruf: RREQ yayını zaten varlığı duyurur. Uygulanmazsa
-    AODV'nin kontrol yükü olduğundan YÜKSEK ölçülür.
-    """
+    """Son HELLO_INTERVAL içinde başka bir yayın yapıldıysa HELLO gönderilmez
+    (§6.9)."""
     p = AODV(0)
     p.sonraki_atlama(_gozlem(0, 10.0, paket_hedefi=9))    # RREQ yayını
     assert not _istekler(p.zamanlayici_doldu(_gozlem(0, 10.5), "hello"))
@@ -337,7 +296,7 @@ def test_U4_HELLO_son_aralikta_YAYIN_yapildiysa_ATLANIR():
 
 
 def test_U4_RREQ_TEKRARI_bastiriliyor():
-    """§6.5 — aynı (kaynak, RREQ kimliği) ikinci kez işlenmez."""
+    """Aynı (kaynak, RREQ kimliği) ikinci kez işlenmez (§6.5)."""
     p = AODV(5)
     y = {"tip": TIP_RREQ, "bayraklar": 1, "ayrilmis": 0, "atlama": 0,
          "rreq_kimlik": 77, "hedef": 9, "hedef_sira": 0, "kaynak": 0,
@@ -351,35 +310,12 @@ def test_U4_RREQ_TEKRARI_bastiriliyor():
     assert p._sayac["rreq_bastirilan"] == 1
 
 
-# ==========================================================================
-# U1 · KARIŞTIRICISIZ BAĞLI AĞ — teslim kâhin referansına yakın
-# ==========================================================================
+# --- U1: karıştırıcısız bağlı ağ ---
 def test_U1_YAPI_kapisi_teslim_var_ve_defter_kapaniyor():
-    """🔴 `06` §4.3 U1'in YAPI yarısı. Sayısal yarısı burada DEĞİL.
-
-    🔴 BURAYA ÖNCE MUTLAK BİR EŞİK YAZMIŞTIM (PDR ≥ 0,95) VE YANLIŞTI —
-    eşik gevşek ya da sıkı olduğu için değil, YANLIŞ YERDE olduğu için.
-    U1'in ölçütü *"teslim oranı KÂHİN REFERANSINA yakın"*dır ve ben o
-    referansı BAŞKA BİR KONFİGÜRASYONDAN almıştım: tam ölçekteki 0,996–1,000
-    sayısını 14 düğümlük test dünyasına uygulamıştım. Aynı dünyada ölçüldü —
-    kâhinin kendisi orada 0,969, AODV 0,851, yani oran 0,879.
-
-    🔒 Sayısal kapı artık `kalibrasyon/aodv_uygunluk.py`de ve TAM ÖLÇEKTE
-    koşuyor: AODV'nin PDR'si, AYNI konfigürasyonda ölçülen ETX kâhininin
-    PDR'sine oranlanıyor. Desen P1–P8'inkinin aynısı: bağlayıcı yapı kapısı
-    testlerde, tam ölçek kanıtı kalibrasyonda.
-
-    Buradaki kapı eşiksizdir ve boş geçmeye kapalıdır.
-
-    🔴 İLK YAZIMINDA SON İDDİA `pdr <= 1.0` İDİ VE BU BİR KAPI DEĞİLDİ:
-    PDR tanımı gereği 1'i aşamaz, yani o satır HİÇ ATEŞ EDEMEZDİ. Yorumu
-    *"kâhini geçmek de bir hatadır"* diyordu ama kâhini hiç koşmuyordu —
-    yani yorum bir şey iddia ediyor, iddia başka bir şey sınıyordu. K-103'ün
-    dersi buydu: *ateş etmeyen bir kapı, kapı değildir.* Kâhin artık AYNI
-    dünyada gerçekten koşuyor.
-    """
-    # 🔒 Yerel içe aktarma — `test_tehdit_senaryolari.py`nin emsali. Test
-    # takımı `kalibrasyon/`a modül düzeyinde bağlanmaz.
+    """U1'in yapı yarısı (`06` §4.3): teslim var, defter kapanıyor ve kâhin
+    aşılmıyor. Sayısal yarısı, yani kâhine oran, tam ölçekte
+    `kalibrasyon/aodv_uygunluk.py`dedir."""
+    # Yerel içe aktarma: testler `kalibrasyon/`a modül düzeyinde bağlanmaz.
     from kalibrasyon.kahin import EnGuvenilirKahin, KanalGrafigi
 
     kfg = _konfig("statik-yok", 1000, 30.0)
@@ -392,9 +328,8 @@ def test_U1_YAPI_kapisi_teslim_var_ve_defter_kapaniyor():
     assert kor["uretilen"] > 0, "test BOŞ koşuyor — hiç paket üretilmemiş"
     assert m["pdr"] is not None and m["pdr"] > 0.0, "hiç teslim yok"
 
-    # 🔒 Kâhini GEÇMEK bir kazanç DEĞİL, bir kaçaktır: kâhin her an en
-    # güvenilir yolu BİLİR ve gerçek bir protokol onu aşamaz. Aşıyorsa
-    # kâhin bilgisi protokole sızmış demektir. Eşiksiz — yalnız sıralama.
+    # Kâhin en güvenilir yolu bilir; gerçek bir protokol onu aşarsa kâhin
+    # bilgisi sızmış olabilir.
     kur_k = kurulum_yap(kfg)
     grafik = KanalGrafigi(kur_k)
     kosu_k = Kosu(kur_k, lambda i: EnGuvenilirKahin(i, grafik))
@@ -407,12 +342,7 @@ def test_U1_YAPI_kapisi_teslim_var_ve_defter_kapaniyor():
 
 
 def test_U1_COK_ATLAMALI_teslim_var():
-    """🔒 U1'in boş geçmeye kapalı yarısı.
-
-    PDR yüksek çıkabilir ama teslimlerin hepsi TEK ATLAMALIYSA keşif hiç
-    çalışmıyor demektir — ve bu gerçekten yaşandı: HELLO ayıracı bozukken
-    PDR 0,40'tı ve teslim edilen HER paket doğrudan komşuya gidiyordu.
-    """
+    """Teslimlerin hepsi tek atlamalıysa keşif çalışmıyordur."""
     kur = kurulum_yap(_konfig("statik-yok", 1000, 30.0))
     kosu = Kosu(kur, AODV)
     kosu.kostur()
@@ -428,30 +358,15 @@ def test_U1_COK_ATLAMALI_teslim_var():
         "hiç ara düğümde iletilen paket yok — teslimlerin hepsi tek atlamalı")
 
 
-# ==========================================================================
-# U3 · KARIŞTIRMA ve HAREKET YOK — AODV'nin yükü KEŞİF ANINDA
-# ==========================================================================
+# --- U3: karıştırma ve hareket yokken yük ---
 def test_U3_BULGU_onculsuz_RERR_GERCEK_kosuda_bastiriliyor():
-    """🔴 `06` §4.3 U3'ün AODV beklentisi TUTMADI — bulgu (`04` K-144).
+    """U3'ün AODV beklentisi ("yük yalnız keşif anında") tutmaz (K-144):
+    kayıplı bir ağda bağlar çarpışma ve sönümlemeyle düşer, MAC vazgeçer, AODV
+    yeniden keşfeder. Yük süreyle neredeyse doğrusal büyür (60 → 120 s oranı
+    2,070; `kalibrasyon/aodv_uygunluk.py u3`).
 
-    Beklenti *"AODV yükü yalnız keşif anında"* idi. Ölçüldü: kayıplı bir
-    kablosuz ağda sürekli trafik altında keşif SUSMUYOR — bağlar çarpışma ve
-    sönümlemeyle düşüyor, MAC vazgeçiyor, AODV yeniden keşfediyor. Yük süreyle
-    neredeyse doğrusal büyüyor (60 → 120 s oranı **2,070**; OLSR 2,200).
-    Üretici: `python -u kalibrasyon/aodv_uygunluk.py u3`. RFC'ye uygun
-    davranış; beklenti değil ölçüm doğrudur.
-
-    🔴 BU KAPI BİR ÖNCEKİNİN YERİNE KONDU, çünkü o HİÇ ATEŞ EDEMİYORDU:
-    `hello` değişkenine yine RREP sayısı yazılmış ve iddia
-    `kesif > 0 and hello > 0` idi. O zayıflık yüzünden AODV'nin sürekli
-    RERR ürettiği görülmemişti — ta ki OLSR'ın ölçümü onu yan yana koyana
-    kadar (K-142, K-143).
-
-    🔒 Bu kapı, bulunan kusurun SINIFINI gerçek bir koşuda sınar: RFC'nin
-    istemediği kontrol trafiği. §6.11'in öncül kuralı birim testte sınanıyor
-    (`test_RERR_ONCULU_OLMAYAN_hedef_icin_GONDERILMEZ`); burada o süzgecin
-    gerçek bir ağda GERÇEKTEN ateşlendiği ve keşfin yine de çalıştığı
-    sınanır. Süzgeç kaldırılırsa `rerr_onculsuz` sıfır kalır ve kapı yanar.
+    Test §6.11'in öncül süzgecinin gerçek bir koşuda çalıştığını
+    (`rerr_onculsuz` > 0) ve keşfin sürdüğünü denetler.
     """
     kur = kurulum_yap(_konfig("statik-yok", 1000, 40.0))
     kosu = Kosu(kur, AODV)
@@ -470,13 +385,8 @@ def test_U3_BULGU_onculsuz_RERR_GERCEK_kosuda_bastiriliyor():
 
 
 def test_U3_rotalar_kurulunca_KESIF_DURUYOR():
-    """U3'ün asıl iddiası: hareket ve karıştırma yokken keşif SUSAR.
-
-    🔒 Ölçüt önceden ilan edildi: koşu sonunda SÜREN keşif sayısı **sıfır**
-    ve keşif başarısızlığı **sıfır**. Reaktif bir protokol kararlı bir
-    topolojide bu noktaya gelmek zorundadır; gelmiyorsa ya keşif çalışmıyor
-    ya rotalar sürekli geçersizleşiyordur.
-    """
+    """Hareket ve karıştırma yokken keşif durur: koşu sonunda süren keşif ve
+    keşif başarısızlığı sıfırdır."""
     kur = kurulum_yap(_konfig("statik-yok", 1000, 30.0))
     kosu = Kosu(kur, AODV)
     kosu.kostur()
@@ -489,16 +399,11 @@ def test_U3_rotalar_kurulunca_KESIF_DURUYOR():
         f"kararlı topolojide keşif başarısız oldu: {toplam}")
 
 
-# ==========================================================================
-# GERÇEKLEME DEĞİŞMEZLERİ
-# ==========================================================================
+# --- gerçekleme değişmezleri ---
 def test_kosum_beaconi_KAPALI_ve_komsuluk_KENDI_HELLOSUNDAN():
-    """🔒 `13` §03.8 · `02` §R3'ün straw-man'ini kapatan karar.
-
-    Koşum beacon'ı 1 s'dir ve o AODV'nin RFC hızıdır, ama OLSR'ın RFC'si
-    2 s der — ortak beacon OLSR'ı kendi hızının İKİ KATINDA koştururdu. Her
-    protokol kendi HELLO'sunu gönderince asimetri yapısal olarak kapanır.
-    """
+    """Koşum beacon'ı kapalıdır, komşuluk protokolün kendi HELLO'sundan kurulur
+    (`13` §03.8, `02` §R3). Ortak beacon OLSR'ı kendi hızının iki katında
+    koştururdu."""
     kur = kurulum_yap(_konfig("statik-yok", 1000, 20.0))
     kosu = Kosu(kur, AODV)
     kosu.kostur()
@@ -507,13 +412,13 @@ def test_kosum_beaconi_KAPALI_ve_komsuluk_KENDI_HELLOSUNDAN():
         "koşum beacon'ı kapatılmamış")
     kd = satir["teshis"]["kontrol_duzlemi"]
     assert kd["kosum_beaconi_kapali_dugum"] == kur.dugum_sayisi
-    # Komşuluk yine de kuruluyor — kendi HELLO'sundan.
+    # Komşuluk kendi HELLO'sundan kuruluyor.
     komsu = sum(d["komsu"] for d in satir["teshis"]["dugum"])
     assert komsu > 0, "beacon kapalı ve komşu da yok — protokol KÖR"
 
 
 def test_korunum_ve_mutabakat_AODV_ile_kapaniyor():
-    """🔒 Defter kapanmadan hiçbir sayı okunmaz."""
+    """Korunum ve mutabakat üç senaryoda da kapanmalıdır."""
     for senaryo in ("statik-yok", "bagimsiz-yok", "statik-surekli"):
         kur = kurulum_yap(_konfig(senaryo, 1000, 20.0))
         kosu = Kosu(kur, AODV)
@@ -524,11 +429,8 @@ def test_korunum_ve_mutabakat_AODV_ile_kapaniyor():
 
 
 def test_gecersiz_rota_SILINMIYOR_sira_KORUNUYOR():
-    """§6.11 · §6.2 — geçersiz girdi `DELETE_PERIOD` boyunca yaşar.
-
-    Silinseydi düğüm bayat bir rotayı taze sanıp geri kabul ederdi: taşıdığı
-    SIRA NUMARASI hâlâ değerlidir.
-    """
+    """Geçersiz girdi `DELETE_PERIOD` boyunca yaşar (§6.11, §6.2); taşıdığı
+    sıra numarası hâlâ değerlidir."""
     p = AODV(0)
     p._komsu[1] = 0.0
     p._rota[9] = Rota(sonraki=1, atlama=2, hedef_sira=5, son_gecerli_s=100.0)
@@ -541,7 +443,7 @@ def test_gecersiz_rota_SILINMIYOR_sira_KORUNUYOR():
 
 
 def test_hedef_KENDISI_ise_RREP_uretiliyor():
-    """§6.6.1 — hedefin kendisi RREP üretir ve sırasını gerekirse artırır."""
+    """Hedefin kendisi RREP üretir ve sırasını gerekirse artırır (§6.6.1)."""
     p = AODV(9)
     y = {"tip": TIP_RREQ, "bayraklar": 0, "ayrilmis": 0, "atlama": 1,
          "rreq_kimlik": 4, "hedef": 9, "hedef_sira": p._sira + 1,
@@ -555,9 +457,7 @@ def test_hedef_KENDISI_ise_RREP_uretiliyor():
     assert p._sira == 2, "RREQ'in istediği sıra için kendi sırası artmalı"
 
 
-# ==========================================================================
-# ÖLÇÜM BEYANLARI — anahtar `(düğüm, KOPAN KOMŞU)` (19 Eylül 2026, K-139)
-# ==========================================================================
+# --- ölçüm beyanları: anahtar (düğüm, kopan komşu) (K-139) ---
 def _rrep_yuku(hedef: int, kaynak: int, hedef_sira: int = 7) -> tuple:
     return tuple({"tip": TIP_RREP, "bayraklar": 0, "ayrilmis": 0,
                   "onek_boyu": 0, "atlama": 1, "hedef": hedef,
@@ -566,15 +466,10 @@ def _rrep_yuku(hedef: int, kaynak: int, hedef_sira: int = 7) -> tuple:
 
 
 def test_BEYAN_bos_komsunun_zaman_asimi_KOPMA_DEGILDIR():
-    """🔴 Üzerinden hiçbir rota geçmeyen komşunun düşmesi bir kopma DEĞİL.
-
-    RFC 3561 §6.11 bağ kopmasını *"etkin bir rotanın sonraki atlaması"* için
-    tanımlar. Önceden her komşu kaybı beyan ediliyordu ve §6.9'un HELLO
-    bastırması boştaki komşuları sürekli düşürdüğü için ölçüldü: statik bir
-    ağda, topoloji hiç değişmezken 50 s'de **1 082** "kopma".
-    """
+    """Üzerinden rota geçmeyen komşunun zaman aşımı kopma değildir. RFC 3561
+    §6.11 bağ kopmasını etkin bir rotanın sonraki atlaması için tanımlar."""
     p = AODV(0)
-    p._komsu[1] = 0.0                       # komşu var, rota YOK
+    p._komsu[1] = 0.0                       # komşu var, rota yok
     cikti = p.zamanlayici_doldu(_gozlem(0, 10.0), "bakim")
     assert 1 not in p._komsu, "sınav boş geçti — komşu hiç düşmedi"
     assert not [b for b in _beyanlar(cikti) if b.tip == "kopma"], (
@@ -582,16 +477,11 @@ def test_BEYAN_bos_komsunun_zaman_asimi_KOPMA_DEGILDIR():
 
 
 def test_BEYAN_RERR_bir_KOPMA_DEGILDIR():
-    """🔴 RERR uzaktaki bir bağın haberidir; bu düğümün kendi bağı sağlam.
-
-    Önceden her ulaşılamaz HEDEF bir `kopma` sayılıyordu; `algilama_
-    duyarliligi` (fiziksel BAĞ kopmalarına oran) bu yüzden 430'a çıkmıştı.
-    Rota yine geçersizleşir ve RERR yine yayılır — değişen yalnız beyan.
-    """
+    """RERR uzaktaki bir bağın haberidir, bu düğümün kendi kopması değildir.
+    Rota geçersizleşir ve RERR yayılır ama kopma beyan edilmez."""
     p = AODV(0)
     p._komsu[1] = 0.0
-    # 🔒 Öncül 3 — RERR'in yayılması için (K-143); komşu, tek atlamalı
-    # rotası var (K-244: tek öncüle tek-yayın).
+    # Öncül 3, RERR'in yayılması için (K-143); tek atlamalı rotası var (K-244).
     p._rota[9] = Rota(sonraki=1, atlama=2, hedef_sira=5, son_gecerli_s=100.0,
                       oncular={3})
     p._rota[3] = Rota(sonraki=3, atlama=1, hedef_sira=0, son_gecerli_s=100.0)
@@ -606,13 +496,8 @@ def test_BEYAN_RERR_bir_KOPMA_DEGILDIR():
 
 
 def test_BEYAN_kopma_ve_kurtarma_AYNI_ANAHTARDA_ve_DELTA_KAPANIYOR():
-    """🔒 Uçtan uca: `kopma(1)` → başka komşudan rota → `rota_kuruldu(1)`.
-
-    Önceki hâlde kopma KOMŞUYLA, kurtarma HEDEFLE anahtarlanıyordu; defter
-    ikisini eşleyemiyordu (bagimsiz-yok: 789 kopma anahtarı, 9 kurulum
-    anahtarı, 6'sı ortak). Bu sınav gerçek `RotaDefteri`ni kullanır, yani
-    eşleşme iddiası değil, Δ'nın kendisi sınanır.
-    """
+    """`kopma(1)`, başka komşudan rota ve `rota_kuruldu(1)`: iki beyan aynı
+    anahtarı taşır ve Δ gerçek `RotaDefteri`nde kapanır."""
     from sim2.olcum.rota_olaylari import RotaDefteri
 
     p = AODV(0)
@@ -625,7 +510,7 @@ def test_BEYAN_kopma_ve_kurtarma_AYNI_ANAHTARDA_ve_DELTA_KAPANIYOR():
         defter.beyan_isle(0, b, 2.0)
     assert [b.komsu for b in _beyanlar(kopus) if b.tip == "kopma"] == [1]
 
-    # Başka bir komşu (2) hedefe yeni ve daha taze bir rota getiriyor.
+    # Başka bir komşu (2) hedefe daha taze bir rota getiriyor.
     donus = p.kontrol_alindi(_gozlem(0, 2.7), 2, "RREP",
                              _rrep_yuku(hedef=9, kaynak=0), False)
     kurulan = [b for b in _beyanlar(donus) if b.tip == "rota_kuruldu"]
@@ -636,7 +521,7 @@ def test_BEYAN_kopma_ve_kurtarma_AYNI_ANAHTARDA_ve_DELTA_KAPANIYOR():
 
     assert defter.delta_ler() == pytest.approx((0.7,)), "Δ kapanmadı"
     assert defter.kapanmamis_kopma() == 0
-    # Aynı hedefe ikinci bir rota Δ'yı İKİNCİ kez kapatmaz.
+    # Aynı hedefe ikinci bir rota Δ'yı ikinci kez kapatmaz.
     tekrar = p.kontrol_alindi(_gozlem(0, 3.0), 3, "RREP",
                               _rrep_yuku(hedef=9, kaynak=0, hedef_sira=8),
                               False)
@@ -644,12 +529,7 @@ def test_BEYAN_kopma_ve_kurtarma_AYNI_ANAHTARDA_ve_DELTA_KAPANIYOR():
 
 
 def test_COR_SAYAC_IKIZI_ile_DEFTER_ayni_sayiyi_veriyor():
-    """🔴 K-141 — sayaçtan türeyen `cor` ile defterden gelen `cor_olcum` aynı.
-
-    Önceden `rota_etkilendi` sayacı HİÇBİR YERDE artırılmıyordu ve sayaç
-    tarafındaki `cor` (dolayısıyla analiz penceresindeki `cor_pencere`)
-    HER ZAMAN boştu. Gerçek beyan üreten tek taban protokol AODV olduğu için
-    sınav burada, gerçek bir koşuda.
+    """Sayaçtan türeyen `cor` ile defterden gelen `cor_olcum` aynıdır (K-141).
     """
     kur = kurulum_yap(_konfig("statik-yok", 1000, 30.0))
     kosu = Kosu(kur, AODV)
@@ -662,13 +542,9 @@ def test_COR_SAYAC_IKIZI_ile_DEFTER_ayni_sayiyi_veriyor():
 
 
 def test_RERR_ONCULU_OLMAYAN_hedef_icin_GONDERILMEZ():
-    """🔴 RFC 3561 §6.11 (K-143): *"The RERR should contain those
-    destinations that ... have a non-empty precursor list."*
-
-    İlk yazımda etkilenen rota varsa her zaman yayın yapılıyordu; öncül
-    listeleri tutuluyor ama kullanılmıyordu. Kopma yine BEYAN edilir (K-139:
-    bu düğümün kullandığı bir bağ koptu); yalnız kimseye duyurulmaz.
-    """
+    """RFC 3561 §6.11 (K-143): "The RERR should contain those destinations that
+    ... have a non-empty precursor list." Kopma yine beyan edilir (K-139),
+    yalnız kimseye duyurulmaz."""
     p = AODV(0)
     p._komsu[1] = 0.0
     p._rota[9] = Rota(sonraki=1, atlama=2, hedef_sira=5, son_gecerli_s=100.0)
@@ -688,10 +564,9 @@ def _rreq_yuku(kimlik: int, kaynak: int = 0, hedef: int = 9) -> tuple:
 
 
 def test_K194_RREP_basarisizsa_KARA_LISTE_ve_RREQ_YOK_SAYILIR():
-    """🔒 RFC 3561 §6.8 (K-194): RREP'i bağ katmanında onaylanmayan komşu
-    kara listeye girer; ondan gelen RREQ `BLACKLIST_TIMEOUT` boyunca YOK
-    SAYILIR (ters rota da iletme de yok), süre dolunca yine işlenir.
-    Veri çerçevesinin başarısızlığı kara listeye SOKMAZ."""
+    """RFC 3561 §6.8 (K-194): RREP'i bağ katmanında onaylanmayan komşu kara
+    listeye girer; ondan gelen RREQ `BLACKLIST_TIMEOUT` boyunca yok sayılır.
+    Veri çerçevesinin başarısızlığı kara listeye sokmaz."""
     from protokoller.aodv_bicim import BLACKLIST_TIMEOUT_S
     assert BLACKLIST_TIMEOUT_S == pytest.approx(6 * NET_TRAVERSAL_TIME_S)
     p = AODV(5)
@@ -725,10 +600,9 @@ def test_K194_AOMDV_kara_listeyi_MIRAS_alir():
     assert not _istekler(cikti) and p._sayac["rreq_kara_listeden"] == 1
 
 
-
 def test_K189_uygunluk_DESEN_secimi_ve_KAYIT_adi(monkeypatch):
-    """Faz 4.3: `--desen` U1 koşularına deseni işçilere de taşır; kayıt
-    dosyası desenin adını taşır (desenler birbirini ezmez)."""
+    """`--desen` U1 koşularına işçilerde de uygulanır; kayıt dosyası desenin
+    adını taşır (K-189)."""
     import kalibrasyon.aodv_uygunluk as U
     monkeypatch.delenv(U.DESEN_ORTAM, raising=False)
     monkeypatch.delenv("DESPARETE_DUNYA", raising=False)
@@ -742,8 +616,7 @@ def test_K189_uygunluk_DESEN_secimi_ve_KAYIT_adi(monkeypatch):
 
 
 def test_K191_hukum_DUNYA_uyusmazligini_reddeder(monkeypatch, tmp_path):
-    """Referans dünyanın U1 kaydı `--dunya` verilmeden hükme sokulursa eski
-    dünyanın açıklanmış hücreleri uygulanırdı — araç reddeder (K-191)."""
+    """Kaydın dünyası ile seçili dünya farklıysa hüküm reddedilir (K-191)."""
     import pytest
     import kalibrasyon.aodv_uygunluk as U
     kayit = tmp_path / "aomdv_referans_2026_yere_toplama_son.json"
@@ -759,9 +632,9 @@ def test_K191_hukum_DUNYA_uyusmazligini_reddeder(monkeypatch, tmp_path):
 
 
 def test_U1_KAHIN_PAYLASIMI_ve_ARA_KAYIT(monkeypatch, tmp_path, capsys):
-    """29 Eylül: aynı desendeki protokoller TEK kâhin koşusunu paylaşır ve
-    her protokolün kaydı onu taşır; ara kayıttaki bitmiş koşu yeniden
-    koşulmaz, hatalı koşu yeniden koşulur, başka kod hâlinin satırı reddedilir."""
+    """Aynı desendeki protokoller tek kâhin koşusunu paylaşır ve her protokolün
+    kaydı onu taşır. Ara kayıttaki bitmiş koşu yeniden koşulmaz, hatalı koşu
+    koşulur, başka kod hâlinin satırı reddedilir."""
     import json
     import pytest
     import kalibrasyon.aodv_uygunluk as U
@@ -800,9 +673,8 @@ def test_U1_KAHIN_PAYLASIMI_ve_ARA_KAYIT(monkeypatch, tmp_path, capsys):
 
 
 def test_REFERANS_ACIKLANMIS_HUCRE_DESEN_BASINA(monkeypatch, tmp_path, capsys):
-    """30 Eylül: referans dünyanın açıklanmış hücre listesi desen başınadır —
-    yere toplamada K-196'ya atıfla açıklanan OLSR hücresi, eşler arasında
-    (keşifsel) aynı (kol, tohum) olsa da açıklanmış SAYILMAZ."""
+    """Referans dünyanın açıklanmış hücre listesi desen başınadır; yere
+    toplamada açıklanan OLSR hücresi eşler arasında açıklanmış sayılmaz."""
     import json
 
     import kalibrasyon.aodv_uygunluk as U
@@ -824,9 +696,7 @@ def test_REFERANS_ACIKLANMIS_HUCRE_DESEN_BASINA(monkeypatch, tmp_path, capsys):
         assert ("DUSUK (aciklanmis)" in cikti) == (beklenen == 0)
 
 
-# ==========================================================================
-# K-205 · SIRA NUMARASI KURALLARI — RFC 3561 §6.2 · §6.7 · §6.11 (ns-3 ile aynı)
-# ==========================================================================
+# --- sıra numarası kuralları: RFC 3561 §6.2, §6.7, §6.11 (K-205) ---
 def _rrep(hedef_sira: int, atlama: int = 1, kaynak: int = 0,
           hedef: int = 9) -> dict:
     return {"kaynak": kaynak, "hedef": hedef, "hedef_sira": hedef_sira,
@@ -834,9 +704,9 @@ def _rrep(hedef_sira: int, atlama: int = 1, kaynak: int = 0,
 
 
 def test_K205_BAYAT_RREP_gecersiz_girdiyi_GUNCELLEMEZ():
-    """🔴 §6.7 (i)–(iv): geçersiz girdi yalnız EŞİT ya da büyük sırayla
-    güncellenir. İlk yazımda her RREP kabul ediliyordu; daha küçük sıralı
-    (kopmadan önceki bir yolu anlatan) RREP döngü kuruyordu (K-205)."""
+    """§6.7 (i)-(iv): geçersiz girdi yalnız eşit ya da büyük sırayla
+    güncellenir. Küçük sıralı RREP kopmadan önceki bir yolu anlatır ve döngü
+    kurabilir (K-205)."""
     p = AODV(5)
     p._rota[9] = Rota(sonraki=1, atlama=2, hedef_sira=7, gecerli=False,
                       son_gecerli_s=0.0, silme_s=100.0)
@@ -854,7 +724,7 @@ def test_K205_BAYAT_RREP_gecersiz_girdiyi_GUNCELLEMEZ():
 
 
 def test_K205_komsu_rotasi_SIRASIZ_ve_gecersizlestirme_kurallari():
-    """§6.2: komşu rotası geçerli sıra OLMADAN kurulur (ns-3
+    """§6.2: komşu rotası geçerli sıra olmadan kurulur (ns-3
     `UpdateRouteToNeighbor`) ve (i) ile her RREP'le güncellenebilir. §6.11
     madde 1: sıra yalnız geçerliyse artar, RERR'de RERR'den kopyalanır."""
     p = AODV(5)
@@ -876,9 +746,8 @@ def test_K205_komsu_rotasi_SIRASIZ_ve_gecersizlestirme_kurallari():
 
 
 def test_K205_kaynak_REDDEDILEN_RREPle_kesfi_KAPATMAZ():
-    """Keşif yalnız kullanılabilir rota varsa biter: bayat RREP keşfi
-    "başarılı" sayıp kapatsaydı tampondaki paket rotasız beklerdi (AOMDV'de
-    22 Eylül'de ölçülen tuzak)."""
+    """Keşif yalnız kullanılabilir rota varsa biter. Bayat RREP keşfi
+    kapatsaydı tampondaki paket rotasız beklerdi."""
     p = AODV(0)
     p._rota[9] = Rota(sonraki=1, atlama=2, hedef_sira=7, gecerli=False,
                       silme_s=100.0)
@@ -906,8 +775,8 @@ def test_K208_AOMDV_sira_kurali_AODVden_MIRAS():
 
 
 def test_K192b_KAHIN_ASIMI_ZARF_KAYDI(monkeypatch, tmp_path, capsys):
-    """K-192 (b): zarf içinde kalan kâhin aşımı kayıtlıysa U1-U geçer; aynı
-    hücre başka desende ya da kayıtsız aşım kalır; aşmayan kayıt ÖLÜ kayıttır."""
+    """K-192 (b): zarf içinde kalan kâhin aşımı kayıtlıysa U1-U geçer; kayıtsız
+    ya da başka desendeki aşım kalır; artık aşmayan kayıt ölüdür."""
     import json
 
     import kalibrasyon.aodv_uygunluk as U
@@ -941,9 +810,8 @@ def test_K192b_KAHIN_ASIMI_ZARF_KAYDI(monkeypatch, tmp_path, capsys):
 
 def test_DD07_ACIKLANMIS_DUSUK_HUCRE_KAYITLI_ORANA_BAGLI(monkeypatch, tmp_path,
                                                         capsys):
-    """Denetim DD-07 (K-242): açıklanmış düşük hücre yalnız kayıtlı oranının
-    R kadar yakınında açıklanmış sayılır; AODV-j'nin 0,894'lük hücresi
-    0,45'e düşerse kapı kalır."""
+    """Açıklanmış düşük hücre yalnız kayıtlı oranının R kadar yakınında
+    açıklanmış sayılır (DD-07, K-242)."""
     import json
 
     import kalibrasyon.aodv_uygunluk as U
@@ -967,10 +835,8 @@ def test_DD07_ACIKLANMIS_DUSUK_HUCRE_KAYITLI_ORANA_BAGLI(monkeypatch, tmp_path,
     assert "KAYIT SAPTI" in capsys.readouterr().out
 
 
-# ==========================================================================
-# K-208 · SADAKAT DENETİMİ — RFC 3561 (birincil) ve ns-3 (hakem), H1–H11
+# --- RFC 3561 ve ns-3'e uygunluk, H1-H11 (K-208) ---
 # `arsiv/teshis/aodv_sadakat_2026-09-30/denetim.md`
-# ==========================================================================
 def _rreq(hedef_sira: int = 0, kaynak: int = 0, hedef: int = 9,
           kimlik: int = 1, atlama: int = 0, kaynak_sira: int = 3) -> tuple:
     return tuple({"tip": TIP_RREQ, "bayraklar": 1 if hedef_sira == 0 else 0,
@@ -980,8 +846,8 @@ def _rreq(hedef_sira: int = 0, kaynak: int = 0, hedef: int = 9,
 
 
 def test_K208_H1_RREQ_onceki_atlamanin_sirasini_GECERSIZ_yapar():
-    """§6.5 ilk cümle: önceki atlamaya rota *"without a valid sequence
-    number"* (ns-3 `RecvRequest`)."""
+    """§6.5: önceki atlamaya rota "without a valid sequence number" kurulur
+    (ns-3 `RecvRequest`)."""
     p = AODV(5)
     p._rota[4] = Rota(sonraki=4, atlama=1, hedef_sira=7, son_gecerli_s=9.0)
     p._komsu[4] = 0.5
@@ -1002,8 +868,8 @@ def test_K208_H2_ters_rota_KOSULSUZ_sira_ve_omur_BUYUGU():
 
 
 def test_K208_H3_iletilen_RREQin_sirasi_BILINENIN_BUYUGUNE_cikar():
-    """§6.5: *"set to the maximum of"* gelen ile bilinen; U bayrağı iner;
-    düğüm kendi değerini değiştirmez."""
+    """§6.5: iletilen sıra gelen ile bilinenin büyüğüdür, U bayrağı iner; düğüm
+    kendi değerini değiştirmez."""
     p = AODV(5)
     p._rota[9] = Rota(sonraki=1, atlama=2, hedef_sira=7, gecerli=False,
                       silme_s=100.0)
@@ -1025,7 +891,7 @@ def test_K208_H4_ara_dugum_U_bayrakli_RREQe_cevap_ve_IKI_oncul():
     rrep = [i for i in _istekler(cikti) if i.bicim is RREP]
     assert rrep and dict(rrep[0].yuk)["hedef_sira"] == 7
     assert 4 in p._rota[9].oncular and 1 in p._rota[0].oncular
-    q = AODV(5)                                  # sırası bilinmeyen rota: cevap yok
+    q = AODV(5)  # sırası bilinmeyen rota: cevap yok
     q._rota[9] = Rota(sonraki=1, atlama=1, hedef_sira=SONSUZ_SIRA,
                       son_gecerli_s=100.0)
     cikti = q.kontrol_alindi(_gozlem(5, 1.0), 4, "RREQ",
@@ -1034,8 +900,8 @@ def test_K208_H4_ara_dugum_U_bayrakli_RREQe_cevap_ve_IKI_oncul():
 
 
 def test_K208_H5_RREP_yalniz_GUNCELLEDIYSE_iletilir_ve_omur_UZAMAZ():
-    """§6.7: *"AND a forward route has been created or updated"*; reddedilen
-    RREP ömür uzatmaz; iletimde ters rota ömrü ve komşu öncülü güncellenir."""
+    """§6.7: "AND a forward route has been created or updated". Reddedilen RREP
+    ömür uzatmaz; iletimde ters rota ömrü ve komşu öncülü güncellenir."""
     p = AODV(5)
     p._rota[0] = Rota(sonraki=2, atlama=1, hedef_sira=3, son_gecerli_s=1.5)
     p._rota[9] = Rota(sonraki=1, atlama=2, hedef_sira=7, son_gecerli_s=10.0)
@@ -1050,7 +916,7 @@ def test_K208_H5_RREP_yalniz_GUNCELLEDIYSE_iletilir_ve_omur_UZAMAZ():
 
 
 def test_K208_H6_HELLO_komsu_rotasina_SIRAYI_yazar():
-    """§6.9: *"MUST … the latest Destination Sequence Number from the Hello"*."""
+    """§6.9: "MUST … the latest Destination Sequence Number from the Hello"."""
     p = AODV(8)
     hello = tuple({"tip": TIP_RREP, "bayraklar": 0, "ayrilmis": 0,
                    "onek_boyu": 0, "atlama": 0, "hedef": 7, "hedef_sira": 5,
@@ -1068,8 +934,8 @@ def test_K208_H8_rotasiz_ARA_dugum_DUSURUR_tamponlamaz():
     karar = p.sonraki_atlama(_gozlem(5, 1.0, paket_hedefi=9, paket_kaynagi=0))
     assert not karar.beklet and karar.sonraki is None and not karar.beyan
     assert 9 not in p._kesif
-    # 🔒 K-210: (ii)'nin RERR'i öncüle bakmadan gider (ns-2/ns-3; RFC'nin
-    # süzme cümlesi normatif değil) — sıra bilinmiyor (0).
+    # K-210: (ii)'nin RERR'i öncüle bakmadan gider (ns-2, ns-3); sıra
+    # bilinmiyor (0).
     rerr = [dict(i.yuk) for i in _istekler(karar.niyetler) if i.bicim is RERR]
     assert rerr and rerr[0]["ulasilamaz"] == (9,)
     assert rerr[0]["ulasilamaz_sira"] == (SONSUZ_SIRA,)
@@ -1094,9 +960,8 @@ def test_K208_H9_omru_dolan_rotanin_sirasi_ARTMAZ():
 
 
 def test_K208_H10_hiz_sinirinda_RREQ_ERTELENIR_kesif_takilmaz():
-    """§10 `RREQ_RATELIMIT` (ns-3 `SendRequest`): aşan RREQ ertelenir, pencere
-    dolunca aynı adım gönderilir. İlk yazımda yeniden deneme zamanlayıcısız
-    dönüyor ve keşif kalıcı olarak takılıyordu."""
+    """§10 `RREQ_RATELIMIT` (ns-3 `SendRequest`): sınırı aşan RREQ ertelenir,
+    pencere dolunca aynı adım gönderilir."""
     from protokoller.aodv_bicim import RREQ_RATELIMIT
     p = AODV(0)
     p._rreq_pencere[:] = [1.0, float(RREQ_RATELIMIT)]       # pencere dolu
@@ -1141,9 +1006,9 @@ def test_K208_H11_ag_capinda_bekleme_ve_ESKI_NESIL_yok_sayilir():
 
 
 def test_K215_AODV_baslangici_YEREL_SAATIN_SIFIRINA_bagli_degil():
-    """Faz 4.4: sonuç saat ofsetine bağlıydı. Başlangıç "hiç olmadı" (−∞):
-    negatif yerel saatte ilk HELLO gider (§6.9) ve §10'un ilk "saniye"si ilk
-    olayda açılır — yerel 0'a kadar uzamaz."""
+    """Sonuç saat ofsetine bağlı olmamalıdır (K-215): başlangıç −∞'dur, negatif
+    yerel saatte de ilk HELLO gider (§6.9) ve §10'un ilk saniyesi ilk olayda
+    açılır."""
     from protokoller.aodv_bicim import RREQ_RATELIMIT
 
     assert AODV(0)._hello(-0.5), "negatif yerel saatte HELLO susturuldu"
@@ -1175,10 +1040,8 @@ def test_K215_kahin_beaconi_AODV_HELLO_cercevesiyle_BIREBIR():
     assert k.ttl_baslangic == REFERANS_TTL == 64
 
 
-# ==========================================================================
-# K-244 · ns-3'ün varsayılanları: karşılıksız RREP · RERR'in iletim biçimi ·
-# kara listenin tür eşlemesi
-# ==========================================================================
+# --- ns-3 varsayılanları (K-244) ---
+# Karşılıksız RREP, RERR'in iletim biçimi, kara listenin tür eşlemesi.
 def test_K244_RREQ_G_BAYRAGI_ve_KARSILIKSIZ_RREP_6_6_3():
     """Kaynak her RREQ'te G kurar (ns-3 `GratuitousReply`); yanıt veren ara
     düğüm hedefe karşılıksız RREP'i RFC'nin alanlarıyla gönderir; iletilen
@@ -1223,7 +1086,7 @@ def test_K244_RREQ_G_BAYRAGI_ve_KARSILIKSIZ_RREP_6_6_3():
 
 def test_K244_RERR_ILETIM_BICIMI_ns3():
     """İki öncül → yayın; rotasız tek öncül → gönderilmez; (ii) veri
-    kaynağına rota varsa onun sonraki atlamasına tek-yayın, yoksa yayın."""
+    kaynağına rota varsa onun sonraki atlamasına unicast, yoksa yayın."""
     p = AODV(0)
     p._rota[9] = Rota(sonraki=1, atlama=2, hedef_sira=5,
                       son_gecerli_s=100.0, oncular={3, 4})
@@ -1244,7 +1107,7 @@ def test_K244_RERR_ILETIM_BICIMI_ns3():
 
 
 def test_K244_KARA_LISTE_YALNIZ_RREP_BASARISIZLIGINDA():
-    """`iletim_sonucu` tek-yayın kontrol çerçevesinin türünü komşu başına
+    """`iletim_sonucu` unicast kontrol çerçevesinin türünü komşu başına
     sırayla eşler: RERR'in başarısızlığı kara liste kurmaz, RREP'inki kurar;
     eşleme yoksa RREP sayılır (önceki davranış)."""
     p = AODV(0)

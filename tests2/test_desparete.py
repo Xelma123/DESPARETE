@@ -1,19 +1,16 @@
-"""
-DESPARETE — gerçeklemenin kapıları. Aşama 3, parça parça (`v2/04` K-150 · K-152).
+"""DESPARETE v0.4 testleri (`v2/04` K-150, K-152): metrik, mesaj biçimleri,
+komşu, alan, edinim, postür, bayraklar ve simülatörde koşu.
 
-Bölümler: M0.1 metrik profili (`35` §8'in test vektörleri) · mesaj biçimleri
-(`19` §14'ün bayt sayıları). M0.1 vektörleri iki biçimde sınanır:
+M0.1'in test vektörleri (`35` §8) iki biçimde sınanır:
 
-  · SOYUT — belgenin verdiği Q · H · N_Q · yaş değerleri doğrudan saf
-    fonksiyonlara girer. Belgenin kendi hesabının kurallarla tutarlı olup
-    olmadığını sınar.
-  · UÇTAN UCA — aynı durum, düğümün MAC'inden gelecek gerçek sonuç dizisiyle
-    (`BagOlcumu`) kurulur. Gerçeklemenin kuralları uyguladığını sınar.
+  - Soyut: belgenin verdiği Q, H, N_Q ve yaş değerleri doğrudan saf
+    fonksiyonlara girer.
+  - Uçtan uca: aynı durum, düğümün MAC'inden gelecek sonuç dizisiyle
+    (`BagOlcumu`) kurulur.
 
-🔴 Belgenin iki vektörü (TV-02 · TV-03) uçtan uca KURULAMAZ: verdikleri Q ya
-da epoch değerleri, gerçek bağ sonuçlarının skor kümesinden (255 · 127 ·
-85 · 63 · …) elde edilemiyor. Onlar için aynı yolu sınayan, gerçeklenebilir
-bir dizi kullanılır — neden, testin yanında yazılı.
+TV-02 ve TV-03 uçtan uca kurulamaz: verdikleri değerler gerçek bağ sonuçlarının
+skor kümesinden (255, 127, 85, 63, …) elde edilemez. Onlar için aynı yolu
+sınayan, gerçeklenebilir bir dizi kullanılır.
 """
 
 from __future__ import annotations
@@ -49,9 +46,7 @@ def _epochlar(*gruplar: tuple[int, ...], bas_s: float = 0.0) -> Olcum:
     return olcum
 
 
-# ==========================================================================
-# Tablolar ve saf fonksiyonlar — `35` §3–§4
-# ==========================================================================
+# --- tablolar ve saf fonksiyonlar (`35` §3-§4) ---
 def test_skor_BELGENIN_formulu():
     assert [skor(r) for r in range(5)] == [255, 127, 85, 63, 51]
     with pytest.raises(ValueError):
@@ -76,7 +71,7 @@ def test_RISK_cezasi_tablonun_HER_sinirinda(r, ceza):
 
 
 def test_tablo_DISI_deger_REDDEDILIR():
-    """`35` §4.2: tablo dışı değer geçersizdir — sessizce kırpılmaz."""
+    """`35` §4.2: tablo dışı değer geçersizdir, kırpılmaz."""
     for kotu in (-1, 256, 1.5):
         with pytest.raises(ValueError):
             c_kalite(kotu)
@@ -109,25 +104,19 @@ def test_HAZARD_yalniz_SUREKLI_kotulesmede():
     assert hazard([(255, 9), (127, 9), (0, 9)]) == 255     # doygunluk
 
 
-# ==========================================================================
-# `35` §8 — test vektörleri
-# ==========================================================================
+# --- test vektörleri (`35` §8) ---
 def test_TV01_uctan_uca():
-    """Dört sonuç: r=0 · r=1 · r=3 başarılı, bir başarısız → Q 111, ceza 16."""
+    """Dört sonuç: r = 0, 1, 3 başarılı, bir başarısız → Q 111, ceza 16."""
     o = _epochlar((0, 1, 3, None))
     assert o.q == 111 and c_kalite(o.q) == 16 and o.n_q == 4
 
 
 def test_TV02_BELGEDEKI_hali_KURALLARLA_40_DEGIL_28_verir():
-    """🔴 K-152 §4 — belgenin vektörü kendi kurallarıyla çelişiyor.
+    """TV-02 belgenin kendi kurallarıyla tutarsızdır (K-152 §4).
 
-    Vektör: üç epoch, her birinde N ≥ 4, q = 224 · 176 · 112, N_Q = 12,
-    beklenen C = 40 (kalite cezası 16). N_Q = 12 ve her epochta en az dört
-    sonuç → her epochta TAM dört sonuç; Q (§3.2) on iki sonucun ortalaması,
-    yani epoch toplamlarının `[4q ; 4q + 3]` aralığından 170 ya da 171.
-    İkisi de ceza 4 verir → C = 28. 40, Q'yu yalnız son epochtan (112)
-    hesaplamaktan çıkar — Q'yu tanımlayan metinle (`35` §3.2 · `36` §4)
-    çelişen tek yer bu vektör.
+    Vektör q = 224, 176, 112 ve N_Q = 12 için C = 40 bekler. Q (§3.2) on iki
+    sonucun ortalamasıdır, 170 ya da 171 çıkar; ikisi de ceza 4 verir, yani C =
+    28. 40, Q'yu yalnız son epochtan (112) hesaplamaktan çıkar.
     """
     h = hazard([(224, 4), (176, 4), (112, 4)])
     assert h == 112
@@ -139,10 +128,9 @@ def test_TV02_BELGEDEKI_hali_KURALLARLA_40_DEGIL_28_verir():
 
 
 def test_TV02_224_ve_176_DORT_sonucla_KURULAMAZ():
-    """Skor kümesi 255 · 127 · 85 · … — dört sonucun ortalaması 224 ya da
-    176'ya düşemez; vektör bu yüzden uçtan uca sınanamazdı. Tekrar üst sınırı
-    burada 63 alındı: iddia simülatörün yeniden deneme sınırına (4) bağlı
-    değildir. (112 ise tekrarı 6 ve 7 olan sonuçlarla kurulabiliyor.)"""
+    """Dört sonucun ortalaması 224 ya da 176 olamaz (skor kümesi 255, 127, 85,
+    …). Tekrar üst sınırı burada 63 alındı; sonuç simülatörün yeniden deneme
+    sınırına bağlı değildir."""
     from itertools import combinations_with_replacement as kombinasyon
     kume = sorted({skor(r) for r in range(64)} | {0})
     ortalamalar = {sum(c) // 4 for c in kombinasyon(kume, 4)}
@@ -151,8 +139,8 @@ def test_TV02_224_ve_176_DORT_sonucla_KURULAMAZ():
 
 
 def test_TV02_DUZELTILMIS_uctan_uca():
-    """Aynı yol, gerçek sonuçlarla: q = 223 · 175 · 111 → H = 112 (belgeyle
-    aynı), N_Q = 12, U = 0, Q = floor(2037 / 12) = 169 → ceza 4 → C = 28."""
+    """Aynı yol, gerçek sonuçlarla: q = 223, 175, 111 → H = 112, N_Q = 12, U =
+    0, Q = floor(2037 / 12) = 169 → ceza 4 → C = 28."""
     o = _epochlar((0, 0, 0, 1), (0, 0, 1, 3), (0, 1, 3, None))
     assert (o.h, o.u, o.r, o.n_q) == (112, 0, 112, 12)
     assert o.q == 169 and c_kalite(o.q) == 4 and c_risk(o.r) == 8
@@ -167,10 +155,9 @@ def test_TV03_soyut():
 
 
 def test_TV03_uctan_uca_GERCEKLENEBILIR_hali():
-    """İki sonuçla Q = 240 KURULAMAZ (iki skorun ortalaması 255, 191, 170 …).
-    Aynı yol — az örnek + taze olmayan son sonuç, kalite cezası 0 — iki ilk
-    denemede başarıyla: Q = 255, U = 128, C = 32. Epoch başına iki sonuç
-    olduğundan H yükselemez (yalnız CautionEvidence, belgedeki gibi)."""
+    """İki sonuçla Q = 240 kurulamaz. Aynı yol iki ilk denemede başarıyla
+    sınanır: Q = 255, U = 128, C = 32. Epoch başına iki sonuç olduğundan H
+    yükselemez."""
     b = BagOlcumu()
     b.sonuc(0.1, True, 0)
     b.sonuc(0.4, True, 0)
@@ -185,15 +172,15 @@ def test_TV04_soyut():
 
 
 def test_TV04_uctan_uca_SESSIZLIK_iyi_kalite_SAYILMAZ():
-    """`35` §3.2: N_Q = 0 iken eski Q korunur ama U = 255 olur. Q = 223
-    (dört sonuç) aynı ceza bandında (2): 2,1 s sessizlikten sonra C = 146."""
+    """`35` §3.2: N_Q = 0 iken eski Q korunur ama U = 255 olur. Q = 223 aynı
+    ceza bandındadır (2): 2,1 s sessizlikten sonra C = 146."""
     b = BagOlcumu()
     for t, r in ((0.1, 0), (0.2, 0), (0.3, 0), (0.4, 1)):
         b.sonuc(t, True, r)
     assert b.epoch(0.5).q == 223
     for t in (1.0, 1.5, 2.0):
         b.epoch(t)
-    o = b.epoch(2.5)                       # yaş 2,1 s · pencerede sonuç yok
+    o = b.epoch(2.5)                       # yaş 2,1 s; pencerede sonuç yok
     assert (o.q, o.u, o.r, o.c, o.n_q) == (223, 255, 255, 146, 0)
 
 
@@ -204,16 +191,13 @@ def test_TV05_doygunluk_SONSUZ_verir():
 
 
 def test_TV06_simulasyonda_KAPSAM_DISI():
-    """Profil ön-kabulü (preflight) görev öncesi bir işlemdir; simülasyonda
-    bütün düğümler aynı profili YAPI GEREĞİ taşır (K-150 §2: roster ve profil
-    kabulü kabul edilmiş sayılır). Burada sınanacak bir yol yok — beyan."""
+    """Profil ön kabulü görev öncesi bir işlemdir; simülasyonda bütün düğümler
+    aynı profili taşır (K-150 §2). Sınanacak bir yol yoktur."""
 
 
-# ==========================================================================
-# Kuralların kenarları
-# ==========================================================================
+# --- kuralların kenarları ---
 def test_ILK_sonuctan_once_METRIK_KAYNAGI_OLAMAZ():
-    """`35` §3.2: ilk uygun sonuç yoksa Q tanımsız — maliyet yok."""
+    """`35` §3.2: ilk uygun sonuç yoksa Q tanımsızdır, maliyet yoktur."""
     o = BagOlcumu().epoch(0.5)
     assert o.q is None and o.c is None and o.u == 255
 
@@ -230,7 +214,7 @@ def test_pencerede_EN_YENI_16_sonuc():
 
 
 def test_pencere_YARI_ACIK_eski_sonuc_DUSER():
-    """`(şimdi − 2,0 ; şimdi]` — tam 2,0 s önceki sonuç pencerede değil."""
+    """`(şimdi − 2,0 ; şimdi]`: tam 2,0 s önceki sonuç pencerede değildir."""
     b = BagOlcumu()
     b.sonuc(0.5, True, 0)
     b.epoch(0.5)
@@ -238,15 +222,10 @@ def test_pencere_YARI_ACIK_eski_sonuc_DUSER():
     assert b.epoch(2.5).n_q == 0
 
 
-# ==========================================================================
-# Biçimler — `19` §2–§11 · §14: bayt sayıları ALANLARDAN türer
-# ==========================================================================
+# --- mesaj biçimleri (`19` §2-§11, §14) ---
 def test_BICIM_boylari_belgenin_en_kucuk_baslik_tablosuyla_ayni():
-    """`19` §14'ün uzantısız sütunu — DFSN_REQUEST dışında birebir.
-
-    DFSN_REQUEST: belge 72 yazıyor, kendi alan diyagramı 76 ediyor; burada
-    diyagram izlendi (`desparete_bicim.py` başlığı · K-152 §6).
-    """
+    """`19` §14'ün uzantısız sütunuyla aynı; DFSN_REQUEST'te belge 72 yazar,
+    alan diyagramı 76 eder ve diyagram izlenir (K-152 §6)."""
     from protokoller.desparete_bicim import (DATA, DFSN_REQUEST,
                                              FAILURE_REPORT, FIELD_SOLICIT,
                                              FIELD_UPDATE, PROBE, PROBE_REPLY)
@@ -303,9 +282,7 @@ def test_TEL_KIMLIGI_sifir_GECERSIZ_oldugu_icin_bir_kayar():
         tel_kimligi(-1)
 
 
-# ==========================================================================
-# Komşu yaşamı — `22` §4 · `23` §3 · `21` §2.1 (saf tablo, zaman dışarıdan)
-# ==========================================================================
+# --- komşu yaşamı (`22` §4, `23` §3, `21` §2.1) ---
 def _tablo(gerekli: bool = False):
     from protokoller.desparete_komsu import KomsuTablosu
     sayac = iter(range(1, 10_000))
@@ -313,7 +290,7 @@ def _tablo(gerekli: bool = False):
 
 
 def test_KOMSU_zaman_iliskileri_TR01_TR02_TR12():
-    """`20` §4'ün koşulları `21`'in sayılarıyla — biri bozulursa yanar."""
+    """`20` §4'ün koşulları `21`in sayılarıyla."""
     from protokoller.desparete_bicim import (
         J_PROBE_S, N_PROBE, T_FRESH_S, T_IDLE_PROBE_S, T_PROBE_ARA_S,
         T_PROBE_REPLY_S, T_PROBE_SESSION_S, T_PROBE_START_S, T_RETENTION_S)
@@ -349,7 +326,7 @@ def test_NITELIK_oturumu_IKI_denemede_1_3_s_icinde_EXPIRED():
 
 
 def test_ADAYIN_HIZ_SINIRI_bes_saniyede_bir_nitelik_oturumu():
-    """K-154: `23` §3.1'in *"rate-limited"*ı — `T_retention` ile."""
+    """K-154: `23` §3.1'in "rate-limited" kuralı, `T_retention` ile."""
     k = _tablo()
     k.aday(7, 0.0)
     for t in (0.6, 0.8, 1.3):
@@ -359,9 +336,9 @@ def test_ADAYIN_HIZ_SINIRI_bes_saniyede_bir_nitelik_oturumu():
 
 
 def test_MAC_ONAYI_ileri_yonlu_KANIT_ve_tazelik_sureleri():
-    """`23` §3.1: *"confirmed local unicast/ACK to j"* ACTIVE kurar.
-    Nitelik PROBE'unun onayı M0.1 örneği DEĞİLDİR — komşu o an ACTIVE
-    değildi (`35` §3.1)."""
+    """`23` §3.1: "confirmed local unicast/ACK to j" ACTIVE kurar. Nitelik
+    PROBE'unun onayı M0.1 örneği değildir, komşu o an ACTIVE değildi (`35`
+    §3.1)."""
     from protokoller.desparete_komsu import ACTIVE
     k = _tablo()
     k.aday(7, 0.0)
@@ -384,9 +361,9 @@ def test_YALNIZ_ESLESEN_PROBE_YANITI_kanittir():
 
 
 def test_BOSTA_tek_PROBE_sonra_T_fresh_STALE_sonra_T_retention_EXPIRED():
-    """Sessiz ACTIVE komşu: 2 s'de BİR boşta PROBE (N_probe tüketmez);
-    yanıtsızsa 3 s'de STALE, 5 s'de EXPIRED. Alan ihtiyacı yoksa STALE'de
-    hata oturumu AÇILMAZ (`23` §3.2)."""
+    """Sessiz ACTIVE komşu: 2 s'de bir boşta PROBE (N_probe tüketmez);
+    yanıtsızsa 3 s'de STALE, 5 s'de EXPIRED. Alan ihtiyacı yoksa hata oturumu
+    açılmaz (`23` §3.2)."""
     from protokoller.desparete_komsu import ACTIVE, EXPIRED, STALE
     k = _tablo()
     k.kanit(7, 0.0)
@@ -438,7 +415,7 @@ def test_BAG_HATASI_alan_gerekliyse_HATA_oturumu_ve_KANITLA_geri_ACTIVE():
 
 
 def test_STALE_komsu_alan_gerekliyse_SUSPECT_ve_HATA_oturumu():
-    """`22` §4.2: STALE + *"field için komşu gerekli"* → SUSPECT."""
+    """`22` §4.2: STALE ve alan için gerekli komşu → SUSPECT."""
     from protokoller.desparete_komsu import SUSPECT
     k = _tablo(gerekli=True)
     k.kanit(7, 0.0)
@@ -454,7 +431,7 @@ def test_M01_olcumu_ACTIVE_komsuda_ve_EXPIRED_kayitla_SILINIR():
     k.sonuc(7, 0.1, True, 1)                               # skor 127
     k.epoch(0.5)
     assert k.kayit(7).son_olcum.q == 127
-    for t in (2.1, 2.7, 3.1, 5.1):             # 0,1'deki onay süreleri kaydırdı
+    for t in (2.1, 2.7, 3.1, 5.1):  # 0,1'deki onay süreleri kaydırdı
         k.zaman(7, t)
     assert k.kayit(7) is None
     k.aday(7, 5.1)
@@ -467,18 +444,16 @@ def test_UYANDIRMA_ayni_komsu_icin_TEKRARLANMAZ():
     k = _tablo()
     k.kanit(7, 0.0)
     assert k.uyandirmalar(0.0) == [(7, pytest.approx(2.0))]
-    k.sonuc(7, 0.5, True, 0)                   # son tarihler İLERİ kaydı
+    k.sonuc(7, 0.5, True, 0)                   # son tarihler ileri kaydı
     assert k.uyandirmalar(0.5) == [], "daha erken uyandırma zaten kurulu"
     k.zaman(7, 2.0)                            # erken uyandırma: işi yok
     assert k.uyandirmalar(2.0) == [(7, pytest.approx(0.5))]
 
 
-# ==========================================================================
-# Simülatörde — DESPARETE'nin İLK koşuları (K-153'ten sonra, K-154)
-# ==========================================================================
+# --- simülatörde koşular (K-154) ---
 def _desparete_kos(senaryo: str, bitis: float, bayraklar=None,
                    komut_alanlari: bool = False, secenekler=None):
-    """Koşu + HER KANCADAN SONRA döngüsüzlük denetimi (sonuç önbellekte)."""
+    """Koşu ve her kancadan sonra döngüsüzlük denetimi (sonuç önbellekte)."""
     anahtar = (senaryo, bitis, bayraklar, komut_alanlari, secenekler)
     if anahtar not in _SIM_ONBELLEK:
         _SIM_ONBELLEK[anahtar] = _desparete_kos_denetimli(
@@ -493,14 +468,12 @@ _KANCALAR = ("sonraki_atlama", "zamanlayici_doldu", "uyandi",
 
 def _desparete_kos_denetimli(senaryo: str, bitis: float, bayraklar=None,
                              komut_alanlari: bool = False, secenekler=None):
-    """🔒 `36` §3.3'ün iddiası — veri döngüsü YOK — her olaydan sonra.
+    """Veri döngüsü olmadığını her olaydan sonra denetler (`36` §3.3).
 
-    İki şey sayılır: (1) geçide giden alanda ardıl grafiğinde döngü;
-    (2) bir düğümün uygulanabilirlik mesafesinin AYNI turda artması.
-    Denetim yalnız GÖZLER; protokolün davranışını değiştirmez.
-    `bayraklar=None` · `secenekler=None`: DESPARETE'nin varsayılanı — v0.4
-    (`PROFIL_V02` + `SECENEK_V04`, K-167) — K-172'den beri v0.4.1
-    (`SECENEK_V041`). Hepsi açık = v0.1 = `PROFIL_V01`.
+    İki şey sayılır: geçide giden alanda ardıl grafiğinde döngü ve bir düğümün
+    uygulanabilirlik mesafesinin aynı turda artması. Denetim protokolün
+    davranışını değiştirmez. `bayraklar=None`, `secenekler=None` varsayılandır
+    (v0.4.1, K-172); hepsi açık `PROFIL_V01`dir.
     """
     sys.path.insert(0, str(KOK / "tests2"))
     from test_kosum import _konfig
@@ -514,7 +487,7 @@ def _desparete_kos_denetimli(senaryo: str, bitis: float, bayraklar=None,
     son_fd: dict = {}
 
     def denetle():
-        """BÜTÜN hedeflerin alanları — geçit ve istek üzerine doğan hedefler."""
+        """Bütün hedeflerin alanları: geçit ve istek üzerine doğan hedefler."""
         ihlal["denetim"] += 1
         ardil: dict = {}
         for p in kayit:
@@ -567,10 +540,9 @@ def _desparete_kos_denetimli(senaryo: str, bitis: float, bayraklar=None,
 
 
 def test_SIM_statik_KOMSULAR_NITELENIR_ve_BOSTA_PROBE_siniri():
-    """3.3: geçidi duyan her düğüm en az bir kez nitelenir; karşılıklı
-    ACTIVE bağ var; boşta PROBE kayıt başına `T_idle`da en çok bir.
-    Komşu yaşam döngüsünün sınavıdır → seçeneksiz (v0.2) koşar: v0.3'te
-    V5 gereği geçit kimseyi nitelendirmez (ayrı kapı aşağıda)."""
+    """Geçidi duyan her düğüm en az bir kez nitelenir, karşılıklı ACTIVE bağ
+    vardır, boşta PROBE kayıt başına `T_idle`da en çok birdir. Seçeneksiz
+    (v0.2) koşar, çünkü v0.3'te V5 gereği geçit kimseyi nitelendirmez."""
     from protokoller.desparete_bayrak import SECENEK_YOK
     from protokoller.desparete_bicim import T_IDLE_PROBE_S
     from protokoller.desparete_komsu import ACTIVE
@@ -605,8 +577,8 @@ def test_SIM_statik_VERI_ALAN_uzerinden_TESLIM_ve_DONGU_YOK():
 
 
 def test_SIM_hareketli_karistiricili_DONGU_YOK_SUSPECT_ve_BEYANLAR():
-    """Gerçek MAC vazgeçmeleri SUSPECT yapar; ardılı kopan alan KOPMA beyan
-    eder; kurtarılan hiçbir zaman açılandan fazla değil; döngü yok."""
+    """Gerçek MAC vazgeçmeleri SUSPECT yapar; ardılı kopan alan kopma beyan
+    eder; kurtarılan açılandan fazla değildir; döngü yoktur."""
     from protokoller.desparete_komsu import SUSPECT
     _kfg, kosu, satir, ihlal = _desparete_kos("bagimsiz-surekli", 10.0)
     assert satir["korunum"]["gecerli"]
@@ -624,10 +596,9 @@ def test_SIM_hareketli_karistiricili_DONGU_YOK_SUSPECT_ve_BEYANLAR():
 
 
 def test_SIM_komut_hedefleri_ALANINI_ISTEKLE_acar_ve_ONARIM_calisir():
-    """3.5 · K-150 §4 A (`komut_alanlari=True`; v0.1'in varsayılanı DEĞİL,
-    K-160 §10): geçidin komutları bilinmeyen hedeflere edinim başlatır;
-    hedefler kendi alanını açar ve alan geçide kadar yayılır. Bütün
-    hedeflerin alanlarında döngü yok (denetim bütün hedefleri kapsar)."""
+    """K-150 §4 A (`komut_alanlari=True`; varsayılan değil, K-160 §10): geçidin
+    komutları bilinmeyen hedeflere edinim başlatır, hedefler kendi alanını açar
+    ve alan geçide kadar yayılır. Hiçbir alanda döngü yoktur."""
     from protokoller.desparete_alan import FORWARDABLE
     kfg, kosu, satir, ihlal = _desparete_kos("statik-yok", 12.0,
                                              komut_alanlari=True)
@@ -655,10 +626,8 @@ def test_SIM_POSTUR_CAUTION_dogrular_PROTECT_YOK():
                 <= 2 * q.politika.sayac["caution_girdi"])
 
 
-# ==========================================================================
-# Alan, uygulanabilirlik ve ardıl — `23` §4 · `22` §5 (saf tablo)
-# ==========================================================================
-_R, _W = 0, 1                                    # REACHABLE · WITHDRAWAL
+# --- alan, uygulanabilirlik ve ardıl (`23` §4, `22` §5) ---
+_R, _W = 0, 1                                    # REACHABLE, WITHDRAWAL
 
 
 def _alan(aktif=(1, 2, 3), maliyet=None):
@@ -694,8 +663,8 @@ def test_ACTIVE_OLMAYAN_komsunun_ilani_ADAY_OLAMAZ():
 
 
 def test_ESIT_POTANSIYEL_uygulanabilir_DEGIL_ve_FD_ARTMAZ():
-    """`36` §3.3: `P_j < M_FD` şart; eşitlik YETMEZ. Yeni ardılın potansiyeli
-    FD'den büyük olsa da FD aynı turda yükselmez."""
+    """`36` §3.3: `P_j < M_FD` şarttır, eşitlik yetmez. Yeni ardılın
+    potansiyeli FD'den büyük olsa da FD aynı turda yükselmez."""
     from protokoller.desparete_alan import FORWARDABLE, REPAIRING
     from protokoller.desparete_metrik import SONSUZ
     t, _ = _alan()
@@ -834,7 +803,7 @@ def test_KENDI_ALANI_P_SIFIR_ve_komsu_ilani_YOK_SAYILIR():
 
 
 def test_BELIRSIZ_DFSN_fail_closed():
-    """`23` §4.3: sıra karşılaştırması tanımsızsa alan iletime KAPANIR."""
+    """`23` §4.3: sıra karşılaştırması tanımsızsa alan iletime kapanır."""
     from protokoller.desparete_alan import REPAIRING
     t, _ = _alan()
     t.ilan_al(1, 9, 5, 1, _R, 32, 30, 0.0)
@@ -871,12 +840,10 @@ def test_YANIT_ICERIGI_bekleyen_TETIGI_TEMIZLEMEZ():
     assert t.ilan_icerigi(9, tetik=True) == (1, 2, _R, 48), "ADS yine artar"
 
 
-# ==========================================================================
-# Edinim ve onarım — `22` §6 · `23` §5.1 (saf denetçi)
-# ==========================================================================
+# --- edinim ve onarım (`22` §6, `23` §5.1) ---
 def test_EDINIM_iki_SOLICIT_sonra_iki_DALGALI_4_s_istek_oturumu():
-    """0 · 0,6: solicit · 1,0: istek (sıra 1) · 2,0: istek (sıra 2) ·
-    5,0: oturum biter — `21` §2.3'ün sayıları birebir."""
+    """0 ve 0,6 s: solicit; 1,0 s: istek (sıra 1); 2,0 s: istek (sıra 2); 5,0
+    s: oturum biter (`21` §2.3)."""
     from protokoller.desparete_edinim import (QUIESCENT, REQUESTING,
                                               EdinimDenetcisi)
     e = EdinimDenetcisi()
@@ -920,11 +887,9 @@ def test_EDINIM_basari_IPTAL_ve_YENIDEN_EDINIM_6_s_kurali():
     assert e.durum(9) == QUIESCENT, "T_repair_max oturumu da bitirir"
 
 
-# ==========================================================================
-# Protokol — istek, solicit ve hedef (`23` §5.2–§5.4)
-# ==========================================================================
+# --- istek, solicit ve hedef (`23` §5.2-§5.4) ---
 def _kontrol(p, t, gonderen, istek):
-    """`istek` bir `KontrolIstegi` — başka bir düğümün ürettiği çerçeve."""
+    """`istek`: başka bir düğümün ürettiği `KontrolIstegi`."""
     from test_aodv import _gozlem
     return p.kontrol_alindi(_gozlem(p.kimlik, t), gonderen, istek.bicim.ad,
                             istek.yuk, istek.hedef is None)
@@ -961,8 +926,8 @@ def test_ISTEK_ACTIVE_komsudan_BIR_KEZ_iletilir_Hop_Limit_azalir():
 
 
 def test_HEDEF_baglamsiz_istekte_KENDI_ALANINI_ACAR():
-    """K-150 §4 A (`komut_alanlari=True`) — komut alacak düğüm alanını ilk
-    istekte üretir. v0.1'in varsayılanı (C) bunu YAPMAZ — ayrı test."""
+    """K-150 §4 A (`komut_alanlari=True`): komut alacak düğüm alanını ilk
+    istekte üretir. Varsayılanda bu olmaz (ayrı test)."""
     sys.path.insert(0, str(KOK / "tests2"))
     from protokoller.desparete import DESPARETE
     from sim2.gozlem.kontrol import Uyandirma
@@ -1013,9 +978,7 @@ def test_SOLICIT_ACTIVE_komsuya_TEK_ALICILI_guncel_ilanla_yanitlanir():
     assert dict(yanit[0].yuk)["potansiyel"] == r.alanlar.alanlar[0].potansiyel
 
 
-# ==========================================================================
-# K-157 · ALAN BAŞINA TAMPON KOTASI — `21` §2.4
-# ==========================================================================
+# --- alan başına tampon kotası (K-157, `21` §2.4) ---
 def test_KOTA_yuzde_on_ve_32nin_KUCUGU_yerel_tampon_SIMULATORLE_ayni():
     from protokoller.desparete_bicim import (TAMPON_KOTASI, YEREL_TAMPON,
                                              tampon_kotasi)
@@ -1083,8 +1046,8 @@ def test_KOTA_kimlik_KAYNAKLA_birlikte_ve_ALAN_BASINA_ayri():
 
 
 def test_KOTA_bolum_BITINCE_bosalir_iletilebilir_ve_ulasilamaz():
-    """Tek kural: küme bölüm sonunda boşalır. Kalan paket yeniden sorulunca
-    ya iletilir ya düşer; yeni bölüm kotaya BOŞ başlar."""
+    """Küme onarım bitince boşalır; kalan paket yeniden sorulunca ya iletilir
+    ya düşer."""
     sys.path.insert(0, str(KOK / "tests2"))
     from test_aodv import _gozlem
     from protokoller.desparete_alan import UNREACHABLE
@@ -1104,9 +1067,7 @@ def test_KOTA_bolum_BITINCE_bosalir_iletilebilir_ve_ulasilamaz():
     assert not dus.beklet and dus.beyanlar("rota_gecersiz")
 
 
-# ==========================================================================
-# 3.6 · POSTÜR — `22` §7 · `35` §5 · `21` §2.5 (K-158)
-# ==========================================================================
+# --- postür (`22` §7, `35` §5, `21` §2.5; K-158) ---
 def test_POLITIKA_sureleri_ve_TR09():
     from protokoller.desparete_bicim import (
         T_CAUTION_EVIDENCE_S, T_PROTECT_EVIDENCE_S, T_PROTECT_MIN_S,
@@ -1133,7 +1094,7 @@ def test_M01_POLITIKA_YUKLEMLERI_esikleri():
 
 
 def _politika_kos(p, adimlar, h=0, ardil=5, ek=False):
-    """`adimlar`: (t, Olcum) — her biri bir epoch değerlendirmesi. Doğrulama
+    """`adimlar`: (t, Olcum), her biri bir epoch değerlendirmesi. Doğrulama
     istenen anları döndürür."""
     return [t for t, o in adimlar if p.degerlendir(h, t, ardil, o, ek)]
 
@@ -1265,10 +1226,7 @@ def test_DESPARETE_bosta_ardil_CAUTIONa_girer_ve_DOGRULAR():
     assert r.teshis(4)["politika_sayac"][0] == 1              # caution_girdi
 
 
-# ==========================================================================
-# 3.7 · ABLASYON BAYRAKLARI (K-159) — her biri: kapalıyken mekanizma İŞLEMEZ,
-# açıkken işler. Varsayılan hepsi açık = v0.1.
-# ==========================================================================
+# --- ablasyon bayrakları: kapalıyken mekanizma işlemez (K-159) ---
 def test_BAYRAKLAR_sekiz_mekanizma_VARSAYILAN_acik():
     from protokoller.desparete import DESPARETE
     from protokoller.desparete_bayrak import TUMU_ACIK, TUMU_KAPALI, Bayraklar
@@ -1305,7 +1263,7 @@ def test_MALIYET_TERIM_bayraklari():
 
 
 def test_RISK_ve_KALITE_bayragi_MALIYETE_ve_SAYACA():
-    """Tek başarı, bir tekrarla: Q = 127 (kalite +16) · U = 128 (risk +16)."""
+    """Tek başarı, bir tekrarla: Q = 127 (kalite +16), U = 128 (risk +16)."""
     sys.path.insert(0, str(KOK / "tests2"))
     from test_aodv import _gozlem
     from protokoller.desparete import DESPARETE
@@ -1398,9 +1356,9 @@ def test_ILAN_KORUMASI_kapali_bitmeden_SOLICIT_yok():
 
 
 def test_YENIDEN_EDINIM_kapali_ULASILAMAZa_yok_ILK_edinim_SURER():
-    """0 ve 9 onarımda 0,7'den → 6,8'de 0 ULAŞILAMAZ, bölüm biter →
-    kendi paketim 12,9'da (≥ 6 s sonra). Geçit alanı hiç olmayan bir düğüm
-    için ilk edinim bayraktan bağımsız sürer."""
+    """0 ve 9 onarımda 0,7'den beri; 6,8'de 0 ulaşılamaz olur ve oturum biter;
+    kendi paketim 12,9'da (≥ 6 s sonra) edinim başlatır. Geçit alanı hiç
+    olmayan bir düğümde ilk edinim bayraktan bağımsızdır."""
     sys.path.insert(0, str(KOK / "tests2"))
     from test_aodv import _gozlem
     from protokoller.desparete import DESPARETE
@@ -1442,13 +1400,12 @@ def test_SIM_BUTUN_BAYRAKLAR_KAPALI_dongu_YOK_ve_SATIRDA():
                 q._sayac["epoch_kalite_cezali"]) == (0, 0, 0, 0, 0, 0)
 
 
-# ==========================================================================
-# 3.8 · KABUL KAPISI (K-160) — U1'in YAPI yarısı · U2 · U4'ün eksik satırları.
-# U1'in sayısal yarısı `kalibrasyon/aodv_uygunluk.py --protokol desparete`.
-# ==========================================================================
+# --- uygunluk: U1'in yapı yarısı, U2, U4 (K-160) ---
+# U1'in sayısal yarısı `kalibrasyon/aodv_uygunluk.py --protokol
+# desparete`dedir.
 def test_U1_YAPI_teslim_COK_ATLAMALI_defter_kapali_KAHINI_GECMEZ():
-    """`06` §4.4 U1-U, DESPARETE'nin işletme profilinde (yere toplama).
-    Eşiksiz: kâhini GEÇMEK bir kaçaktır — AYNI dünyada koşan kâhinle."""
+    """`06` §4.4 U1-U, yere toplamada: teslim var, defter kapanıyor ve aynı
+    dünyada koşan kâhin aşılmıyor."""
     sys.path.insert(0, str(KOK / "tests2"))
     from test_kosum import _konfig
     from kalibrasyon.kahin import EnGuvenilirKahin, KanalGrafigi
@@ -1503,9 +1460,9 @@ def test_U2_ARDIL_kopunca_GUVENLI_ALTERNATIFE_gecer_ve_KOPMA_beyan_eder():
 
 
 def test_U2_TEK_ARDIL_kopunca_ONARIM_WITHDRAWAL_EDINIM_sonra_KURULDU():
-    """Alternatif yok → REPAIRING ve geri çekme ilanı; onarım edinimi YALNIZ
-    v0.1'de (v0.2 yalın profilde kapalı, K-161). Ardıl yeniden kanıtlanınca
-    alan iletilebilir olur ve `rota_kuruldu` beyan edilir — iki profilde."""
+    """Alternatif yoksa REPAIRING ve geri çekme ilanı; onarım edinimi yalnız
+    v0.1'dedir (K-161). Ardıl yeniden kanıtlanınca alan iletilebilir olur ve
+    `rota_kuruldu` beyan edilir."""
     sys.path.insert(0, str(KOK / "tests2"))
     from test_aodv import _gozlem
     from protokoller.desparete_alan import REPAIRING
@@ -1531,15 +1488,15 @@ def test_U4_TEK_ILAN_KAYBI_alani_DUSURMEZ():
     from protokoller.desparete_alan import FORWARDABLE
     t, _ = _alan()
     t.ilan_al(1, 9, 1, 1, _R, 32, 30, 0.0)            # bitiş 3,0
-    # 1,0'daki ilan KAYBOLDU
+    # 1,0'daki ilan kayboldu.
     t.ilan_al(1, 9, 1, 3, _R, 32, 30, 2.0)            # bitiş 5,0
     t.zaman(9, 3.5, 1e-3)
     assert t.durum(9) == FORWARDABLE and ("onarim", 9) not in t.olaylar
 
 
 def test_U4_WITHDRAWALdan_sonra_ESKI_SONLU_ilan_ARDIL_OLAMAZ():
-    """`21` §4 satır 5: geri çekmeden sonra gecikmiş eski sonlu ilan gelir →
-    ADS / withdrawal önbelleği yüzünden sonlu ardıl olmaz."""
+    """`21` §4 satır 5: geri çekmeden sonra gelen gecikmiş eski sonlu ilan
+    ardıl olmaz (ADS, withdrawal önbelleği)."""
     from protokoller.desparete_alan import REPAIRING
     from protokoller.desparete_metrik import SONSUZ
     t, _ = _alan()
@@ -1551,9 +1508,7 @@ def test_U4_WITHDRAWALdan_sonra_ESKI_SONLU_ilan_ARDIL_OLAMAZ():
     assert t.sayac["ilan_eski"] == 1
 
 
-# --------------------------------------------------------------------------
-# K-160 §10 · C — v0.1 yalnız geçit alanıyla çalışır (`23` §7)
-# --------------------------------------------------------------------------
+# --- yalnız geçit alanı (`23` §7, K-160 §10) ---
 def test_C_GECIT_DISI_veri_POLITIKA_HATASI_politika_beyaniyla_duser():
     """Geçitte kendi komut paketi de, rölede başka bir paket de: düşer, tek
     beyan `politika` (→ düşme sebebi `politika`, K-171; eskiden beyansızdı
@@ -1562,7 +1517,7 @@ def test_C_GECIT_DISI_veri_POLITIKA_HATASI_politika_beyaniyla_duser():
     from protokoller.desparete_bayrak import SECENEK_V04
     from sim2.gozlem.karar import Beyan
     for kimlik, kaynak in ((0, 0), (4, 7)):
-        # 🔒 v0.4'e sabit: v0.4.1'de (K-172) komut geri izle taşınır.
+        # v0.4'e sabittir; v0.4.1'de komut geri izle taşınır (K-172).
         r = DESPARETE(kimlik, sink=0, secenekler=SECENEK_V04)
         assert r.komut_alanlari is False
         k = _veri(r, 1.0, kaynak, 0, hedef=9)
@@ -1585,10 +1540,9 @@ def test_C_HEDEF_istekte_ALAN_ACMAZ():
 
 
 def test_SIM_C_yalniz_GECIT_ALANI_komutlar_POLITIKA_ile_duser():
-    """Simülatörde (küçük dünya, yere toplama): hiçbir düğümde geçit dışı alan
-    yok; geçidin komut paketleri politika hatasıyla düşüyor ve defterde
-    TAM OLARAK `politika`ya yazılıyor (K-171); döngü 0. v0.4'e sabit —
-    v0.4.1'de komut geri izle taşınır (K-172)."""
+    """Yere toplamada hiçbir düğümde geçit dışı alan yoktur; geçidin komut
+    paketleri `politika` sebebiyle düşer (K-171) ve döngü yoktur. v0.4'e
+    sabittir (K-172)."""
     from protokoller.desparete_bayrak import SECENEK_V04
     kfg, kosu, satir, ihlal = _desparete_kos("statik-yok", 12.0,
                                              secenekler=SECENEK_V04)
@@ -1605,9 +1559,7 @@ def test_SIM_C_yalniz_GECIT_ALANI_komutlar_POLITIKA_ile_duser():
         "v0.1 komut taşımaz — yön ayrımı bunu görünür kılmalı")
 
 
-# --------------------------------------------------------------------------
-# K-163 · aday iyileştirmeler V1 · V5 — varsayılan KAPALI
-# --------------------------------------------------------------------------
+# --- iyileştirmeler V1, V5 (K-163) ---
 def test_SECENEKLER_varsayilan_V04_ve_TESHISTE():
     """K-167: DESPARETE'nin varsayılanı v0.4 = v0.3 (V1 + V5 + V7, K-164)
     + V8 + V10."""
@@ -1621,7 +1573,7 @@ def test_SECENEKLER_varsayilan_V04_ve_TESHISTE():
                                   "soru_nitelik", "aclik_nitelik",
                                   "komut_ters_yol")
     assert not any(SECENEK_YOK.degerler())
-    # K-172: V11 (`komut_ters_yol`) eklendi — v0.3 ve v0.4'te KAPALI.
+    # K-172: V11 (`komut_ters_yol`) v0.3 ve v0.4'te kapalıdır.
     v03 = (True, True, True, False, False, False, False, False, False)
     v04 = (True, True, True, False, False, True, False, True, False)
     assert SECENEK_V03.degerler() == v03
@@ -1714,10 +1666,9 @@ def test_V5_yalniz_UYGULANABILIR_ilanin_sahibi_NITELENIR():
 
 
 def test_V7_ILK_ORNEK_olmadan_MALIYET_YOK_olcum_PROBEu_onu_uretir():
-    """K-163 §2'nin içgörüsü: nitelik onayı komşuyu ACTIVE yapar ama M0.1
-    örneği DEĞİLDİR → maliyet yok, aday olamaz. v0.2'de ilk örneği karşı
-    yönün PROBE yanıtı sağlıyordu; V1/V5 onu kaldırınca ağ kilitlenir.
-    V7'nin ölçüm PROBE'u ACTIVE iken onaylanır → ilk örnek."""
+    """K-163 §2: nitelik onayı komşuyu ACTIVE yapar ama M0.1 örneği değildir,
+    bu yüzden maliyet yoktur ve komşu aday olamaz. V7'nin ölçüm PROBE'u ACTIVE
+    iken onaylanır ve ilk örneği verir."""
     from protokoller.desparete import DESPARETE
     from protokoller.desparete_komsu import ProbeIstegi
     r = DESPARETE(4, sink=0)
@@ -1748,8 +1699,8 @@ def test_V7_yeni_ACTIVE_komsuya_KANCADA_olcum_PROBEu():
 
 
 def test_V5a_ACTIVE_olmayanin_ilani_SAKLANIR_ACTIVE_olunca_KALAN_omurle():
-    """K-164 V5a: reddedilecek ilan saklanır; komşu ACTIVE olunca olağan
-    yoldan, ORİJİNAL bitiş anıyla uygulanır. Kapalıyken reddedilir."""
+    """K-164 V5a: reddedilecek ilan saklanır; komşu ACTIVE olunca olağan yoldan
+    ve ilk bitiş anıyla uygulanır. Kapalıyken reddedilir."""
     sys.path.insert(0, str(KOK / "tests2"))
     from test_aodv import _gozlem
     from protokoller.desparete import DESPARETE
@@ -1778,7 +1729,7 @@ def test_V5a_ACTIVE_olmayanin_ilani_SAKLANIR_ACTIVE_olunca_KALAN_omurle():
 
 
 def test_SIM_SECENEKLER_V1_V5_V7_ISLIYOR_dongu_YOK():
-    """Üçü birlikte (V1 · V5 yalnız V7'yle işler, K-163 §2)."""
+    """Üçü birlikte (V1 ve V5 yalnız V7'yle işler, K-163 §2)."""
     from protokoller.desparete_bayrak import Secenekler
     s = Secenekler(yanit_yalniz_onaysiz=True, ihtiyac_nitelik=True,
                    nitelik_olcumu=True)
@@ -1839,11 +1790,9 @@ def test_SIM_V2p_ISLIYOR_dongu_YOK():
     assert satir["metrikler"]["pdr"] > 0
 
 
-# --------------------------------------------------------------------------
-# K-166 · denetim K-1 — edinim yolu UÇTAN UCA: ön koşulu (gönderen ACTIVE)
-# protokol KENDİSİ kurar. Yukarıdaki istek ve solicit testleri onu elle
-# kuruyordu (`komsular.kanit`) ve V5'in yolu kapattığını göremedi.
-# --------------------------------------------------------------------------
+# --- edinim yolu uçtan uca (K-166) ---
+# Ön koşulu (gönderen ACTIVE) protokol kendisi kurar; yukarıdaki istek ve
+# solicit testleri onu elle kurar (`komsular.kanit`).
 def _edinim_sayaclari(kosu) -> dict:
     p = [d.protokol for d in kosu.dugumler]
     return {ad: sum(q._sayac[ad] for q in p)
@@ -1854,8 +1803,8 @@ def _edinim_sayaclari(kosu) -> dict:
 
 def test_SIM_v02_ALAN_SORUSU_komsularca_YANITLANIR():
     """Başlangıçta alanı olmayan düğüm FIELD_SOLICIT gönderir (`23` §5.2);
-    alanı olan komşu, soranı ACTIVE görüyorsa yanıtlar. Ölçüldü (K-166):
-    statik 12 s, v0.2 — 9 soru, 5 yanıt."""
+    alanı olan komşu, soranı ACTIVE görüyorsa yanıtlar (statik 12 s, v0.2: 9
+    soru, 5 yanıt)."""
     from protokoller.desparete_bayrak import SECENEK_YOK
     _kfg, kosu, _satir, _ihlal = _desparete_kos("statik-yok", 12.0,
                                                 secenekler=SECENEK_YOK)
@@ -1865,10 +1814,9 @@ def test_SIM_v02_ALAN_SORUSU_komsularca_YANITLANIR():
 
 
 def test_SIM_v03_K1_BULGUSU_soru_ve_istek_yolu_KAPALI():
-    """🔎 TESPİT testi — K-166'nın K-1 bulgusu v0.3'te yeniden üretilir.
-    v0.3 yalnız yeniden üretilebilirlik için kodda (varsayılan v0.4, K-167).
-    Ölçüldü: statik 12 s — 25 soru → 0 yanıt; 14 istek → 0 iletim, 50
-    ACTIVE-dışı ret. (K-166'da bu test v0.3 varsayılanken katı xfail'di.)"""
+    """K-166'nın bulgusu v0.3'te yeniden üretilir: soru ve istek yolu kapalıdır
+    (statik 12 s: 25 soru, 0 yanıt; 14 istek, 0 iletim). v0.3 yalnız yeniden
+    üretilebilirlik için kodda durur."""
     from protokoller.desparete_bayrak import SECENEK_V03
     _kfg, kosu, _satir, _ihlal = _desparete_kos("statik-yok", 12.0,
                                                 secenekler=SECENEK_V03)
@@ -1879,12 +1827,10 @@ def test_SIM_v03_K1_BULGUSU_soru_ve_istek_yolu_KAPALI():
 
 
 def test_SIM_VARSAYILAN_v04_ISTEK_yolu_ACIK():
-    """v0.4 (varsayılan, K-167): V8 ile istek, gönderenin PROBE'uyla tanıdık
-    olan komşuda kabul edilir ve geçide ulaşır. Ölçüldü: statik 12 s — 10
-    istek, 38 iletim, 54 tanıdık kabulü, geçitte 5.
-    🔎 Soru (FIELD_SOLICIT) yanıtı v0.4'te de ~0: `23` §5.2 ACTIVE ister ve
-    V5 aşağıdakini nitelendirmez; V9 bunu açıyordu ama zararlı çıktı
-    (K-167 §5). Edinim, isteğe rölelerin verdiği tek alıcılı yanıtla sürer."""
+    """v0.4 (K-167): V8 ile istek, gönderenin PROBE'uyla tanıdık olan komşuda
+    kabul edilir ve geçide ulaşır (statik 12 s: 10 istek, 38 iletim, geçitte
+    5). FIELD_SOLICIT yanıtı v0.4'te de ~0'dır, çünkü `23` §5.2 ACTIVE ister;
+    edinim isteğe verilen tek alıcılı yanıtla sürer."""
     kfg, kosu, _satir, _ihlal = _desparete_kos("statik-yok", 12.0)
     s = _edinim_sayaclari(kosu)
     p = [d.protokol for d in kosu.dugumler]
@@ -1895,11 +1841,9 @@ def test_SIM_VARSAYILAN_v04_ISTEK_yolu_ACIK():
 
 def test_SIM_UCTAN_UCA_ACLIK_istegi_HEDEFTE_TUR_ARTIRIR_dongu_YOK():
     """`23` §5.4'ün uçtan uca yolu, v0.2: hareketli ağda uygulanabilirlik
-    açlığı → DFSN_REQUEST → röleler iletir → geçit turu BİR artırır → FD'ler
-    yeni turda sıfırlanır; her kancadan sonra döngü ve aynı turda FD artışı
-    YOK. Senaryo ölçülerek seçildi (K-166): formasyon, tohum 1000, 60 s —
-    geçit 50,9 s'de bir açlık isteği işliyor ve turu artırıyor (bağımsız
-    ve görev kollarında 60 s içinde tur artışı yok)."""
+    açlığı DFSN_REQUEST doğurur, röleler iletir, geçit turu bir artırır ve
+    FD'ler yeni turda sıfırlanır. Her kancadan sonra döngü ve aynı turda FD
+    artışı yoktur. Senaryo formasyon, tohum 1000, 60 s (K-166)."""
     from protokoller.desparete_bayrak import SECENEK_YOK
     kfg, kosu, satir, ihlal = _desparete_kos("formasyon-yok", 60.0,
                                              secenekler=SECENEK_YOK)
@@ -1913,10 +1857,7 @@ def test_SIM_UCTAN_UCA_ACLIK_istegi_HEDEFTE_TUR_ARTIRIR_dongu_YOK():
     assert g.alanlar.alanlar[kfg.gecit].dfsn >= 2, "tur 1'den başlar"
 
 
-# --------------------------------------------------------------------------
-# K-167 · K-1'in düzeltme adayı — V8 (istek: `23` §2'nin ilk kabul kuralı) ·
-# V9 (soru nitelik açar). Seçenek; varsayılan DEĞİL (ölçülüyor).
-# --------------------------------------------------------------------------
+# --- V8 (`23` §2'nin ilk kabul kuralı) ve V9 (soru nitelik açar), K-167 ---
 def test_V8_ISTEK_TANIDIKTAN_kabul_ACTIVE_olmasa_da():
     """`23` §2: bana hedefli PROBE göndermiş komşunun isteği ACTIVE olmasa
     da kabul edilir ve iletilir. PROBE gelmeden ve seçenek kapalıyken
@@ -1963,10 +1904,10 @@ def test_V9_SORU_NITELIK_acar_YANIT_yalniz_ACTIVE_olunca():
 
 
 def test_V10_ALAN_ILETILEMEZKEN_AYNI_TURUN_SONLU_ilani_NITELIK_acar():
-    """V5 yalnız uygulanabilir ilanın sahibini nitelendirir. V10: alan
-    onarımdayken aynı turdan uygulanabilir OLMAYAN sonlu ilanın sahibi de —
-    yeni turdan sonra ardıl adayıdır ve açlık (`23` §5.4) ancak ACTIVE bir
-    komşuyla görünür. Alan iletilebilirken ve eski turda açılmaz."""
+    """V5 yalnız uygulanabilir ilanın sahibini nitelendirir. V10'da alan
+    onarımdayken aynı turdan uygulanabilir olmayan sonlu ilanın sahibi de
+    nitelendirilir; açlık (`23` §5.4) ancak ACTIVE bir komşuyla görünür. Alan
+    iletilebilirken ve eski turda açılmaz."""
     from protokoller.desparete import DESPARETE
     from protokoller.desparete_alan import REPAIRING
     from protokoller.desparete_bayrak import SECENEK_V03, SECENEK_V04
@@ -1988,13 +1929,10 @@ def test_V10_ALAN_ILETILEMEZKEN_AYNI_TURUN_SONLU_ilani_NITELIK_acar():
 
 
 def test_SIM_v04_UCTAN_UCA_ACLIK_TUR_ARTISI_dongu_YOK():
-    """`23` §5.4 uçtan uca, v0.4 (varsayılan): V10 açlığı görünür kılar →
-    açlık nedenli istek → V8 ile geçide ulaşır → tur BİR artar; her
-    kancadan sonra döngü ve aynı turda FD artışı YOK. Senaryo ölçülerek
-    seçildi (`v04_senaryo.py`): bağımsız, tohum 1000 — ilk artış 41,6 s.
-    🔒 v0.4'e SABİT (K-172): senaryo bu profil için ölçülerek seçildi. V11
-    alan ve edinim mantığına dokunmaz ama komut trafiğini açar; MAC
-    zamanlaması değişince bu tohumdaki açlık olayı doğmuyor (yörünge farkı)."""
+    """`23` §5.4 uçtan uca, v0.4: V10 açlığı görünür kılar, istek V8 ile geçide
+    ulaşır, tur bir artar; her kancadan sonra döngü ve aynı turda FD artışı
+    yoktur. Senaryo (bağımsız, tohum 1000) bu profil için seçildiği için test
+    v0.4'e sabittir (K-172)."""
     from protokoller.desparete_bayrak import SECENEK_V04
     kfg, kosu, satir, ihlal = _desparete_kos("bagimsiz-yok", 50.0,
                                              secenekler=SECENEK_V04)
@@ -2009,8 +1947,8 @@ def test_SIM_v04_UCTAN_UCA_ACLIK_TUR_ARTISI_dongu_YOK():
 
 
 def test_SIM_V03_EDINIM_SORU_ve_ISTEK_yolu_ACIK_dongu_YOK():
-    """K-167: v0.3 + V8 · V9 — K-166'nın katı xfail'indeki kapı bu profilde
-    geçer; her kancadan sonra döngü ve aynı turda FD artışı yok."""
+    """K-167: v0.3 + V8 + V9'da soru ve istek yolu açıktır; her kancadan sonra
+    döngü ve aynı turda FD artışı yoktur."""
     from protokoller.desparete_bayrak import SECENEK_V03_EDINIM
     _kfg, kosu, satir, ihlal = _desparete_kos("statik-yok", 12.0,
                                               secenekler=SECENEK_V03_EDINIM)
@@ -2023,9 +1961,7 @@ def test_SIM_V03_EDINIM_SORU_ve_ISTEK_yolu_ACIK_dongu_YOK():
     assert satir["metrikler"]["pdr"] > 0
 
 
-# --------------------------------------------------------------------------
-# K-172 · V11 — komut GERİ İZİ (telemetriden öğrenilir, ek kontrol mesajı yok)
-# --------------------------------------------------------------------------
+# --- V11: komut geri izi (K-172) ---
 def _v11():
     from dataclasses import replace
     from protokoller.desparete_bayrak import SECENEK_V04

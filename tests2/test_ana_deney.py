@@ -1,17 +1,14 @@
-"""
-Ana deneyin koşum ve analiz hattı — `kalibrasyon/ana_deney_kosum.py` ve
-`analiz/ana_deney.py` (K-272'nin "görülen teknik eksik"i).
+"""Ana deneyin koşum ve analiz hattı: `kalibrasyon/ana_deney_kosum.py` ve
+`analiz/ana_deney.py` (K-272).
 
-Sınanan: plan `v2/12` §3 ile aynı; konfig ölçüm aracının yolu (referans
-dünyada); saklanan satır doğrudan koşuyla birebir ve ölçüm aracıyla aynı
-deney; biten koşu atlanır, hata kaydı kendiliğinden yeniden koşulmaz,
-kesilen koşu sürer; havuzla ve dondurulmuş kopyadan koşar; ana deney
-tohumları bayraksız reddedilir; denetim bütünlük sorununu yakalar ve sonuç
-basmaz; analiz ana deneyde ara analiz yapmaz, test dünyasında uçtan uca
-çalışır ve geçersiz koşuyu eşleriyle dışlar.
+Sınananlar: planın `v2/12` §3 ile aynı olması, konfigürasyonun ölçüm
+aracınınkiyle aynı olması, saklanan satırın doğrudan koşuyla birebir olması,
+biten koşunun atlanması ve kesilenin sürmesi, ana deney tohumlarının bayraksız
+reddedilmesi, denetimin sonuç basmaması, ara analiz yapılmaması ve geçersiz
+koşunun eşleriyle dışlanması.
 
-Küçük test dünyası (`--mod test`): eski dünya, `test_kosum.KUCUK`, durağan,
-8 s — koşu başına birkaç saniye. Ana deney tohumları hiçbir testte koşulmaz.
+Küçük test dünyası kullanılır (`--mod test`: `test_kosum.KUCUK`, durağan, 8 s).
+Ana deney tohumları hiçbir testte koşulmaz.
 """
 
 from __future__ import annotations
@@ -54,8 +51,8 @@ def dunya(monkeypatch):
 
 @pytest.fixture(scope="module")
 def test_dizini(tmp_path_factory):
-    """Planın 14 (hücre, kol) çifti × iki geliştirme tohumu, test
-    dünyasında, aynı süreçte."""
+    """Planın 14 (hücre, kol) çifti × iki geliştirme tohumu, test dünyasında,
+    aynı süreçte."""
     from kalibrasyon.ana_deney_kosum import kos
     dizin = tmp_path_factory.mktemp("ana_deney_test")
     with pytest.MonkeyPatch.context() as mp:
@@ -80,12 +77,11 @@ def _yeniden_yaz(yol: Path, degistir) -> None:
     A.gz_yaz(yol, json.dumps(kayit, ensure_ascii=False))
 
 
-# ------------------------------------------------------------------ plan
+# --- plan ---
 def test_PLAN_v2_12_ile_AYNI():
-    """`v2/06` §1 ve `v2/12` §3: birincil 5 kol (dört protokol ve kâhin) ·
-    ikiz 4 · dayanıklılık 4 · Aile 3'te yalnız kapı kolu, birincilde (K-267)
-    → 14 × 40 = 560 koşu; kâhin yalnız birincilde (K-275). Hücreler `v2/06`
-    §0.4.4–§0.4.5; eşikler K-261."""
+    """`v2/06` §1 ve `v2/12` §3: birincil 5 kol, ikiz 4, dayanıklılık 4, Aile
+    3'te yalnız kapı kolu (K-267); 14 × 40 = 560 koşu. Kâhin yalnız
+    birincildedir (K-275). Eşikler K-261."""
     assert list(A.ANA_DENEY_TOHUMLARI) == list(range(2000, 2040))
     cift = A.secim()
     assert len(cift) == 14 and len(cift) * len(A.ANA_DENEY_TOHUMLARI) == 560
@@ -123,10 +119,9 @@ def test_TOHUMLARI_oku():
 
 
 def test_KONFIG_olcum_aracinin_yolu_REFERANS_dunyada(dunya, monkeypatch):
-    """Hücrelerin konfigürasyonu ölçüm aracınınkiyle (`kayip_anatomisi._is`:
-    `DS.konfig(kol="anatomi", senaryo=…, trafik_deseni="yere_toplama", …)`)
-    aynı; yalnız `kol` etiketi farklı, o da tedavi alanı (kurulum özetine
-    girmez). Pencere ana deneyinki (50 · 320 · 350 s), açılma 150 s."""
+    """Hücrelerin konfigürasyonu ölçüm aracınınkiyle (`kayip_anatomisi._is`)
+    aynıdır; yalnız `kol` etiketi farklıdır ve kurulum özetine girmez. Pencere
+    50, 320, 350 s; açılma 150 s."""
     from kalibrasyon import dunya_secimi as DS
     from kalibrasyon.ana_deney_kosum import konfig_kur
     from sim2.cekirdek import kimlik as K
@@ -153,12 +148,13 @@ def test_KONFIG_olcum_aracinin_yolu_REFERANS_dunyada(dunya, monkeypatch):
 
 def test_ANA_DENEY_TOHUMLARI_bayraksiz_REDDEDILIR(dunya, tmp_path,
                                                  monkeypatch):
-    """`v2/06` §0.2: 2000–2039 mühürden önce koşulmaz — bayraksız
-    reddedilir; kısa ve test modunda hiç koşulmaz. Simülasyon başlamaz,
-    dizin kurulmaz. Yalnız ana deney tohumlarıyla da sınanır: bayrak ve mod
-    koruması, karışık seçimin korumasına yaslanmadan tek başına tutmalı.
-    `kos_is` bekçide: korumalar bozulsa bile bu test hiçbir koşuyu
-    başlatamaz."""
+    """2000-2039 mühürden önce koşulmaz (`v2/06` §0.2): bayraksız reddedilir,
+    kısa ve test modunda hiç koşulmaz.
+
+    Yalnız ana deney tohumlarıyla da sınanır; bayrak ve mod koruması tek başına
+    tutmalıdır. `kos_is` değiştirildiği için korumalar bozulsa bile simülasyon
+    başlamaz.
+    """
     from kalibrasyon import ana_deney_kosum as KS
 
     def baslamamali(is_):
@@ -177,19 +173,18 @@ def test_ANA_DENEY_TOHUMLARI_bayraksiz_REDDEDILIR(dunya, tmp_path,
 
 def test_DUNYAYI_degistiren_ortam_REDDEDILIR(dunya, monkeypatch, tmp_path):
     """K-259'un duyarlılık değişkenleri (düğüm sayısı, ek kayıp, alan)
-    tanımlıysa koşum başlamaz — dünyayı sessizce değiştirirlerdi."""
+    tanımlıysa koşum başlamaz."""
     from kalibrasyon.ana_deney_kosum import kos
     monkeypatch.setenv("DESPARETE_DUGUM", "20")
     with pytest.raises(HATA):
         kos([1003], isci=0, dizin=tmp_path, mod="test", yaz=_sessiz)
 
 
-# ------------------------------------------------------- koşum ve satır
+# --- koşum ve satır ---
 def test_SATIR_dogrudan_kosuyla_BIREBIR(test_dizini, dunya):
-    """Saklanan satır, aynı konfigürasyonla doğrudan koşulan satırla — süreç
-    kimliği ve zaman damgası dışında — BİREBİR. Koşumun kaydı onay
-    çerçevesinin süresini, satırın boyutunu ve yerini taşır; ham denetimi
-    tutar."""
+    """Saklanan satır, aynı konfigürasyonla doğrudan koşulan satırla süreç
+    kimliği ve zaman damgası dışında birebir aynıdır. Koşumun kaydı onay
+    çerçevesinin süresini, satırın boyutunu ve yerini taşır."""
     from kalibrasyon.ana_deney_kosum import fabrika_kur, konfig_kur
     from sim2.kanal.cerceve import cerceve_kur
     from sim2.kosum.kosu import Kosu
@@ -223,10 +218,8 @@ def test_SATIR_dogrudan_kosuyla_BIREBIR(test_dizini, dunya):
 
 def test_KOSUM_olcum_araciyla_AYNI_DENEY(test_dizini, dunya):
     """Ölçüm aracı (`kayip_anatomisi._is`) aynı konfigürasyonla aynı deneyi
-    koşar: kod, kurulum, protokol ve paket evreni özetleri, teslim ve bütün
-    sayaçlar birebir (kancaları davranışı değiştirmez). Bir ana deney
-    koşusunun kayıp anatomisi bu yüzden aynı tohumla ölçüm aracından yeniden
-    üretilebilir."""
+    koşar: özetler, teslim ve bütün sayaçlar birebirdir. Bir ana deney
+    koşusunun kayıp anatomisi bu yüzden aynı tohumla yeniden üretilebilir."""
     from kalibrasyon.ana_deney_kosum import _mod_farki
     from kalibrasyon.kayip_anatomisi import _is
     farklar = "+".join(f"{ad}={deger!r}"
@@ -250,9 +243,9 @@ def test_KOSUM_olcum_araciyla_AYNI_DENEY(test_dizini, dunya):
 def test_KOSUM_biteni_ATLAR_hatayi_kendiliginden_KOSMAZ(test_dizini, dunya,
                                                         tmp_path,
                                                         monkeypatch):
-    """Biten koşu atlanır (dosyası değişmez); yarım yazım (`.yazim`) bitmiş
-    sayılmaz; hata kaydı olan koşu kendiliğinden yeniden koşulmaz (§7),
-    `hatalari_yeniden` kaydı silmeden kenara alıp koşar."""
+    """Biten koşu atlanır; yarım yazım (`.yazim`) bitmiş sayılmaz; hata kaydı
+    olan koşu kendiliğinden yeniden koşulmaz (§7), `hatalari_yeniden` kaydı
+    kenara alıp koşar."""
     from kalibrasyon import ana_deney_kosum as KS
     dizin = _kopyala(test_dizini, tmp_path / "d")
     yol = A.kosu_yolu(dizin, "birincil", "babel", 1003)
@@ -312,9 +305,9 @@ def test_DIZIN_baska_modla_YAZILMAZ(dunya, tmp_path):
 
 
 def test_HAVUZLA_ve_DONDURULMUS_KOPYADAN_kosar(tmp_path):
-    """Dondurulmuş kopya (`dondur.py`) ve havuz (Windows spawn, her koşu
-    ayrı süreçte): betik kopyanın kendi kodunu kullanır, sonucu kopyanın
-    `ciktilar2/`sine yazar; satırın simülatör kodu asıl ağaçla aynıdır."""
+    """Dondurulmuş kopya (`dondur.py`) ve havuz (Windows `spawn`, her koşu ayrı
+    süreçte): betik kopyanın kendi kodunu kullanır, sonucu kopyanın
+    `ciktilar2/`sine yazar."""
     from sim2.cekirdek.kimlik import arac_hash
     ortam = {a: v for a, v in os.environ.items()
              if not a.startswith("DESPARETE_")}
@@ -342,10 +335,10 @@ def test_HAVUZLA_ve_DONDURULMUS_KOPYADAN_kosar(tmp_path):
                 ["kosum"]["pid"] for k in ("aodv", "olsrv2")}) == 2
 
 
-# ---------------------------------------------------- denetim ve analiz
+# --- denetim ve analiz ---
 def test_DENETIM_temiz_ve_SONUC_BASMAZ(test_dizini):
-    """Parçalar arasındaki denetim (§7, K-270) yalnız geçerliği basar:
-    teslim oranlarının hiçbiri metinde yoktur."""
+    """Parçalar arasındaki denetim (§7, K-270) yalnız geçerliği basar; teslim
+    oranları metinde yoktur."""
     satirlar, sorunlar = A.denetim(test_dizini, [1003, 1004])
     assert sorunlar == []
     metin = "\n".join(satirlar)
@@ -386,9 +379,8 @@ def test_DENETIM_butunluk_sorununu_YAKALAR_analiz_YAPILMAZ(test_dizini,
 
 
 def test_ANALIZ_ana_deneyde_ARA_ANALIZ_YAPMAZ(tmp_path):
-    """§7 (K-270): ana deneyin analizi 40 tohumun tamamıyla ve plan
-    tamamlanınca yapılır; eksik planla, tohum altkümesiyle ya da geliştirme
-    tohumlarıyla karışık reddedilir."""
+    """Ana deneyin analizi ancak 40 tohumun tamamıyla ve plan tamamlanınca
+    yapılır (§7, K-270)."""
     with pytest.raises(AnalizHatasi, match="henüz yok"):
         A.analiz_et(tmp_path, A.ANA_DENEY_TOHUMLARI)
     for tohumlar in ([2000, 2001], [1003, 2000]):
@@ -397,9 +389,9 @@ def test_ANALIZ_ana_deneyde_ARA_ANALIZ_YAPMAZ(tmp_path):
 
 
 def test_ANALIZ_test_dunyasinda_UCTAN_UCA(test_dizini, tmp_path):
-    """Bütün bölümler hesaplanır, rapor ve JSON yazılır, rapor DUMAN der;
-    tablolar H2.a–c sırasında; birincil ölçünün iki gerçeklemesi (satırın
-    kendi `pdr_acik_telemetri`si ↔ ham listeden) birebir."""
+    """Bütün bölümler hesaplanır, rapor ve JSON yazılır, rapor duman uyarısını
+    taşır. Tablolar H2.a-c sırasındadır; birincil ölçünün iki gerçeklemesi
+    (satırın `pdr_acik_telemetri`si ve ham listeden hesap) birebirdir."""
     cikti = tmp_path / "analiz.md"
     assert A.main(["analiz", "--dizin", str(test_dizini), "--tohumlar",
                    "1003,1004", "--cikti", str(cikti), "--b-guc", "50"]) == 0
@@ -438,8 +430,8 @@ def test_ANALIZ_test_dunyasinda_UCTAN_UCA(test_dizini, tmp_path):
 
 
 def test_ANALIZ_gecersiz_kosuyu_ESLERIYLE_dislar(test_dizini, tmp_path):
-    """§7: geçersiz koşu yeniden koşulmaz, tohum eşleriyle birlikte
-    dışlanır ve yazılır — denetim onu "geçersiz" sayar, analiz yapılır."""
+    """Geçersiz koşu yeniden koşulmaz, tohum eşleriyle birlikte dışlanır ve
+    yazılır (§7)."""
     dizin = _kopyala(test_dizini, tmp_path / "d")
 
     def gecersiz(kayit):
@@ -454,8 +446,8 @@ def test_ANALIZ_gecersiz_kosuyu_ESLERIYLE_dislar(test_dizini, tmp_path):
     assert h2["aodv"]["n"] == 2 and h2["aodv"]["esi_dusen"] == []
     g = {(x["hucre"], x["kol"]): x for x in sonuc["gecerlik"]}
     assert g[("birincil", "babel")]["gecersiz"] == [[1003, ["korunum_tamam"]]]
-    # Karşılaştırma başına: tohum yalnız Babel'in girdiği karşılaştırmalardan
-    # düşer; AODV ↔ OLSRv2 ve ikizdeki Babel onu kullanmaya devam eder.
+    # Dışlama karşılaştırma başınadır: tohum yalnız Babel'in girdiği
+    # karşılaştırmalardan düşer.
     a1 = {(x["a"], x["b"]): x for x in sonuc["aile1"]["karsilastirma"]}
     assert (a1[("aodv", "babel")]["n"], a1[("aodv", "babel")]["esi_dusen"])         == (1, [1003])
     assert (a1[("aodv", "olsrv2")]["n"], a1[("aodv", "olsrv2")]["esi_dusen"])         == (2, [])
@@ -469,13 +461,12 @@ def test_ANALIZ_gecersiz_kosuyu_ESLERIYLE_dislar(test_dizini, tmp_path):
     assert any("düşen tohumlar" in x for x in rapor)
 
 
-# ------------------------------------- kod özeti kapısı · dizin · bekçi
+# --- kod özeti, dizin, bekçi ---
 def test_KOD_OZETI_kapisi_aletler_ve_analiz_yalniz_UYARI(test_dizini,
                                                         tmp_path):
-    """`v2/06` §8 koşul 3–4: bütünlük kapısı simülatörün (`arac_hash`) ve
-    protokollerin kodudur. Ölçüm aletlerinin ve analizin kod özeti bilgi
-    olarak yazılır: tek değilse uyarı verir, denetimin çıkışını bozmaz,
-    analizi durdurmaz."""
+    """Bütünlük için simülatörün (`arac_hash`) ve protokollerin kodu tek
+    olmalıdır (`v2/06` §8 koşul 3-4). Ölçüm aletlerinin ve analizin kod özeti
+    tek değilse yalnız uyarı verilir."""
     dizin = _kopyala(test_dizini, tmp_path / "d")
     _yeniden_yaz(A.kosu_yolu(dizin, "birincil", "babel", 1003),
                  lambda k: k["kosum"].update(kalibrasyon_hash="baska",
@@ -491,8 +482,7 @@ def test_KOD_OZETI_kapisi_aletler_ve_analiz_yalniz_UYARI(test_dizini,
 
 def test_VARSAYILAN_DIZIN_ve_TOHUM_TURU(dunya, tmp_path, monkeypatch):
     """Geliştirme tohumları standart modda da ana deneyin dizinine yazılmaz;
-    ana deney ve geliştirme tohumları bir seçimde karışmaz; dizinin kimliği
-    tohum türünü taşır. Hiçbir simülasyon başlamaz (`kos_is` bekçide)."""
+    iki tohum türü bir seçimde karışmaz. Hiçbir simülasyon başlamaz."""
     from kalibrasyon import ana_deney_kosum as KS
 
     def baslamamali(is_):
@@ -521,9 +511,8 @@ def test_VARSAYILAN_DIZIN_ve_TOHUM_TURU(dunya, tmp_path, monkeypatch):
 
 
 def test_BEKCI_takilan_havuzu_BIRAKIR():
-    """Bir işçi dışarıdan öldürülürse havuz onun sonucunu sonsuza dek
-    bekleyebilir: bekçi, süresi boyunca hiçbir sonuç gelmezse toplamayı
-    bırakır (koşum havuzu sonlandırıp 3 ile çıkar, aynı komut sürer)."""
+    """Süresi boyunca hiçbir sonuç gelmezse bekçi toplamayı bırakır (bir işçi
+    dışarıdan öldürülürse havuz onu sonsuza dek beklerdi)."""
     import multiprocessing
     import time as zaman
 
@@ -552,10 +541,9 @@ def test_BEKCI_takilan_havuzu_BIRAKIR():
 
 
 def test_ANALIZ_ana_deneyde_HATA_KAYDI_bayrak_ister(tmp_path):
-    """Ana deney tohumlarıyla hata kaydı varken analiz `--hatalari-kabul`
-    olmadan yapılmaz (sebebi aranmadan sonuç okunmaz). Burada planın bütün
-    koşuları yalnız sahte hata kaydıdır: bayrakla kapıdan geçer ve "satır
-    yok"ta durur. Hiçbir simülasyon yok."""
+    """Hata kaydı varken analiz `--hatalari-kabul` olmadan yapılmaz. Burada
+    planın bütün koşuları sahte hata kaydıdır; bayrakla kapıdan geçer ve "satır
+    yok"ta durur."""
     for h, k in A.secim():
         for t in A.ANA_DENEY_TOHUMLARI:
             yol = A.hata_yolu(tmp_path, h, k, t)
@@ -570,12 +558,12 @@ def test_ANALIZ_ana_deneyde_HATA_KAYDI_bayrak_ister(tmp_path):
                    "2000-2039"]) == 2
 
 
-# --------------------------------- sentetik satırlar, elle hesaplanmış
-# Pencere [0, 100) s, açılma 10 s. Doğumlar her tohumda aynı (paket evreni):
-# iki çizelgede de açık olan [10, 20)'de 20 telemetri + 4 komut, iki
-# çizelgede de sessiz olan [25, 40)'ta 10 telemetri + 2 komut, açılmadan önce
-# 2 telemetri. Teslim: açık telemetrinin ilk `k`'sı ve öteki bütün paketler;
-# yani PDR_açık (telemetri) = k / 20. Tohum sırası s = 0…7, d = s + 1.
+# --- sentetik satırlar, elle hesaplanmış ---
+# Pencere [0, 100) s, açılma 10 s. Doğumlar her tohumda aynıdır: iki çizelgede
+# de açık olan [10, 20)'de 20 telemetri + 4 komut, iki çizelgede de sessiz olan
+# [25, 40)'ta 10 telemetri + 2 komut, açılmadan önce 2 telemetri. Teslim: açık
+# telemetrinin ilk `k`'sı ve öteki bütün paketler; PDR_açık (telemetri) = k /
+# 20. Tohum sırası s = 0…7, d = s + 1.
 _O = (-1, 1, -2, 2, -1, 1, -2, 2)
 _TOHUMLAR = list(range(1100, 1108))
 
@@ -661,25 +649,25 @@ def _sentetik_kayit(hucre: str, kol: str, tohum: int, k: int) -> dict:
 
 def test_ANALIZ_SENTETIK_satirlarda_ELLE_HESAPLANMIS_beklentiler(
         tmp_path, monkeypatch):
-    """`analiz_et`in bağlantıları elle hesaplanmış sayılarla:
+    """`analiz_et`in sonuçları elle hesaplanmış sayılarla:
 
-    · Aile 3 birincilde tam ↔ katman kapalı: fark d/20, ort 0,225, kesin
-      p = 2/2⁸ (8 tohum, hepsi aynı yönde, büyüklükleri farklı) → geçer.
-    · H2.x birincilde DESPARETE ↔ her rakip, fark = D − R: AODV +d/20 →
-      üstün; OLSRv2 −o/20 (bağlı, ort 0) → ayırt edilemedi; Babel −d/20 →
-      aşağı. Holm m = 3: 3 · 2/2⁸.
-    · Fark-içinde-fark = [D − R]_birincil − [D − R]_ikiz: AODV d/20 − 0
-      (anlamlı pozitif) · OLSRv2 ve Babel tam sıfır.
-    · Dayanıklılık satırları dayanıklılık hücresinden (birincilde OLSRv2
-      farkı 0, burada +0,225), δ ve Holm m = 3, kapı sorulmaz.
-    · H1.1 kayıp = ikiz − birincil: AODV (d − 2)/20 (ort +0,125), OLSRv2
-      ve Babel −0,1; AODV − OLSRv2 ve AODV − Babel = d/20, Holm m = 2;
-      OLSRv2 − Babel betimleyici, tam sıfır.
-    · Ulaşılan güç: H2 ve dayanıklılıkta δ ve 0,05 (m = 3), fark-içinde-
-      farkta δ_DiD (m = 3), H1.1'de δ_DiD (m = 2); farkların hepsi aynıysa
-      hesaplanmaz.
-    · Gecikmenin kesişim oranı ortak / birleşim = (24 − d)/24: ort 0,8125,
-      en az 2/3."""
+      - Aile 3 (tam ile katman kapalı): fark d/20, ort 0,225, kesin p = 2/2⁸ (8
+        tohum, hepsi aynı yönde); geçer.
+      - H2.x, fark = D − R: AODV +d/20, üstün; OLSRv2 −o/20 (bağlı, ort 0),
+        ayırt edilemedi; Babel −d/20, aşağı. Holm m = 3: 3 · 2/2⁸.
+      - Fark-içinde-fark = [D − R]_birincil − [D − R]_ikiz: AODV d/20 (anlamlı
+        pozitif), OLSRv2 ve Babel tam sıfır.
+      - Dayanıklılık kendi hücresinden (OLSRv2 farkı burada +0,225), δ ve Holm
+        m = 3, kapı sorulmaz.
+      - H1.1 kayıp = ikiz − birincil: AODV (d − 2)/20, OLSRv2 ve Babel −0,1.
+        AODV − OLSRv2 ve AODV − Babel = d/20, Holm m = 2; OLSRv2 − Babel
+        betimleyici, tam sıfır.
+      - Ulaşılan güç: H2 ve dayanıklılıkta δ ve 0,05 (m = 3),
+        fark-içinde-farkta δ_DiD (m = 3), H1.1'de δ_DiD (m = 2); farkların
+        hepsi aynıysa hesaplanmaz.
+      - Gecikmenin kesişim oranı ortak / birleşim = (24 − d)/24: ort 0,8125, en
+        az 2/3.
+    """
     for s, t in enumerate(_TOHUMLAR):
         for h, kol in A.secim():
             A.gz_yaz(A.kosu_yolu(tmp_path, h, kol, t),
@@ -709,7 +697,7 @@ def test_ANALIZ_SENTETIK_satirlarda_ELLE_HESAPLANMIS_beklentiler(
     assert h2["aodv"]["hukum"] == "ustun"
     assert h2["aodv"]["iddia_dili"] == "karıştırmaya özgü kazanç"
     assert h2["olsrv2"]["ort_fark"] == 0.0
-    # Farklar kesirle: ±1/20 ve ±2/20 bağları korunur, W⁺ = W⁻ → p tam 1.
+    # Farklar kesirle: ±1/20 ve ±2/20 bağları korunur, W⁺ = W⁻ ve p tam 1.
     assert (h2["olsrv2"]["p"], h2["olsrv2"]["yontem"]) == (1.0, "yaklasik")
     assert h2["olsrv2"]["p_holm"] == 1.0
     assert h2["olsrv2"]["hukum"] == "ayirt_edilemedi"
@@ -782,10 +770,9 @@ def test_ANALIZ_SENTETIK_satirlarda_ELLE_HESAPLANMIS_beklentiler(
 
 
 def test_GECIKME_ESLI_bilinen_ORNEK():
-    """Ortak alt küme: A {1, 2, 3}, B {1, 2} → ortak {1, 2}, birleşim
-    {1, 2, 3}: kesişim 2/3. Ortak kümede A [0,1; 0,2], B [0,5; 0,7]:
-    p50 0,15 − 0,6, p95 0,195 − 0,69, p99 0,199 − 0,698 (doğrusal ara
-    değerleme). Ortak paketi olmayan tohum sayılır, ortalamaya girmez."""
+    """Ortak alt küme: A {1, 2, 3}, B {1, 2}; ortak {1, 2}, kesişim 2/3. Ortak
+    kümede A [0,1; 0,2], B [0,5; 0,7]: p50 0,15 − 0,6, p95 0,195 − 0,69, p99
+    0,199 − 0,698. Ortak paketi olmayan tohum sayılır, ortalamaya girmez."""
     import array
 
     def satir(tohum, kimlik, gecikme):
@@ -807,9 +794,9 @@ def test_GECIKME_ESLI_bilinen_ORNEK():
 
 
 def test_MUAFIYET_olcum_aracinin_KAYDIYLA_AYNI():
-    """`v2/08` §08 (K-239, K-256): raporun "yorumlanamaz" etiketi ölçüm
-    aracının kaydıyla (`EVRE_YORUMLANAMAZ`) aynı kolda ve aynı ölçüde. Kayıt
-    değişirse bu test kırılır ve etiket yeniden düşünülür."""
+    """Raporun "yorumlanamaz" etiketi ölçüm aracının kaydıyla
+    (`EVRE_YORUMLANAMAZ`) aynı kolda ve aynı ölçüde olmalıdır (`v2/08` §08;
+    K-239, K-256)."""
     from kalibrasyon.evre_metrikleri_kapilari import EVRE_YORUMLANAMAZ
     kayitli = {p: set(m) for p, m in EVRE_YORUMLANAMAZ.items()
                if p in A.KOLLAR}

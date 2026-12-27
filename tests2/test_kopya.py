@@ -1,9 +1,9 @@
-"""Uçtan uca kopya defteri — D-23 · K-231 (`v2/13` §07).
+"""Uçtan uca kopya defteri (K-231, `v2/13` §07).
 
-Protokol `Karar.kopyalar` ile gönderdiği paketin eşlerini başka komşulara
-da yollayabilir (JarmRout her paketi iki düğüm-ayrık yoldan gönderir).
-Hedefte ilk varan teslim sayılır, sonrakiler bastırılır; korunum eşleri de
-kapatır; kopya istemeyen protokolün satırı birebir aynı kalır.
+Protokol `Karar.kopyalar` ile gönderdiği paketin kopyalarını başka komşulara da
+yollayabilir (JarmRout her paketi iki düğüm-ayrık yoldan gönderir). Hedefte ilk
+varan teslim sayılır, sonrakiler bastırılır; korunum kopyaları da kapatır.
+Kopya istemeyen protokolün satırı değişmez.
 """
 
 from __future__ import annotations

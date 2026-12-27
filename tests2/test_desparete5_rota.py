@@ -1,6 +1,6 @@
-"""DESPARETE 5 · rota seçimi, döngüsüzlük, açlık (KK-04) ve bekletme ile
-geri iz (KK-05). Senaryolar kâğıtların örneklerinden ve bağımsız denetimin
-raporlarından (B-1 zinciri, yok sayma, istek yolu). Simülatörsüz."""
+"""DESPARETE 5: rota seçimi, döngüsüzlük, açlık (KK-04), bekletme ve geri iz
+(KK-05). Senaryolar kural belgelerinin örneklerinden ve denetim
+raporlarındandır (B-1 zinciri, yok sayma, istek yolu). Simülatörsüz."""
 
 from __future__ import annotations
 
@@ -45,9 +45,7 @@ def rota(fd=None, bayraklar=TAM, kimlik=5):
     return r
 
 
-# ==========================================================================
-# KK-04/1 · uygulanabilirlik
-# ==========================================================================
+# --- uygulanabilirlik (KK-04/1) ---
 def test_UYGULANABILIRLIK_KK04_1():
     r = rota()
     assert r.uygulanabilir(7, 500)                # FD yok: hepsi
@@ -60,9 +58,7 @@ def test_UYGULANABILIRLIK_KK04_1():
     assert r.uygulanabilir(0, 500)                # 16 bit, modüler
 
 
-# ==========================================================================
-# KK-04/2–5 · zorunlu ve isteğe bağlı geçiş
-# ==========================================================================
+# --- zorunlu ve isteğe bağlı geçiş (KK-04/2-5) ---
 def test_KK04_ORNEGI_yedege_aninda_gecis_ya_da_aclik():
     """i'nin FD'si (tur 7, 2,0); ardıl k'nin bağı karıştırılıyor; j (7; 1,8)
     uygulanabilir, m (7; 2,5) değil. i anında j'ye geçer. Yalnız m kalsaydı
@@ -88,7 +84,7 @@ def test_KK04_ORNEGI_yedege_aninda_gecis_ya_da_aclik():
     assert [t for t, _ in gonderim] == [11.5, 12.0, 12.5]   # 1 + 3 gönderim
     r.zaman_isle(16.0, b, False)
     assert r.istekleri_al() == [(None, 8, 64)]    # dizi yinelendi
-    # Uygulanamaz ilanlı OLAĞAN komşu kalmazsa istek gitmez (B-8).
+    # Uygulanamaz ilanlı olağan komşu kalmazsa istek gitmez (B-8).
     b.ayarla(m, "kotu", 1.2)
     r.sec(16.5, b, False)
     assert r.aclik is None
@@ -161,16 +157,14 @@ def test_ESIT_MALIYET_mevcut_ardil_dusuk_ETX_kucuk_adres():
     r.ilanlar = {4: (1, 100), 2: (1, 100), 3: (1, 120)}
     b = Baglar(n4=("olagan", 1.0), n2=("olagan", 1.0), n3=("olagan", 0.69))
     r.sec(0.0, b, False)
-    # 3: 45 + 120 = 165 · 2 ve 4: 64 + 100 = 164 → eşit değil; küçük adres 2.
+    # 3: 45 + 120 = 165; 2 ve 4: 64 + 100 = 164, küçük adres 2.
     assert r.ardil == 2
     r.ardil, r.kabul = 4, (1, 100)
     r.sec(1.0, b, False)
     assert r.ardil == 4                           # eşitte mevcut ardıl
 
 
-# ==========================================================================
-# KK-04/6 · ilan ve FD
-# ==========================================================================
+# --- ilan ve FD (KK-04/6) ---
 def test_FD_ilan_edilen_degerle_ve_gecidin_ilani():
     r = rota()
     r.ilan_edildi(7, 192)
@@ -187,9 +181,7 @@ def test_FD_ilan_edilen_degerle_ve_gecidin_ilani():
     assert g.ilan() == (1, 0) and g.C == 0        # tur 1'den başlar
 
 
-# ==========================================================================
-# KK-04/8–11 · tur isteği
-# ==========================================================================
+# --- tur isteği (KK-04/8-11) ---
 def test_GECIT_turu_yalniz_istekle_ve_en_cok_bir_artirir():
     g = Rota(GECIT, GECIT, D, TAM)
     g.istek_al(3, 0.0, 2, 64)
@@ -284,7 +276,7 @@ def test_ZINCIR_aclik_istegi_gecide_gider_yanit_geri_yayilir():
     g.istek_al(X, 1.05, 2, 63)
     assert g.tur_gecit == 2 and g.olay_oku()
     ilan(g, [(x, bx)], 1.1)
-    assert x.olay_oku()                            # kaydı karşılandı: hemen selam
+    assert x.olay_oku()  # kaydı karşılandı: hemen selam
     ilan(x, [(z, bz)], 1.2)
     ilan(z, [(y, by)], 1.3)
     assert y.ardil == Z and y.ilan()[0] == 2
@@ -293,11 +285,9 @@ def test_ZINCIR_aclik_istegi_gecide_gider_yanit_geri_yayilir():
     assert x.tur_gecit == 1 and g.tur_gecit == 2   # tur yalnız geçitte
 
 
-# ==========================================================================
-# KK-05 · bekletme ve geri iz
-# ==========================================================================
+# --- bekletme ve geri iz (KK-05) ---
 def test_BEKLETME_atlama_basina_2_s_ve_kayit_temizligi():
-    """18 Kasım'ın değeri (`DEGERLER_ESKI`, 2 s)."""
+    """Önceki değer (`DEGERLER_ESKI`, 2 s)."""
     bk = Bekletme(DEGERLER_ESKI, TAM)
     p = (4, 17)
     assert bk.karar(p, 10.0, False) == BEKLET and bk.bekleyen_var
@@ -316,7 +306,7 @@ def test_BEKLETME_atlama_basina_2_s_ve_kayit_temizligi():
 
 
 def test_BEKLETME_varsayilan_1_s_19_Kasim():
-    """KK-00: `TUTMA_EN_COK` 19 Kasım'da 2 → 1 s (telemetri saniyede bir)."""
+    """KK-00: `TUTMA_EN_COK` 1 s."""
     assert D.TUTMA_EN_COK_S == 1.0 and DEGERLER_ESKI.TUTMA_EN_COK_S == 2.0
     bk = Bekletme(D, TAM)
     p = (4, 17)
@@ -334,6 +324,6 @@ def test_GERI_IZ_yalniz_daha_yeni_sirayla_tazelik_ve_komsunun_durumu_G1():
     iz.ogren(9, 3, 11, 100.6)
     assert iz.sonraki(9, 103.6, lambda j: True) == 3
     assert iz.sonraki(9, 103.61, lambda j: True) is None   # bayat (3 s)
-    assert iz.sonraki(9, 101.0, lambda j: j != 3) is None  # OLAĞAN değil
+    assert iz.sonraki(9, 101.0, lambda j: j != 3) is None  # olağan değil
     assert iz.sonraki(8, 101.0, lambda j: True) is None    # iz yok
     assert iz.sayac == {"iz_ogrenilen": 2, "iz_eski_sira": 1}

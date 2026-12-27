@@ -1,16 +1,11 @@
-"""
-ADIM 4 — `kanal/sonumleme.py` kapanış ölçütleri.
+"""`kanal/sonumleme.py` testleri.
 
-Yol haritasının bu modül için istedikleri:
-    (c) K → ∞'da Rician sabite gidiyor
-    (d) sönümleme otokorelasyonu `exp(−kΔt/T_c)` ile ±%10
-    (e) paket başına ortalama parça ≥ 2
-    (g) aynı tohumda iki protokol → sönümleme izleri **birebir eşit**
-
-🔴 (g) bu projenin en kritik yapısal testidir. AR(1) doğal olarak durumludur;
-durumlu yazılsaydı kanalın gördüğü dizi *hangi protokolün kaç kez çektiğine*
-bağlı olur ve iki kol aynı tohumda farklı kanallar görürdü. 30 tohum bunu
-kurtarmaz — eşleştirme yapısal olarak kırılır.
+  - K → ∞'da Rician sabite gider.
+  - Otokorelasyon `exp(−kΔt/T_c)` ile ±%10 uyuşur.
+  - Paket başına ortalama parça sayısı ≥ 2'dir.
+  - İzler durumsuzdur: aynı tohumda iki protokol birebir aynı sönümlemeyi
+    görür. Durumlu bir AR(1)'de kanal, hangi protokolün kaç kez çektiğine bağlı
+    olurdu.
 """
 
 from __future__ import annotations
@@ -38,10 +33,7 @@ from sim2.yapilandirma.konfig import Konfig  # noqa: E402
 
 
 class SabitHizTopoloji:
-    """Denetimli bağıl hız — otokorelasyonu analitikle karşılaştırmak için.
-
-    Gerçek `Topoloji` kullanılsaydı bağıl hız zamanla değişir ve ölçülen
-    otokorelasyon hangi ρ ile karşılaştırılacağı belirsiz kalırdı.
+    """Denetimli bağıl hız; otokorelasyon analitikle karşılaştırılabilsin diye.
     """
 
     def __init__(self, hiz_ms: float, hareketli: bool = True) -> None:
@@ -64,9 +56,7 @@ def _kazanclar(son: Sonumleme, adet: int = 8000) -> list[float]:
     return [son.guc_kazanci(0, 1, k * dt) for k in range(adet)]
 
 
-# ==========================================================================
-# İSTATİSTİK — Rician'ın kendisi
-# ==========================================================================
+# --- istatistik ---
 
 def test_ortalama_guc_kazanci_TAM_BIR():
     """Sönümleme ortalama gücü değiştirmemeli; yalnız dağıtmalı.
@@ -90,7 +80,7 @@ def test_rician_varyansi_ANALITIK():
 
 
 def test_K_SONSUZDA_sabite_gidiyor():
-    """🔒 Kapanış ölçütü (c). K büyüdükçe dağılım 1'de toplanmalı."""
+    """K büyüdükçe dağılım 1'de toplanır."""
     onceki = 1.0
     for k_db in (0.0, 6.0, 20.0, 40.0):
         g = _kazanclar(_sonumleme(rician_k_db=k_db), adet=3000)
@@ -114,14 +104,10 @@ def test_ablasyon_sonumleme_KAPALI():
                for t in (0.0, 1.0, 17.3, 200.0))
 
 
-# ==========================================================================
-# 🔒 (d) OTOKORELASYON
-# ==========================================================================
+# --- otokorelasyon ---
 
 def test_otokorelasyon_exp_ile_UYUSUYOR():
-    """🔒 Kapanış ölçütü (d): ölçülen ρ(kΔt) ilan edilenle ±%10.
-
-    Karşılaştırma hedefi analitiktir: ρ = exp(−Δt/T_c), T_c = 0,423·λ/v.
+    """Ölçülen ρ(kΔt) analitik değerle ±%10: ρ = exp(−Δt/T_c), T_c = 0,423·λ/v.
     """
     hiz = 30.0
     son = _sonumleme(hiz)
@@ -136,7 +122,7 @@ def test_otokorelasyon_exp_ile_UYUSUYOR():
     ort = ist.mean(iz)
     var = ist.pvariance(iz)
     assert var == pytest.approx(1.0, rel=0.05), (
-        f"🔴 marjinal varyans {var:.3f} — `c` düzeltmesi çalışmıyor")
+        f"marjinal varyans {var:.3f} — `c` düzeltmesi çalışmıyor")
 
     for gecikme in (1, 2, 3, 5, 8):
         pay = sum((iz[n] - ort) * (iz[n + gecikme] - ort)
@@ -149,11 +135,10 @@ def test_otokorelasyon_exp_ile_UYUSUYOR():
 
 
 def test_hizli_bag_HIZLI_dekorele_oluyor():
-    """T_c hıza ters — hızlı bağ daha çabuk dekorele olmalı."""
-    # 🔴 DOPPLER TAM ÖLÇEK HIZINDAN hesaplanır (8 Eylül 2026): dalga boyu
-    # ölçeklenemediği için `f_d = v/λ` ölçekli hızla kullanılsaydı sönümleme
-    # `olcek` kat yavaşlar ve çerçeve içi değişim yok olurdu. Beklenti bu
-    # yüzden `olcek` taşır ve konfigden TÜRETİLİR, elle yazılmaz.
+    """T_c hızla ters orantılıdır; hızlı bağ daha çabuk dekorele olur."""
+    # Doppler tam ölçek hızından hesaplanır: dalga boyu ölçeklenemediği için
+    # ölçekli hızla sönümleme `olcek` kat yavaşlardı. Beklenti bu yüzden
+    # konfigdeki `olcek`i taşır.
     def _tc(son, hiz):
         return (0.423 * (ISIK_HIZI / son.konfig.frekans_hz)
                 / (hiz * son.konfig.olcek))
@@ -169,19 +154,14 @@ def test_hizli_bag_HIZLI_dekorele_oluyor():
 
 
 def test_DAGILIM_her_hizda_AYNI():
-    """🔴 `c` düzeltmesinin varlık sebebi.
+    """Marjinal dağılım hızdan bağımsızdır.
 
-    `√(1−ρ²)` ile ölçeklemek yalnız M → ∞ için doğru. Sonlu M'de yavaş
-    bağlarda (ρ → 1) varyans 1'in altına iner ve sönümleme ilan edilenden
-    SIĞ olurdu — üstelik yavaş bağlarda, yani ağın çoğunda. Marjinal dağılım
-    hızdan BAĞIMSIZ olmalı: hız yalnız kazancın ne kadar HIZLI değiştiğini
-    belirler, ne kadar DERİN olduğunu değil.
+    `√(1−ρ²)` ile ölçeklemek yalnız M → ∞ için doğrudur; sonlu M'de yavaş
+    bağlarda varyans 1'in altına inerdi. `c` düzeltmesi bunu giderir.
 
-    ⚠️ ÖRNEK SAYISI 60 000 — keyfi değil. Ardışık örnekler korelasyonlu
-    olduğu için bağımsız örnek sayısı `süre / korelasyon süresi`dir; 1 m/s'te
-    korelasyon süresi 15,4 ms ve 6 000 örnek yalnızca ~94 bağımsız örnek
-    eder (ortalamanın standart hatası ≈ 0,06). Ölçüldü — 6 000'de 1,086,
-    60 000'de 1,013, 200 000'de 0,9997.
+    60 000 örnek gerekir, çünkü ardışık örnekler korelasyonludur: 1 m/s'te
+    korelasyon süresi 15,4 ms'dir ve 6 000 örnek yalnız ~94 bağımsız örnek
+    eder.
     """
     k_lin = 10.0 ** (Konfig(kol="t").rician_k_db / 10.0)
     beklenen_var = (1.0 + 2.0 * k_lin) / (1.0 + k_lin) ** 2
@@ -202,16 +182,11 @@ def test_bagil_hiz_TABANI_uygulaniyor():
     assert tc == pytest.approx(beklenen, rel=1e-9)
 
 
-# ==========================================================================
-# 🔴 (g) DURUMSUZLUK — tasarımın kilit taşı
-# ==========================================================================
+# --- durumsuzluk ---
 
 def test_IZLER_cagri_sirasindan_BAGIMSIZ():
-    """🔒 Kapanış ölçütü (g).
-
-    İki "protokol" taklit edilir: biri araya bir sürü başka çekim sıkıştırır,
-    öteki sıkıştırmaz. Durumlu bir AR(1) olsaydı izler ayrışırdı.
-    """
+    """Biri araya başka çekimler sıkıştıran, öteki sıkıştırmayan iki "protokol"
+    aynı izi görür."""
     a = _sonumleme()
     b = _sonumleme()
     zamanlar = [0.0007 * n for n in range(200)]
@@ -227,7 +202,7 @@ def test_IZLER_cagri_sirasindan_BAGIMSIZ():
             b.guc_kazanci(0, 1, t + 5.0)
         iz_b.append(b.guc_kazanci(0, 1, t))
 
-    assert iz_a == iz_b, "🔴 sönümleme izi çağrı sırasına bağlı — DURUMLU"
+    assert iz_a == iz_b, "sönümleme izi çağrı sırasına bağlı — DURUMLU"
 
 
 def test_TERS_SIRADA_okumak_ayni_sonucu_veriyor():
@@ -253,11 +228,7 @@ def test_farkli_bag_ve_tohum_FARKLI_iz():
 
 
 def test_STATIK_kolda_sonumleme_DONUK():
-    """🔒 Hareket yoksa Doppler yoktur; kanal zamanla değişmez.
-
-    U1 sanity testi (*"statik + bağlı → PDR ≈ 1"*) ancak böyle anlamlı kalır:
-    çerçeveden çerçeveye bağımsız derin fadingler PDR'yi sebepsiz düşürürdü.
-    """
+    """Hareket yoksa Doppler yoktur, kanal zamanla değişmez."""
     son = _sonumleme(hareketli=False)
     ilk = son.guc_kazanci(0, 1, 0.0)
     assert all(son.guc_kazanci(0, 1, t) == ilk
@@ -275,19 +246,16 @@ def test_gercek_topolojiyle_de_calisiyor():
         assert ist.mean(g) == pytest.approx(1.0, abs=0.6)
 
 
-# ==========================================================================
-# 🔒 (e) PARÇALAMA
-# ==========================================================================
+# --- parçalama ---
 
 def test_paket_basina_parca_sayisi_IKIDEN_COK():
-    """🔒 Kapanış ölçütü (e). Ölçüldü — kanal bir çerçeve süresince
-    ortancada 1,06, p95'te 1,98 kez değişiyor; tek çekim yanlış olurdu."""
+    """Kanal bir çerçeve süresince ortancada 1,06, p95'te 1,98 kez değişir; tek
+    çekim yanlış olurdu."""
     k = Konfig(kol="t")
     son = _sonumleme()
     assert son.parca_sayisi(cerceve_kur(k, "veri").sure_s) >= 2
     assert son.parca_sayisi(cerceve_kur(k, "onay").sure_s) >= 2
-    # ⚠️ Değişim dedektörü: sayı KONFİGDEN türer, elle yazılmaz. Eskiden
-    # "== 10" yazıyordu ve parça süresi 240 → 190 µs olunca kırıldı.
+    # Sayı konfigden türetilir.
     beklenen = math.ceil(cerceve_kur(k, "veri").sure_s
                          / k.sonumleme_parca_suresi_s)
     assert son.parca_sayisi(cerceve_kur(k, "veri").sure_s) == beklenen
@@ -322,15 +290,10 @@ def test_gecersiz_sure_reddediliyor():
         son.parca_sinirlari(0.0, 0.0)
 
 
-# ==========================================================================
-# 🔴 (h) ÖNBELLEK TAVANI — tahliye ALTINDA da durumsuz
-#
-# ⚠️ Yukarıdaki (g) testleri 200–600 çağrı yapıyor; üretim tavanı 250 000.
-# Yani sınırlı önbellek BOZUK yazılsa o testler yine geçerdi — tahliye hiç
-# tetiklenmez. Buradaki testler tavanı küçültüp tahliyeyi ZORLAR; ölçtüğü
-# şey "önbellek çalışıyor mu" değil, "tahliye edilmiş bir girdi geri
-# geldiğinde aynı sayıyı mı veriyor"dur.
-# ==========================================================================
+# --- önbellek tavanı: tahliye altında da durumsuz ---
+# Yukarıdaki testler tavana (250 000) ulaşmaz. Burada tavan küçültülerek
+# tahliye zorlanır ve tahliye edilmiş bir girdinin geri geldiğinde aynı sayıyı
+# verdiği sınanır.
 
 def _kucuk_sinirli(tavan: int = 50, **ek) -> Sonumleme:
     son = _sonumleme(**ek)
@@ -343,22 +306,19 @@ def test_onbellek_TAVANI_ASILMIYOR():
     for n in range(3000):
         son.guc_kazanci(0, 1, 0.001 * n)
         assert len(son._memo) <= 50
-    assert son._tahliye > 0, "🔴 tahliye hiç tetiklenmedi — test bir şey ölçmüyor"
+    assert son._tahliye > 0, "tahliye hiç tetiklenmedi — test bir şey ölçmüyor"
 
 
 def test_TAHLIYE_altinda_izler_DEGISMIYOR():
-    """🔒 Asıl kapı: tavan sonucu değiştirmemeli.
-
-    Aynı izi iki kez alır — biri tahliyenin sürekli tetiklendiği küçük
-    tavanla, öteki hiç tetiklenmediği büyük tavanla.
-    """
+    """Aynı iz iki kez alınır: biri tahliyenin sürekli olduğu küçük tavanla,
+    öteki tahliyesiz büyük tavanla."""
     zamanlar = [0.0013 * n for n in range(1200)]
     dar = _kucuk_sinirli(40)
     genis = _kucuk_sinirli(10_000_000)
     iz_dar = [dar.guc_kazanci(0, 1, t) for t in zamanlar]
     iz_genis = [genis.guc_kazanci(0, 1, t) for t in zamanlar]
     assert dar._tahliye > 0 and genis._tahliye == 0
-    assert iz_dar == iz_genis, "🔴 tahliye değeri değiştirdi — memo saf değil"
+    assert iz_dar == iz_genis, "tahliye değeri değiştirdi — memo saf değil"
 
 
 def test_TAHLIYE_altinda_TERS_SIRA_da_ayni():
@@ -388,12 +348,10 @@ def test_ARADAN_BASKA_BAGLAR_cekilince_de_ayni():
 
 
 def test_onbellek_raporu_ISKALAMAYI_kestiriyor(monkeypatch):
-    """🔴 Rapor bir TAHMİN; sapması sınırlı kalmalı.
+    """Rapordaki ıskalama tahmini gerçek ıskalamaya yakın kalmalıdır.
 
-    Tahliye başına tam olarak `tavan` kadar ıskalama varsayılır. Gerçek
-    ıskalama burada DOĞRUDAN sayılır — çekim fonksiyonu sarmalanarak, çünkü
-    ıskalamayı sözlük boyutundan çıkarmak tahliyenin ortasına denk gelen
-    çağrılarda yanlış sayardı.
+    Tahmin, tahliye başına `tavan` kadar ıskalama varsayar. Gerçek ıskalama
+    çekim fonksiyonu sarmalanarak sayılır.
     """
     import sim2.kanal.sonumleme as SM
 
@@ -412,7 +370,7 @@ def test_onbellek_raporu_ISKALAMAYI_kestiriyor(monkeypatch):
         son.guc_kazanci(0, 1, 0.0009 * n)
 
     rapor = son.onbellek_raporu()
-    assert son._tahliye > 0, "🔴 tahliye tetiklenmedi — test bir şey ölçmüyor"
+    assert son._tahliye > 0, "tahliye tetiklenmedi — test bir şey ölçmüyor"
     assert rapor["sinir"] == tavan
     assert rapor["tahliye"] == son._tahliye
     assert rapor["girdi"] == len(son._memo)
@@ -420,7 +378,7 @@ def test_onbellek_raporu_ISKALAMAYI_kestiriyor(monkeypatch):
 
 
 def test_STATIK_kolda_onbellek_KUCUK_kalir():
-    """Donuk sönümlemede tek indeks kullanılır — tavan hiç devreye girmez."""
+    """Donuk sönümlemede tek indeks kullanılır, tavan devreye girmez."""
     son = _sonumleme(hareketli=False)
     for n in range(2000):
         son.guc_kazanci(0, 1, 0.01 * n)
@@ -428,9 +386,7 @@ def test_STATIK_kolda_onbellek_KUCUK_kalir():
     assert len(son._memo) <= 2
 
 
-# ==========================================================================
-# K-198 · BLOK ÜRETECİ — aynı model, başka sayı kaynağı
-# ==========================================================================
+# --- blok üreteci (K-198): aynı model, başka sayı kaynağı ---
 
 def _blok(hiz_ms: float = 30.0, hareketli: bool = True, **ek) -> Sonumleme:
     return _sonumleme(hiz_ms, hareketli, sonumleme_uretec="blok", **ek)
@@ -458,7 +414,7 @@ def test_K198_blok_ORTALAMA_ve_RICIAN_varyansi():
 
 
 def test_K198_blok_OTOKORELASYON_ve_marjinal_varyans():
-    """Kapanış ölçütü (d) blok üretecinde: I ve Q ayrı ayrı."""
+    """Blok üretecinin otokorelasyonu ve varyansı; I ve Q ayrı ayrı."""
     hiz = 30.0
     son = _blok(hiz)
     dt = son.konfig.sonumleme_parca_suresi_s
@@ -492,8 +448,8 @@ def test_K198_blok_DAGILIM_her_hizda_AYNI():
 
 
 def test_K198_blok_IZLER_cagri_sirasindan_ve_TAHLIYEDEN_BAGIMSIZ():
-    """🔒 (g) + (h) blok kipinde: durumsuz, ters sırada aynı, tahliye
-    altında aynı, başka bağların çekimleri araya girse de aynı."""
+    """Blok kipinde izler durumsuzdur: ters sırada, tahliye altında ve başka
+    bağların çekimleri arasında aynı kalır."""
     zamanlar = [0.0011 * n for n in range(1500)]
     temiz = _blok()
     beklenen = [temiz.guc_kazanci(0, 1, t) for t in zamanlar]
@@ -504,7 +460,7 @@ def test_K198_blok_IZLER_cagri_sirasindan_ve_TAHLIYEDEN_BAGIMSIZ():
         for baska in range(3):
             dar.guc_kazanci(2 + baska, 9, t * 1.7 + baska)
         karisik.append(dar.guc_kazanci(0, 1, t))
-    assert dar._tahliye > 0, "🔴 tahliye tetiklenmedi — test bir şey ölçmüyor"
+    assert dar._tahliye > 0, "tahliye tetiklenmedi — test bir şey ölçmüyor"
     assert karisik == beklenen
     geri_son = _blok()
     geri = {t: geri_son.guc_kazanci(0, 1, t) for t in reversed(zamanlar)}
@@ -539,19 +495,15 @@ def test_K198_iki_uretec_AYNI_dagilim_FARKLI_sayilar():
 
 
 def test_MODUL_SABITI_ornege_BAGLI():
-    """🔴 Bildirim ≠ kullanım: sabit gerçekten örneğin tavanı mı?
-
-    `YENILIK_ONBELLEK_SINIRI` ilan edilmiş ama `__init__` onu okumuyor olsaydı,
-    sabiti değiştirmek hiçbir şeyi değiştirmezdi ve bunu kimse fark etmezdi.
-    Modül sabitini yamalayıp YENİ bir örneğin onu aldığını doğrular.
-    """
+    """Yeni bir örnek modül sabitini (`YENILIK_ONBELLEK_SINIRI`) tavan olarak
+    almalıdır."""
     import sim2.kanal.sonumleme as SM
     assert _sonumleme()._sinir == YENILIK_ONBELLEK_SINIRI
     eski = SM.YENILIK_ONBELLEK_SINIRI
     try:
         SM.YENILIK_ONBELLEK_SINIRI = 1234
         assert _sonumleme()._sinir == 1234, (
-            "🔴 modül sabiti örneğe bağlı değil — tavan sessizce sabitlenmiş")
+            "modül sabiti örneğe bağlı değil — tavan sessizce sabitlenmiş")
     finally:
         SM.YENILIK_ONBELLEK_SINIRI = eski
     assert YENILIK_ONBELLEK_SINIRI > 0

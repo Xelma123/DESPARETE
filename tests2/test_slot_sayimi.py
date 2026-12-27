@@ -1,21 +1,14 @@
-"""
-K-274 — geri çekilmenin slot sayımı (`sim2/kosum/dugum.py::gecen_slot_sayisi`).
+"""Geri çekilmenin slot sayımı (K-274,
+`sim2/kosum/dugum.py::gecen_slot_sayisi`).
 
-🔴 NEDEN BU DOSYA VAR
-=====================
-Geçen slot sayısı `floor(boş süre / slot + 1e-9)` ile sayılıyordu. Kesintisiz
-bir bekleyişin bitiş anı `t0 + n · slot` kayan noktada saatin çözünürlüğüne
-yuvarlanır; saat büyüdükçe sabit pay yetmez oldu. 256 s'den sonra bekleyişlerin
-yaklaşık onda biri bir slot eksik sayıldı, 512 s'den sonra tek slotluk bekleyiş
-hiç ilerlemedi: düğümler göndermedi, kuyruklar doldu, ağ durdu. 650 s'lik
-koşuların hepsi bu yüzden geçersiz çıktı
+Eski sayım (`floor(boş süre / slot + 1e-9)`) kayan nokta yuvarlaması yüzünden
+256 s'den sonra bekleyişlerin onda birini bir slot eksik sayıyor, 512 s'den
+sonra tek slotluk bekleyişi hiç ilerletmiyordu; uzun koşularda ağ duruyordu
 (`arsiv/teshis/faz6_pencere_2026-12-09/sonuc.md` §4).
 
-Üç kapı:
-  1. kesintisiz n slotluk bekleyiş, saat kaç olursa olsun, tam n sayılır;
-  2. 256 s'nin altında sayım eski formülle BİREBİR aynıdır (eski koşular
-     256 s'ye kadar değişmez);
-  3. 512 s'yi aşan küçük bir koşuda ağ durmaz: koşu sonunda kuyruk boştur.
+  1. Kesintisiz n slotluk bekleyiş, saat kaç olursa olsun tam n sayılır.
+  2. 256 s'nin altında sayım eski formülle birebir aynıdır.
+  3. 512 s'yi aşan küçük bir koşuda ağ durmaz, koşu sonunda kuyruk boştur.
 """
 
 from __future__ import annotations
@@ -56,8 +49,8 @@ def test_K274_kesintisiz_bekleyis_saat_kac_olursa_olsun_TAM_sayilir():
 
 
 def test_K274_eski_formul_kusuru_GOSTERIYORDU():
-    """Kapı boş geçmesin: aynı bekleyişler eski formülle 512 s'den sonra
-    eksik sayılıyordu, tek slotluk bekleyiş hiç ilerlemiyordu."""
+    """Eski formül aynı bekleyişleri 512 s'den sonra eksik sayar, tek slotluk
+    bekleyişi hiç ilerletmez."""
     rng = random.Random(274)
     takilan = 0
     for _ in range(200):

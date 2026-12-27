@@ -1,13 +1,8 @@
-"""
-Adım 9 — `kosum/` testleri.
+"""`sim2/kosum/` testleri.
 
-🔴 BURADA SINANAN ŞEY BİR SAYI DEĞİL, BİR DEFTERDİR
-===================================================
-Koşu döngüsü yanlışsa çıkan sayılar yine "makul" görünür: PDR bir orandır,
-gecikme bir dağılımdır, ikisi de gözle yanlış görünmez. Yanlışlığı görünür
-kılan tek şey korunum denklemi ile mutabakattır — ve ikisi de her koşuda
-otomatik denetlenir. Bu dosya onları GERÇEK trafikte, beş senaryoda ve
-otuz tohumda zorlar.
+Koşu döngüsündeki bir hata PDR'de ya da gecikmede gözle görünmez; korunum
+denklemi ve mutabakat onu yakalar. Burada ikisi beş senaryoda ve otuz tohumda
+gerçek trafikle sınanır.
 """
 
 from __future__ import annotations
@@ -37,8 +32,8 @@ from sim2.gozlem.protokol import SonucBildirimliProtokol  # noqa: E402
 from sim2.gozlem.kontrol import (KontrolIstegi,  # noqa: E402
                                  MesajBicimi, Uyandirma)
 
-# Sınav protokollerinin uyandırma gecikmesi — bir MAC slotundan büyük olmak
-# zorunda (`13` §03.5); değeri bir ölçüm değil, bir test sabiti.
+# Sınav protokollerinin uyandırma gecikmesi; bir MAC slotundan büyük olmalıdır
+# (`13` §03.5).
 GECIKME_S = 0.01
 from sim2.kosum.teslim import onay_alindi, veri_alindi  # noqa: E402
 from sim2.mac.alici import ALIM_SONUCLARI, sonuc_dogrula  # noqa: E402
@@ -47,18 +42,10 @@ from sim2.yapilandirma.konfig import Konfig  # noqa: E402
 PROTOKOLLER = {"dogrudan": DogrudanKomsu, "enyakin": EnYakinKimlik}
 
 
-# 🔒 KÜÇÜK DÜNYA — testler için, DENEY İÇİN DEĞİL.
-# 40 düğüm × tam alan ile bu dosya 914 saniye sürüyordu ve o kadar yavaş bir
-# test paketi koşturulmaz olur. Deneyin çalışma noktası `Konfig`in
-# VARSAYILANIDIR ve buradan etkilenmez.
-#
-# 🔴 BÜTÜN BOYUTLAR VARSAYILANDAN TÜRETİLİR, ELLE YAZILMAZ. Eskiden
-# "alan_en_m=600.0" ve yorumda "14/600² ≈ 40/1000²" yazıyordu; alan
-# 1000 → 1800 m olunca (K-097) o eşitlik sessizce bozuldu ve küçük dünya
-# gerçek deneyden 3,2 kat yoğun hâle geldi. Ayrıca müfreze yarıçapı sabit
-# kaldığı için "grup çapı alandan büyük" doğrulaması kırıldı — 24 test.
-#   · alan  : yoğunluk (düğüm/alan) korunacak biçimde
-#   · yarıçap: alanla orantılı
+# Testler için küçük dünya (tam alanla koşmak çok uzun sürer). Deneyin çalışma
+# noktası `Konfig`in varsayılanıdır ve bundan etkilenmez.
+# Boyutlar varsayılandan türetilir: alan, yoğunluk (düğüm/alan) korunacak
+# biçimde; müfreze yarıçapı alanla orantılı.
 _VARSAYILAN = Konfig(kol="t")
 _KUCUK_DUGUM = 14
 _KUCUK_EN = _VARSAYILAN.alan_en_m * (_KUCUK_DUGUM
@@ -91,15 +78,13 @@ def _kos(senaryo="statik-yok", protokol="enyakin", tohum=1000, bitis=6.0,
 
 
 def _defter(kur, kosu):
-    """🔒 `sonuc.py` ile AYNI tanım — el değiştirmiş paket uçuşta değildir."""
+    """`sonuc.py` ile aynı tanım: el değiştirmiş paket uçuşta sayılmaz."""
     from sim2.kosum.sonuc import korunum_bolumu
     rapor = korunum_bolumu(kur, kosu.dugumler)
     return rapor, rapor
 
 
-# ==========================================================================
-# KORUNUM ve MUTABAKAT — iki AYRI kapı
-# ==========================================================================
+# --- korunum ve mutabakat ---
 @pytest.mark.parametrize("senaryo,protokol", [
     ("statik-yok", "dogrudan"),
     ("statik-yok", "enyakin"),
@@ -112,20 +97,20 @@ def _defter(kur, kosu):
 def test_korunum_ve_mutabakat_GERCEK_trafikte(senaryo, protokol):
     kur, kosu = _kos(senaryo, protokol, bitis=5.0)
     kontrol, mutabakat = _defter(kur, kosu)
-    assert kontrol["korunum_tamam"], f"🔴 denklem kırıldı: {kontrol}"
-    assert mutabakat["mutabakat_tamam"], f"🔴 mutabakat kırıldı: {mutabakat}"
+    assert kontrol["korunum_tamam"], f"denklem kırıldı: {kontrol}"
+    assert mutabakat["mutabakat_tamam"], f"mutabakat kırıldı: {mutabakat}"
     assert kontrol["uretilen"] > 0, "hiç paket üretilmemiş — test boş koşuyor"
 
 
 def test_OTUZ_tohumda_defter_tutuyor():
-    """🔒 Kapanış ölçütü: 30 tohum, tek bir ayrışma yok."""
+    """30 tohumda defter kapanır."""
     kirik = []
     for tohum in range(1000, 1030):
         kur, kosu = _kos("bagimsiz-yok", "enyakin", tohum=tohum, bitis=3.0)
         kontrol, mutabakat = _defter(kur, kosu)
         if not (kontrol["korunum_tamam"] and mutabakat["mutabakat_tamam"]):
             kirik.append((tohum, kontrol["fark"], mutabakat["ucus_farki"]))
-    assert not kirik, f"🔴 defteri tutmayan tohumlar: {kirik}"
+    assert not kirik, f"defteri tutmayan tohumlar: {kirik}"
 
 
 def test_TESLIM_ve_AKTARMA_gercekten_atesleniyor():
@@ -135,20 +120,13 @@ def test_TESLIM_ve_AKTARMA_gercekten_atesleniyor():
     for ad in ("teslim_paket", "aktarilan_paket", "mac_deneme",
                "mac_gonderim_basarili", "beacon_gonderilen", "beacon_alinan",
                "alim_basarili"):
-        assert s[ad] > 0, f"🔴 hiç ateşlenmeyen sayaç: {ad}"
+        assert s[ad] > 0, f"hiç ateşlenmeyen sayaç: {ad}"
 
 
-# ==========================================================================
-# ALIM SONUÇLARI — kapalı küme, toplamı denetlenir
-# ==========================================================================
+# --- alım sonuçları ---
 def test_ALIM_SONUCLARI_toplami_deneme_sayisina_esit():
-    """🔴 Kusur 2'yi yakalayan denetimin ta kendisi.
-
-    Bir alım denemesi tam olarak bir sonuç üretmek zorunda. Yarım çift
-    yüzünden düşen bir KİLİT de sayılır — sayılmasaydı `cerceve_geldi` onu
-    deneme sayar, `cerceve_bitti` kilit boşaldığı için hiçbir şey dönmez ve
-    toplam sessizce eksik kalırdı.
-    """
+    """Her alım denemesi tam olarak bir sonuç üretir. Yarım çift yüzünden düşen
+    kilit de sayılır; sayılmasaydı toplam eksik kalırdı."""
     kur, _ = _kos("statik-yok", "enyakin", bitis=6.0)
     s = kur.sayaclar.disa_ver()
     sayimlar = {ad: int(s[ad]) for ad in ALIM_SONUCLARI}
@@ -158,29 +136,17 @@ def test_ALIM_SONUCLARI_toplami_deneme_sayisina_esit():
 
 
 def test_YARIM_CIFT_dali_atesleniyor():
-    """Adım 6a'da ölçülmüştü: hiç kimse göndermediği için %0,0 idi.
-
-    ⚠️ KÜÇÜK DÜNYADA DEĞİL, varsayılan dünyada bakılır. β 16 dB olunca
-    girişim menzili 1 767 m'ye çıktı; 600 m'lik test dünyasında herkes
-    herkesi duyuyor, taşıyıcı dinleme neredeyse hiç eşzamanlı gönderim
-    bırakmıyor ve yarım çiftlik dal ateşlenmiyor. Bu dalın varlığı bir
-    MODEL özelliğidir, test dünyasının değil — o yüzden gerçek çalışma
-    noktasında sınanır.
-    """
+    """Varsayılan dünyada bakılır. Küçük dünyada herkes herkesi duyar ve
+    taşıyıcı dinleme neredeyse hiç eşzamanlı gönderim bırakmaz, bu dal
+    çalışmazdı."""
     kur, _ = _kos("statik-yok", "enyakin", bitis=6.0, kucuk=False)
     assert kur.sayaclar.oku("alim_red_yari_cift") > 0
 
 
-# ==========================================================================
-# ÇEKİŞME — kanal meşgulken gönderilmez
-# ==========================================================================
+# --- çekişme ---
 def test_MESGUL_kanalda_veri_gonderilmiyor():
-    """🔒 Taşıyıcı dinleme fiilen işliyor mu.
-
-    ⚠️ Onay ÇERÇEVESİ hariç: 802.11'de onay, SIFS sonrası taşıyıcı dinleme
-    YAPMADAN gönderilir. Onayı da bu kurala soksaydık gerçek protokolden
-    ayrılırdık ve onay çarpışmaları sistematik olarak eksik ölçülürdü.
-    """
+    """Kanal meşgulken gönderilmez. Onay çerçevesi hariçtir: 802.11'de onay
+    SIFS sonrası taşıyıcı dinleme yapılmadan gönderilir."""
     kur = kurulum_yap(_konfig("statik-yok", bitis=5.0))
     kosu = Kosu(kur, lambda i: EnYakinKimlik())
     ihlal = []
@@ -192,9 +158,8 @@ def test_MESGUL_kanalda_veri_gonderilmiyor():
         t = k.olaylar.simdi
         if yuk[0] == "veri":
             anlar.append(t)
-        # 🔴 `ayni_an_haric=True` — AYNI ANDA başlayan iletim ihlal DEĞİL,
-        # çarpışmanın ta kendisidir. Bayraksız bakılsaydı bu test, DCF'nin
-        # birincil çarpışma mekanizmasını "hata" diye raporlardı.
+        # `ayni_an_haric=True`: aynı anda başlayan iletim ihlal değil,
+        # çarpışmadır.
         if yuk[0] != "onay" and k.dugumler[n].kanal_mesgul_mu(
                 t, ayni_an_haric=True):
             ihlal.append((n, t, yuk[0]))
@@ -205,17 +170,13 @@ def test_MESGUL_kanalda_veri_gonderilmiyor():
         kosu.kostur()
     finally:
         gonderim.gonder = asil
-    assert not ihlal, f"🔴 meşgul kanalda gönderim: {ihlal[:5]}"
+    assert not ihlal, f"meşgul kanalda gönderim: {ihlal[:5]}"
     assert anlar, "hiç veri gönderilmemiş — test boş koşuyor"
 
 
 def test_AYNI_SLOTTA_biten_geri_cekilmeler_CARPISIR():
-    """🔴 DCF'nin BİRİNCİL çarpışma mekanizması modelde var mı?
-
-    Toplam bir sayıya bakmak yanıltıcı olurdu: aynı slotta bitme olasılığı
-    kaç düğümün AYNI ANDA çekiştiğine bağlıdır ve o da yüke. Bu yüzden
-    mekanizmanın kendisi sınanır — iki kural, ikisi de yükten bağımsız.
-    """
+    """DCF'nin temel çarpışma mekanizması. Toplam çarpışma sayısı yüke bağlı
+    olduğundan mekanizmanın iki kuralı doğrudan sınanır."""
     kur, kosu = _kos("statik-yok", "dogrudan", bitis=3.0)
     d = kosu.dugumler[0]
     t = 1.0
@@ -223,10 +184,10 @@ def test_AYNI_SLOTTA_biten_geri_cekilmeler_CARPISIR():
                     kur.kanal.yayilim.verici_gucu_w)
     kur.kanal.ortam.ekle(iletim)
 
-    # 1) AYNI ANDA başlayan iletim, gönderim kararını ERTELETMEZ
+    # 1) aynı anda başlayan iletim gönderim kararını ertelemez
     assert d.kanal_mesgul_mu(t, ayni_an_haric=False) is True
     assert d.kanal_mesgul_mu(t, ayni_an_haric=True) is False
-    # 2) ama BİR SLOT SONRA hâlâ havadaysa ertelenir
+    # 2) bir slot sonra hâlâ havadaysa erteler
     sonra = t + kur.zamanlar.slot_s
     assert d.kanal_mesgul_mu(sonra, ayni_an_haric=True) is True
 
@@ -236,26 +197,20 @@ def test_TAAHHUTLU_dugum_DONDURULMUYOR():
     kur, kosu = _kos("statik-yok", "dogrudan", bitis=3.0)
     d = kosu.dugumler[0]
     d.bekleme_baslat(1.0, 1.5)
-    assert d.taahhutlu_mu(1.4) is False      # daha bitmedi → DONAR
+    assert d.taahhutlu_mu(1.4) is False      # daha bitmedi, donar
     assert d.taahhutlu_mu(1.5) is True       # bitti → göndermeye taahhütlü
     assert d.taahhutlu_mu(1.6) is True
 
 
-# ==========================================================================
-# EL DEĞİŞTİRME — "veri alındı, onay kayboldu"
-# ==========================================================================
+# --- el değiştirme: veri alındı, onay kayboldu ---
 def _tek_paket(kaynak=0, hedef=1, kimlik=7, ttl=8):
     return Paket(kimlik=kimlik, akis_kimligi=0, kaynak=kaynak, hedef=hedef,
                  dogum_s=0.0, boyut_bayt=512, ttl_kalan=ttl)
 
 
 def test_ONAY_kaybolan_paket_DUSURULMUYOR():
-    """🔴 Defterin çift saymasının tek yapısal panzehiri.
-
-    Paket alıcıya geçmişse gönderen vazgeçse bile onu düşüremez: kaybolmadı,
-    el değiştirdi. Düşürseydi aynı paket hem "düşen"e hem alıcının
-    "kuyrukta"sına yazılır ve denklem GERÇEKTEN kırılırdı.
-    """
+    """Paket alıcıya geçmişse gönderen vazgeçse bile onu düşüremez. Düşürseydi
+    aynı paket hem "düşen"e hem alıcının "kuyrukta"sına yazılırdı."""
     kur, kosu = _kos("statik-yok", "dogrudan", bitis=2.0)
     d = kosu.dugumler[0]
     d.kuyruk.ekle(_tek_paket())
@@ -266,12 +221,12 @@ def test_ONAY_kaybolan_paket_DUSURULMUYOR():
     kur.korunum.ucustan_kuyruga()        # defterde el değişti
     onceki = dict(kur.korunum.dusen)
     gonderim.vazgec(kosu, d)
-    assert kur.korunum.dusen == onceki, "🔴 el değiştirmiş paket düşürüldü"
+    assert kur.korunum.dusen == onceki, "el değiştirmiş paket düşürüldü"
     assert d.ucustaki is None
 
 
 def test_EL_DEGISTIRMEYEN_paket_DUSURULUYOR():
-    """Simetrik denetim: bayrak yoksa düşüş GERÇEKTEN yazılmalı."""
+    """Bayrak yoksa düşüş yazılmalıdır."""
     kur, kosu = _kos("statik-yok", "dogrudan", bitis=2.0)
     d = kosu.dugumler[0]
     d.kuyruk.ekle(_tek_paket())
@@ -285,10 +240,10 @@ def test_EL_DEGISTIRMEYEN_paket_DUSURULUYOR():
 
 
 def test_Y1_PSR_ALICI_tarafinda_onay_kaybi_BASARI_onaya_dayali_BASARISIZ():
-    """🔒 Y1 kapısı (`v2/07` §18). Onayı kaybolan iletimde veri ALINMIŞTIR:
-    öğrencinin PSR'si (alıcı tarafı, CRC) bunu başarı sayar, onaya dayalı
-    oran başarısızlık. Yeniden denemenin çözülmesi de bir başarılı iletimdir;
-    paket ise bir kez el değiştirir. Başkasına adresli çerçeve sayılmaz."""
+    """Y1 (`v2/07` §18): onayı kaybolan iletimde veri alınmıştır. Alıcı
+    tarafındaki PSR (CRC) bunu başarı, onaya dayalı oran başarısızlık sayar.
+    Yeniden denemenin çözülmesi de başarılı iletimdir; paket bir kez el
+    değiştirir. Başkasına adresli çerçeve sayılmaz."""
     kur, kosu = _kos("statik-yok", "dogrudan", bitis=2.0)
     s = kur.sayaclar
     d, alici, baska = kosu.dugumler[0], kosu.dugumler[1], kosu.dugumler[2]
@@ -301,7 +256,7 @@ def test_Y1_PSR_ALICI_tarafinda_onay_kaybi_BASARI_onaya_dayali_BASARISIZ():
                                   "mac_gonderim_basarili", "aktarilan_paket")}
     bilgi = (paket, 1, d.ucus_no)
 
-    veri_alindi(kosu, alici, 0, bilgi)        # alıcı çözdü, onay KAYBOLDU
+    veri_alindi(kosu, alici, 0, bilgi)        # alıcı çözdü, onay kayboldu
     assert s.oku("veri_alim_hedefte") == once["veri_alim_hedefte"] + 1
     assert s.oku("mac_gonderim_basarili") == once["mac_gonderim_basarili"], \
         "onay gelmeden onaya dayalı başarı sayılmamalı"
@@ -317,9 +272,8 @@ def test_Y1_PSR_ALICI_tarafinda_onay_kaybi_BASARI_onaya_dayali_BASARISIZ():
 
 
 def test_Y1_PSR_gercek_trafikte_ONAYA_DAYALI_orandan_BUYUK():
-    """Onay ancak alıcı çözdüyse gönderilir; bir onay zaman aşımı el
-    değiştirmiş bir paketteyse, o el değiştirmeyi yapan iletimin onayı
-    sayılmamıştır. Onay kaybı gözlenen koşuda PSR kesin olarak büyüktür."""
+    """Onay ancak alıcı çözdüyse gönderilir; onay kaybı gözlenen koşuda PSR
+    onaya dayalı orandan kesin olarak büyüktür."""
     kur, kosu = _kos("statik-surekli", "enyakin", bitis=5.0,
                      karistirici_baslangic_s=1.0)
     s = kur.sayaclar.disa_ver()
@@ -329,10 +283,9 @@ def test_Y1_PSR_gercek_trafikte_ONAYA_DAYALI_orandan_BUYUK():
 
 
 def test_Y2_SEYIRCININ_cozdugu_onay_gondereni_SERBEST_BIRAKMIYOR():
-    """🔒 Y2 kapısı (`v2/07` §18). Onay yalnız göndericinin KENDİSİ çözdüğünde
-    işlenir; seyircinin çözdüğü onay göndericiye ulaşmış sayılmaz (K-114
-    §4.2). Olumlu yol — gönderenin kendi çözdüğü onay — bütün koşularda ve
-    ölçüm aletinin Y2 kapısında (`onay_semantigi.py y2kapi`) sınanıyor."""
+    """Y2 (`v2/07` §18): onay yalnız göndericinin kendisi çözdüğünde işlenir,
+    seyircinin çözdüğü onay göndericiye ulaşmış sayılmaz (K-114 §4.2). Olumlu
+    yol `onay_semantigi.py y2kapi`de sınanır."""
     kur, kosu = _kos("statik-yok", "dogrudan", bitis=2.0)
     s = kur.sayaclar
     d, alici, seyirci = kosu.dugumler[0], kosu.dugumler[1], kosu.dugumler[2]
@@ -344,18 +297,17 @@ def test_Y2_SEYIRCININ_cozdugu_onay_gondereni_SERBEST_BIRAKMIYOR():
     veri_alindi(kosu, alici, 0, (paket, 1, d.ucus_no))  # alıcı çözdü, onayladı
     d.onay_bekle(True)
     once = s.oku("mac_gonderim_basarili")
-    onay_alindi(kosu, seyirci.kimlik, (0, d.ucus_no))   # onayı yalnız seyirci çözdü
-    assert d.onay_bekleniyor, "🔴 seyircinin onayı göndereni serbest bıraktı"
+    onay_alindi(kosu, seyirci.kimlik, (0, d.ucus_no))  # yalnız seyirci çözdü
+    assert d.onay_bekleniyor, "seyircinin onayı göndereni serbest bıraktı"
     assert d.ucustaki is not None
     assert s.oku("mac_gonderim_basarili") == once
 
 
 def test_ILETIM_SONUCU_kosu_sonunda_ASKIDA_deneme_ile_KAYIP_sonuc_AYRILIYOR():
-    """🔴 Koşu sınırı — 11 Eylül 2026 (K-115). Bitişten sonraya düşen olaylar
-    işlenmez; son anda başlayan bir veri denemesinin onay penceresi bitişi
-    aşarsa deneme sayılmış ama sonucu yazılmamış olur ve kapı bunu
-    `iletim_sonucu_askida` ile sayar. Sonucu GERÇEKTEN kaybolmuş bir deneme
-    (onay beklenmiyorken sayılmış) ise hâlâ satırı geçersiz yapmalı."""
+    """Koşu sınırı (K-115): son anda başlayan bir veri denemesinin onay
+    penceresi bitişi aşarsa sonuç yazılmamış olur ve `iletim_sonucu_askida` ile
+    sayılır. Sonucu gerçekten kaybolmuş bir deneme satırı geçersiz yapmalıdır.
+    """
     kur, kosu = _kos("statik-yok", "dogrudan", bitis=2.0)
     once, _ = _defter(kur, kosu)
     assert once["iletim_sonucu_tamam"]
@@ -371,10 +323,10 @@ def test_ILETIM_SONUCU_kosu_sonunda_ASKIDA_deneme_ile_KAYIP_sonuc_AYRILIYOR():
 
 
 def test_Y4_yere_toplama_KORUNUM_KAYIP_YERI_GECIT_SABIT_oteki_yorungeler_AYNI():
-    """🔒 Y4 kapıları (`v2/07` §18). Yere toplamalı gerçek koşuda defter
-    kapanır; kayıp yeri toplamı düşen paket sayısına eşittir; geçit sabit
-    istasyonda durur; öteki düğümlerin konumu eşler arası kolla birebir
-    aynıdır (çekimler kaymadı); satır desenin sınırlarını beyan eder."""
+    """Y4 (`v2/07` §18): yere toplamalı koşuda defter kapanır, kayıp yeri
+    toplamı düşen paket sayısına eşittir, geçit sabit istasyonda durur, öteki
+    düğümlerin konumu eşler arası kolla aynıdır ve satır desenin sınırlarını
+    beyan eder."""
     from sim2.dunya.yerlesim import gecit_noktasi
     from sim2.yapilandirma.kapsam import kapsam_bolumu
     kur, kosu = _kos("bagimsiz-surekli", "enyakin", bitis=5.0,
@@ -403,20 +355,16 @@ def test_TEKRAR_ayni_ucus_numarasiyla_bastiriliyor():
     alici = kosu.dugumler[2]
     assert not alici.tekrar_mi(0, 5)
     alici.gorduk(0, 5)
-    assert alici.tekrar_mi(0, 5), "🔴 yeniden deneme bastırılmıyor"
+    assert alici.tekrar_mi(0, 5), "yeniden deneme bastırılmıyor"
 
 
 def test_DONGUDEKI_yeniden_ziyaret_BASTIRILMIYOR():
-    """🔴 Anahtar paket kimliği olsaydı bu paket sessizce yutulurdu.
-
-    Bir yönlendirme döngüsünde aynı paket aynı komşuya İKİNCİ KEZ meşru
-    olarak gelebilir. O gelişin uçuş numarası farklıdır ve bastırılmamalıdır;
-    bastırılsaydı paket defterde asılı kalır ve mutabakat kırılırdı.
-    """
+    """Yönlendirme döngüsünde aynı paket aynı komşuya ikinci kez meşru olarak
+    gelebilir. Uçuş numarası farklıdır ve bastırılmamalıdır."""
     kur, kosu = _kos("statik-yok", "dogrudan", bitis=2.0)
     alici = kosu.dugumler[2]
     alici.gorduk(0, 5)
-    assert not alici.tekrar_mi(0, 6), "🔴 yeni atlama tekrar sanıldı"
+    assert not alici.tekrar_mi(0, 6), "yeni atlama tekrar sanıldı"
 
 
 def test_UCUS_numarasi_yeniden_denemede_SABIT_atlamada_ARTAR():
@@ -426,12 +374,10 @@ def test_UCUS_numarasi_yeniden_denemede_SABIT_atlamada_ARTAR():
     ilk = d.ucus_no
     d.ucustan_indir()
     d.ucusa_al(_tek_paket(kimlik=8), 1)
-    assert d.ucus_no == ilk + 1, "🔴 atlama başına numara artmıyor"
+    assert d.ucus_no == ilk + 1, "atlama başına numara artmıyor"
 
 
-# ==========================================================================
-# BELİRLENİMCİLİK
-# ==========================================================================
+# --- belirlenimcilik ---
 def test_AYNI_tohum_AYNI_sonuc():
     a = _kos("bagimsiz-yok", "enyakin", tohum=1234, bitis=4.0)[0]
     b = _kos("bagimsiz-yok", "enyakin", tohum=1234, bitis=4.0)[0]
@@ -446,7 +392,7 @@ def test_FARKLI_tohum_FARKLI_sonuc():
 
 
 def test_PYTHONHASHSEED_sonucu_DEGISTIRMIYOR():
-    """🔒 `hash()` kullanan bir yer kalsaydı burada patlardı."""
+    """Sonuç PYTHONHASHSEED'e bağlı olmamalıdır."""
     kod = (
         "import sys; sys.path.insert(0, r'%s');"
         "from sim2.yapilandirma.konfig import Konfig;"
@@ -466,12 +412,10 @@ def test_PYTHONHASHSEED_sonucu_DEGISTIRMIYOR():
                                            "PYTHONIOENCODING": "utf-8"})
         assert p.returncode == 0, p.stderr[-2000:]
         ciktilar.append(p.stdout)
-    assert len(set(ciktilar)) == 1, "🔴 PYTHONHASHSEED sonucu değiştiriyor"
+    assert len(set(ciktilar)) == 1, "PYTHONHASHSEED sonucu değiştiriyor"
 
 
-# ==========================================================================
-# SONUÇ SATIRI
-# ==========================================================================
+# --- sonuç satırı ---
 def test_sonuc_satiri_BUTUN_bolumleri_tasiyor():
     kur, kosu = _kos("statik-yok", "dogrudan", bitis=4.0)
     satir = sonuc_satiri(kur, kosu.dugumler, "dogrudan_komsu")
@@ -496,7 +440,7 @@ def test_sonuc_satiri_JSON_a_cevrilebiliyor(tmp_path):
 
 
 def test_YAZICI_bilinmeyen_tipi_SESSIZCE_gecmiyor(tmp_path):
-    """🔴 Sessiz `str()` şemayı kaydırır — hata vermek zorunda."""
+    """Bilinmeyen tip hata verir, sessizce `str()`e çevrilmez."""
     yol = tmp_path / "x.jsonl"
     with SatirYazici(yol) as y:
         with pytest.raises(TypeError):
@@ -520,12 +464,10 @@ def test_FARKLI_tohum_FARKLI_kosu_kimligi():
     y = sonuc_satiri(b[0], b[1].dugumler, "p")["kimlik"]
     assert x["kosu_kimligi"] != y["kosu_kimligi"]
     assert x["kurulum_hash"] == y["kurulum_hash"], \
-        "🔴 tohum bir TEDAVİ alanıdır, kurulum özetine girmemeli"
+        "tohum bir TEDAVİ alanıdır, kurulum özetine girmemeli"
 
 
-# ==========================================================================
-# YAPI ÖLÇÜTLERİ — kapanış şartları
-# ==========================================================================
+# --- yapı ölçütleri ---
 def _kod_satiri(yol: Path) -> int:
     s = yol.read_text(encoding="utf-8")
     agac = ast.parse(s)
@@ -539,29 +481,25 @@ def _kod_satiri(yol: Path) -> int:
 
 
 def test_kosu_py_YUZELLI_satiri_asmiyor():
-    """🔒 Kapanış ölçütü. Büyük bir olay döngüsü hatayı SAKLAR."""
+    """`kosu.py` en çok 150 kod satırıdır."""
     n = _kod_satiri(KOK / "sim2" / "kosum" / "kosu.py")
-    assert n <= 150, f"🔴 kosu.py {n} kod satırı — bölünmeli"
+    assert n <= 150, f"kosu.py {n} kod satırı — bölünmeli"
 
 
 def test_sonuc_py_de_SOZLUK_LITERALI_YOK():
-    """🔒 Kapanış ölçütü. Elle yazılan bir sözlük ikinci bir doğru kaynağıdır."""
+    """`sonuc.py` elle yazılmış sözlük taşımaz."""
     agac = ast.parse((KOK / "sim2" / "kosum" / "sonuc.py")
                      .read_text(encoding="utf-8"))
     literaller = [n for n in ast.walk(agac) if isinstance(n, ast.Dict)]
     assert not literaller, (
-        f"🔴 sonuc.py'de {len(literaller)} sözlük literali var — "
+        f"sonuc.py'de {len(literaller)} sözlük literali var — "
         f"satır {[n.lineno for n in literaller]}")
 
 
-# 🔒 İZİN LİSTESİ (denetim DD-05, K-242). Eski tarama yasak bir liste
-# tutuyordu; `sys.modules`, `inspect`, `gc`, `builtins`, `exec`, depo
-# kökündeki bir yardımcı modül üzerinden geçişli içe aktarma ve
-# `object.__setattr__` kaçıyordu. Protokol yalnız şunları içe aktarabilir:
-# kendi paketi (`protokoller`), gözlem katmanı (`sim2.gozlem`) ve aşağıdaki
-# standart kütüphane modülleri. `random` bilerek yok: rastgelelik
-# simülatörün eşleştirilmiş akışlarından gelir (`13` §03.7). Yeni bir modül
-# gerekirse buraya gerekçesiyle eklenir.
+# İzin listesi (DD-05, K-242). Protokol yalnız kendi paketini (`protokoller`),
+# gözlem katmanını (`sim2.gozlem`) ve aşağıdaki standart kütüphane modüllerini
+# içe aktarabilir. `random` bilerek yoktur: rastgelelik simülatörün
+# eşleştirilmiş akışlarından gelir (`13` §03.7).
 _PROTOKOLE_IZINLI_STDLIB = frozenset((
     "__future__", "abc", "bisect", "collections", "dataclasses", "enum",
     "fractions", "functools", "heapq", "itertools", "math", "operator",
@@ -588,13 +526,9 @@ def _izinli_modul(ad: str) -> bool:
 
 
 def _yasak_ice_aktarmalar(kaynak: str) -> list[str]:
-    """Kaynakta izin listesi dışındaki her içe aktarma ve çalışma anında
-    simülatörün içine uzanabilecek her ad ya da öznitelik.
-
-    K-166 (denetim D-1): `from sim2 import kanal`, `import os, sim2.kanal`,
-    `import sim2` ve dinamik içe aktarma yakalanır. DD-05 (K-242): izin
-    listesi ve çalışma anı kaçamakları.
-    """
+    """Kaynakta izin listesi dışındaki her içe aktarmayı ve çalışma anında
+    simülatörün içine uzanabilecek her adı ya da özniteliği bulur (K-166,
+    K-242)."""
     kotu: list[str] = []
     for n in ast.walk(ast.parse(kaynak)):
         if isinstance(n, ast.Import):
@@ -622,7 +556,7 @@ def _yasak_ice_aktarmalar(kaynak: str) -> list[str]:
 
 
 def test_ICE_AKTARMA_taramasi_KACAMAKLARI_yakalar():
-    """🔴 Mekanizmanın kendisi sınanır (K-166)."""
+    """Taramanın kendisi sınanır (K-166)."""
     for kaynak in ("from sim2 import kanal", "import os, sim2.kanal",
                    "import sim2", "from kalibrasyon.kahin import X",
                    "import importlib", "m = __import__('sim2.kanal')",
@@ -649,24 +583,19 @@ def test_ICE_AKTARMA_taramasi_KACAMAKLARI_yakalar():
 
 
 def test_PROTOKOL_paketi_YALNIZ_gozlemi_goruyor():
-    """🔴 Kâhin sızıntısının yapısal panzehiri — disiplin değil, GRAFİK."""
+    """Protokol paketinin içe aktarma grafiği yalnız gözlem katmanına uzanır.
+    """
     ihlal = []
     for yol in (KOK / "protokoller").rglob("*.py"):
         kotu = _yasak_ice_aktarmalar(yol.read_text(encoding="utf-8"))
         ihlal += [(yol.name, ad) for ad in kotu]
-    assert not ihlal, f"🔴 protokol katmanı sim2'nin içine uzanıyor: {ihlal}"
+    assert not ihlal, f"protokol katmanı sim2'nin içine uzanıyor: {ihlal}"
 
 
-# ==========================================================================
-# 🔴 BEACON YÜKÜ — bedeli SAYAÇTA DEĞİL, KANALDA ödenir (K-111 EK-2)
-# ==========================================================================
+# --- beacon yükü: bedeli kanalda ödenir (K-111) ---
 class _YukluProtokol:
-    """Beacon'a gerçekten bir şey koyan protokol.
-
-    🔒 Depodaki üç gerçeklemenin üçü de boş yük döndürüyordu; bu yüzden
-    bedelin fiilen ödenip ödenmediğini HİÇBİR test sınamıyordu ve kusur
-    9 Eylül 2026'ya kadar görünmedi.
-    """
+    """Beacon'a yük koyan protokol. Depodaki protokoller boş yük döndürdüğü
+    için bedelin ödendiğini yalnız bununla sınamak mümkündür."""
 
     ad = "yuklu"
     __slots__ = ("_alan",)
@@ -695,12 +624,8 @@ class _YukluProtokol:
 
 
 def test_BEACON_YUKU_cerceveyi_UZATIYOR():
-    """🔴 Yük yalnız sayaçta ödeniyordu; çerçeve SABİT boyuttaydı.
-
-    Ölçülmüştü: 250 baytlık bir yükte çerçeve 320 µs yerine 1 320 µs
-    sürmeliydi (4,12 kat) ama 320 µs kalıyordu. Yani yükü şişiren bir
-    protokol fizikte BEDAVA taze komşu bilgisi alıyordu.
-    """
+    """Yük çerçeveyi uzatır: 250 baytlık yükte çerçeve 320 µs yerine 1320 µs
+    sürer."""
     from sim2.gozlem.yuk import yuk_bayt
     kur = kurulum_yap(_konfig())
     kosu = Kosu(kur, lambda i: _YukluProtokol())
@@ -716,12 +641,8 @@ def test_BEACON_YUKU_cerceveyi_UZATIYOR():
 
 
 def test_BEACON_YUKU_CIFT_FATURALANMIYOR():
-    """🔒 Bedel TEK KAYNAKTAN okunur: çerçevenin boyutu.
-
-    Düzeltmeden önce `Dugum` yükü, `Kosu` çerçeveyi ayrı ayrı sayıyordu;
-    çerçeve yükü içerecek biçimde uzatılınca ikisi birden sayılsaydı yük
-    **çift faturalanırdı**.
-    """
+    """Bedel tek kaynaktan, çerçevenin boyutundan okunur; `Dugum` ile `Kosu`
+    ayrı ayrı saysaydı yük iki kez faturalanırdı."""
     from sim2.gozlem.yuk import yuk_bayt
     ek = yuk_bayt(_YukluProtokol().beacon_yuku(0))
     kur, kosu = None, None
@@ -734,8 +655,8 @@ def test_BEACON_YUKU_CIFT_FATURALANMIYOR():
     # Kontrol baytının beacon'dan gelen payı: tam olarak çerçeve boyutu kadar.
     beklenen_beacon_bayt = gonderilen * (kur.konfig.beacon_bayt + ek)
     assert s["kontrol_bayt"] >= beklenen_beacon_bayt
-    # Onay çerçeveleri de `kontrol_bayt`a giriyor; fark onlardan gelmeli ve
-    # yükün İKİ katı kadar bir fazlalık OLMAMALI.
+    # Onay çerçeveleri de `kontrol_bayt`a girer; fark onlardan gelmeli, yükün
+    # iki katı kadar bir fazlalık olmamalıdır.
     fazla = s["kontrol_bayt"] - beklenen_beacon_bayt
     assert fazla < gonderilen * ek, (
         f"yük çift faturalanıyor gibi: fazla={fazla}, "
@@ -743,12 +664,7 @@ def test_BEACON_YUKU_CIFT_FATURALANMIYOR():
 
 
 def test_BOS_YUKTE_sonuc_BIREBIR_AYNI():
-    """🔒 Düzeltmenin bugün ölçülmüş hiçbir sayıyı değiştirmediğinin kanıtı.
-
-    Depodaki üç protokolün üçü de `{}` döndürüyor → `yuk_bayt({}) = 0` →
-    çerçeve kurulumdakiyle AYNI NESNE. Bu test onu bir iddia olmaktan
-    çıkarır: boş yüklü bir koşumda beacon başına düşen kontrol baytı tam
-    olarak `beacon_bayt`tır, ne eksik ne fazla.
+    """Boş yükle beacon başına düşen kontrol baytı tam olarak `beacon_bayt`tır.
     """
     kur, kosu = _kos(protokol="dogrudan")
     s = kur.sayaclar.disa_ver()
@@ -758,29 +674,18 @@ def test_BOS_YUKTE_sonuc_BIREBIR_AYNI():
     assert yuk_bayt({}) == 0
     kalan = s["kontrol_bayt"] - gonderilen * kur.konfig.beacon_bayt
     assert kalan >= 0
-    # Kalan yalnız ONAY çerçevelerinden gelebilir; onay boyutunun katı olmalı.
+    # Kalan yalnız onay çerçevelerinden gelebilir; onay boyutunun katıdır.
     assert kalan % kur.konfig.onay_bayt == 0, (
         f"boş yükte beacon başına fazladan bayt var: kalan={kalan}")
 
-# ==========================================================================
-# ROTA BEKLEME TAMPONU — K-131 (denetim B1)
-#
-# 🔴 NEDEN BU BÖLÜM VAR
-# Protokolün paket başına verebileceği cevap 16 Eylül 2026'ya kadar İKİ
-# ŞIKLIYDI: *"şu komşuya gönder"* ya da *"gönderme"*. İkincisi paketi ANINDA
-# düşürüyordu. RFC 3561 §6.3 ise rota keşfi sırasında tamponlamayı ŞART koşar
-# ve NS-2'nin AODV'si 64 paketlik bir kuyruk tutar. Tamponsuz bir AODV akış
-# başlangıcında ve her rota kopmasından sonra keşif bitene kadar doğan her
-# paketi kaybederdi; OLSR proaktif olduğu için bu kayba uğramazdı — yani
-# eksik, karşılaştırdığımız iki aileden YALNIZ BİRİNE biniyordu.
-# ==========================================================================
+# --- rota bekleme tamponu (K-131) ---
+# RFC 3561 §6.3 rota keşfi sırasında tamponlamayı ister, NS-2'nin AODV'si 64
+# paketlik kuyruk tutar. Tampon olmasaydı keşif bitene kadar doğan her paket
+# kaybolurdu ve bu yalnız reaktif protokolleri etkilerdi.
 class _Bekleten:
-    """Hedef doğrudan komşu değilse BEKLETİR — düşürmez.
-
-    Kontrol kancası YOKTUR: yeniden sormayı tetikleyecek bir olay üretmez,
-    yani paketleri yalnız SÜRE TAVANI kurtarır. Tavanın gerçekten
-    ateşlendiğini görmek için istenen budur.
-    """
+    """Hedef doğrudan komşu değilse bekletir. Kontrol kancası yoktur, yeniden
+    sormayı tetikleyecek bir olay üretmez; bu yüzden paketleri yalnız süre
+    tavanı düşürür."""
 
     ad = "bekleten"
     __slots__ = ()
@@ -812,30 +717,23 @@ def _tampon_kos(bitis=5.0, senaryo="statik-yok", **ek):
 
 
 def test_tampon_BOS_GECMIYOR_ve_defter_kapaniyor():
-    """🔒 Kapanış ölçütü: mekanizma devredeyken kanıt sayısı > 0.
-
-    Boş geçen bir kapı kapı değildir — `beklet` döndüren bir protokolde
-    tamponun gerçekten dolduğu ÖLÇÜLMELİ, yoksa bu bölüm hiçbir şey sınamaz.
-    """
+    """Tamponun gerçekten dolduğu ölçülür ve defter kapanır."""
     kur, kosu = _tampon_kos()
     s = kur.sayaclar.disa_ver()
     assert s["tampon_giris"] > 0, "tampon hiç kullanılmamış — test BOŞ koşuyor"
     assert s["en_yuksek_tampon"] > 0
     kontrol, mutabakat = _defter(kur, kosu)
-    assert kontrol["korunum_tamam"], f"🔴 denklem kırıldı: {kontrol}"
-    assert mutabakat["mutabakat_tamam"], f"🔴 mutabakat kırıldı: {mutabakat}"
+    assert kontrol["korunum_tamam"], f"denklem kırıldı: {kontrol}"
+    assert mutabakat["mutabakat_tamam"], f"mutabakat kırıldı: {mutabakat}"
 
 
 def test_tampon_MUTABAKATTA_sayiliyor():
-    """🔴 Tampon defterde ayrı bir havuz DEĞİL: paket hâlâ "kuyrukta"dır.
+    """Tampondaki paket defterde "kuyrukta" sayılır.
 
-    Mutabakat, defterin `kuyrukta` sayacını FİİLEN kuyruklarda duran paketlere
-    karşı denetler. Tampon oraya eklenmeseydi bekleyen her paket defterde
-    görünür ama hiçbir kuyrukta olmazdı — ve mutabakat tam olarak bunu
-    yakalamak için var (`cekirdek/korunum.py`: denklem tutar, model ayrışır).
-
-    ⚠️ Bu test boş geçmesin diye koşu sonunda tamponda paket KALDIĞI ayrıca
-    doğrulanıyor.
+    Mutabakat, `kuyrukta` sayacını fiilen kuyruklarda duran paketlerle
+    karşılaştırır; tampon oraya eklenmeseydi bekleyen paketler hiçbir kuyrukta
+    görünmezdi (`cekirdek/korunum.py`). Koşu sonunda tamponda paket kaldığı
+    ayrıca doğrulanır.
     """
     kur, kosu = _tampon_kos()
     bekleyen = sum(len(d.bekleyenler) for d in kosu.dugumler)
@@ -843,18 +741,14 @@ def test_tampon_MUTABAKATTA_sayiliyor():
     kontrol, mutabakat = _defter(kur, kosu)
     assert mutabakat["mutabakat_tamam"]
     assert mutabakat["kuyrukta_defter"] == mutabakat["kuyrukta_gercek"]
-    # 🔒 Tamponu saymayan bir mutabakat bu koşuda KIRILIRDI:
+    # Tamponu saymayan bir mutabakat bu koşuda tutmazdı:
     kuyruklarda = sum(len(k) for k in kur.kuyruklar)
     assert mutabakat["kuyrukta_gercek"] == kuyruklarda + bekleyen
 
 
 def test_tampon_SURE_tavani_ATESLENIYOR():
-    """🔒 Süre tavanı ilan edilmiştir ve gerçekten uygulanır.
-
-    Kontrol kancası olmayan bir protokolde tamponu boşaltacak tek şey budur.
-    Ömür koşudan kısa seçilir; yoksa tavan hiç ateşlenmez ve test, uygulanmayan
-    bir tavanı "uygulanıyor" sanır.
-    """
+    """Kontrol kancası olmayan protokolde tamponu yalnız süre tavanı boşaltır.
+    Ömür koşudan kısa seçilir, yoksa tavan hiç işlemezdi."""
     kur, kosu = _tampon_kos(bitis=20.0, rota_tamponu_omru_s=2.0)
     s = kur.sayaclar.disa_ver()
     assert s["tampon_dusen"] > 0, "süre tavanı hiç ateşlenmemiş"
@@ -864,13 +758,9 @@ def test_tampon_SURE_tavani_ATESLENIYOR():
 
 
 def test_tampon_SAYI_tavaninda_EN_ESKI_duser():
-    """🔴 Baştan atma — arayüz kuyruğunun kuralının TERSİ, ve bilinçli.
-
-    Arayüz kuyruğu kuyruk sonu atma kullanır çünkü oradaki soru *"hangi paket
-    gecikir"*dır. Burada soru *"hangi paket rotayı bekleyerek çoktan
-    bayatladı"*dır ve en eski paket en bayat olandır; NS-2'nin `aodv_rqueue`si
-    de onu atar.
-    """
+    """Tampon dolunca en eski paket düşer (arayüz kuyruğunun tersi): en eski
+    paket rotayı en uzun bekleyen, en bayat pakettir. NS-2'nin `aodv_rqueue`si
+    de böyledir."""
     kur, kosu = _tampon_kos(bitis=8.0, rota_tamponu_kapasitesi=2,
                             rota_tamponu_omru_s=1000.0)
     s = kur.sayaclar.disa_ver()
@@ -883,12 +773,8 @@ def test_tampon_SAYI_tavaninda_EN_ESKI_duser():
 
 
 def test_tampon_KUYRUGU_TIKAMIYOR():
-    """🔴 Baş-hat tıkanması yok: bekleyen paket sıradakini engellemez.
-
-    Paket kuyruk BAŞINDA bekletilseydi tek bir rotasız paket düğümün bütün
-    kuyruğunu tıkardı — gerçek AODV'de olmayan ve yalnız reaktif aileyi vuran
-    bir ceza. Ölçüt: aynı koşuda hem tamponlanan paket VAR hem de teslim VAR.
-    """
+    """Bekleyen paket sıradakini engellemez: aynı koşuda hem tamponlanan paket
+    hem teslim vardır."""
     kur, kosu = _tampon_kos()
     s = kur.sayaclar.disa_ver()
     assert s["tampon_giris"] > 0
@@ -898,12 +784,8 @@ def test_tampon_KUYRUGU_TIKAMIYOR():
 
 
 def test_beklet_SIZMIYOR_tamponsuz_protokol_BIREBIR_ayni():
-    """🔒 P7'nin kardeşi: `beklet` döndürmeyen protokolde satır DEĞİŞMEZ.
-
-    Tampon mekanizması varsayılan KAPALIDIR — kapalılığı bir bayrakla değil,
-    protokolün cevabıyla belirlenir. Kullanmayan protokolde üç sayacın üçü de
-    sıfır kalır ve tampon hiç yaratılmaz.
-    """
+    """`beklet` döndürmeyen protokolde satır değişmez; üç sayaç sıfır kalır ve
+    tampon yaratılmaz."""
     kur, kosu = _kos("statik-yok", "enyakin", bitis=5.0)
     s = kur.sayaclar.disa_ver()
     assert s["tampon_giris"] == 0 and s["tampon_dusen"] == 0
@@ -913,36 +795,27 @@ def test_beklet_SIZMIYOR_tamponsuz_protokol_BIREBIR_ayni():
 
 
 def test_beklet_ile_sonraki_BIRLIKTE_verilemez():
-    """*"Hem gönder hem beklet"* bir niyet değildir; belirsizliği MAC kapatırdı."""
+    """Hem gönderme hem bekletme isteyen karar reddedilir."""
     with pytest.raises(DegismezHatasi):
         Karar(sonraki=3, beklet=True)
     Karar(beklet=True)          # tek başına geçerli
     Karar(sonraki=3)            # tek başına geçerli
 
-# ==========================================================================
-# YENİDEN SORMA — tamponun BOŞALDIĞI yol
-#
-# 🔴 BU BÖLÜM BİR BOŞLUKTAN SONRA YAZILDI (16 Eylül 2026). Tamponun ilk yedi
-# kapısı `_Bekleten` ile koşuyordu ve o protokolün kontrol kancası YOK; yani
-# `tamponu_kuyruga_dok` hiçbir testte ÇALIŞMIYORDU. Mekanizmanın en kritik
-# yarısı — paketin tampondan ÇIKIP teslim edilmesi — sınanmamış kalmıştı.
-# ==========================================================================
+# --- yeniden sorma: tamponun boşaldığı yol ---
+# `_Bekleten`in kontrol kancası yoktur, `tamponu_kuyruga_dok` orada çalışmaz;
+# aşağıdaki testler paketin tampondan çıkıp teslim edilmesini sınar.
 HELLO_T = MesajBicimi("T_HELLO", (("kaynak", 8),))
 
 
 class _BekletSonraGonder:
-    """Kontrol mesajı GELENE KADAR bekletir; geldikten sonra komşuya gönderir.
-
-    🔒 Gerçek AODV'nin iskeleti: rota yokken tamponla, cevap gelince tamponu
-    boşalt. Burada "cevap" herhangi bir kontrol mesajıdır — RREQ/RREP
-    mantığını taklit etmek gerekmiyor, sınanan şey TAMPONUN BOŞALMASI.
+    """Kontrol mesajı gelene kadar bekletir, geldikten sonra komşuya gönderir.
+    Gerçek AODV'nin iskeletidir; burada "cevap" herhangi bir kontrol mesajıdır.
     """
 
     ad = "beklet_sonra_gonder"
-    # 🔒 "Rota" ACILMA_S'ten SONRA gelen ilk kontrol mesajıyla kurulur.
-    # Bir eşik gerekiyor: eşiksiz kurulumda ilk kontrol mesajı daha komşu
-    # tablosu dolmadan geliyor ve protokol hiç bekletmiyordu — testin boş
-    # geçme kapısı bunu yakaladı ve haklıydı.
+    # "Rota", ACILMA_S'ten sonra gelen ilk kontrol mesajıyla kurulur. Eşiksiz
+    # kurulumda ilk mesaj komşu tablosu dolmadan gelir ve protokol hiç
+    # bekletmezdi.
     ACILMA_S = 3.0
     __slots__ = ("kimlik", "acik")
 
@@ -954,7 +827,7 @@ class _BekletSonraGonder:
         if gozlem.paket is None:
             return Karar()
         if not self.acik:
-            # 🔒 Gerçek AODV'nin davranışı: rota YOKKEN paket düşmez, bekler.
+            # Rota yokken paket düşmez, bekler.
             return Karar(beklet=True)
         hedef = gozlem.paket.hedef
         if any(k.dugum == hedef for k in gozlem.komsular):
@@ -970,7 +843,7 @@ class _BekletSonraGonder:
     def teshis(self, dugum):
         return {}
 
-    # --- kontrol düzlemi: hepsi ya da hiçbiri ---------------------------
+    # --- kontrol düzlemi: hepsi ya da hiçbiri ---
     def zamanlayicilar(self):
         return {"t_hello": 0.5}
 
@@ -984,14 +857,10 @@ class _BekletSonraGonder:
         if self.acik or float(gozlem.saat_s) < self.ACILMA_S:
             return ()
         self.acik = True                   # "rota bulundu"
-        # 🔒 YENİDEN SORULMAYI PROTOKOL İSTER — 16 Eylül 2026 (K-135).
-        # İlk kural her kontrol mesajından sonra soruyordu ve ölçüldü: gerçek
-        # AODV'de 1 598 pakete karşı 146 678 tampon girişi, yani tampon
-        # kontrol trafiği hızında dönen bir yoklama döngüsüne dönmüştü.
-        # Kural daraltıldı; bekleyenlerini geri isteyen protokol bir
-        # `Uyandirma` döndürür. ⚠️ Bu testin İDDİASI değişmedi (tampon
-        # boşalmalı ve teslim olmalı) — değişen, sınav protokolünün yeni
-        # sözleşmeye uyması.
+        # Yeniden sorulmayı protokol ister (K-135): bekleyenlerini geri isteyen
+        # protokol bir `Uyandirma` döndürür. Her kontrol mesajından sonra
+        # sormak tamponu kontrol trafiği hızında dönen bir yoklama döngüsüne
+        # çevirirdi.
         return (Uyandirma(GECIKME_S, "tampon"),)
 
     def iletim_basarisiz(self, gozlem, hedef, tur):
@@ -999,15 +868,15 @@ class _BekletSonraGonder:
 
 
 def test_tampon_YENIDEN_SORULUP_teslim_ediliyor():
-    """🔒 Kapanış ölçütü: paket tampona GİRİYOR ve oradan ÇIKIP teslim ediliyor.
+    """Paket tampona girer ve oradan çıkıp teslim edilir. Üç koşul birlikte
+    sınanır:
 
-    Üç şey birden ölçülür, üçü de boş geçmeye kapalı:
-      1. tampona giren paket var                 (`tampon_giris > 0`)
-      2. koşu sonunda tampon BOŞALMIŞ            (mekanizma tıkanmadı)
-      3. teslim var                              (paket gerçekten gitti)
+      1. tampona giren paket var (`tampon_giris > 0`),
+      2. koşu sonunda tampon boşalmış,
+      3. teslim var.
 
-    ⚠️ (2) olmadan (1) ve (3) birlikte de geçerdi: tamponlanan paketler
-    ölseydi ve yalnız sonradan doğanlar teslim edilseydi tablo aynı görünürdü.
+    (2) olmasaydı tamponlanan paketler ölse de yalnız sonradan doğanların
+    teslimi testi geçirirdi.
     """
     kur = kurulum_yap(_konfig("statik-yok", 1000, 6.0))
     kosu = Kosu(kur, _BekletSonraGonder)
@@ -1024,14 +893,8 @@ def test_tampon_YENIDEN_SORULUP_teslim_ediliyor():
 
 
 def test_tampon_dokerken_kuyruk_DOLARSA_kalanlar_TAMPONDA_kalir():
-    """🔴 BU KUSUR YAZARKEN BULUNDU ve düzeltildi (16 Eylül 2026).
-
-    İlk yazımda dökme döngüsü kuyruk dolsa bile sürüyordu ve kalan HER paket
-    `kuyruk_tasmasi` ile düşüyordu: GEÇİCİ bir doluluk tamponun tamamını yok
-    ederdi — tamponun var olma sebebinin tam tersi. Bekleyen paketin süre
-    tavanı zaten işliyor; onu bir kuyruk doluluğu yüzünden erken öldürmenin
-    gerekçesi yok.
-    """
+    """Kuyruk dolarsa kalan paketler tamponda kalır; geçici bir doluluk tamponu
+    yok etmemelidir."""
     kur = kurulum_yap(_konfig("statik-yok", 1000, 6.0, kuyruk_kapasitesi=3))
     d = Kosu(kur, lambda i: _Bekleten()).dugumler[0]
     yapay = [Paket(kimlik=900 + n, akis_kimligi=0, kaynak=0, hedef=1,
@@ -1056,15 +919,8 @@ def test_tampon_dokerken_kuyruk_DOLARSA_kalanlar_TAMPONDA_kalir():
     assert len(d.bekleyenler) == 1, "yer kadarı taşınmalı, fazlası değil"
     assert kur.korunum.dusen["kuyruk_tasmasi"] == 0
 
-# ==========================================================================
-# BEYAN KANALI — K-134 (kancalar da beyan döndürür · düşme sebebi beyana bakar)
-#
-# 🔴 İKİSİ DE ÖLÇÜLMÜŞ BİR EKSİKTEN SONRA YAZILDI. `Karar.beyan` protokolün
-# *"rotam koptu"* diyebildiği TEK kanaldı ve yalnız VERİ GÖNDERME kararında
-# açılıyordu; kuyruğu boş bir düğüm hiçbir şey bildiremiyordu. Ve düşme
-# sebebi `rota_gecersiz` şemada ayrılmıştı ama ona giden dal YOKTU — ölçüldü:
-# 320 beyan, 0 düşüş.
-# ==========================================================================
+# --- beyan kanalı (K-134) ---
+# Kancalar da beyan döndürebilir, düşme sebebi beyana bakar.
 class _Gecersizleyen:
     """Her veri kararında `rota_gecersiz` beyan eder ve göndermez."""
 
@@ -1085,13 +941,8 @@ class _Gecersizleyen:
 
 
 def test_rota_gecersiz_DUSME_SEBEBI_olarak_kullaniliyor():
-    """🔴 Şemada ayrılmış sebebe giden dal DÖŞENDİ (K-134).
-
-    Ölçüldü (düzeltmeden önce): her kararda `rota_gecersiz` beyan eden bu
-    protokolde sayaç 320 arttı ama `rota_gecersiz` sebebiyle düşüş **0**
-    kaldı; 320 paketin hepsi `hedef_yok` yazdı. Sebep listesi bir ŞEMA
-    taahhüdüdür ve protokoller yazılmadan ÖNCE ayrılmıştı.
-    """
+    """Kararında `rota_gecersiz` beyan eden protokolün düşüşleri aynı sebeple
+    yazılır (K-134)."""
     kur = kurulum_yap(_konfig("statik-yok", 1000, 6.0))
     Kosu(kur, lambda i: _Gecersizleyen()).kostur()
     d = kur.korunum.dusen
@@ -1101,11 +952,7 @@ def test_rota_gecersiz_DUSME_SEBEBI_olarak_kullaniliyor():
 
 
 def test_beyansiz_dusus_HALA_hedef_yok():
-    """🔒 Kapı boş geçmesin: beyan YOKKEN eski sebep korunuyor.
-
-    Yalnız birinci testle, `dus(...)` çağrısını sabit `rota_gecersiz` yapan
-    bir gerçekleme de geçerdi.
-    """
+    """Beyan yokken düşme sebebi `hedef_yok` kalır."""
     kur = kurulum_yap(_konfig("statik-yok", 1000, 6.0))
     Kosu(kur, lambda i: DogrudanKomsu()).kostur()
     d = kur.korunum.dusen
@@ -1114,13 +961,9 @@ def test_beyansiz_dusus_HALA_hedef_yok():
     assert d["politika"] == 0
 
 
-# ==========================================================================
-# POLİTİKA DÜŞMESİ — K-171 (`v2/15` A1)
-#
-# 🔴 DESPARETE v0.1 geçit dışı hedefe giden komutu BİLEREK taşımaz (K-160
-# §10 C) ve bu düşüş `hedef_yok`a yazılıyordu: "rota bulunamadı" ile
-# "tasarım gereği taşınmadı" aynı sayıda toplanıyordu.
-# ==========================================================================
+# --- politika düşmesi (K-171, `v2/15` A1) ---
+# DESPARETE v0.1 geçit dışı hedefe giden komutu bilerek taşımaz (K-160 §10 C).
+# Bu düşüş "rota bulunamadı" ile karışmasın diye ayrı sebeple sayılır.
 class _Politikaci:
     """Her veri kararında `politika` beyan eder ve göndermez."""
 
@@ -1148,14 +991,15 @@ def test_politika_DUSME_SEBEBI_ayri_ve_ROTA_olayi_DEGIL():
     assert d["politika"] > 0, "test BOŞ koşuyor — hiç politika düşüşü yok"
     assert d["hedef_yok"] == 0 and d["rota_gecersiz"] == 0
     assert s["politika_dusen"] == d["politika"]
-    # rota olayı değil: kopma sayaçlarına ve rota defterine GİRMEZ
+    # rota olayı değildir: kopma sayaçlarına ve rota defterine girmez
     assert s["kopma_rota_gecersiz"] == 0 and s["kopma_algilanan"] == 0
     assert kur.rota_defteri.sayim("politika") == 0
 
 
 def test_politika_beyani_YALNIZ_dusen_kararda():
-    """🔒 Gönderilen ya da bekletilen pakette anlamsız; `rota_gecersiz`le
-    birlikte düşme sebebi belirsiz; kancada elde paket yok."""
+    """Politika beyanı yalnız düşen kararda geçerlidir. Gönderilen ya da
+    bekletilen pakette anlamsızdır, `rota_gecersiz`le birlikte sebebi
+    belirsizdir, kancada ise elde paket yoktur."""
     from sim2.gozlem.kontrol import KontrolHatasi, niyetleri_dogrula
     Karar(sonraki=None, beyan=(Beyan("politika"),))
     with pytest.raises(DegismezHatasi):
@@ -1169,9 +1013,7 @@ def test_politika_beyani_YALNIZ_dusen_kararda():
     niyetleri_dogrula((Beyan("kopma", komsu=1),), beyan_izinli=True)
 
 
-# ==========================================================================
-# KOŞU KİMLİĞİ — K-171: farklı koşu → farklı kimlik
-# ==========================================================================
+# --- koşu kimliği (K-171): farklı koşu, farklı kimlik ---
 class _Parametreli(DogrudanKomsu):
     """`kimlik_parametreleri()` bildiren sınav protokolü."""
 
@@ -1188,8 +1030,7 @@ def _kimlik(kur, kosu, ad="p"):
 
 
 def test_FARKLI_tedavi_FARKLI_kosu_kimligi():
-    """🔴 Eskiden tedavi alanlarından yalnız `kol` ve `tohum` kimliğe
-    giriyordu: aynı kol ve tohumla farklı senaryo AYNI kimliği taşırdı."""
+    """Kimliğe `kol` ve `tohum` dışındaki tedavi alanları da girer."""
     a = _kos("statik-yok", "dogrudan", tohum=77, bitis=3.0)
     b = _kos("statik-surekli", "dogrudan", tohum=77, bitis=3.0)
     x, y = _kimlik(*a), _kimlik(*b)
@@ -1199,7 +1040,7 @@ def test_FARKLI_tedavi_FARKLI_kosu_kimligi():
 
 
 def test_FARKLI_protokol_FARKLI_kosu_kimligi():
-    """🔴 Protokol kodu ve parametreleri hiçbir özete girmiyordu."""
+    """Kimliğe protokol kodu ve parametreleri girer."""
     def kos(fabrika):
         kur = kurulum_yap(_konfig("statik-yok", 77, 3.0))
         kosu = Kosu(kur, fabrika)
@@ -1210,7 +1051,7 @@ def test_FARKLI_protokol_FARKLI_kosu_kimligi():
     p1 = _kimlik(*kos(lambda i: _Parametreli(1)))
     p1_yine = _kimlik(*kos(lambda i: _Parametreli(1)))
     p2 = _kimlik(*kos(lambda i: _Parametreli(2)))
-    # aynı konfig, aynı ad ("p") — yalnız protokol farklı
+    # aynı konfig, aynı ad ("p"); yalnız protokol farklı
     assert dogrudan["kurulum_hash"] == enyakin["kurulum_hash"]
     assert dogrudan["tedavi_hash"] == enyakin["tedavi_hash"]
     assert dogrudan["protokol_hash"] != enyakin["protokol_hash"]
@@ -1221,9 +1062,7 @@ def test_FARKLI_protokol_FARKLI_kosu_kimligi():
     assert p1["protokol_hash"] != dogrudan["protokol_hash"]
 
 
-# ==========================================================================
-# PDR YÖN AYRIMI — K-171: telemetri (geçide) · komut (geçitten)
-# ==========================================================================
+# --- PDR yön ayrımı (K-171): telemetri geçide, komut geçitten ---
 def test_yere_toplamada_PDR_telemetri_ve_komut_AYRI():
     kur, kosu = _kos("bagimsiz-yok", "enyakin", bitis=5.0,
                      trafik_deseni="yere_toplama")
@@ -1244,18 +1083,16 @@ def test_yere_toplamada_PDR_telemetri_ve_komut_AYRI():
 
 
 def test_esler_arasinda_PDR_sinif_alani_YOK():
-    """🔒 Eşler arası desende satır birebir eskisi gibi."""
+    """Eşler arası desende sınıf başına PDR alanı yoktur."""
     kur, kosu = _kos("statik-yok", "enyakin", bitis=3.0)
     m = sonuc_satiri(kur, kosu.dugumler, "enyakin")["metrikler"]
     assert not any(k.startswith(("pdr_telemetri", "pdr_komut")) for k in m)
 
 
 class _KancadanBildiren:
-    """Kontrol kancalarından beyan döndürür — VERİ göndermeden.
-
-    🔒 Kapının çekirdeği: bu protokol `sonraki_atlama`da HİÇ beyan etmez.
-    Sayaç yine de artıyorsa beyan kanalı kancalardan açılmış demektir.
-    """
+    """Kontrol kancalarından beyan döndürür, `sonraki_atlama`da hiç beyan
+    etmez. Sayacın artması beyan kanalının kancalardan da açık olduğunu
+    gösterir."""
 
     ad = "kancadan_bildiren"
     __slots__ = ("kimlik",)
@@ -1292,12 +1129,9 @@ class _KancadanBildiren:
 
 
 def test_KANCADAN_beyan_sayaca_giriyor():
-    """🔴 Beyan artık ÖĞRENİLDİĞİ anda söylenebiliyor (K-134).
-
-    Öncesinde tek kanal veri gönderme kararıydı ve kuyruğu boş bir düğüm
-    hiçbir şey bildiremiyordu — `algilama_duyarliligi` proaktif aileyi
-    sistematik olarak düşük gösterirdi (`06` §8 koşul 3'ün ihlali).
-    """
+    """Kancadan gelen beyan sayaca girer (K-134). Kuyruğu boş düğüm de rota
+    kaybını bildirebilir; bildiremeseydi proaktif protokollerin
+    `algilama_duyarliligi` düşük görünürdü."""
     kur = kurulum_yap(_konfig("statik-yok", 1000, 6.0))
     Kosu(kur, _KancadanBildiren).kostur()
     s = kur.sayaclar.disa_ver()
@@ -1308,20 +1142,15 @@ def test_KANCADAN_beyan_sayaca_giriyor():
 
 
 def test_Karar_niyetlerinde_Beyan_REDDEDILIYOR():
-    """🔒 İki yol açılmadı: `Karar`ın zaten bir `beyan` alanı var.
-
-    Aynı şeyi iki yerden söyleyebilmek `03` §B5'in hatasıdır ve sayaç iki
-    kez artabilirdi.
-    """
+    """`Karar` niyetleri içinde `Beyan` reddedilir; `Karar`ın zaten bir `beyan`
+    alanı vardır."""
     from sim2.gozlem.kontrol import KontrolHatasi
     with pytest.raises(KontrolHatasi):
         Karar(niyetler=(Beyan("kopma"),))
     Karar(beyan=(Beyan("kopma"),))          # doğru yol
 
 
-# ==========================================================================
-# Y1 · K-151 — her unicast sonucu, isteyen protokole bildirilir
-# ==========================================================================
+# --- her tek alıcılı sonuç, isteyen protokole bildirilir (Y1, K-151) ---
 def _sonuc_sayan_aodv():
     from protokoller.aodv import AODV
 
@@ -1335,7 +1164,7 @@ def _sonuc_sayan_aodv():
             self.sonuclar.append((hedef, basarili, tekrar, tur))
 
         def iletim_basarisiz(self, gozlem, hedef, tur):
-            # 🔒 Sıra: bildirim, `iletim_basarisiz`den ÖNCE gelmiş olmalı.
+            # Bildirim `iletim_basarisiz`den önce gelmiş olmalıdır.
             son = self.sonuclar[-1] if self.sonuclar else None
             if son is None or son[0] != hedef or son[1] or son[3] != tur:
                 self.sira_ihlali += 1
@@ -1344,13 +1173,11 @@ def _sonuc_sayan_aodv():
 
 
 def test_Y1_SONUC_BILDIRIMI_simulatorun_KENDI_SAYACLARIYLA_birebir():
-    """🔴 Bildirimler MAC'in kendi sayımıyla eşleşmeli — boş geçemez.
-
-    Veri başarısı = `mac_gonderim_basarili` · her vazgeçme = bir
-    `iletim_basarisiz` bildirimi · kontrol başarısı = onaylanan unicast.
-    Tekrar sayısı 0 ile yeniden deneme sınırı arasında; vazgeçmede sınırın
-    kendisi. Hareketli dünyada tekrarlı başarı da görülmeli.
-    """
+    """Bildirimler MAC'in kendi sayımıyla eşleşir: veri başarısı =
+    `mac_gonderim_basarili`, her vazgeçme = bir `iletim_basarisiz`, kontrol
+    başarısı = onaylanan tek alıcılı kontrol. Tekrar sayısı 0 ile yeniden
+    deneme sınırı arasındadır, vazgeçmede sınırın kendisidir. Hareketli dünyada
+    tekrarlı başarı da görülmelidir."""
     sinif = _sonuc_sayan_aodv()
     kfg = _konfig("bagimsiz-yok", 1000, 20.0)
     kur = kurulum_yap(kfg)
@@ -1390,16 +1217,15 @@ class _NiyetDonduren(DogrudanKomsu):
 
 
 def test_Y1_NIYET_DONDUREN_bildirim_REDDEDILIR():
-    """🔒 Bildirim yalnız protokolün geçmişine girer; bir eyleme bağlanamaz."""
+    """Bildirim yalnız protokolün geçmişine girer; niyet döndürürse reddedilir.
+    """
     from sim2.kosum.kontrol_durum import KontrolDuzlemiHatasi
     kur = kurulum_yap(_konfig("statik-yok", 1000, 6.0))
     with pytest.raises(KontrolDuzlemiHatasi):
         Kosu(kur, lambda i: _NiyetDonduren()).kostur()
 
 
-# ==========================================================================
-# Y2 · K-151 — protokolün veri başlığı çerçeveyi uzatır, EK YÜKE sayılır
-# ==========================================================================
+# --- veri başlığı çerçeveyi uzatır ve ek yüke sayılır (Y2, K-151) ---
 class _Baslikli(DogrudanKomsu):
     veri_baslik_bayt = 36
 
@@ -1445,9 +1271,7 @@ def test_Y2_NEGATIF_baslik_REDDEDILIR():
         Kosu(kur, lambda i: _NegatifBaslik())
 
 
-# --------------------------------------------------------------------------
-# K-157 · PAKET KİMLİĞİ GÖZLEMDE — `(kaynak, kaynak_sira)`
-# --------------------------------------------------------------------------
+# --- paket kimliği gözlemde: `(kaynak, kaynak_sira)` (K-157) ---
 def test_K157_kaynak_sira_GOZLEME_ulasiyor_ROLEDE_ayni():
     """Gerçek koşuda: kaynakta (atlama 0) her kaynağın sırası artarak görünür
     (kuyruk FIFO) ve birden çok değer alır; rölede görülen her kimlik kaynakta
@@ -1480,9 +1304,7 @@ def test_K157_kaynak_sira_GOZLEME_ulasiyor_ROLEDE_ayni():
     assert all(s in kaynakta[k] for k, s in roleler)
 
 
-# ==========================================================================
-# `cerceve_duyuldu` — `v2/15` B1 · B2 (K-172)
-# ==========================================================================
+# --- `cerceve_duyuldu` (`v2/15` B1, B2; K-172) ---
 class _Duyan(EnYakinKimlik):
     """Çözülen her çerçeveyi kaydeder; davranışı `EnYakinKimlik`in aynısı."""
 
@@ -1515,7 +1337,7 @@ def test_B1_her_BASARILI_alimda_BIR_kez_ve_DAVRANIS_degismiyor():
         assert (hedef is None) == (tur == "beacon")
     # başkasına adresli veri çerçevesi de gelir (kulak misafiri)
     assert any(k[2] == "veri" and k[3] != k[0] for k in kayit)
-    # 🔒 kanca hiçbir şeyi değiştirmez: kancasız ikizle birebir aynı satır
+    # kanca hiçbir şeyi değiştirmez: kancasız ikizle birebir aynı satır
     ikiz_kur, ikiz = _kos("statik-yok", "enyakin", bitis=4.0)
     a = sonuc_satiri(kur, kosu.dugumler, "p")["metrikler"]
     b = sonuc_satiri(ikiz_kur, ikiz.dugumler, "p")["metrikler"]
@@ -1533,8 +1355,8 @@ def test_B1_BELIRLENIMCI_ve_KARISTIRICI_cercevesi_SIZMIYOR():
 
 
 def test_B2_RSSI_hatasi_SIFIR_ortalamali_ve_sigma_BEYANLI():
-    """Aynı çerçeveler (davranış değişmiyor) σ 0 ve σ 2 dB ile: fark N(0, 2²)
-    + yuvarlama. Hata alım kararına girmez — kayıtlar sıra sıra eşleşir."""
+    """Aynı çerçeveler σ 0 ve σ 2 dB ile: fark N(0, 2²) + yuvarlamadır. Hata
+    alım kararına girmez, kayıtlar sıra sıra eşleşir."""
     _, _, sifir = _duyan_kos(rssi_olcum_sigma_db=0.0)
     _, _, iki = _duyan_kos(rssi_olcum_sigma_db=2.0)
     assert [k[:4] for k in sifir] == [k[:4] for k in iki]
@@ -1567,9 +1389,7 @@ def test_A2_duyma_menzili_ISLEM_KAZANCIYLA_genisler():
         acik.konfig.girisim_menzili_m * 22.0 ** (1.0 / a), rel=1e-12)
 
 
-# ==========================================================================
-# A3 · GÜCE DAYALI TAŞIYICI DİNLEME + ED-CCA — `v2/15` A3 (K-174)
-# ==========================================================================
+# --- güce dayalı taşıyıcı dinleme ve ED-CCA (`v2/15` A3, K-174) ---
 def test_A3_kip_KAPALI_KUME_varsayilan_GEOMETRIK():
     assert Konfig(kol="t").tasiyici_dinleme == "geometrik"
     with pytest.raises(DegismezHatasi):
@@ -1590,8 +1410,7 @@ def _a3_kur(**ek):
 
 
 def test_A3_ONBELGE_sezme_KILIT_enerji_sezme_ESIK():
-    """Üç dal: kilitliyse meşgul (ED eşiği ne olursa olsun) · kilitsiz ve
-    enerji eşiğin altındaysa BOŞ (geometrik kip burada meşgul derdi) ·
+    """Üç durum: kilitliyse meşgul; kilitsiz ve enerji eşiğin altındaysa boş;
     kilitsiz ama enerji eşiği aşıyorsa meşgul."""
     t = 0.5 + 1e-4
     kur, d, iletim = _a3_kur(ed_esigi_dbm=100.0)
@@ -1607,10 +1426,10 @@ def test_A3_ONBELGE_sezme_KILIT_enerji_sezme_ESIK():
 
 
 def test_A3_ED_surekli_karistirici_VERICIYI_SUSTURUR():
-    """🔒 KAPI (`v2/15` A3). Sürekli karıştırıcının enerjisi her düğümde ED
-    eşiğinin üstündeyken, açıldığı andan sonra HİÇBİR düğüm iletime
-    başlamaz (veri, beacon); geometrik kipte gürültü karıştırıcısı taşıyıcı
-    dinlemeye görünmez ve düğümler göndermeye devam eder."""
+    """Sürekli karıştırıcının enerjisi her düğümde ED eşiğinin üstündeyken,
+    açıldıktan sonra hiçbir düğüm iletime başlamaz. Geometrik kipte gürültü
+    karıştırıcısı taşıyıcı dinlemeye görünmez ve düğümler göndermeye devam
+    eder."""
     ortak = dict(karistirici_baslangic_s=1.0, karistirici_guc_override_dbm=40.0)
     kur, _ = _kos("statik-surekli", "enyakin", bitis=5.0,
                   tasiyici_dinleme="guc", **ortak)
@@ -1623,10 +1442,9 @@ def test_A3_ED_surekli_karistirici_VERICIYI_SUSTURUR():
 
 
 def test_A3_TEK_CARPISMA_ALANINDA_geometrikle_ESDEGER():
-    """Bianchi'nin rejimi (herkes herkesi duyar): ED eşiği her iletimi
-    sezecek kadar düşükken güç kipi geometrik kiple aynı MAC davranışını
-    verir. Birebir değil — sezme `cca_s` sürer ve donma alım kararından
-    sonra gelir — ama deneme, çarpışma ve teslim %5 içinde."""
+    """Herkesin herkesi duyduğu durumda (Bianchi) güç kipi geometrik kiple aynı
+    MAC davranışını verir: deneme, çarpışma ve teslim %5 içinde. Birebir
+    değildir, çünkü sezme `cca_s` sürer."""
     sonuc = []
     for ek in ({}, {"tasiyici_dinleme": "guc", "ed_esigi_dbm": -200.0}):
         kur, _ = _kos("statik-yok", "enyakin", bitis=6.0, **ek)
@@ -1637,9 +1455,9 @@ def test_A3_TEK_CARPISMA_ALANINDA_geometrikle_ESDEGER():
 
 
 def test_A3_HAREKETLI_karistirici_10_ms_SABIT_olan_gecis_ya_da_ufuk():
-    """Karıştırıcı yüzünden donmuş düğüm: hareketliyse en geç
+    """Karıştırıcı yüzünden donmuş düğüm: hareketli karıştırıcıda en geç
     `karistirici_denetim_araligi_s` sonra yeniden bakar; sabit sürekli
-    karıştırıcıda geçiş yok → ufuk (beacon aralığı)."""
+    karıştırıcıda geçiş yoktur ve ufuk beacon aralığıdır."""
     ortak = dict(tasiyici_dinleme="guc", karistirici_baslangic_s=0.5,
                  karistirici_guc_override_dbm=40.0)
     t = 1.0
@@ -1665,9 +1483,7 @@ def test_A3_HAREKETLI_karistiricili_TAM_KOSU_defter_KAPANIR():
     assert kur.sayaclar.disa_ver()["mac_deneme"] > 0
 
 
-# ==========================================================================
-# A5 · YAYILIM GECİKMESİ — `v2/15` A5 (K-175)
-# ==========================================================================
+# --- yayılım gecikmesi (`v2/15` A5, K-175) ---
 def _a5(**ek):
     kur = kurulum_yap(_konfig("statik-yok", 1000, 2.0, **ek))
     return kur, Kosu(kur, lambda i: DogrudanKomsu())
@@ -1718,9 +1534,7 @@ def test_A5_ACIK_TAM_KOSU_defter_KAPANIR(ek):
     assert kur.sayaclar.disa_ver()["teslim_paket"] > 0
 
 
-# ==========================================================================
-# A6 · KARIŞTIRICI GERÇEKÇİLİĞİ — `v2/15` A6 (K-176)
-# ==========================================================================
+# --- karıştırıcı gerçekçiliği (`v2/15` A6, K-176) ---
 def test_A6_al_hourani_BANLIYO_ve_P_LoS_ACIYLA_ARTAR():
     from sim2.kanal.yer_hava import (A2G_ORTAMLARI, gorus_hatti_olasiligi,
                                      s_egrisi)
@@ -1736,9 +1550,9 @@ def test_A6_al_hourani_BANLIYO_ve_P_LoS_ACIYLA_ARTAR():
 
 
 def test_DD01_GORUS_HATTI_KALICI_ve_ORTALAMASI_MAKALENIN():
-    """DD-01 (K-242): görüş hattı engel noktasının bina hücresine bağlı —
-    hücreler üzerinden oran P(LoS, θ); küçük yer değiştirmede durum aynı;
-    karıştırıcı taşınınca yeni binalar."""
+    """Görüş hattı engel noktasının bina hücresine bağlıdır (DD-01, K-242):
+    hücreler üzerinden oran P(LoS, θ)'dır, küçük yer değiştirmede durum aynı
+    kalır, karıştırıcı taşınınca yeni binalar gelir."""
     import math
 
     from sim2.dunya.geometri import Nokta3
@@ -1872,14 +1686,12 @@ def test_A6_TAM_KOSU_defter_KAPANIR(senaryo, ek):
     assert k["gecerli"], k
 
 
-# ==========================================================================
-# A4 · HIZ UYARLAMASI — `v2/15` A4 (K-177)
-# ==========================================================================
+# --- hız uyarlaması (`v2/15` A4, K-177) ---
 _A4 = dict(islem_kazanci=True, bant_genisligi_hz=22e6, hiz_uyarlamasi=True)
 
 
 def test_A4_ARF_ns3_ile_AYNI_DIZI():
-    """G14 — ns-3 `ArfWifiManager`in birebir davranışı."""
+    """G14: ns-3 `ArfWifiManager`in davranışıyla birebir."""
     from sim2.mac.hiz import Arf
     a = Arf((1e6, 2e6, 5.5e6, 11e6), 10, 15)
     assert a.hiz(7) == 1e6, "en düşük hızdan başlar"
@@ -1900,14 +1712,14 @@ def test_A4_ARF_ns3_ile_AYNI_DIZI():
         a.basarisiz(7)
         assert a.hiz(7) == b
     s = Arf((1e6, 2e6), 10, 15)
-    for i in range(15):                # B,A,B,…,B — 15. denemede sayaç dolar
+    for i in range(15):  # B, A, B, ..., B; 15. denemede sayaç dolar
         (s.basarili if i % 2 == 0 else s.basarisiz)(3)
     assert s.hiz(3) == 2e6, "sayaç eşiği (15) başarıda yukarı çıkarır"
 
 
 def test_A4_TEK_BAG_SINR_ile_HIZ_SECIMI():
-    """🔒 KAPI (`v2/15` A4): tek bağ, sabit SNR; ARF'ye her denemede
-    Bernoulli(1 − PER) — ortalama hız SNR ile artar."""
+    """Tek bağ, sabit SNR; ARF'ye her denemede Bernoulli(1 − PER) verilir ve
+    ortalama hız SNR ile artar."""
     import random
     from sim2.cekirdek.rng import Akislar
     from sim2.dunya.topoloji import topoloji_kur
@@ -1933,9 +1745,9 @@ def test_A4_TEK_BAG_SINR_ile_HIZ_SECIMI():
 
 
 def test_A4_TAM_KOSU_defter_KAPANIR_ve_HIZ_YUKSELIR():
-    """Tam koşuda ARF beslenir ve hız başlangıçtan (1 Mb/s) yükselir; 11
-    Mb/s'e ulaşmayı tek bağ kapısı sınar (kısa küçük dünyada komşu başına
-    trafik seyrek)."""
+    """Tam koşuda ARF beslenir ve hız başlangıçtan (1 Mb/s) yükselir. 11 Mb/s'e
+    ulaşmayı tek bağ testi sınar, çünkü küçük dünyada komşu başına trafik
+    seyrektir."""
     kur, kosu = _kos("statik-surekli", "enyakin", bitis=4.0, **_A4)
     k, _ = _defter(kur, kosu)
     assert k["gecerli"], k
@@ -1948,9 +1760,7 @@ def test_A4_TAM_KOSU_defter_KAPANIR_ve_HIZ_YUKSELIR():
     assert all(d.hiz_denetcisi is None for d in kosu0.dugumler)
 
 
-# ==========================================================================
-# A7 · REFERANS DÜNYA — `v2/15` A7 (K-178)
-# ==========================================================================
+# --- referans dünya (`v2/15` A7, K-178) ---
 def test_A7_referans_dunyada_KISA_KOSU_defter_KAPANIR():
     from sim2.kanal.dunya import referans_2026
     kfg = referans_2026(kol="t", senaryo="bagimsiz-surekli", tohum=1000,
@@ -1966,9 +1776,7 @@ def test_A7_referans_dunyada_KISA_KOSU_defter_KAPANIR():
     assert satir["kapsam"]["dunya"] == "referans_2026"
 
 
-# ==========================================================================
-# B3 · GÖZLEM v2 — kendi GPS/INS'i ve telsiz sayaçları (`v2/15` B3, K-179)
-# ==========================================================================
+# --- gözlem: kendi GPS/INS'i ve telsiz sayaçları (`v2/15` B3, K-179) ---
 class _Dolulukcu(EnYakinKimlik):
     """Kanal doluluğunu ister; her kararın gözlemini kaydeder."""
 
@@ -2006,7 +1814,7 @@ def test_B3_DOLULUK_istemeyen_protokolde_OLCULMEDI():
 
 def test_B3_DOLULUK_surekli_karistiricida_TAM_MESGUL():
     """Güç kipinde 40 dBm'lik sürekli karıştırıcı 1 s'de açılır: her düğüm
-    ED'den meşgul — 1–4 s arası süre TAMAMEN sayılır."""
+    ED'den meşguldür, 1-4 s arası tamamen sayılır."""
     ortak = dict(karistirici_baslangic_s=1.0, karistirici_guc_override_dbm=40.0,
                  tasiyici_dinleme="guc")
     kur = kurulum_yap(_konfig("statik-surekli", 1000, 4.0, **ortak))
@@ -2037,9 +1845,7 @@ def test_B3_GPS_hatasi_CEP_DIKEY_ve_DILIM_icinde_SABIT():
     assert a == pytest.approx(b), "dilim (1 s) içinde hata sabit"
 
 
-# ==========================================================================
-# C · SENARYO EKSENLERİ — düğüm kaybı · enerji (`v2/15` C1 · C3, K-180)
-# ==========================================================================
+# --- senaryo eksenleri: düğüm kaybı ve enerji (`v2/15` C1, C3; K-180) ---
 _KAYIP = dict(kayip_dugum_sayisi=4, kayip_bas_s=1.0, kayip_bitis_s=3.0)
 
 
@@ -2105,9 +1911,9 @@ def test_C3_ENERJI_sure_DEGISMEZI_ve_FORMUL():
 
 
 def test_C1_YAYIN_ORTASINDA_olum_cerceve_VARINCA_gerceklesir(monkeypatch):
-    """🔴 K-180: ölüm kendi veri çerçevesinin ortasına düşerse ertelenir —
-    ertelenmeseydi alıcı ölü göndericiden "devralır", değişmez patlardı.
-    Gecikme kapalı ve açık (A5: varış çerçeve sonundan d/c sonra)."""
+    """Ölüm düğümün kendi veri çerçevesinin ortasına düşerse çerçeve varana
+    kadar ertelenir (K-180); ertelenmeseydi alıcı ölü göndericiden devralmış
+    olurdu. Yayılım gecikmesi kapalı ve açıkken sınanır."""
     from sim2.kosum import kayip
     from sim2.kosum.dugum import Dugum
     for ek in ({}, {"yayilim_gecikmesi": True}):
@@ -2153,9 +1959,7 @@ def test_KRE_kayipli_kosuda_defterler_MUTABIK():
     assert m0["gorev_teslim_orani"] == m0["pdr"]
 
 
-# ==========================================================================
-# FAZ 4.0 · KÂHİN REFERANS DÜNYAYI GÖRÜR · DÜNYA SEÇİMİ (K-183)
-# ==========================================================================
+# --- kâhin referans dünyayı görür, dünya seçimi (K-183) ---
 _GUCLU = dict(karistirici_baslangic_s=0.5, karistirici_guc_override_dbm=40.0)
 
 
@@ -2181,10 +1985,8 @@ def test_K183_kahin_GUC_KIPINDE_susan_vericinin_CIKAN_bagi_YOK():
 
 
 def test_K195_kahin_KARISTIRICI_CIZELGESINDE_grafigi_YENILER():
-    """🔴 K-195: kâhin grafiği yalnız hareket dilimiyle yenileniyordu; açık ·
-    sessiz çizelgeli karıştırıcıda (`derin_sizma`, 15 s · 15 s) aynı dilim
-    içindeki kapanma görünmüyordu. Artık üyelerin `devrede_mi` durumu
-    değişince grafik yeniden kurulur; karıştırıcısız kolda imza boş."""
+    """Kâhin grafiği, üyelerin `devrede_mi` durumu değişince yeniden kurulur
+    (K-195). Karıştırıcısız kolda imza boştur."""
     from kalibrasyon.kahin import KanalGrafigi
     kur = kurulum_yap(_konfig("statik-surekli", 1000, 40.0,
                               tehdit_senaryosu="derin_sizma",
@@ -2218,9 +2020,8 @@ def test_K183_kahin_HIZ_UYARLAMASINDA_bag_ARF_TABANINDA():
 
 def test_K183_dunya_secimi_ARGUMANI_cikarir_ORTAMA_yazar(monkeypatch):
     from kalibrasyon import dunya_secimi as DS
-    # 🔒 Önce `setenv`: `delenv` olmayan değişkende geri alma kaydı TUTMAZ;
-    # `secimi_oku`nun doğrudan yazdığı değer sonraki testlere sızıyordu
-    # (1 Ekim 2026, dosya sırası değişince U1 testleri kırıldı).
+    # Önce `setenv`: `delenv` olmayan değişkende geri alma kaydı tutmaz ve
+    # `secimi_oku`nun yazdığı değer sonraki testlere sızar.
     monkeypatch.setenv(DS.ORTAM, "olcek_1_50")
     monkeypatch.delenv(DS.ORTAM)
     assert DS.secili() == "olcek_1_50"
@@ -2236,10 +2037,9 @@ def test_K183_dunya_secimi_ARGUMANI_cikarir_ORTAMA_yazar(monkeypatch):
 
 
 def test_K183_ELLE_KURULUM_kuran_araclar_KURULABILIR_ve_KOSAR():
-    """🔴 K-183: Li zinciri ve iki çift `Kurulum`u elle kuruyor ve A5/C1
-    alanları eklenince KURULAMAZ hâle gelmişti — kimse fark etmedi, çünkü
-    son koşumları eskiydi. Bu duman testi onları her takımda kurdurur ve
-    kısa koşturur; `Kurulum`a yeni zorunlu alan eklenirse burada kırılır."""
+    """Li zinciri ve iki çift `Kurulum`u elle kurar (K-183). Bu duman testi
+    onları kurup kısa koşturur; `Kurulum`a yeni zorunlu alan eklenirse burada
+    görülür."""
     from kalibrasyon.iki_cift import kos as iki_cift_kos
     from kalibrasyon.li_replikasyonu import _kos as li_kos
     li = li_kos(3, 250.0, 1000, 50.0, bitis_s=1.0)
@@ -2258,10 +2058,10 @@ def test_K183_duyma_turetimi_KURULUMLA_AYNI():
 
 
 def test_K185_dunya_secimi_ALAN_gecersiz_kilma(monkeypatch):
-    """Faz 4.1 alan × güç taraması: `--alan` referans alanını ve görev
-    yarıçapını (alan oranıyla) değiştirir; eski dünyada etkisizdir."""
+    """`--alan` referans alanını ve görev yarıçapını (alan oranıyla)
+    değiştirir; eski dünyada etkisizdir."""
     from kalibrasyon import dunya_secimi as DS
-    # 🔒 Önce `setenv` (geri alma kaydı için; yukarıdaki testin notu).
+    # Önce `setenv` (geri alma kaydı için).
     for ad in (DS.ORTAM, DS.ALAN_ORTAM):
         monkeypatch.setenv(ad, "x")
         monkeypatch.delenv(ad)
@@ -2291,10 +2091,9 @@ def test_K186_kahin_ozeti_GUCLU_bilesenler_yonlu_grafikte():
 
 
 def test_K187_kalibrasyon_Konfigi_YALNIZ_dunya_seciminden_kurar():
-    """🔴 K-187: `theta_kollari` `--dunya` alıyordu ama ölçüm gövdesi
-    (`bag_kumesi._is_theta_hiz`) Konfig'i doğrudan kuruyordu — referans
-    dünya istenince SESSİZCE eski dünyayı ölçecekti. Bütün araçlar
-    `dunya_secimi.konfig` üzerinden kurar; muaflar gerekçeli."""
+    """Bütün araçlar Konfig'i `dunya_secimi.konfig` üzerinden kurar (K-187);
+    doğrudan kuran bir araç `--dunya` seçimini görmezdi. Muaflar gerekçelidir.
+    """
     muaf = {"dunya_secimi.py",        # seçimin kendisi
             "adim3_oncesi.py",        # tarihsel, dondurulmuş
             "mimari_denetimi.py",     # varsayılanları inceler

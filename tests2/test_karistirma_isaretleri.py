@@ -1,7 +1,6 @@
-"""Karıştırmanın yerel işaretleri — kaydedicinin saf yardımcıları (Faz 5-2
-teşhis (d), 16 Kasım 2026). Simülasyon yok; davranışın değişmediği duman
-koşusunda teşhis (c)'nin Babel satırıyla birebirlik olarak denetlenir.
-"""
+"""Karıştırmanın yerel işaretlerini kaydeden aletin
+(`kalibrasyon/karistirma_isaretleri.py`) saf yardımcıları. Simülasyon
+koşturmaz."""
 from collections import defaultdict
 
 import pytest

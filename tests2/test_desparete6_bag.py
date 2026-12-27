@@ -1,6 +1,6 @@
-"""DESPARETE 6 · B3 · bağın durumu — birim testleri
-(`v2/bilesen/B3-BAG-DURUMU.md` §13; madde numaraları test adlarında). B1 ve
-B2 gerçek nesnelerdir; kanca sırası kabuğunki gibidir (B1 → B2 → B3)."""
+"""DESPARETE 6, B3: bağın durumu, birim testleri (`v2/bilesen/B3-BAG-DURUMU.md`
+§13; madde numaraları test adlarında). B1 ve B2 gerçek nesnelerdir; kanca
+sırası kabuğunki gibidir (B1, B2, B3)."""
 
 from __future__ import annotations
 
@@ -55,7 +55,7 @@ class _Dugum:
         return t0 + (n - 1) * adim
 
 
-# --- madde 1 ---------------------------------------------------------------
+# --- madde 1 ---
 def test_1_maliyet():
     u = _Dugum()
     for i in range(3):
@@ -77,7 +77,7 @@ def test_1_maliyet():
 def test_1_maliyet_haric_araligiyla_istenir():
     u = _Dugum()
     t = u.olc(5, 0.0, oran=0.625)                        # 0–15 s
-    u.b2.saniye_adimi(15.5, 16.5, 0.9, 70.0, 0.3)        # kendi aralığım [15,5, ∞)
+    u.b2.saniye_adimi(15.5, 16.5, 0.9, 70.0, 0.3)  # kendi aralığım [15,5, ∞)
     u.b1.zaman_isle(22.6)                                # 16,5 … 22,5: 7 sıfır
     u.kanca(22.6)
     assert u.b3.maliyet(5)[1] == 103                     # sıfırlar sayılmadı
@@ -90,7 +90,7 @@ def test_1_maliyet_haric_araligiyla_istenir():
     assert t == 15.0
 
 
-# --- madde 2 ---------------------------------------------------------------
+# --- madde 2 ---
 def test_2_esik_yok():
     u = _Dugum()
     u.olc(5, 0.0, oran=0.05)                             # E = 20
@@ -98,7 +98,7 @@ def test_2_esik_yok():
     assert u.b3.durum(5) == OLAGAN
 
 
-# --- madde 3 ---------------------------------------------------------------
+# --- madde 3 ---
 def test_3_durum_gecisleri_ve_olay():
     u = _Dugum()
     for i in range(3):
@@ -128,7 +128,7 @@ def test_3_durum_gecisleri_ve_olay():
     assert u.b3.sayac["son_care_olagan"] == 1
 
 
-# --- madde 4 ---------------------------------------------------------------
+# --- madde 4 ---
 def test_4_bildirim():
     u = _Dugum()
     t = u.olc(5, 0.0, oran=0.8)
@@ -148,7 +148,7 @@ def test_4_bildirim():
     assert k.b3.durum(5) == OLAGAN
 
 
-# --- madde 5 ---------------------------------------------------------------
+# --- madde 5 ---
 def test_5_gonderici():
     u = _Dugum(Bayraklar(veri_yok=False))                # "veri yok"tan ayrı
     t = u.olc(5, 0.0, oran=0.8)                          # t = 15
@@ -160,9 +160,9 @@ def test_5_gonderici():
     assert u.b3.sebepler(5) == {GONDERICI}               # 23,9 − 19,0 ≤ 5
     u.kanca(24.1)
     assert u.b3.sebepler(5) == frozenset()               # 5 s doldu
-    u.kayit(5, 24.5, 7)                                  # yine başarısız: döner
+    u.kayit(5, 24.5, 7)  # yine başarısız: döner
     assert u.b3.sebepler(5) == {GONDERICI}
-    u.kayit(5, 24.7, 3)                                  # başarılı: hemen kalkar
+    u.kayit(5, 24.7, 3)  # başarılı: hemen kalkar
     assert u.b3.sebepler(5) == frozenset()
     # Kendi aralığımdaki başarılı kayıt sebebi kaldırmaz.
     v = _Dugum()
@@ -175,7 +175,7 @@ def test_5_gonderici():
     assert t == 15.0
 
 
-# --- madde 6 ---------------------------------------------------------------
+# --- madde 6 ---
 def test_6_veri_yok():
     u = _Dugum(KATMANSIZ)                                # yalnız çekirdek
     u.olc(5, 0.0, oran=0.8)
@@ -206,20 +206,20 @@ def test_6_veri_yok():
     assert w.b3.sebepler(5) == frozenset()               # bayrak kapalı
 
 
-# --- madde 7 ---------------------------------------------------------------
+# --- madde 7 ---
 def test_7_gecit_istisnasi():
     u = _Dugum()
     t = u.olc(GECIT, 0.0, oran=0.8)
     u.selam(GECIT, t + 1, 0.8, bit=True)
     for x in (t + 1.1, t + 1.2, t + 1.3):
         u.kayit(GECIT, x, 7)
-    assert u.b3.durum(GECIT) == OLAGAN                   # bildirim, gönderici yok
+    assert u.b3.durum(GECIT) == OLAGAN  # bildirim, gönderici yok
     assert u.b3.sayac["gecit_istisnasi"] == 1
     u.kayit(GECIT, t + 1.4, 7)                           # 4 vazgeçme: veri yok
     assert u.b3.sebepler(GECIT) == {VERI_YOK}
 
 
-# --- madde 8 ---------------------------------------------------------------
+# --- madde 8 ---
 def test_8_haric_aralik():
     u = _Dugum()
     u.olc(5, 100.0, oran=0.8)
@@ -237,7 +237,7 @@ def test_8_haric_aralik():
         assert v.b3.haric_listesi(5, v.b2) == ()
 
 
-# --- madde 9 ---------------------------------------------------------------
+# --- madde 9 ---
 def test_9_oran_listesi_yalniz_kendi_araliklarimla():
     u = _Dugum()
     u.olc(5, 0.0, oran=0.8)
@@ -251,7 +251,7 @@ def test_9_oran_listesi_yalniz_kendi_araliklarimla():
     assert h.b3.oran_listesi(22.6, h.b1, h.b2) == ((5, 9 / 16),)   # ham
 
 
-# --- madde 10 --------------------------------------------------------------
+# --- madde 10 ---
 def test_10_sira_ayni_kancada_b2_olayi_b3te():
     u = _Dugum()
     u.olc(5, 0.0, oran=0.8)
@@ -259,11 +259,11 @@ def test_10_sira_ayni_kancada_b2_olayi_b3te():
         u.kayit(5, x, 7)
     assert u.b3.durum(5) == OLAGAN
     u.b1.veri_sonucu(5, 15.3, False, 6, "veri")          # niyetsiz kanca
-    u.kanca(15.4)                                        # B2'nin olayı, sonra B3
+    u.kanca(15.4)  # B2'nin olayı, sonra B3
     assert u.b3.sebepler(5) == {GONDERICI}
 
 
-# --- madde 11 --------------------------------------------------------------
+# --- madde 11 ---
 def test_11_ornek_senaryo():
     """§12: i'nin komşuları j (1,6) ve k (2,1); geçit başka bir düğüm."""
     j, k = 1, 2
@@ -271,17 +271,17 @@ def test_11_ornek_senaryo():
     for n in range(52):                                  # 100,0 … 151,0
         u.selam(j, 100.0 + n, 0.625)
         u.selam(k, 100.5 + n, 1 / 2.1)
-    # 1 · Olağan.
+    # 1. Olağan.
     assert u.b3.maliyet(j)[1] == 103 and u.b3.maliyet(k)[1] == 135
     assert u.b3.durum(j) == u.b3.durum(k) == OLAGAN
-    # 3 · j'ye giden çerçeveler (152,1 · 153,5 · 155,0) tam denemeyle biter.
+    # 3. j'ye giden çerçeveler (152,1, 153,5, 155,0) tam denemeyle biter.
     u.selam(j, 152.0, 0.625)
     for x in (152.1, 153.5):
         u.kayit(j, x, 7)
     assert u.b3.durum(j) == OLAGAN
     u.kayit(j, 155.0, 7)
     assert u.b3.sebepler(j) == {GONDERICI}
-    # 2 · j girişimde: 153,0 ve 154,0'daki selamları kayboldu, 155,1'de bit 1.
+    # 2. j girişimde: 153,0 ve 154,0'daki selamları kayboldu, 155,1'de bit 1.
     u.selam(j, 155.1, 0.3, bit=True, aralik=2.0, kayip=2)
     assert u.b3.sebepler(j) == {BILDIRIM, GONDERICI}
     liste = u.b3.haric_listesi(j, u.b2)
@@ -290,11 +290,11 @@ def test_11_ornek_senaryo():
     for x in (157.1, 159.1, 161.1, 163.1):               # bit 1 sürüyor
         u.selam(j, x, 0.3, bit=True, aralik=2.0)
     assert GONDERICI not in u.b3.sebepler(j)             # 155 + 5'te kalktı
-    # 4 · Karıştırma bitiyor: 165,9'da bit 0.
+    # 4. Karıştırma bitiyor: 165,9'da bit 0.
     u.selam(j, 165.9, 0.3, bit=False, aralik=2.0, kayip=0)
     assert u.b3.durum(j) == OLAGAN and u.b3.maliyet(j)[1] == 103
     assert u.b2.bildirim_araliklari(j)[-1] == (155.1, 165.9)
-    # 5 · Kanal kilidi (180,0–190,0). Önce j yine ardıl, çerçeveler gidiyor.
+    # 5. Kanal kilidi (180,0–190,0). Önce j yine ardıl, çerçeveler gidiyor.
     for x in (167.9, 169.9, 171.9, 173.9, 175.9, 177.9, 179.9):
         u.selam(j, x, 0.625, aralik=2.0)
     for x in (170.0, 175.0, 179.5):
@@ -307,12 +307,12 @@ def test_11_ornek_senaryo():
     u.kayit(j, 187.0, 7)                                 # sebep hemen döner
     assert u.b3.sebepler(j) == {GONDERICI, VERI_YOK}     # son 4 kayıt vazgeçme
     for x in (190.0, 190.01, 190.02, 190.03, 190.04):    # kuyruktaki selamlar:
-        u.selam(j, x, 0.625, aralik=2.0)                 # geri alma sıfırları siler
-    u.kanca(192.1)                                       # 187 + 5: ikisi de kalkar
+        u.selam(j, x, 0.625, aralik=2.0)  # geri alma sıfırları siler
+    u.kanca(192.1)  # 187 + 5: ikisi de kalkar
     assert u.b3.durum(j) == OLAGAN
     u.kayit(j, 192.2, 2)                                 # 2. denemede onay
     assert u.b3.durum(j) == OLAGAN and u.b3.maliyet(j)[1] == 103
-    # 7 · Kendim karıştırılırken [238, 249]: ölçüler ve oranlar korunur.
+    # 7. Kendim karıştırılırken [238, 249]: ölçüler ve oranlar korunur.
     v = _Dugum()
     for n in range(38):                                  # 200,0 … 237,0
         v.selam(j, 200.0 + n, 0.625)
@@ -326,9 +326,9 @@ def test_11_ornek_senaryo():
     v.kanca(249.4)                                       # selamlar kayboldu
     assert v.b2.kendi_araliklar() == ((238.0, 249.0),)
     assert v.b3.maliyet(j)[1] == 103 and v.b3.maliyet(k)[1] == 135
-    assert v.b3.durum(j) == OLAGAN                       # vazgeçmeler sayılmadı
+    assert v.b3.durum(j) == OLAGAN  # vazgeçmeler sayılmadı
     assert dict(v.b3.oran_listesi(249.4, v.b1, v.b2)) == {j: 1.0, k: 1.0}
-    # 6 · Veri yok (karıştırma eki kapalı): l (1,4).
+    # 6. Veri yok (karıştırma eki kapalı): l (1,4).
     l, w = 3, _Dugum(KATMANSIZ)
     for n in range(16):
         w.selam(l, 204.0 + n, 1 / 1.4)

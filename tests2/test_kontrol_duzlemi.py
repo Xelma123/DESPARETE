@@ -1,16 +1,9 @@
-"""
-Kontrol düzlemi — P1–P8 doğrulama kapıları. K-112, `v2/13-KONTROL-DUZLEMI.md` §09.
+"""Kontrol düzlemi testleri P1-P11 (K-112, `v2/13-KONTROL-DUZLEMI.md` §09).
 
-🔒 KAPILAR KONTROL KODUNUN KENDİ SAYAÇLARINA GÜVENMEZ
-=====================================================
-Her kapı kanıtını mekanizmanın DIŞINDAN toplar: havaya çıkan her iletim
-`Ortam.ekle`de, her alım kararı `AliciZinciri.cerceve_bitti`de, her olay
-`OlayKuyrugu.ekle`de gözlenir. Kontrol defterinin söylediği, bu bağımsız
-gözlemle birebir eşleşmek zorundadır — "ölçüm aletine, ölçtüğü şeyden az
-güven" (K-109).
-
-🔒 HİÇBİR KAPI BOŞ GEÇMEZ: her biri kanıt sayısının sıfırdan büyük olduğunu
-da sınar (K-110'un `aktarilan_paket = 0` dersi).
+Her test kanıtını mekanizmanın dışından toplar: iletimler `Ortam.ekle`de, alım
+kararları `AliciZinciri.cerceve_bitti`de, olaylar `OlayKuyrugu.ekle`de gözlenir
+ve kontrol defterinin sayılarıyla karşılaştırılır. Kanıt sayısının sıfırdan
+büyük olduğu da denetlenir.
 """
 
 from __future__ import annotations
@@ -52,9 +45,7 @@ from sim2.mac.alici import AliciZinciri  # noqa: E402
 from sim2.yapilandirma.konfig import Konfig  # noqa: E402
 from test_kosum import _konfig  # noqa: E402
 
-# ==========================================================================
-# SINAV PROTOKOLÜ — taban çizgisi DEĞİL, mekanizmanın koşum aleti
-# ==========================================================================
+# --- sınav protokolü: mekanizmanın koşum aleti ---
 HELLO = MesajBicimi("SINAV_HELLO", (("tip", 8), ("kaynak", 8), ("sira", 32)))
 ISTEK = MesajBicimi("SINAV_ISTEK", (("tip", 8), ("kaynak", 8), ("sira", 32)),
                     tekrarli=(("yol", 8),))
@@ -68,9 +59,9 @@ def yeni_kayit() -> dict:
 
 
 class SinavProtokolu:
-    """Veriyi kimliği yakın komşuya iletir; kontrol düzleminin HER yolunu açar:
-    periyodik yayın · karardan unicast istek + dinamik uyandırma · alımdan
-    unicast cevap."""
+    """Veriyi kimliği yakın komşuya iletir ve kontrol düzleminin her yolunu
+    kullanır: periyodik yayın, karardan tek alıcılı istek ve dinamik uyandırma,
+    alımdan tek alıcılı cevap."""
 
     ad = "kontrol_sinav"
     __slots__ = ("kimlik", "kayit", "sira", "karar_no")
@@ -136,14 +127,14 @@ class SinavProtokolu:
         return ()
 
     def iletim_basarisiz(self, gozlem, hedef, tur):
-        """Y3 · R3 — MAC vazgeçti. Sınav protokolü yalnız KAYDEDER."""
+        """MAC vazgeçti; sınav protokolü yalnız kaydeder."""
         self.kayit["iletim_basarisiz"].append(
             (gozlem.dugum, hedef, tur, float(gozlem.saat_s)))
         return ()
 
 
 class VeriIkizi:
-    """SinavProtokolu'nun veri kararlarının AYNISI, kontrol kancası YOK."""
+    """SinavProtokolu'nun veri kararlarıyla aynı, kontrol kancası yok."""
 
     ad = "veri_ikizi"
     __slots__ = ("kimlik",)
@@ -169,14 +160,12 @@ class VeriIkizi:
         return {}
 
 
-# ==========================================================================
-# BAĞIMSIZ GÖZLEM — mekanizmanın dışından
-# ==========================================================================
+# --- bağımsız gözlem ---
 class Casus:
     def __init__(self, monkeypatch):
         self.iletimler: list = []            # (gönderen, tip, bayt, süre, baş)
         self.alim: dict = {}                 # (alıcı, id(iletim)) -> başarılı
-        self.kontrol_alimlari: list = []     # (alıcı, gönderen, istek, no, başarılı)
+        self.kontrol_alimlari: list = []  # (alıcı, gönderen, istek, no, sonuç)
         self.olaylar: list = []              # (zaman, geri_çağrı, args)
         o_ekle, a_bitti = Ortam.ekle, AliciZinciri.cerceve_bitti
         k_bitti, q_ekle = Kosu._cerceve_bitti, OlayKuyrugu.ekle
@@ -195,9 +184,8 @@ class Casus:
             return s
 
         def kosu_bitti(self, n, iletim, yuk):
-            # 🔴 `id()` yeniden kullanılabilir: önceki bir iletimin kaydı bu
-            # alımda `cerceve_bitti` hiç sonuç döndürmezse (önbelgede reddedildi)
-            # BAYAT bir "başarılı" okunabilirdi. Önce silinir.
+            # `id()` yeniden kullanılabilir; önceki bir iletimin kaydı bu alıma
+            # karışmasın diye önce silinir.
             casus.alim.pop((n, id(iletim)), None)
             k_bitti(self, n, iletim, yuk)
             if yuk[0] == "kontrol":
@@ -228,9 +216,7 @@ def _kos(senaryo="statik-yok", tohum=1000, bitis=30.0, fabrika=None, **ek):
 KAYIPLI = dict(senaryo="statik-surekli", karistirici_baslangic_s=2.0)
 
 
-# ==========================================================================
-# P1 · BEDEL — tek kaynak, gerçek hava süresi, çift fatura yok
-# ==========================================================================
+# --- P1: bedel (tek kaynak, gerçek hava süresi) ---
 def test_P1_boyut_RFC_alanlarindan_ve_kapsulleme_TEK_KAYNAKTAN():
     k = Konfig(kol="t")
     y = {"tip": 2, "kaynak": 3, "sira": 9, "yol": (1, 2, 3)}
@@ -279,12 +265,10 @@ def test_P1_sayac_HAVAYA_CIKANLA_birebir_cift_fatura_yok(monkeypatch):
     assert defter["defter"]["iletim"] == n_kontrol
 
 
-# ==========================================================================
-# P2 · MAC ORTAKLIĞI — aynı DCF, aynı `gonder`, unicast onay + yeniden deneme
-# ==========================================================================
+# --- P2: MAC ortaklığı (aynı DCF, tek alıcılıda onay ve yeniden deneme) ---
 def test_P2_kontrol_VERIYLE_AYNI_MACI_paylasiyor():
     """Aynı tohum, aynı veri kararları: kontrol trafiği eklenince veri
-    zamanlaması DEĞİŞMELİ — ayrı bir kanal olsaydı değişmezdi."""
+    zamanlaması değişir; ayrı bir kanal olsaydı değişmezdi."""
     kur_k, _, kayit = _kos()
     kur_v, _, _ = _kos(fabrika=lambda i: VeriIkizi(i))
     assert kayit["gonderilen"], "boş geçmemeli"
@@ -307,9 +291,7 @@ def test_P2_unicast_ONAYLANIR_yayin_ONAYLANMAZ(monkeypatch):
     assert d["iletim"] > sonuc, "kayıplı kolda YENİDEN DENEME gözlenmeli"
 
 
-# ==========================================================================
-# P3 · TESLİM SEMANTİĞİ — yalnız başarıda; yayında alıcı başına; unicast hedefte
-# ==========================================================================
+# --- P3: teslim semantiği (yalnız başarıda) ---
 def test_P3_teslim_FIZIKSEL_BASARIYLA_birebir(monkeypatch):
     casus = Casus(monkeypatch)
     kur, kosu, kayit = _kos(**KAYIPLI)
@@ -334,9 +316,7 @@ def test_P3_teslim_FIZIKSEL_BASARIYLA_birebir(monkeypatch):
     assert all(t[0] != t[1] for t in kayit["teslim"]), "kendi çerçevesi teslim"
 
 
-# ==========================================================================
-# P4 · ZAMANLAYICILAR — iki AYRI mekanizma
-# ==========================================================================
+# --- P4: zamanlayıcılar ---
 def test_P4_periyodik_ve_dinamik_AYRI_ve_DOGRU_ANLARDA(monkeypatch):
     casus = Casus(monkeypatch)
     kur, kosu, kayit = _kos()
@@ -392,9 +372,7 @@ def test_P4_slottan_kisa_uyandirma_DURDURUR():
         Uyandirma(0.0, "sifir")
 
 
-# ==========================================================================
-# P5 · UYANDIRMA TAVANI — aşımda deterministik FAIL, sessiz düşürme yok
-# ==========================================================================
+# --- P5: uyandırma tavanı (aşımda hata) ---
 class Tasan(SinavProtokolu):
     __slots__ = ()
 
@@ -421,22 +399,16 @@ def test_P5_tavan_ALTINDA_hicbir_uyandirma_DUSMEZ():
     assert kayit["dinamik_istek"] and kk["kontrol_uyandirma_tamam"]
 
 
-# ==========================================================================
-# P6 · SÖZLEŞME YÜZEYİ — pencere büyümedi, geri referans yok, hepsi-ya-hiç
-# ==========================================================================
+# --- P6: sözleşme yüzeyi ---
 def test_P6_gozlem_penceresi_BUYUMEDI():
-    # 🔴 12 → 17: `v2/15` B3 (K-179, öğrenci onayı K-170) — kendi GPS/INS'i
-    # (konum, hız) ve telsiz sayaçları (meşgul süre, PHY hatası, alınan
-    # çerçeve). Hepsi gerçek telsizin ve otopilotun verdiği şeyler.
+    # `v2/15` B3 (K-179): kendi GPS/INS'i (konum, hız) ve telsiz sayaçları
+    # (meşgul süre, PHY hatası, alınan çerçeve) dâhil.
     assert len(IZINLI_GOZLEM_ALANLARI) == 17
-    # 🔴 7 → 6: `bildirdigi_konum` kaldırıldı (16 Eylül 2026, K-131). Alan
-    # protokolden bağımsız olarak HER ZAMAN boştu; konum isteyen protokol onu
+    # `bildirdigi_konum` yoktur (K-131); konum isteyen protokol onu
     # `beacon_yuku`na koyar ve bedelini öder.
     assert len(IZINLI_KOMSU_ALANLARI) == 6
-    # 🔴 5 → 6: `kaynak_sira` eklendi (23 Eylül 2026, K-157). Başlıkta yazar
-    # ve bedeli ödenir; küresel paket kimliği bilerek açılmadı (`v2/05` §3.3).
-    # 🔴 6 → 7: `rota` eklendi (11 Ekim 2026, K-232) — DSR ailesinin kaynak
-    # rotası başlıkta yazar, bedeli adres başına bayt (JarmRout'un sadakati).
+    # `kaynak_sira` (K-157) ve `rota` (K-232) dâhil; ikisi de başlıkta taşınır
+    # ve bedeli ödenir. Küresel paket kimliği görünmez (`v2/05` §3.3).
     assert len(IZINLI_PAKET_ALANLARI) == 7
 
 
@@ -508,9 +480,7 @@ def test_P1_dogrudan_kurulum_da_BEDEL_DENETIMINDEN_gecer():
             KontrolIstegi(hedef=None, bicim=HELLO, yuk=yuk, mesaj_bayt=bayt)
 
 
-# ==========================================================================
-# P7 · BELİRLENİMCİLİK — kontrol trafiği VARKEN
-# ==========================================================================
+# --- P7: belirlenimcilik ---
 _OYNAK = ("kosu_kimligi", "calisma_kimligi", "zaman_damgasi_utc")
 
 
@@ -519,8 +489,8 @@ def _satir_json(**ek) -> str:
     s = sonuc_satiri(kur, kosu.dugumler, "kontrol_sinav")
     for a in _OYNAK:
         s["kimlik"].pop(a)
-    # 🔒 `ortam` koşum ORTAMINI kaydeder (Python sürümü, PYTHONHASHSEED…) —
-    # değişmesi gereken şey odur; sonuç değil. Karşılaştırmadan çıkar.
+    # `ortam` koşum ortamını kaydeder (Python sürümü, PYTHONHASHSEED);
+    # karşılaştırmaya girmez.
     s.pop("ortam")
     return json.dumps(s, sort_keys=True, default=list)
 
@@ -545,9 +515,7 @@ def test_P7_PYTHONHASHSEED_sonucu_DEGISTIRMIYOR():
     assert cikti[0] == cikti[1]
 
 
-# ==========================================================================
-# P8 · UÇTAN UCA KANAL — kayıp gözlenir, iki defter de kapanır
-# ==========================================================================
+# --- P8: kayıplı kanalda uçtan uca ---
 def test_P8_kayipli_kanalda_UCTAN_UCA(monkeypatch):
     casus = Casus(monkeypatch)
     kur, kosu, kayit = _kos(**KAYIPLI)
@@ -557,8 +525,8 @@ def test_P8_kayipli_kanalda_UCTAN_UCA(monkeypatch):
     basari = sum(1 for *_, b in casus.kontrol_alimlari if b)
     assert kur.kanal.karistirici is not None
     assert kayip > 0 and basari > 0, "kanal gerçekten kayıplı olmalı"
-    # K-166 (denetim O-3): eski iddia (`… >= 0`) tanım gereği doğruydu.
-    # Kayıplı kanalda unicast vazgeçmesi GÖZLENMELİ — ölçüldü: 22 / 550.
+    # K-166: kayıplı kanalda tek alıcılı vazgeçme gözlenmelidir (ölçülen 22 /
+    # 550).
     assert d["unicast_vazgecilen"] > 0, "kayıplı kanalda vazgeçme yok"
     assert k["korunum_tamam"] and k["mutabakat_tamam"] \
         and k["iletim_sonucu_tamam"], "VERİ defteri bozuldu"
@@ -568,9 +536,7 @@ def test_P8_kayipli_kanalda_UCTAN_UCA(monkeypatch):
     assert d["istenen"] == gonderilen, "her niyet deftere girmeli"
 
 
-# ==========================================================================
-# Y1 · KONTROL İSTATİSTİKLERİ SAYAÇ KÜTÜĞÜNDE — `v2/07` §18 Y1 · `v2/13` R8
-# ==========================================================================
+# --- Y1: kontrol istatistikleri sayaç kütüğünde (`v2/07` §18 Y1) ---
 def test_Y1_her_defter_alani_SAYACTA_ve_dugum_TOPLAMINA_ESIT():
     kur, kosu, _ = _kos(**KAYIPLI)
     s = kur.sayaclar.disa_ver()
@@ -613,9 +579,7 @@ def test_Y1_mesaj_bicimi_dokumu_HAVAYA_CIKANLA_birebir(monkeypatch):
         assert 0 < v["cerceve"] <= tum[ad]["cerceve"]
 
 
-# ==========================================================================
-# P9 · Y3 · R2 — KOŞUM BEACON'I PROTOKOL BAŞINA KAPATILABİLİR
-# ==========================================================================
+# --- P9: koşum beacon'ı protokol başına kapatılabilir ---
 class BeaconsuzSinav(SinavProtokolu):
     """Kontrol düzlemini kullanır ama koşum beacon'ını kapatır."""
 
@@ -624,10 +588,8 @@ class BeaconsuzSinav(SinavProtokolu):
 
 
 def test_P9_kosum_beaconi_KAPATILABILIR_komsu_tablosu_BOS_kalir():
-    """🔒 Kapatan protokolde beacon HİÇ çizelgelenmez; komşu listesi boş kalır.
-
-    ⚠️ Kapı boş geçmesin: aynı koşu beacon AÇIKKEN de ölçülür — gönderilen
-    beacon sayısı orada sıfırdan büyük olmalı, yoksa test hiçbir şey ölçmez.
+    """Kapatan protokolde beacon hiç çizelgelenmez, komşu listesi boş kalır.
+    Aynı koşu beacon açıkken de ölçülür ve orada sayı sıfırdan büyük olmalıdır.
     """
     kayit = yeni_kayit()
     kur, kosu, _ = _kos(bitis=8.0, fabrika=lambda i: BeaconsuzSinav(i, kayit))
@@ -644,7 +606,8 @@ def test_P9_kosum_beaconi_KAPATILABILIR_komsu_tablosu_BOS_kalir():
 
 
 def test_P9_kontrol_duzlemsiz_protokol_beaconi_KAPATAMAZ():
-    """Kancasız ve beacon'sız bir protokol kalıcı olarak KÖR olurdu."""
+    """Kontrol kancası olmayan bir protokol beacon'ı kapatamaz; komşularını hiç
+    göremezdi."""
     class Kor(VeriIkizi):
         __slots__ = ()
         kosum_beaconi = False
@@ -653,9 +616,7 @@ def test_P9_kontrol_duzlemsiz_protokol_beaconi_KAPATAMAZ():
         _kos(bitis=5.0, fabrika=lambda i: Kor(i))
 
 
-# ==========================================================================
-# P10 · Y3 · R3 — MAC VAZGEÇİNCE PROTOKOL HABERDAR OLUR
-# ==========================================================================
+# --- P10: MAC vazgeçince protokole bildirilir ---
 def test_P10_MAC_vazgecince_protokole_BILDIRILIR_ve_SAYILIR():
     """Karıştırıcı altında unicast vazgeçmeleri olur ve kanca her birinde çağrılır."""
     kayit = yeni_kayit()
@@ -693,11 +654,9 @@ def test_P10_DORT_KANCA_YETMEZ_besincisi_ZORUNLU():
         _kos(bitis=5.0, fabrika=lambda i: Eksik(i))
 
 
-# ==========================================================================
-# P11 · Y3 · R4 — TİTREŞİMİ SİMÜLATÖR ÇEKER, DEFTER KAPALI KALIR
-# ==========================================================================
+# --- P11: titreşimi simülatör çeker ---
 class TitresimliSinav(SinavProtokolu):
-    """Periyodik yayınını ve uyandırmasını TİTREŞİMLE ister."""
+    """Periyodik yayınını ve uyandırmasını titreşimle ister."""
 
     __slots__ = ()
 
@@ -745,9 +704,7 @@ def test_P11_gecersiz_titresim_REDDEDILIR(jitter):
                           jitter_s=jitter)
 
 
-# ==========================================================================
-# `v2/15` B1 (K-172) — kontrol ve kontrol onayı çerçeveleri de bildirilir
-# ==========================================================================
+# --- kontrol ve onay çerçeveleri de bildirilir (`v2/15` B1, K-172) ---
 def test_B1_KONTROL_ve_KONAY_cerceveleri_de_duyuluyor():
     duyulan: list = []
 
@@ -764,14 +721,12 @@ def test_B1_KONTROL_ve_KONAY_cerceveleri_de_duyuluyor():
     assert len(duyulan) == s["duyma_bildirimi"] == s["alim_basarili"]
     turler = {t for _, t, _ in duyulan}
     assert {"kontrol", "konay", "veri", "onay"} <= turler, turler
-    # yayın kontrolünde hedef yok, unicast'ta var — ikisi de görülmeli
+    # yayın kontrolünde hedef yok, tek alıcılıda var; ikisi de görülmeli
     kontrol_hedefleri = {h is None for _, t, h in duyulan if t == "kontrol"}
     assert kontrol_hedefleri == {True, False}
 
 
-# ==========================================================================
-# `v2/15` A4 (K-177) — kontrol unicast'ı ARF hızıyla, yayın temel hızda
-# ==========================================================================
+# --- tek alıcılı kontrol ARF hızıyla, yayın temel hızda (K-177) ---
 def test_A4_KONTROL_unicast_ARF_ile_defter_KAPANIR():
     kur, kosu, _ = _kos(bitis=10.0, islem_kazanci=True,
                         bant_genisligi_hz=22e6, hiz_uyarlamasi=True)

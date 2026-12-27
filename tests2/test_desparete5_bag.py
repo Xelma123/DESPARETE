@@ -1,7 +1,7 @@
-"""DESPARETE 5 · bağın durumu ve ölçüsü (KK-01) ve bağa ait karıştırma
-kanıtı (KK-03 B). Senaryolar kural kâğıtlarının örneklerinden ve bağımsız
-denetimin raporlarından (`arsiv/denetim/DENETIM-RAPORU-KURAL-2026-11-17*`).
-Simülatörsüz: zaman ve olaylar elle verilir."""
+"""DESPARETE 5: bağın durumu ve ölçüsü (KK-01) ve bağa ait karıştırma kanıtı
+(KK-03 B). Senaryolar kural belgelerinin örneklerinden ve denetim
+raporlarındandır (`arsiv/denetim/DENETIM-RAPORU-KURAL-2026-11-17*`).
+Simülatörsüz; zaman ve olaylar elle verilir."""
 
 from __future__ import annotations
 
@@ -17,8 +17,8 @@ from protokoller.desparete5_bicim import (
     maliyet_birimi, maliyet_topla, sira_buyuk, sira_farki)
 
 D = Degerler()
-# 18 Kasım'ın tam sürümü: eski veri tetiği, askıda, veri cezası (19 Kasım'da
-# yeni sürümde kalktı; kodda bayrakla yeniden üretilir).
+# Önceki tasarımın tam sürümü (eski veri tetiği, askıda, veri cezası),
+# bayrakla.
 ESKI_TAM = Bayraklar(vazgecme_tetigi=False, egim=False, duzgun_gecis=False,
                      veri_kotu_tetigi=True)
 J = 7
@@ -63,9 +63,7 @@ def basarisiz(tab, t, n=1, ara=0.5):
     return t + (n - 1) * ara
 
 
-# ==========================================================================
-# Birimler ve yardımcılar
-# ==========================================================================
+# --- birimler ve yardımcılar ---
 def test_BIRIMLER_KK00_genel_kural_3():
     assert maliyet_birimi(1.5) == 96
     assert maliyet_birimi(1.367) == 88            # 87,49 → yukarı
@@ -96,9 +94,7 @@ def test_BAYRAK_BAGIMLILIKLARI():
     assert not ESKI_CEKIRDEK.vazgecme_tetigi and not ESKI_CEKIRDEK.duzgun_gecis
 
 
-# ==========================================================================
-# KK-01/1–5, 11–12 · ölçü ve iki eşik
-# ==========================================================================
+# --- ölçü ve iki eşik (KK-01/1-5, 11-12) ---
 def test_YENI_KOMSU_KOTUDE_baslar_ORNEK_EN_AZ_ile_doner():
     tab = BagTablosu(D, TAM)
     k = Komsu(tab)
@@ -128,12 +124,10 @@ def test_ZAMAN_ASIMI_1_5_a_sonra_her_a():
 
 
 def test_GERI_ALMA_fazla_sayilan_butun_sifirlar_G4():
-    """Olaydan sonra ilan edilen aralık 0,55 s; komşunun gerçek aralığı
-    büyüdüğü için zaman aşımları fazla 0 sayar. Geç gelen selam fazlanın
-    hepsini geri alır (RFC 8966 Ek A), yalnız sonuncusunu değil.
-
-    Karıştırma kapalı: açıkken üçüncü sıfır sessizlik kanıtı olur ve ölçü
-    donar (bu da beklenen davranış; aşağıdaki testlerde)."""
+    """Komşunun gerçek aralığı büyüdüğü için zaman aşımları fazla 0 sayar; geç
+    gelen selam fazlanın hepsini geri alır (RFC 8966 Ek A). Karıştırma
+    kapalıdır, çünkü açıkken üçüncü sıfır sessizlik kanıtı olur ve ölçü donar.
+    """
     tab, k, t = kur(CEKIRDEK, desen=[1] * 16)
     k.selam(t + 0.5, aralik=0.55)                 # olay selamı
     n0 = len(bag(tab).gecmis)
@@ -156,10 +150,10 @@ def test_YENIDEN_BASLAMA_bosluk_N_den_buyuk():
 
 def test_IKI_ESIK_OLAGAN_KOTU_ve_donus():
     tab, k, t = kur(desen=[1] * 16)
-    # d_f 0,2 bildirilirse ETX = 5 > 4 → KÖTÜ (cezasız).
+    # d_f 0,2 bildirilirse ETX = 5 > 4: kötü (cezasız).
     k.selam(t + 2.0, bildirilen=0.2)
     assert bag(tab).durum == KOTU and not bag(tab).ceza_bekliyor
-    # 0,3 → ETX 3,33: E_DON'un (3) altında değil, KÖTÜ kalır.
+    # 0,3 → ETX 3,33: E_DON'un (3) altında değil, kötü kalır.
     k.selam(t + 4.0, bildirilen=0.3)
     assert bag(tab).durum == KOTU
     k.selam(t + 6.0, bildirilen=0.9)
@@ -167,8 +161,8 @@ def test_IKI_ESIK_OLAGAN_KOTU_ve_donus():
 
 
 def test_KARISTIRMA_KAPALIYKEN_sessiz_komsu_ETXten_KOTU_G3():
-    """`karistirma_durumu` kapalıyken "sondaki k sıfır hariç" istisnası
-    yok: sessiz komşu silinmeden önce ETX'ten KÖTÜ olur."""
+    """`karistirma_durumu` kapalıyken sessiz komşu silinmeden önce ETX'ten kötü
+    olur."""
     tab, _, t = kur(CEKIRDEK, desen=[1] * 16)
     tab.zaman_isle(t + 3.3 + 2.2 * 11 - 0.01)     # 11 sıfır: d_r 5/16
     assert bag(tab).durum == OLAGAN
@@ -194,14 +188,12 @@ def test_SILME_30_s_ve_kendi_durumumda_duraklama():
     assert J not in tab.baglar
 
 
-# ==========================================================================
-# KK-01/6–11 · veri tetiği, ASKIDA, KARIŞTIRILIYOR, ceza
-# ==========================================================================
+# --- veri tetiği, askıda, karıştırılıyor, ceza (KK-01/6-11) ---
 def test_KARISTIRICIYA_COK_YAKIN_ALICI_ASKIDA_sonra_sessizlikle_KARISTIRILIYOR():
-    """KK-01'in örneği: j hiç selam gönderemez; dördüncü başarısız
-    çerçevede bağ ASKIDA'ya geçer, sessizlik kanıtı süre içinde gelir,
-    hatıra ASKIDA'ya girişteki ölçüdür; j dönünce iki temiz selamla ceza-
-    sız OLAĞAN. 18 Kasım'ın kuralı (`ESKI_TAM`)."""
+    """KK-01'in örneği: j hiç selam gönderemez; dördüncü başarısız çerçevede
+    bağ askıya geçer, sessizlik kanıtı süre içinde gelir, hatıra askıya
+    girişteki ölçüdür; j dönünce iki temiz selamla cezasız olağan olur
+    (`ESKI_TAM`)."""
     tab, k, t = kur(ESKI_TAM)                     # son selam 30
     snapshot = tuple(bag(tab).gecmis)
     basarisiz(tab, t + 0.5, n=3)
@@ -264,10 +256,9 @@ def test_HATIRLANAN_KALITE_kapaliyken_donuste_yeniden_olcum():
 
 
 def test_ASKIDA_kanitsiz_KOTU_ve_cezanin_katlanmasi():
-    """Komşu duyuluyor (kanıt yok), veri bağı kötü: ASKIDA süresi dolunca
-    veri sebepli KÖTÜ ve ceza; 60 s içinde yinelenirse 10 → 20 → 40 → 40
-    (tavan); 60 s'den sonra yine 10. Eski çerçeveler ceza boyunca 10 s'lik
-    veri penceresinden çıkar. 18 Kasım'ın kuralı (`ESKI_TAM`)."""
+    """Komşu duyuluyor (kanıt yok) ama veri bağı kötü: askıda süresi dolunca
+    veri sebepli kötü ve ceza; 60 s içinde yinelenirse 10, 20, 40, 40 (tavan),
+    60 s'den sonra yine 10 (`ESKI_TAM`)."""
     tab, k, t = kur(ESKI_TAM, desen=[1] * 16)
     beklenen_ceza = [10.0, 20.0, 40.0, 40.0, 10.0]
     for tur in range(5):
@@ -311,9 +302,9 @@ def test_AYNI_OLAYDA_SIRA_once_MAC_kaniti_sonra_veri_tetigi():
 
 
 def test_KARISTIRILIYOR_ust_suresi_ve_KOTU_donuste_bit_Y8():
-    """Komşu 30 s'den uzun karıştırılıyor: bit hep 1. Üst süre dolunca
-    geçmiş boşalır, bağ KÖTÜ'den yeniden ölçülür; KÖTÜ'den OLAĞAN'a
-    çıkaran selamın biti 1 olduğu için doğrudan KARIŞTIRILIYOR (Y-8)."""
+    """Komşu 30 s'den uzun karıştırılıyor: üst süre dolunca geçmiş boşalır, bağ
+    kötü durumundan yeniden ölçülür; olağana çıkaran selamın biti 1 olduğu için
+    doğrudan karıştırılıyor olur (Y-8)."""
     tab, k, t = kur(desen=[1] * 16)
     giris = t + 2.0
     for i in range(15):                           # giris … giris + 28
@@ -328,9 +319,7 @@ def test_KARISTIRILIYOR_ust_suresi_ve_KOTU_donuste_bit_Y8():
     assert b.durum == KARISTIRILIYOR and tab.sayac["karisma_kotuden"] == 1
 
 
-# ==========================================================================
-# KK-01/13 · kendim karıştırılıyorum (Y-2)
-# ==========================================================================
+# --- kendim karıştırılıyorum (KK-01/13, Y-2) ---
 def test_KENDI_KARISTIRILMAM_ASKIDAyi_cezasiz_OLAGANa_dondurur_Y2():
     tab, k, t = kur(ESKI_TAM, desen=[1] * 16)
     snapshot = tuple(bag(tab).gecmis)
@@ -366,9 +355,7 @@ def test_KENDI_DURUMUMDA_yeni_komsunun_ilk_ornegi_yazilmaz():
     assert list(tab.baglar[9].gecmis) == [1]
 
 
-# ==========================================================================
-# Y-12 · komşu listesi ve "bilinmiyor"
-# ==========================================================================
+# --- komşu listesi ve "bilinmiyor" (Y-12) ---
 def test_LISTE_en_az_dort_ornekle_ve_bildirimsizlik_bilinmiyor_Y12():
     tab = BagTablosu(D, TAM)
     k = Komsu(tab)
@@ -389,14 +376,12 @@ def test_LISTE_en_az_dort_ornekle_ve_bildirimsizlik_bilinmiyor_Y12():
     assert bag(tab).durum == KOTU and tab.sayac["df_bayat"] == 1
 
 
-# ==========================================================================
-# KK-03/2 · gölge geçmiş ve selam kaybı payı (Y-10)
-# ==========================================================================
+# --- gölge geçmiş ve selam kaybı payı (KK-03/2, Y-10) ---
 def test_GOLGE_GECMIS_dondurmadan_bagimsiz_sayar():
     tab, k, t = kur(desen=[1] * 16)               # son selam t = 30
     assert tab.selam_kaybi(t) == 0.0
     tab.kendi_basla(t + 0.5)
-    tab.zaman_isle(t + 5.6)                       # 33,3 · 35,5'te ham kayıp
+    tab.zaman_isle(t + 5.6)                       # 33,3 ve 35,5'te ham kayıp
     assert tab.selam_kaybi(t + 5.6) == 1.0        # pencere (31,6; 35,6]
     assert list(bag(tab).gecmis).count(0) == 0    # asıl geçmiş donuk
     # Sıra boşluğu da kayıptır; geri alma gölgede de uygulanır.
@@ -414,9 +399,7 @@ def test_SON_TARIH_en_erken_olay():
     assert tab.son_tarih() == pytest.approx(t + 3.3)
 
 
-# ==========================================================================
-# KK-01/6–7 · vazgeçme tetiği (19 Kasım)
-# ==========================================================================
+# --- vazgeçme tetiği (KK-01/6-7) ---
 def gonder(tab, t, sonuclar, ara=0.2, tekrar=6):
     """Veri çerçevesi sonuçları: True gitti (`tekrar` yeniden denemeyle),
     False vazgeçildi."""
@@ -454,7 +437,7 @@ def test_VAZGECME_PENCERESI_16_cerceve_ve_30_s():
     # İki vazgeçme 30 s'den eski kalır: tetik yok.
     tab2, k2, t2 = kur(CEKIRDEK, desen=[1] * 16)
     gonder(tab2, t2 + 0.1, [False, False])
-    for i in range(1, 17):                            # bağ OLAĞAN kalsın
+    for i in range(1, 17):                            # bağ olağan kalsın
         k2.selam(t2 + 2.0 * i)
     gonder(tab2, t2 + 31.0, [False])
     assert tab2.veriye_uygun(J, t2 + 31.0)

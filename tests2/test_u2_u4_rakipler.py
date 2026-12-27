@@ -1,34 +1,30 @@
-"""U2 ve U4 — OLSRv2 (RFC 7181 · NHDP RFC 6130) ve Babel (RFC 8966) için
-uygunluk kapıları (`v2/06` §4.3, §9; K-263).
+"""OLSRv2 (RFC 7181, NHDP RFC 6130) ve Babel (RFC 8966) için uygunluk
+denetimleri U2 ve U4 (`v2/06` §4.3, §9; K-263). AODV'ninkiler
+`test_aodv.py`dedir.
 
-🔴 BU DOSYA BİR KABUL KAPISIDIR — AODV'nin U2 ve U4'ü `test_aodv.py`'de.
+U2, tek bağ koptuğunda:
 
-U2 · tek bağ koptuğunda
-  OLSRv2: komşunun son HELLO'sunun geçerlilik süresi (VALIDITY_TIME =
-          H_HOLD_TIME = 6 s; `06`'nın andığı L_HOLD_TIME'a eşit) dolunca bağ
-          LOST olur, komşu düşer, kopma beyan edilir; hedefe başka yol varsa
-          (2-atlama kümesi) rota oradan kurulur ve "rota kuruldu" beyan
-          edilir.
-  Babel:  komşunun Hello'ları kesilince maliyeti artar, en geç IHU tutma
-          süresi (3,5 × 12 s = 42 s) dolunca sonsuz olur (§3.4.2). Uygulanabilir
-          yedek varsa seçim ona geçer (§3.6), geri çekme ve sıra isteği
-          (açlık, §3.8.2.1) gerekmez; yedek yoksa geri çekme gönderilir ve
-          yinelenir (§3.7.2). Hello geçmişi boşalınca komşu ve ondan
-          öğrenilen rotalar silinir (Ek A.1).
+  - OLSRv2: komşunun son HELLO'sunun geçerlilik süresi (VALIDITY_TIME =
+    H_HOLD_TIME = 6 s) dolunca bağ LOST olur, komşu düşer, kopma beyan edilir.
+    Hedefe başka yol varsa rota 2-atlama kümesinden kurulur ve beyan edilir.
+  - Babel: komşunun Hello'ları kesilince maliyeti artar, en geç IHU tutma
+    süresi (3,5 × 12 s = 42 s) dolunca sonsuz olur (§3.4.2). Uygulanabilir
+    yedek varsa seçim ona geçer (§3.6), geri çekme ve sıra isteği (§3.8.2.1)
+    gerekmez; yoksa geri çekme gönderilir ve yinelenir (§3.7.2). Hello geçmişi
+    boşalınca komşu ve ondan öğrenilen rotalar silinir (Ek A.1).
 
-U4 · olay izleri — RFC'nin mesaj sırası ve zamanlayıcıları
-  OLSRv2: HELLO her HELLO_INTERVAL'da, TC her TC_INTERVAL'da üretilir;
-          aralık RFC 5148 §5.1'e göre en çok MAXJITTER kısalır. Hiç dolu
-          TC üretmemiş, ilan edecek komşusu olmayan düğüm TC üretmez (RFC
-          7181 §16.2: boş TC yalnız son dolu TC'den sonra A_HOLD_TIME
-          boyunca sürer).
-  Babel:  açılışta Hello, kendi önekinin duyurusu ve joker rota isteği
-          (babeld); sonra Hello her 4 s'de, tam döküm her 16 s'de, RFC 5148
-          §5'in titreşimiyle (Ek B).
+U4, mesaj sırası ve zamanlayıcılar:
 
-Protokol dosyalarına dokunulmaz (donmuşlar, `test_donma.py`). Kancalar
-doğrudan çağrılır; küçük dünyadaki iz testleri yalnız gözlemci alt sınıf
-kullanır.
+  - OLSRv2: HELLO her HELLO_INTERVAL'da, TC her TC_INTERVAL'da üretilir; aralık
+    RFC 5148 §5.1'e göre en çok MAXJITTER kısalır. İlan edecek komşusu olmayan
+    düğüm TC üretmez (RFC 7181 §16.2: boş TC yalnız son dolu TC'den sonra
+    A_HOLD_TIME boyunca sürer).
+  - Babel: açılışta Hello, kendi önekinin duyurusu ve joker rota isteği
+    (babeld); sonra Hello her 4 s'de, tam döküm her 16 s'de, RFC 5148 §5'in
+    titreşimiyle (Ek B).
+
+Kancalar doğrudan çağrılır; küçük dünyadaki iz testleri yalnız gözlemci alt
+sınıf kullanır.
 """
 
 from __future__ import annotations
@@ -59,11 +55,9 @@ def _g(t: float):
     return SimpleNamespace(saat_s=t, paket=None)
 
 
-# ==========================================================================
-# U2 · OLSRv2 — bağın tutma süresi dolunca komşu düşer, rota 2-atlamadan
-# ==========================================================================
+# --- U2, OLSRv2: tutma süresi dolunca komşu düşer, rota 2-atlamadan ---
 def _olsr_tur(t: float, dugumler: dict, ciftler) -> list:
-    """Her gönderen TEK HELLO kurar (çoklu-yayın); `ciftler` (x, y): x'in
+    """Her gönderen tek HELLO kurar (çoklu yayın); `ciftler` (x, y): x'in
     HELLO'su y'ye ulaşır. Döner: (alıcı, beyan)."""
     hello = {x: dugumler[x]._hello_kur(t).yuk for x in {x for x, _ in ciftler}}
     beyan: list = []
@@ -74,11 +68,10 @@ def _olsr_tur(t: float, dugumler: dict, ciftler) -> list:
 
 
 def test_U2_OLSRv2_bag_tutma_suresi_dolunca_iki_atlamadan_rota():
-    """A(0)–B(1)–C(2) üçgeni; A–B bağı kopar, A ile C ve B ile C konuşmayı
+    """A(0), B(1), C(2) üçgeni; A-B bağı kopar, A ile C ve B ile C konuşmayı
     sürdürür. Tutma süresi (6 s) dolmadan A'nın B'ye rotası doğrudan kalır;
-    dolunca B A'nın komşusu olmaktan çıkar, kopma beyan edilir ve B'ye rota
-    C üzerinden (2 atlama, C'nin HELLO'sundaki 2-atlama kümesinden) kurulur
-    (RFC 6130 §12–13, RFC 7181 §19.1 · Ek C.7)."""
+    dolunca B komşu olmaktan çıkar, kopma beyan edilir ve rota C üzerinden
+    kurulur (RFC 6130 §12-13, RFC 7181 §19.1, Ek C.7)."""
     d = {0: OLSRv2(0), 1: OLSRv2(1), 2: OLSRv2(2)}
     hepsi = [(x, y) for x in d for y in d if x != y]
     t = 0.1
@@ -107,9 +100,7 @@ def test_U2_OLSRv2_bag_tutma_suresi_dolunca_iki_atlamadan_rota():
     assert any(b.tip == "rota_kuruldu" and b.komsu == 1 for b in a_beyan)
 
 
-# ==========================================================================
-# U2 · Babel — komşu kaybı: yedek varsa geçiş (açlık yok), yoksa geri çekme
-# ==========================================================================
+# --- U2, Babel: yedek varsa geçiş, yoksa geri çekme ---
 def _komsu_hazir(p: Babel, n: int, t: float = 0.0, rx: int = 256) -> None:
     """Komşu n: son 16 Hello alındı (rxcost 256), IHU'su rxcost `rx`
     (`test_babel.py`'deki yardımcının aynısı)."""
@@ -119,8 +110,8 @@ def _komsu_hazir(p: Babel, n: int, t: float = 0.0, rx: int = 256) -> None:
 
 
 def _akit(p: Babel, niyetler, t: float) -> list:
-    """Kancanın paketleri ve tetiklediği tampon boşaltmaları — boşaltmanın
-    kendi kancasının doğurduğu boşaltmalar da — TLV'ler hâlinde."""
+    """Kancanın paketleri ve tetiklediği tampon boşaltmaları (boşaltmanın
+    doğurduğu boşaltmalar dâhil), TLV'ler hâlinde."""
     tlv: list = []
     bekleyen = list(niyetler)
     for _ in range(1000):
@@ -177,11 +168,10 @@ def test_U2_Babel_komsu_kaybinda_uygulanabilir_yedege_gecer():
 
 
 def test_U2_Babel_komsu_kaybinda_yedek_yoksa_geri_ceker():
-    """Önek o'ya tek rota: 1 üzerinden. 1 susar; 2 komşu olarak sürer ama
-    o'yu ilan etmez. 1'in maliyeti sonsuz olunca (en geç IHU tutma süresi
-    42 s dolunca) seçili rota kalmaz: kopma beyan edilir, o için geri çekme
-    (metrik ∞) o anda gönderilir ve yinelenir (§3.7.2; babeld 2 · 4 · 8 s).
-    Hello geçmişi boşalınca komşu ve rota silinir."""
+    """Önek o'ya tek rota 1 üzerindendir. 1 susar; 2 komşu olarak sürer ama
+    o'yu ilan etmez. 1'in maliyeti sonsuz olunca kopma beyan edilir, o için
+    geri çekme (metrik ∞) o anda gönderilir ve yinelenir (§3.7.2; babeld 2, 4,
+    8 s). Hello geçmişi boşalınca komşu ve rota silinir."""
     p = Babel(0)
     o = adres(9)
     _komsu_hazir(p, 1)
@@ -215,9 +205,7 @@ def test_U2_Babel_komsu_kaybinda_yedek_yoksa_geri_ceker():
     assert o not in p._rota and o not in p._secili
 
 
-# ==========================================================================
-# U4 · OLSRv2 — HELLO ve TC zamanlayıcıları, komşusuz düğümde TC yok
-# ==========================================================================
+# --- U4, OLSRv2: HELLO ve TC zamanlayıcıları, komşusuz düğümde TC yok ---
 def test_U4_OLSRv2_HELLO_ve_TC_zamanlayicilari_RFC5148():
     """İlk tik HELLO ve TC zincirlerini kurar; her uyandırma kendinden
     sonrakini aralık − MAXJITTER + U(0, MAXJITTER) ile çizelgeler (RFC 5148
@@ -253,9 +241,7 @@ def test_U4_OLSRv2_komsusuz_dugum_TC_uretmez():
     assert yeni[0].gecikme_s + yeni[0].jitter_s == pytest.approx(TC_INTERVAL_S)
 
 
-# ==========================================================================
-# U4 · Babel — açılış paketi ve zamanlayıcılar
-# ==========================================================================
+# --- U4, Babel: açılış paketi ve zamanlayıcılar ---
 def test_U4_Babel_acilis_paketi_ve_zamanlayicilar():
     """İlk tik açılışı (1 ms + Hello titreşimi) ve tam döküm zincirini (16 s
     − MAXJITTER + U(0, MAXJITTER)) kurar. Açılış paketi sırayla Hello, kendi
@@ -286,9 +272,7 @@ def test_U4_Babel_acilis_paketi_ve_zamanlayicilar():
     assert hello[0].jitter_s == pytest.approx(HELLO_ARALIGI_S / 4)
 
 
-# ==========================================================================
-# U4 · küçük dünyada gerçekleşen aralıklar
-# ==========================================================================
+# --- U4: küçük dünyada gerçekleşen aralıklar ---
 _V = Konfig(kol="t")
 _N = 8
 _EN = _V.alan_en_m * (_N / _V.dugum_sayisi) ** 0.5

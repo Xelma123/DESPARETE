@@ -1,4 +1,4 @@
-"""DESPARETE 6 · B1 · komşu ve bağın ölçüsü — birim testleri
+"""DESPARETE 6, B1: komşu ve bağın ölçüsü, birim testleri
 (`v2/bilesen/B1-KOMSU-VE-BAG.md` §13; madde numaraları test adlarında)."""
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ def _geldi(b1: KomsuTablosu, j: int) -> list[int]:
     return [x[1] for x in b1.ornekler(j)]
 
 
-# --- madde 1 ---------------------------------------------------------------
+# --- madde 1 ---
 def test_1_kayit_yalniz_selamla_acilir_duyulma_tazeler():
     b1 = _b1()
     b1.cerceve_duyuldu(5, 1.0, "veri")
@@ -52,7 +52,7 @@ def test_1_kayit_yalniz_selamla_acilir_duyulma_tazeler():
     assert b1.tazelik(5).son_duyulma_t == 5.0
 
 
-# --- madde 2 ---------------------------------------------------------------
+# --- madde 2 ---
 def test_2_sira_fark_sifir_ve_ileri_sarma():
     b1 = _b1()
     _selam(b1, 3, 0.0, 0, 10.0)
@@ -90,7 +90,7 @@ def test_2_sira_yeniden_baslama_ve_tasma():
     assert _geldi(b2, 4) == [1, 1]
 
 
-# --- madde 3 ---------------------------------------------------------------
+# --- madde 3 ---
 def test_3_zaman_asimi():
     b1 = _b1()
     _selam(b1, 2, 10.0, 0, 2.0)
@@ -115,11 +115,11 @@ def test_3_aralik_en_az():
     b1 = _b1()
     _selam(b1, 2, 10.0, 0, 0.0)                      # bozuk girdi: 0 s
     assert b1.aralik(2) == D.ARALIK_EN_AZ
-    b1.zaman_isle(10.0351)                           # 10,015 · 10,025 · 10,035
+    b1.zaman_isle(10.0351)                           # 10,015, 10,025, 10,035
     assert _geldi(b1, 2) == [1, 0, 0, 0]
 
 
-# --- madde 4 ---------------------------------------------------------------
+# --- madde 4 ---
 def test_4_saklama_ve_son_n_selam():
     b1 = _b1()
     _selam(b1, 6, 0.0, 0, 10.0)
@@ -134,7 +134,7 @@ def test_4_saklama_ve_son_n_selam():
     assert olcu.n_s == D.N_SELAM and olcu.d_r == 1.0
 
 
-# --- madde 5 ---------------------------------------------------------------
+# --- madde 5 ---
 def _bir_dakika(b1: KomsuTablosu) -> None:
     """Komşu 7: 0–19 s her saniye selam; 20–29 s susuyor (sıfırlar);
     30–49 s yine her saniye. Bütün selamlar beni 0,9 ile listeler."""
@@ -149,7 +149,7 @@ def test_5_haric_aralik():
     b1 = _b1()
     _bir_dakika(b1)
     ham = b1.selam_olcusu(7, 49.0)
-    assert ham.d_r == 1.0                            # son 16 selamın hepsi geldi
+    assert ham.d_r == 1.0  # son 16 selamın hepsi geldi
     b1.zaman_isle(59.6)                              # 50,5 … 59,5: 10 sıfır
     ham = b1.selam_olcusu(7, 59.6)
     assert ham.d_r == pytest.approx(6 / 16)
@@ -175,7 +175,7 @@ def test_5_haric_aralik_veri_kayitlarinda():
     assert (haric.n_v, haric.G, haric.vazgecme_payi) == (5, 5, 0.0)
 
 
-# --- madde 6 ---------------------------------------------------------------
+# --- madde 6 ---
 def test_6_df_listelemeyen_selam_ve_yas():
     b1 = _b1()
     _selam(b1, 9, 0.0, 0, 1.0, 0.8)
@@ -203,7 +203,7 @@ def test_6_df_haric_aralikta_bildirim_sayilmaz_yas_islemez():
     assert b.selam_olcusu(9, 45.0).d_f is None       # ham yaş 45 s
 
 
-# --- madde 7 ---------------------------------------------------------------
+# --- madde 7 ---
 def test_7_e_selam_sonsuz():
     b1 = _b1()
     _selam(b1, 1, 0.0, 0, 1.0, None)
@@ -216,7 +216,7 @@ def test_7_e_selam_sonsuz():
     assert b1.selam_olcusu(1, 2.0).E_selam == pytest.approx(2.0)
 
 
-# --- madde 8 ---------------------------------------------------------------
+# --- madde 8 ---
 def test_8_veri_kaydi_ve_olcusu():
     b1 = _b1()
     assert b1.veri_olcusu(4, 0.0) is None
@@ -249,7 +249,7 @@ def test_8_veri_penceresinin_sinirlari():
     assert b1.veri_olcusu(4, 40.0).n_v == 0
 
 
-# --- madde 10 --------------------------------------------------------------
+# --- madde 10 ---
 def test_10_oran_listesi():
     b1 = _b1()
     for i in range(4):
@@ -263,7 +263,7 @@ def test_10_oran_listesi():
     assert all(dr == 1.0 for _, dr in liste)
 
 
-# --- madde 11 --------------------------------------------------------------
+# --- madde 11 ---
 def test_11_olaylar_niyetli_kancanin_sonunda_bosalir():
     b1 = _b1()
     _selam(b1, 2, 0.0, 0, 1.0)
@@ -275,7 +275,7 @@ def test_11_olaylar_niyetli_kancanin_sonunda_bosalir():
     b1.olaylari_bosalt()
     assert b1.olaylar() == () and b1.yeni_komsular() == ()
     # Niyetsiz bir kancada işlenen silme bir sonraki niyetli kancaya kadar
-    # listede kalır (kural 18, 28 Kasım).
+    # listede kalır (kural 18).
     b1.cerceve_duyuldu(5, 20.0, "veri")
     b1.zaman_isle(30.0)                              # 2 silinir (son 0,0)
     assert b1.silinen_komsular() == (2,)
@@ -285,7 +285,7 @@ def test_11_olaylar_niyetli_kancanin_sonunda_bosalir():
     assert b1.silinen_komsular() == ()
 
 
-# --- madde 12 --------------------------------------------------------------
+# --- madde 12 ---
 def test_12_silme_ve_yeniden_acilma():
     b1 = _b1()
     _selam(b1, 2, 0.0, 0, 2.0, 0.9)
@@ -302,7 +302,7 @@ def test_12_silme_ve_yeniden_acilma():
     assert b1.sayac["silme"] == 1 and b1.sayac["kayda_giris"] == 2
 
 
-# --- madde 13 --------------------------------------------------------------
+# --- madde 13 ---
 def test_13_zaman_olaylari_gozlemden_once_net_etki_yok():
     b1 = _b1()
     _selam(b1, 2, 0.0, 0, 2.0)                       # zaman aşımı 3,0'da
@@ -327,7 +327,7 @@ def test_19_son_tarih():
     assert b1.son_tarih() == pytest.approx(1.75)    # 3'ün zaman aşımı
 
 
-# --- madde 14 --------------------------------------------------------------
+# --- madde 14 ---
 def test_14_bellek_sinirlari():
     b1 = _b1()
     _selam(b1, 4, 0.0, 0, 2.0)
@@ -339,12 +339,12 @@ def test_14_bellek_sinirlari():
     assert len(b1.ornekler(4)) == D.SELAM_SAKLA
 
 
-# --- madde 15 --------------------------------------------------------------
+# --- madde 15 ---
 def test_15_ornek_senaryo():
     """§12'nin sayıları (komşu j = 1; aralıklar örnek)."""
     b1 = _b1()
     j = 1
-    # 1 · Tanışma.
+    # 1. Tanışma.
     _selam(b1, j, 10.0, 0, 0.55)
     o = b1.selam_olcusu(j, 10.0)
     assert (o.d_r, o.n_s, o.d_f, o.E_selam) == (1.0, 1, None, INF)
@@ -356,7 +356,7 @@ def test_15_ornek_senaryo():
     o = b1.selam_olcusu(j, 13.5)
     assert o.n_s == 4 and o.d_f == pytest.approx(0.90, abs=0.005)
     assert o.E_selam == pytest.approx(1.11, abs=0.005)
-    # 2 · Bir kayıp: sıra 4 kaybolur; 16,8'de sıfır, 17,5'te sıra 5.
+    # 2. Bir kayıp: sıra 4 kaybolur; 16,8'de sıfır, 17,5'te sıra 5.
     b1.zaman_isle(16.8)
     assert b1.ornekler(j)[-1][:2] == (pytest.approx(16.8), 0)
     _selam(b1, j, 17.5, 5, 2.2, ORAN)
@@ -364,7 +364,7 @@ def test_15_ornek_senaryo():
     o = b1.selam_olcusu(j, 17.5)
     assert o.d_r == pytest.approx(5 / 6)
     assert o.E_selam == pytest.approx(1.33, abs=0.005)
-    # 3 · Veri: 12 kayıt ilk denemede, 2 ikincide, 1 üçüncüde, 1 vazgeçme.
+    # 3. Veri: 12 kayıt ilk denemede, 2 ikincide, 1 üçüncüde, 1 vazgeçme.
     for i, tekrar in enumerate([0] * 12 + [1, 1, 2]):
         b1.veri_sonucu(j, 17.6 + 0.1 * i, True, tekrar, "veri")
     b1.veri_sonucu(j, 19.2, False, 6, "veri")
@@ -372,7 +372,7 @@ def test_15_ornek_senaryo():
     assert (v.D, v.G) == (26, 15)
     assert v.E_veri == pytest.approx(1.73, abs=0.005)
     assert v.vazgecme_payi == pytest.approx(0.06, abs=0.005)
-    # 4 · Komşu kanal kilidinde (40,0–55,0): son selam 39,5 (sıra s = 16).
+    # 4. Komşu kanal kilidinde (40,0–55,0): son selam 39,5 (sıra s = 16).
     for i, t in enumerate(range(195, 400, 20)):      # 19,5 … 39,5
         _selam(b1, j, t / 10.0, 6 + i, 2.2, ORAN)
     once = b1.selam_olcusu(j, 39.5).d_r
@@ -382,10 +382,10 @@ def test_15_ornek_senaryo():
     _selam(b1, j, 55.3, 17, 2.2, ORAN)              # fark −6
     assert _geldi(b1, j)[-7:] == [1] * 7
     assert b1.sayac["geri_alinan_sifir"] == 6
-    for i in range(1, 3):                            # kuyruktaki öteki selamlar
+    for i in range(1, 3):  # kuyruktaki öteki selamlar
         _selam(b1, j, 55.3 + 0.01 * i, 17 + i, 2.2, ORAN)
     assert b1.selam_olcusu(j, 55.4).d_r == pytest.approx(once)
-    # 5 · Kendim girişimde (70,0–85,0): j göndermeyi sürdürür, ben çözemem.
+    # 5. Kendim girişimde (70,0–85,0): j göndermeyi sürdürür, ben çözemem.
     for i, t in enumerate(range(573, 700, 20)):      # 57,3 … 69,3
         _selam(b1, j, t / 10.0, 20 + i, 2.0, ORAN)
     _selam(b1, j, 85.3, 34, 2.0, ORAN)               # 71,3 … 83,3 kayboldu
@@ -396,7 +396,7 @@ def test_15_ornek_senaryo():
         _selam(b1, j, t, sira, 2.0, ORAN)
     haric = b1.selam_olcusu(j, 89.3, ((70.0, 88.0),))
     assert haric.d_r == 1.0                          # öncesi ve sonrası
-    # 6 · Komşu ölür: son duyulma 100,0 s; 130,0'da kayıt silinir.
+    # 6. Komşu ölür: son duyulma 100,0 s; 130,0'da kayıt silinir.
     for t, sira in ((91.3, 37), (93.3, 38), (95.3, 39), (97.3, 40),
                     (99.3, 41)):
         _selam(b1, j, t, sira, 2.0, ORAN)

@@ -1,6 +1,5 @@
-"""DESPARETE 5 · rota seçimi ve döngü bekçisi (KK-04, 19 Kasım; `egim`).
-Senaryolar kâğıdın kurallarından ve örneğinden. Simülatörsüz: bağ tablosunun
-rota için gereken yüzü elle kurulur."""
+"""DESPARETE 5: rota seçimi ve döngü bekçisi (KK-04; `egim`). Simülatörsüz; bağ
+tablosunun rota için gereken yüzü elle kurulur."""
 
 from __future__ import annotations
 
@@ -62,9 +61,7 @@ def paket(kaynak, sira, atlama):
                            atlama_sayisi=atlama, hedef=GECIT)
 
 
-# ==========================================================================
-# KK-04/1–4 · seçim
-# ==========================================================================
+# --- seçim (KK-04/1-4) ---
 def test_ILK_SECIM_en_ucuz_ve_esitlikte_dusuk_ETX():
     e, b = kur()
     for j, etx, C in ((1, 1.0, 2.0), (2, 1.0, 1.5), (3, 2.0, 0.5)):
@@ -83,13 +80,13 @@ def test_ILK_SECIM_en_ucuz_ve_esitlikte_dusuk_ETX():
 
 
 def test_ZORUNLU_GECIS_grup_sirasi_ve_son_care():
-    """G1 yokuş aşağı uygun · G2 yokuş aşağı veriye uygun değil · G3 yokuş
-    yukarı uygun · G4. Yokuş yukarı seçim son çaredir: olay ve sayaç."""
+    """G1 yokuş aşağı uygun, G2 yokuş aşağı veriye uygun değil, G3 yokuş yukarı
+    uygun, G4. Yokuş yukarı seçim son çaredir: olay ve sayaç."""
     e, b = kur(ilan_C=2.5)
     b.ekle(1)
     ilan(e, 1, 1.0)                             # ardıl
     b.ekle(2, vud=100.0)
-    ilan(e, 2, 2.0)                             # yokuş aşağı, veriye uygun değil
+    ilan(e, 2, 2.0)  # yokuş aşağı, veriye uygun değil
     b.ekle(3)
     ilan(e, 3, 3.0)                             # yokuş yukarı
     e.sec(0.0, b, False)
@@ -168,9 +165,7 @@ def test_GECIT_secmez_maliyeti_0():
     assert g.ardil is None and g.C == 0 and g.ilan() == (0, 0)
 
 
-# ==========================================================================
-# KK-04/5–6 · isteğe bağlı geçiş
-# ==========================================================================
+# --- isteğe bağlı geçiş (KK-04/5-6) ---
 def test_ISTEGE_BAGLI_iki_olcu_duzgunlestirme_bekletir():
     """Ardıl 3,0; x uzun süre 5,0, sonra 2,0. Anlık maliyet hemen daha iyi,
     düzgünleştirilmiş maliyet `2 + 3·e^(−Δ/6)` ancak Δ > 6·ln 3 ≈ 6,6 s'de
@@ -209,9 +204,7 @@ def test_ISTEGE_BAGLI_duzgun_gecis_kapali_yuzde_10_ikisi_kapali_en_ucuz():
         assert e.ardil == 2
 
 
-# ==========================================================================
-# KK-04/8–9 · döngü bekçisi
-# ==========================================================================
+# --- döngü bekçisi (KK-04/8-9) ---
 def test_BAYAT_BILGI_veri_getirenin_ilani_benimkinden_buyuk_degil():
     e, b = kur(ilan_C=2.0)
     b.ekle(1)
@@ -275,9 +268,7 @@ def test_DONGU_KAYDI_5_s_sonra_unutulur_kendi_paketim_0_atlamayla():
     assert e.sayac["dongu"] == 1 and (5, 2) not in e.gonderilen.kayit
 
 
-# ==========================================================================
-# KK-04/14 · sınırlı yükselme (20 Kasım)
-# ==========================================================================
+# --- sınırlı yükselme (KK-04/14) ---
 def _ornek(bayraklar=TAM):
     """KK-04'ün örneği: X (5) W (1) üzerinden 2,5; Z (3) yolu X'ten geçer,
     ilanı 3,7; iki yönde ETX 1,2."""
@@ -337,9 +328,7 @@ def test_SINIRLI_YUKSELME_L_4_s_sonra_unutulur():
     assert e._L(5.1) is None                    # hepsi düştü: sınır yok
 
 
-# ==========================================================================
-# KK-04/13 · geri gönderme yasağı (20 Kasım)
-# ==========================================================================
+# --- geri gönderme yasağı (KK-04/13) ---
 def test_GERI_YASAGI_yokus_asagi_alternatif_yoksa_bekletme():
     e, b = kur(ilan_C=3.0)
     for j, C in ((1, 1.0), (2, 1.5), (3, 3.5)):  # 3 yokuş yukarı

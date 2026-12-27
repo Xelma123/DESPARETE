@@ -1,23 +1,15 @@
-"""
-ADIM 6b — `mac/dcf.py` kapanış ölçütleri.
+"""`mac/dcf.py` testleri.
 
-Yol haritası:
-    Doygunluk verimi **Bianchi** analitiğiyle ±%15 (n = 5…40).
-    `dcf.py`de tek fizik formülü yok (AST).
+Doygunluk verimi Bianchi analitiğiyle ±%15 uyuşmalıdır (n = 5-40). Koşum gerçek
+`Dcf` nesnelerini sürer (geri çekilme, pencere katlanması, yeniden deneme);
+yalnız ortamı, yani bu slotta kimin gönderdiğini kendisi yazar.
 
-🔒 DOĞRULANAN ŞEY ile KULLANILAN ŞEY AYNI OLMALI
-================================================
-Aşağıdaki doygunluk koşumu **gerçek `Dcf` nesnelerini** sürer: geri çekilme
-çekimi, pencere katlanması, yeniden deneme sayacı — hepsi modülün kendisinden.
-Koşumun kendi yazdığı tek şey ORTAM'dır: "bu slotta kim gönderiyor". Adım 9'un
-sürücüsü aynı `Dcf`yi gerçek kanalla sürecek; doğrulanan mantık ortak.
+Bianchi'nin varsayımları uygulanır:
 
-⚠️ Bianchi'nin varsayımları koşuma birebir uygulanır, yoksa karşılaştırma
-anlamsız olurdu:
-  · doygunluk — her düğümün her an gönderecek çerçevesi var
-  · tek çarpışma alanı — herkes herkesi duyuyor, gizli terminal yok
-  · sonsuz yeniden deneme — vazgeçme yok (üretim konfigi 4 kullanır)
-  · ideal kanal — kayıp yalnız çarpışmadan
+  - doygunluk: her düğümün her an gönderecek çerçevesi var,
+  - tek çarpışma alanı: herkes herkesi duyuyor, gizli terminal yok,
+  - sonsuz yeniden deneme (üretim konfigi 4 kullanır),
+  - ideal kanal: kayıp yalnız çarpışmadan.
 """
 
 from __future__ import annotations
@@ -50,9 +42,7 @@ def _zamanlar(konfig: Konfig) -> DcfZamanlari:
                             cerceve_kur(konfig, "onay"))
 
 
-# ==========================================================================
-# BIANCHI ANALİTİĞİ — karşılaştırma hedefi
-# ==========================================================================
+# --- Bianchi analitiği ---
 
 def _bianchi_tau_p(p: float, w: int, m: int) -> float:
     """τ = 2(1−2p) / ((1−2p)(W+1) + pW(1−(2p)^m))."""
@@ -66,19 +56,9 @@ def bianchi_tau(n: int, w: int, m: int) -> tuple[float, float]:
         τ = 2(1−2p) / ((1−2p)(W+1) + pW(1−(2p)^m))
         p = 1 − (1−τ)^(n−1)
 
-    🔴 BASİT YİNELEME KULLANILMIYOR ve sebebi ölçüldü: `p ← 1−(1−τ(p))^(n−1)`
-    biçiminde döndürülünce n = 20 ve n = 40'ta SALINIYOR, yakınsamıyor. İlk
-    yazımda öyleydi ve döngü sınırında elde kalan `p` sabit noktayı hiç
-    sağlamıyordu (n=40'ta 0,119 ↔ 0,879). Sonuç, verimin analitiği %129
-    yanlış vermesiydi.
-
-    İKİYE BÖLME kullanılıyor: `f(p) = 1−(1−τ(p))^(n−1) − p`. Kök önce
-    TARAMAYLA kuşatılır, sonra ikiye bölünür.
-
-    ⚠️ Kuşatma aralığı `(0, ½)` DEĞİL, `(0, 1)`. İlk yazımda ½ ile
-    sınırlanmıştı ve n = 40'ta kök aralığın dışında kaldı: p → ½'de τ sıfıra
-    gitmiyor, `2/(W+1+Wm/2) ≈ 0,0177`ye gidiyor ve f orada hâlâ pozitif.
-    Çarpışma olasılığının ½'yi aşamayacağı varsayımı yanlıştı.
+    Basit yineleme n = 20 ve 40'ta salınır, bu yüzden ikiye bölme kullanılır:
+    `f(p) = 1−(1−τ(p))^(n−1) − p`. Kök önce taramayla kuşatılır. Aralık (0,
+    1)'dir, çünkü n = 40'ta kök ½'nin üstündedir.
     """
     def f(p: float) -> float:
         return 1.0 - (1.0 - _bianchi_tau_p(p, w, m)) ** (n - 1) - p
@@ -114,18 +94,11 @@ def bianchi_verim(n: int, w: int, m: int, slot_s: float, ts_s: float,
                + p_tr * (1.0 - p_s) * tc_s))
 
 
-# ==========================================================================
-# DOYGUNLUK KOŞUMU — gerçek `Dcf` nesneleriyle
-# ==========================================================================
+# --- doygunluk koşumu ---
 
 def doygunluk_kosumu(n: int, konfig: Konfig, slot_sayisi: int = 400_000,
                      tohum: int = 1) -> float:
-    """Slot slot çekişme. Ölçülen: kanalın yükü taşıyan payı.
-
-    🔒 Koşumun yazdığı tek şey ORTAM: bu sanal slotta kim gönderiyor. Geri
-    çekilme, pencere katlanması ve yeniden deneme kararlarının hepsi gerçek
-    `Dcf` nesnelerinden gelir.
-    """
+    """Slot slot çekişme; kanalın yükü taşıyan payını ölçer."""
     z = _zamanlar(konfig)
     yuk_s = cerceve_kur(konfig, "veri").govde_suresi_s
     akislar = Akislar(tohum)
@@ -160,13 +133,11 @@ def doygunluk_kosumu(n: int, konfig: Konfig, slot_sayisi: int = 400_000,
     return basarili * yuk_s / gecen_s
 
 
-# ==========================================================================
-# 🔒 KAPANIŞ ÖLÇÜTÜ
-# ==========================================================================
+# --- karşılaştırma ---
 
 @pytest.mark.parametrize("n", [5, 10, 20, 40])
 def test_DOYGUNLUK_VERIMI_Bianchi_ile_yuzde_15(n):
-    """🔒 Kapanış ölçütü: Bianchi analitiğiyle ±%15, n = 5…40."""
+    """Bianchi analitiğiyle ±%15, n = 5-40."""
     k = Konfig(kol="t", yeniden_deneme_siniri=1000)   # Bianchi: vazgeçme yok
     z = _zamanlar(k)
     yuk_s = cerceve_kur(k, "veri").govde_suresi_s
@@ -188,7 +159,7 @@ def test_verim_dugum_sayisiyla_DUSUYOR():
 
 
 def test_Bianchi_sabit_noktasi_TUTARLI():
-    """Analitiğin kendi iç tutarlılığı — karşılaştırma hedefi doğru mu."""
+    """Analitiğin iç tutarlılığı."""
     for n in (2, 5, 10, 40):
         tau, p = bianchi_tau(n, 32, 5)
         assert 0.0 < tau < 1.0 and 0.0 < p < 1.0
@@ -199,9 +170,7 @@ def test_Bianchi_sabit_noktasi_TUTARLI():
     assert all(a[1] < b[1] for a, b in zip(taular, taular[1:]))
 
 
-# ==========================================================================
-# DURUM MAKİNESİ
-# ==========================================================================
+# --- durum makinesi ---
 
 def test_baslangicta_BOS():
     d = Dcf(0, Konfig(kol="t"), Akislar(1))
@@ -305,8 +274,8 @@ def test_vazgec_temiz_birakiyor():
 
 
 def test_GERI_CEKILME_dugum_basina_ALT_AKIS():
-    """🔒 Tek akış olsaydı çok ileti yapan düğüm ötekilerin dizisini kaydırır
-    ve düğümler arasında sessiz bir kuplaj doğardı."""
+    """Tek akış olsaydı çok ileti yapan düğüm ötekilerin dizisini kaydırırdı.
+    """
     k = Konfig(kol="t", yeniden_deneme_siniri=1000)
     a = Akislar(5)
     d0 = Dcf(0, k, a)
@@ -343,9 +312,7 @@ def test_zamanlar_CERCEVEDEN_geliyor():
     assert z.basari_turu_s > z.carpisma_turu_s
 
 
-# ==========================================================================
-# 🔒 KUSUR 5 — DCF'te FİZİK YOK
-# ==========================================================================
+# --- DCF'te fizik yok ---
 
 def test_dcfte_TEK_BIR_FIZIK_FORMULU_YOK():
     yasak_ad = {"exp", "log", "log10", "log1p", "expm1", "sqrt", "hypot",
@@ -360,26 +327,24 @@ def test_dcfte_TEK_BIR_FIZIK_FORMULU_YOK():
         if isinstance(n, ast.Name) and n.id in yasak_ad:
             ihlal.append(f"satır {n.lineno} → {n.id}")
     assert not ihlal, (
-        f"🔴 `dcf.py` içinde fizik: {ihlal}. Kusur 5 tam olarak buydu.")
+        f"`dcf.py` içinde fizik: {ihlal}. Kusur 5 tam olarak buydu.")
 
 
 def test_dcf_KANALI_ICE_AKTARMIYOR():
-    """DCF çekişme mantığıdır; kanalı tanımaz. `Cerceve` yalnız SÜRE taşır."""
+    """DCF çekişme mantığıdır, kanalı tanımaz; `Cerceve` yalnız süre taşır."""
     agac = ast.parse((SIM2 / "mac" / "dcf.py").read_text(encoding="utf-8"))
     modulller = {n.module for n in ast.walk(agac)
                  if isinstance(n, ast.ImportFrom) and n.module}
     yasak = {m for m in modulller
              if m.startswith("sim2.kanal") and m != "sim2.kanal.cerceve"}
-    assert not yasak, f"🔴 DCF kanalı içe aktarıyor: {sorted(yasak)}"
+    assert not yasak, f"DCF kanalı içe aktarıyor: {sorted(yasak)}"
 
 
-# ==========================================================================
-# 🔴 KAZANIM — `alim_red_yari_cift` İLK KEZ ATEŞLENİYOR
-# ==========================================================================
+# --- yarım çift ---
 
 def test_GONDEREN_dugum_ALAMIYOR_yarim_cift():
-    """🔴 Adım 6a'da bu dal hiç koşmuyordu (ölçüldü: %0,0), çünkü kimse
-    göndermiyordu. DCF gönderime başlayınca alıcı zinciri onu görür."""
+    """Gönderen düğüm alamaz; DCF gönderime başlayınca alıcı zinciri bunu
+    görür."""
     k = Konfig(kol="t", senaryo="statik-yok")
     kanal = Kanal(k, topoloji_kur(k, Akislar(1)))
     a = kanal.topoloji.anlik(0.0)
@@ -421,14 +386,12 @@ def test_durum_listesi_KAPALI():
     assert gorulen == set(DCF_DURUMLARI)
 
 
-# ==========================================================================
-# 🔒 FAZ 4.2 (K-183) — BIANCHI REFERANS DÜNYANIN ZAMANLAMALARIYLA
-# ==========================================================================
+# --- Bianchi referans dünyanın zamanlamalarıyla (K-183) ---
 @pytest.mark.parametrize("n", [5, 20, 40])
 def test_DOYGUNLUK_VERIMI_REFERANS_DUNYADA_Bianchi_ile_yuzde_15(n):
-    """Aynı kapanış ölçütü (±%15) `referans_2026`nın zamanlamalarıyla:
-    CCA 15 µs, 1:1 çerçeve süreleri. Bianchi sabit hız varsayar; düzenek
-    varsayılan veri hızında koşar (ARF bu sınavın dışında, beyan)."""
+    """Aynı ölçüt (±%15) `referans_2026`nın zamanlamalarıyla: CCA 15 µs, 1:1
+    çerçeve süreleri. Bianchi sabit hız varsayar; koşum varsayılan veri hızında
+    yapılır (ARF kapsam dışı)."""
     from sim2.kanal.dunya import referans_2026
     k = referans_2026(kol="t", yeniden_deneme_siniri=1000)
     z = _zamanlar(k)

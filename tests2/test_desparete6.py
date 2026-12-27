@@ -1,22 +1,22 @@
-"""DESPARETE 6 · simülatörde uçtan uca (küçük test dünyası; ölçüm değil).
+"""DESPARETE 6'nın simülatörde uçtan uca testleri (küçük test dünyası).
 
-Dünya `test_desparete5.py`ninkiyle aynı ölçekleme (12 düğüm, eski 1:50
-dünyasının alanı küçültülmüş); yere toplama deseni, karıştırıcı 20. saniyede
-açılır. Sınananlar:
-- defter kapanır, rotalar kurulur, teşhis sözleşmeye uyar, koşu belirlenimli;
-- bütünlük denetiminin uçtan uca senaryoları (`v2/bilesen/01-BUTUNLUK.md` §5):
-  S1 soğuk açılış, S2 karıştırma başlar ve biter, S3 düğüm kopar (düğüm kaybı
-  ekseni; simülatörde düğüm geri gelmez), S4 döngü, S5 geçide yakın
-  karıştırma (karıştırıcı geçidin altında), S6 komutun yolu;
-- B4 §13 madde 12: her niyetli kancadan sonra bütün düğümlerin ardıl grafiği
-  döngüsüz; B7 §13 madde 7: hiçbir komut aynı düğüme iki kez uğramaz; B5 §13
-  madde 4–5: telemetri kararın anındaki ardıla gider (geç bağlama; simülatör
-  kararı çerçeve havaya çıkarken sorar), kopya ve kaynak rotası yok;
-- karıştırma katmanı ve alt bayrakları kapalıyken ilgili mekanizmalar
-  çalışmaz (`00-DIZIN` bayrak tablosu);
-- yasak gözlem alanı okunmaz; bileşenler yalnız kendinden aşağıdakileri okur
-  ve hiçbiri başkasının durumuna yazmaz (`18` §1.4 sözleşme 1);
-- ölçüm aletine bağlantı (beş kol)."""
+Dünya `test_desparete5.py`ninkiyle aynı ölçeklemededir (12 düğüm); yere toplama
+deseni, karıştırıcı 20. saniyede açılır. Sınananlar:
+
+  - defter kapanır, rotalar kurulur, teşhis sözleşmeye uyar, koşu
+    belirlenimcidir;
+  - bütünlük senaryoları (`v2/bilesen/01-BUTUNLUK.md` §5): S1 soğuk açılış, S2
+    karıştırma başlar ve biter, S3 düğüm kaybı, S4 döngü, S5 geçide yakın
+    karıştırma, S6 komutun yolu;
+  - her niyetli kancadan sonra ardıl grafiği döngüsüzdür (B4 §13 madde 12),
+    hiçbir komut aynı düğüme iki kez uğramaz (B7 §13 madde 7), telemetri karar
+    anındaki ardıla gider (B5 §13 madde 4-5);
+  - karıştırma katmanı ve alt bayrakları kapalıyken ilgili mekanizmalar
+    çalışmaz (`00-DIZIN` bayrak tablosu);
+  - yasak gözlem alanı okunmaz; bileşenler yalnız kendinden aşağıdakileri okur,
+    başkasının durumuna yazmaz (`18` §1.4 sözleşme 1);
+  - ölçüm aletine bağlantı (beş kol).
+"""
 
 from __future__ import annotations
 
@@ -42,9 +42,8 @@ GRUPLAR = ("komsu", "kanit", "bag", "yol", "iletim", "kontrol", "bekletme")
 
 
 class _Denetlenen(Desparete6):
-    """Her niyetli kancadan sonra ardıl grafiğini, paket kararını ve
-    komutların yolunu YALNIZ OKUYARAK denetler (davranışı değiştirmez:
-    belirlenimlilik testi aynı satırı ister)."""
+    """Her niyetli kancadan sonra ardıl grafiğini, paket kararını ve komutların
+    yolunu okuyarak denetler; davranışı değiştirmez."""
 
     __slots__ = ("ag", "kayit")
 
@@ -155,7 +154,7 @@ def _kapandi(s):
     assert r["korunum_tamam"] and r["mutabakat_tamam"], r
 
 
-# --- S1 · soğuk açılış ve sakin ağ ------------------------------------------
+# --- S1: soğuk açılış ve sakin ağ ---
 def test_SAKIN_dunyada_defter_kapanir_rotalar_kurulur(sakin):
     _kapandi(sakin)
     r = sakin["korunum"]
@@ -170,7 +169,7 @@ def test_SAKIN_dunyada_defter_kapanir_rotalar_kurulur(sakin):
     assert t["yol.aclik_ilk"] == _N - 1                 # her düğüm bir kez
 
 
-# --- S2 · karıştırma başlıyor ve bitiyor -------------------------------------
+# --- S2: karıştırma başlıyor ve bitiyor ---
 def test_KARISTIRMA_YOLLARI_isler_defter_kapanir(karisik):
     _kapandi(karisik)
     t = karisik["toplam"]
@@ -184,7 +183,7 @@ def test_KARISTIRMA_YOLLARI_isler_defter_kapanir(karisik):
     assert kd["defter"]["kuyruk_tasmasi"] == 0
 
 
-# --- S4 · döngü; S6 · komutun yolu; B5'in kararı ------------------------------
+# --- S4: döngü; S6: komutun yolu; B5'in kararı ---
 @pytest.mark.parametrize("ad", ["sakin", "karisik"])
 def test_ARDIL_GRAFIGI_dongusuz_komutlar_dongusuz(ad, request):
     s = request.getfixturevalue(ad)
@@ -196,7 +195,7 @@ def test_ARDIL_GRAFIGI_dongusuz_komutlar_dongusuz(ad, request):
     assert s["toplam"]["bekletme.komut_gonderilen"] > 0
 
 
-# --- S3 · düğüm kopuyor (düğüm kaybı ekseni) ---------------------------------
+# --- S3: düğüm kopuyor (düğüm kaybı ekseni) ---
 def test_DUGUM_KAYBI_kopma_ve_silme():
     s = _kos("statik-yok", TAM, kayip_dugum_sayisi=2, kayip_bas_s=25.0,
              kayip_bitis_s=35.0)
@@ -207,14 +206,16 @@ def test_DUGUM_KAYBI_kopma_ve_silme():
     assert t["bekletme.iz_gecersiz"] > 0                # B7 kural 7
 
 
-# --- S5 · geçide yakın karıştırma ---------------------------------------------
+# --- S5: geçide yakın karıştırma ---
 def test_GECIDE_YAKIN_KARISTIRMA_gecit_istisnasi():
-    """Karıştırıcı geçidin altında (geçit batı kenarının ortasında, 70 m
-    yükseklikte): geçit 20. saniyeden sonra hiçbir çerçeveyi çözemez. B2
-    girişime girer, biti 1 olur; komşular geçide giden bağı bildirim ve
-    gönderici sebebiyle SON ÇARE'ye düşürmez (B3 kural 8). Tanıdık komşusu
-    kalmayınca geçidin durumu biter (B2 §8, "uzun süren durum"). Sınamanın
-    gücü: kural 8 kapatılınca aynı koşuda bildirim sebebi beş kez doğar."""
+    """Karıştırıcı geçidin altındadır (geçit batı kenarının ortasında, 70 m
+    yükseklikte): geçit 20. saniyeden sonra hiçbir çerçeveyi çözemez.
+
+    B2 girişime girer, biti 1 olur; komşular geçide giden bağı bildirim ve
+    gönderici sebebiyle son çareye düşürmez (B3 kural 8). Tanıdık komşusu
+    kalmayınca geçidin durumu biter (B2 §8). Kural 8 kapatılınca aynı koşuda
+    bildirim sebebi beş kez doğar.
+    """
     s = _kos("statik-surekli", TAM, karistirici_konum=(0.0, _EN / 2.0))
     _kapandi(s)
     g = s["protokoller"][0].b2.sayac
@@ -224,7 +225,7 @@ def test_GECIDE_YAKIN_KARISTIRMA_gecit_istisnasi():
     assert t["bag.bildirim_dogdu"] == 0 and t["bag.gonderici_dogdu"] == 0
 
 
-# --- Bayraklar -----------------------------------------------------------
+# --- Bayraklar ---
 def test_KATMAN_KAPALIYKEN_karistirmaya_karsi_mekanizma_calismaz(katmansiz):
     _kapandi(katmansiz)
     t = katmansiz["toplam"]
@@ -250,7 +251,7 @@ def test_ALT_BAYRAKLAR_kapaliyken():
     assert all(p.kanal_dolulugu_ister for p in haricsiz["protokoller"])
 
 
-# --- Belirlenimlilik ---------------------------------------------------------
+# --- Belirlenimlilik ---
 def test_BELIRLENIMCI_ayni_tohum_ayni_satir(sakin):
     """Denetleyen sarmalayıcı yalnız okur: denetimsiz koşu birebir aynı."""
     ikinci = _kos("statik-yok", TAM)
@@ -258,7 +259,7 @@ def test_BELIRLENIMCI_ayni_tohum_ayni_satir(sakin):
     assert ikinci["satir"]["metrikler"] == sakin["satir"]["metrikler"]
 
 
-# --- Gözlemin kullanımı ve tek yönlü akış ------------------------------------
+# --- Gözlemin kullanımı ve tek yönlü akış ---
 _DOSYALAR = sorted((KOK / "protokoller").glob("desparete6*.py"))
 
 
@@ -361,7 +362,7 @@ def test_TEK_YONLU_AKIS_bilesenler_yalniz_asagidakini_okur():
     assert not ihlal, ihlal
 
 
-# --- Kurulum ve bağlantı -------------------------------------------------------
+# --- Kurulum ve bağlantı ---
 def test_GECITSIZ_desende_ve_adres_disinda_kurulmaz():
     with pytest.raises(ValueError):
         Desparete6(1, None)

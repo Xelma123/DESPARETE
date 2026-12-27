@@ -1,10 +1,11 @@
-"""DESPARETE 5 · simülatörde uçtan uca (küçük test dünyası; ölçüm değil):
-paket ve kontrol defteri kapanır, rotalar kurulur, karıştırma yolları
-işler, çekirdek profilde karıştırmaya karşı mekanizmalar çalışmaz, teşhis
-sözleşmeye uyar, koşu belirlenimlidir, protokol yasak gözlem alanı okumaz.
+"""DESPARETE 5'in simülatörde uçtan uca testleri (küçük test dünyası): paket ve
+kontrol defteri kapanır, rotalar kurulur, karıştırma yolları işler, çekirdek
+profilde karıştırmaya karşı mekanizmalar çalışmaz, koşu belirlenimcidir,
+protokol yasak gözlem alanı okumaz.
 
-Dünya `test_babel.py`ninkiyle aynı ölçekleme (12 düğüm, eski 1:50 dünyasının
-alanı küçültülmüş); yere toplama deseni, karıştırıcı 20. saniyede açılır."""
+Dünya `test_babel.py`ninkiyle aynı ölçeklemededir (12 düğüm); yere toplama
+deseni, karıştırıcı 20. saniyede açılır.
+"""
 
 from __future__ import annotations
 
@@ -28,8 +29,7 @@ KOK = Path(__file__).resolve().parent.parent
 _V = Konfig(kol="t")
 _N = 12
 _EN = _V.alan_en_m * (_N / _V.dugum_sayisi) ** 0.5
-# 18 Kasım'ın tam sürümü (eski veri tetiği, FD ve tur; 19 Kasım'da yeni
-# sürümde kalktı, kodda bayrakla yeniden üretilir).
+# Önceki tasarımın tam sürümü (eski veri tetiği, FD ve tur), bayrakla.
 ESKI_TAM = Bayraklar(vazgecme_tetigi=False, egim=False, duzgun_gecis=False,
                      veri_kotu_tetigi=True)
 
@@ -109,8 +109,8 @@ def test_KARISTIRMA_YOLLARI_isler_defter_kapanir(karisik):
 
 
 def test_ESKI_TASARIM_karistirma_ve_tur_yollari_isler(karisik_eski):
-    """18 Kasım'ın uçtan uca kanıtı (`ESKI_TAM`, `DEGERLER_ESKI`): açlıkta
-    istek, tur artışı, istek yolundan yanıt."""
+    """Önceki tasarım uçtan uca (`ESKI_TAM`, `DEGERLER_ESKI`): açlıkta istek,
+    tur artışı, istek yolundan yanıt."""
     r = karisik_eski["korunum"]
     assert r["korunum_tamam"] and r["mutabakat_tamam"], r
     t = karisik_eski["toplam"]
@@ -135,8 +135,8 @@ def test_CEKIRDEK_profilde_karistirmaya_karsi_mekanizma_calismaz():
 
 
 def test_ESKI_CEKIRDEK_profilinde_Y4():
-    """18 Kasım'ın çekirdeği: veri tetiği bağı askıda beklemeden KÖTÜ'ye
-    ve cezaya götürür (Y-4)."""
+    """Önceki çekirdek: veri tetiği bağı askıda beklemeden kötü durumuna ve
+    cezaya götürür (Y-4)."""
     s = _kos("statik-surekli", ESKI_CEKIRDEK, DEGERLER_ESKI)
     assert s["korunum"]["korunum_tamam"] and s["korunum"]["mutabakat_tamam"]
     t = s["toplam"]
@@ -144,8 +144,8 @@ def test_ESKI_CEKIRDEK_profilinde_Y4():
 
 
 def test_GERI_YASAGI_ve_SINIRLI_YUKSELME_uctan_uca():
-    """KK-04/13–14 (20 Kasım): yeni çekirdekte defter kapanır, iki kuralın
-    sayaçları teşhise girer; 19 Kasım'ın çekirdeğinde hiç çalışmazlar."""
+    """KK-04/13-14: yeni çekirdekte defter kapanır ve iki kuralın sayaçları
+    teşhise girer; 19k çekirdeğinde hiç çalışmazlar."""
     yeni = _kos("statik-surekli", CEKIRDEK)
     eski = _kos("statik-surekli", CEKIRDEK_19K)
     for s in (yeni, eski):

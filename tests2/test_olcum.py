@@ -1,15 +1,8 @@
-"""
-ADIM 8 — `sim2/olcum/` kapanış ölçütleri.
+"""`sim2/olcum/` testleri: yedi metrik tek koşudan üretilir ve bağımsız hesapla
+karşılaştırılır.
 
-Yol haritası:
-    🔒 7 metriğin 7'si BİR koşudan üretiliyor; her metriğin **bağımsız
-    hesapla** eşleştiği içerik testi var.
-
-Eski simülatör 7 metrikten yalnız 2'sini üretiyordu. Eksikler: PSR · p95
-gecikme · NRL · üç kopma sayacı · Δ · COR.
-
-🔴 Bu dosyanın en önemli testleri RİSK 3'e ait: hiç beyan etmeyen bir
-protokolün kopma sayacı 0 çıkar ve "iyi" görünür. Etiketlenmesi gerekiyor.
+Hiç beyan etmeyen bir protokolün kopma sayacı 0 çıkar; bunun "kopma yok" diye
+okunmaması için etiketlendiği de sınanır.
 """
 
 from __future__ import annotations
@@ -37,9 +30,7 @@ from sim2.olcum.paket_defteri import PaketDefteri  # noqa: E402
 from sim2.olcum.rota_olaylari import RotaDefteri  # noqa: E402
 
 
-# ==========================================================================
-# KÂHİN SARMALAYICI
-# ==========================================================================
+# --- kâhin sarmalayıcı ---
 
 def test_kahin_YALNIZ_raporla_okunuyor():
     k = kahin(42)
@@ -56,7 +47,7 @@ def test_kahin_DONDURULMUS():
 
 
 def test_olcum_kahin_PROTOKOL_grafiginde_YOK():
-    """🔒 `gozlem/` ve (ileride) `protokoller/` kâhini içe aktaramaz."""
+    """`gozlem/` ve `protokoller/` kâhini içe aktaramaz."""
     ihlal: list[str] = []
     for kok in ("gozlem", "kanal", "mac", "ag", "dunya"):
         dizin = SIM2 / kok
@@ -70,11 +61,11 @@ def test_olcum_kahin_PROTOKOL_grafiginde_YOK():
                 if isinstance(n, ast.ImportFrom) and n.module \
                         and n.module.startswith("sim2.olcum"):
                     ihlal.append(f"{kok}/{yol.name}:{n.lineno} → {n.module}")
-    assert not ihlal, f"🔴 `olcum/` yukarı katmanlara sızmış: {ihlal}"
+    assert not ihlal, f"`olcum/` yukarı katmanlara sızmış: {ihlal}"
 
 
 def test_BEYAN_yalniz_olcumde_ice_aktariliyor():
-    """🔴 Risk 3 (c): `olcum/` dışında hiçbir modül `Beyan`ı içe aktaramaz."""
+    """`olcum/` dışında hiçbir modül `Beyan`ı içe aktaramaz."""
     ihlal: list[str] = []
     for yol in sorted(SIM2.rglob("*.py")):
         if "__pycache__" in yol.parts:
@@ -88,12 +79,10 @@ def test_BEYAN_yalniz_olcumde_ice_aktariliyor():
                 for a in n.names:
                     if a.name == "Beyan":
                         ihlal.append(f"{goreli}:{n.lineno}")
-    assert not ihlal, f"🔴 `Beyan` yetkisiz modülde: {ihlal}"
+    assert not ihlal, f"`Beyan` yetkisiz modülde: {ihlal}"
 
 
-# ==========================================================================
-# PAKET DEFTERİ
-# ==========================================================================
+# --- paket defteri ---
 
 def _defter(pencere=(50.0, 320.0)) -> PaketDefteri:
     return PaketDefteri(pencere_bas_s=pencere[0], pencere_bitis_s=pencere[1])
@@ -110,7 +99,8 @@ def test_pdr_BAGIMSIZ_hesapla_eslesiyor():
 
 
 def test_KOPYA_teslim_REDDEDILIYOR():
-    """🔴 Kopya teslim PDR'yi 1'in üstüne çıkarır ve hata sessiz kalır."""
+    """Aynı paketin ikinci teslimi reddedilir; sayılsaydı PDR 1'in üstüne
+    çıkardı."""
     d = _defter()
     d.dogdu(1, 0, 100.0)
     d.teslim_edildi(1, 100.1)
@@ -130,14 +120,14 @@ def test_dogmamis_paket_ve_GERIYE_teslim_reddediliyor():
 
 
 def test_PENCERE_DOGUMA_gore():
-    """🔴 Teslime göre sayılsaydı pay ile payda farklı kümelerden gelir ve
-    oran 1'i aşabilirdi."""
+    """Pencere doğuma göredir. Teslime göre olsaydı pay ile payda farklı
+    kümelerden gelirdi."""
     d = _defter((50.0, 320.0))
-    d.dogdu(1, 0, 10.0)      # pencere ÖNCESİ
-    d.dogdu(2, 0, 100.0)     # pencere İÇİ
-    d.dogdu(3, 0, 400.0)     # pencere SONRASI
+    d.dogdu(1, 0, 10.0)      # pencere öncesi
+    d.dogdu(2, 0, 100.0)     # pencere içi
+    d.dogdu(3, 0, 400.0)     # pencere sonrası
     for k in (1, 2, 3):
-        d.teslim_edildi(k, 500.0)     # üçü de pencere DIŞINDA teslim
+        d.teslim_edildi(k, 500.0)     # üçü de pencere dışında teslim
     assert d.uretilen == 3 and d.pencerede_uretilen == 1
     assert d.teslim == 3 and d.pencerede_teslim == 1
     assert d.pencere_kimlik_araligi() == (2, 2)
@@ -151,8 +141,7 @@ def test_gecikme_DOGUMDAN_teslime():
 
 
 def test_IPDV_AKIS_ICI_ve_DOGUM_sirasina_gore():
-    """🔒 Akış kimliği olmasaydı iki akışın paketleri karışır ve ölçülen
-    titreşim trafiğin değil, akışların kaymasının titreşimi olurdu."""
+    """IPDV akış içinde ve doğum sırasına göre hesaplanır."""
     d = _defter()
     # akış 0: gecikmeler 0,10 → 0,30 → 0,15   → |Δ| = 0,20 ve 0,15
     for n, (dogum, gecikme) in enumerate([(100.0, 0.10), (101.0, 0.30),
@@ -172,7 +161,7 @@ def test_IPDV_teslim_sirasina_gore_DEGIL():
     d = _defter()
     d.dogdu(0, 0, 100.0)
     d.dogdu(1, 0, 101.0)
-    d.teslim_edildi(1, 101.1)     # ikinci paket ÖNCE teslim edildi
+    d.teslim_edildi(1, 101.1)     # ikinci paket önce teslim edildi
     d.teslim_edildi(0, 102.0)
     # doğum sırası: gecikmeler 2,0 sonra 0,1 → |Δ| = 1,9
     assert d.ipdv() == (pytest.approx(1.9),)
@@ -191,9 +180,7 @@ def test_HAM_sozluk_uc_SEMA_TAAHHUDUNU_tasiyor():
     assert ham["teslim_dogum_s"] == (100.0,)
 
 
-# ==========================================================================
-# YÜZDELİK — bağımsız hesapla eşleşme
-# ==========================================================================
+# --- yüzdelik: bağımsız hesapla karşılaştırma ---
 
 def test_yuzdelik_BAGIMSIZ_hesapla_eslesiyor():
     """Bağımsız hesap: `statistics.quantiles(method='inclusive')` aynı
@@ -215,16 +202,15 @@ def test_yuzdelik_sinirlar():
 
 
 def test_BOS_ornekte_None_SIFIR_DEGIL():
-    """🔴 `0.0` döndürmek ölçülmemiş bir hücreyi ortalamaya sokardı."""
+    """Boş örnekte `None` döner; `0.0` ölçülmemiş bir değeri ortalamaya
+    sokardı."""
     ozet = ozet_istatistik([], "gecikme")
     assert all(v is None for v in ozet.values())
     assert set(ozet) == {"gecikme_ort_s"} | {f"gecikme_p{p}_s"
                                              for p in YUZDELIKLER}
 
 
-# ==========================================================================
-# 🔴 ROTA OLAYLARI — RİSK 3
-# ==========================================================================
+# --- rota olayları ---
 
 def test_delta_BEYANDAN_beyana():
     r = RotaDefteri()
@@ -236,7 +222,7 @@ def test_delta_BEYANDAN_beyana():
 
 
 def test_IKINCI_kopma_beyani_ILKINI_ezmiyor():
-    """Protokol tekrar beyan ederse ölçülen şey İLK kesintinin süresi olmalı."""
+    """Protokol tekrar beyan ederse ilk kesintinin süresi ölçülür."""
     r = RotaDefteri()
     r.beyan_isle(3, Beyan("kopma", 9), 100.0)
     r.beyan_isle(3, Beyan("kopma", 9), 100.5)
@@ -245,8 +231,7 @@ def test_IKINCI_kopma_beyani_ILKINI_ezmiyor():
 
 
 def test_KAPANMAMIS_kopma_ortalamaya_GIRMIYOR_ama_sayiliyor():
-    """⚠️ Girmediklerini bilmeden Δ okumak, kurtarılamayan kopmaları yok
-    saymak olur."""
+    """Kapanmamış kopma ortalamaya girmez ama sayılır."""
     r = RotaDefteri()
     r.beyan_isle(1, Beyan("kopma", 2), 10.0)
     r.beyan_isle(1, Beyan("rota_kuruldu", 2), 10.5)
@@ -258,11 +243,8 @@ def test_KAPANMAMIS_kopma_ortalamaya_GIRMIYOR_ama_sayiliyor():
 
 
 def test_HIC_BEYAN_ETMEYEN_kol_ETIKETLENIYOR():
-    """🔴 RİSK 3'ÜN KALBİ.
-
-    Hiç beyan etmeyen protokolün kopma sayacı 0 çıkar ve tabloda *"hiç kopma
-    yaşamadı"* gibi görünür. Oysa yalnızca susmuştur.
-    """
+    """Hiç beyan etmeyen protokol etiketlenir; etiketsiz sıfır "hiç kopma
+    yaşamadı" gibi okunurdu."""
     r = RotaDefteri()
     r.fiziksel_kopma(120)                  # gerçekte 120 bağ koptu
     assert r.kopma_algilanan == 0
@@ -303,9 +285,7 @@ def test_kurtarma_kopmadan_ONCE_olamaz():
         r.beyan_isle(1, Beyan("rota_kuruldu", 2), 99.0)
 
 
-# ==========================================================================
-# 🔒 KAPANIŞ ÖLÇÜTÜ — YEDİ METRİĞİN YEDİSİ, BİR KOŞUDAN
-# ==========================================================================
+# --- yedi metriğin yedisi bir koşudan ---
 
 def _dolu_kosum():
     """Sayaçlar + paket defteri + rota defteri: bir koşunun ölçüm tarafı."""
@@ -320,11 +300,9 @@ def _dolu_kosum():
         d.dogdu(n, akis_kimligi=n % 10, dogum_s=dogum)
         s.artir("uretilen_paket")
         s.artir("mac_gonderim_istegi", 3)
-        # 🔴 PSR'nin PAYDASI `mac_deneme` — yeniden denemeler DÂHİL.
-        # 5 Eylül 2026'da düzeltildi; kayıt defteri `mac_gonderim_istegi`
-        # kullanıyordu ve o sayaç paket-atlama başına bir kez artıyor.
+        # PSR'nin paydası `mac_deneme`dir, yeniden denemeler dâhil.
         s.artir("mac_deneme", 4)
-        s.artir("veri_alim_hedefte", 3)     # PSR'nin payı — alıcı tarafı
+        s.artir("veri_alim_hedefte", 3)     # PSR'nin payı, alıcı tarafı
         s.artir("mac_gonderim_basarili", 2)
         s.ekle("veri_bayt", 512 * 3)
         s.ekle("veri_airtime_s", 0.00224 * 3)
@@ -348,7 +326,7 @@ def _dolu_kosum():
 
 
 def test_YEDI_METRIK_bir_kosudan():
-    """🔒 Kapanış ölçütü. Yedisi de üretiliyor ve `None` değil."""
+    """Yedi metriğin yedisi üretilir ve `None` değildir."""
     s, d, r = _dolu_kosum()
     m = metrik_sozlugu(s.disa_ver(), d, r)
 
@@ -363,9 +341,9 @@ def test_YEDI_METRIK_bir_kosudan():
     }
     eksik = [ad for ad, anahtar in yedi.items()
              if anahtar not in m or m[anahtar] is None]
-    assert not eksik, f"🔴 üretilmeyen metrik: {eksik}"
+    assert not eksik, f"üretilmeyen metrik: {eksik}"
 
-    # NRL'nin üç sürümü de olmalı — ölçüldü, 1,80 kat ayrışabiliyorlar
+    # NRL'nin üç sürümü de olmalıdır
     for ad in ("nrl_cerceve", "nrl_bayt", "nrl_airtime"):
         assert m[ad] is not None
     # üç kopma sayacının üçü de
@@ -379,7 +357,7 @@ def test_HER_METRIGIN_pencere_ikizi_VAR():
     for ad in ("pdr", "psr", "mac_basari_orani", "nrl_cerceve", "nrl_bayt",
                "nrl_airtime", "cor", "gecikme_ort_s", "gecikme_p95_s",
                "ipdv_ort_s"):
-        assert f"{ad}_pencere" in m, f"🔴 {ad} pencere ikizi yok"
+        assert f"{ad}_pencere" in m, f"{ad} pencere ikizi yok"
 
 
 def test_PDR_bagimsiz_hesapla_esitleniyor():
@@ -390,10 +368,7 @@ def test_PDR_bagimsiz_hesapla_esitleniyor():
 
 
 def test_GECIKME_yuzdelikleri_ham_listeden_YENIDEN_URETILEBILIYOR():
-    """🔒 `analiz/`in doğrulama kapılarından biri tam olarak bu olacak.
-
-    Ham liste satırda olmasaydı iki gerçekleme sessizce ayrışırdı.
-    """
+    """Gecikme yüzdelikleri satırdaki ham listeden yeniden hesaplanabilir."""
     s, d, r = _dolu_kosum()
     m = metrik_sozlugu(s.disa_ver(), d, r)
     ham = d.ham_sozluk()["teslim_gecikmeleri_s"]
@@ -413,16 +388,13 @@ def test_NRL_UC_SURUMU_ayrisabiliyor():
 
 
 def test_SAYACLARDAKI_oran_YENIDEN_hesaplanmiyor():
-    """🔒 Kusur 6: bir oranı iki yerde hesaplamak sessiz ayrışma demektir.
-
-    `metrik_sozlugu` sayaçlardan gelen anahtarları DEĞİŞTİRMEDEN geçirmeli.
-    """
+    """`metrik_sozlugu` sayaçlardan gelen oranları değiştirmeden geçirir."""
     s, d, r = _dolu_kosum()
     sayac = s.disa_ver()
     m = metrik_sozlugu(sayac, d, r)
     for ad, deger in sayac.items():
         assert m[ad] == deger or (deger is None and m[ad] is None), (
-            f"🔴 {ad} ölçüm katmanında yeniden hesaplanmış")
+            f"{ad} ölçüm katmanında yeniden hesaplanmış")
 
 
 def test_delta_HIC_BEYAN_yoksa_None():
@@ -441,7 +413,7 @@ def test_delta_HIC_BEYAN_yoksa_None():
 
 
 def test_metrik_sozlugu_KAHINI_acikca_raporluyor():
-    """Kâhin sayaç rapora GİRER (raporlanmalı), karara giremez."""
+    """Kâhin sayaç rapora girer, karara giremez."""
     s, d, r = _dolu_kosum()
     m = metrik_sozlugu(s.disa_ver(), d, r)
     assert m["kopma_fiziksel_olcum"] == 40
@@ -459,27 +431,23 @@ def test_olcum_YUKARI_katmani_ice_aktarmiyor():
             if isinstance(n, ast.ImportFrom) and n.module \
                     and n.module.startswith("sim2.kosum"):
                 ihlal.append(f"{yol.name}:{n.lineno} → {n.module}")
-    assert not ihlal, f"🔴 katman yönü kırıldı: {ihlal}"
+    assert not ihlal, f"katman yönü kırıldı: {ihlal}"
 
 
 def test_COR_ayni_bag_IKI_KEZ_kopup_kurtarilinca_BIR_kalir():
-    """🔴 K-141 — COR'un pay ve paydası AYNI birimi sayar: kopma döngüsü.
-
-    Önceden pay döngü, payda FARKLI BAĞ sayıyordu ve bu dizide COR = 2,0
-    çıkardı — "kurtarılan / etkilenen" diye tanımlı bir oran. AODV'nin beyan
-    anahtarları düzelince gerçek bir koşuda ölçüldü: `bagimsiz-yok` 3,26.
-    """
+    """COR'un payı ve paydası aynı birimi, kopma döngüsünü sayar (K-141). Payda
+    bağ sayısı olsaydı bu dizide COR 2,0 çıkardı."""
     r = RotaDefteri()
     r.beyan_isle(3, Beyan("kopma", 9), 100.0)
     r.beyan_isle(3, Beyan("rota_kuruldu", 9), 101.0)
-    r.beyan_isle(3, Beyan("kopma", 9), 200.0)          # AYNI bağ, yeni döngü
+    r.beyan_isle(3, Beyan("kopma", 9), 200.0)          # aynı bağ, yeni döngü
     r.beyan_isle(3, Beyan("rota_kuruldu", 9), 201.0)
     assert r.rota_etkilendi == 2 and r.rota_kurtarildi == 2
     assert r.cor() == pytest.approx(1.0), "aynı bağın iki döngüsü COR'u şişirdi"
 
 
 def test_COR_DEGISMEZI_kapanan_arti_bekleyen_ACILANA_esit():
-    """🔒 Her açılan döngü ya kapandı ya hâlâ bekliyor; COR ∈ [0, 1]."""
+    """Her açılan döngü ya kapandı ya hâlâ bekliyor; COR ∈ [0, 1]."""
     import random
     rng = random.Random(11)
     r = RotaDefteri()
@@ -493,7 +461,7 @@ def test_COR_DEGISMEZI_kapanan_arti_bekleyen_ACILANA_esit():
 
 
 def test_beyan_isle_DONGU_ETIKETI_donduruyor():
-    """🔒 Sayaç kütüğü COR'un ikizini bu dönüşten besler (`kosum/dugum.py`)."""
+    """Sayaç kütüğü COR'un ikizini bu dönüşten besler (`kosum/dugum.py`)."""
     r = RotaDefteri()
     assert r.beyan_isle(1, Beyan("kopma", 2), 1.0) == "acildi"
     assert r.beyan_isle(1, Beyan("kopma", 2), 1.5) is None     # zaten açık
@@ -502,8 +470,8 @@ def test_beyan_isle_DONGU_ETIKETI_donduruyor():
 
 
 def test_KRE_PDR_kohortu_YASAYAN_uclar_gorev_orani_PLANLANAN():
-    """🔒 KR-E (K-182): ölü hedefe doğan paket PDR'ye girmez, ölü kaynağın
-    doğuramadığı paket de; ikisi görev teslim oranının paydasında."""
+    """KR-E (K-182): ölü hedefe doğan paket ve ölü kaynağın doğuramadığı paket
+    PDR'ye girmez; ikisi görev teslim oranının paydasındadır."""
     from sim2.olcum.metrikler import metrik_sozlugu
     from sim2.olcum.rota_olaylari import RotaDefteri
     d = PaketDefteri(pencere_bas_s=0.0, pencere_bitis_s=100.0)

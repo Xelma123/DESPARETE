@@ -1,14 +1,8 @@
-"""
-ADIM 4 — `kanal/girisim.py` ve `kanal/kanal.py` kapanış ölçütleri.
+"""`kanal/girisim.py` ve `kanal/kanal.py` testleri.
 
-Yol haritasının kalan iki maddesi:
-    (a) sabit girişimde **parçalı PER == tek parça** (analitik)
-    (f) **TEK** `per()` (AST)
-
-🔴 (a) kusur 1'in kapandığının kanıtıdır. Eski simülatörde kâhin PER ile
-gerçek alım PER'i ayrı gövdelerdi ve sistematik olarak ayrışıyorlardı —
-yeni parametrelerde ölçülen fark %9,38. Burada eşitlik yaklaşık değil,
-cebirsel: bit toplamı korunduğu sürece sabit SINR'de iki hesap AYNI sayıdır.
+İki temel denetim: sabit girişimde parçalı PER tek parçayla cebirsel olarak
+eşittir (bit toplamı korunur) ve `sim2/` altında tek bir PER gövdesi vardır
+(AST).
 """
 
 from __future__ import annotations
@@ -39,9 +33,7 @@ def _kanal(senaryo: str = "statik-yok", **ek):
     return Kanal(k, topoloji_kur(k, Akislar(1)))
 
 
-# ==========================================================================
-# MODÜLASYON — DQPSK kapalı formu
-# ==========================================================================
+# --- modülasyon: DQPSK kapalı formu ---
 
 def test_ber_sinirlarda():
     for ber in (ber_dqpsk, ber_dbpsk):
@@ -57,16 +49,12 @@ def test_ber_sinirlarda():
 
 
 def test_DQPSK_kapali_formu_MONTE_CARLO_ile_dogrulaniyor():
-    """🔴 Bu testin varlık sebebi bir HATA DÜZELTMESİ.
+    """Kapalı formu bağımsız bir Monte Carlo ile doğrular (diferansiyel QPSK,
+    Gray eşlemeli, diferansiyel algılama).
 
-    Kapalı form ilk yazıldığında "yayınlanmış eğrilerde BER = 1e-3 ≈ 9,9 dB"
-    hatırlamasıyla karşılaştırıldı ve 9,20 dB çıktı; formül yanlış sanıldı.
-    Bağımsız bir Monte Carlo (diferansiyel QPSK, Gray eşlemeli, diferansiyel
-    algılama) formülü doğruladı — hatalı olan hatırlanan sayıydı.
-
-    Ölçüldü (4–20 milyon sembol): oran 1,002 · 1,001 · 1,000 · 1,006 · 1,015
-    (2 · 4 · 6 · 8 · 10 dB). Buradaki test hızlı olsun diye küçük örneklemle
-    ve yüksek BER bölgesinde koşar.
+    4-20 milyon sembolle ölçülen oran 1,002, 1,001, 1,000, 1,006, 1,015 (2, 4,
+    6, 8, 10 dB). Buradaki test hızlı olsun diye küçük örneklemle ve yüksek BER
+    bölgesinde koşar.
     """
     import numpy as np
     rng = np.random.default_rng(20260904)
@@ -98,7 +86,7 @@ def test_DQPSK_DBPSKden_asimptotik_2_32_dB_KOTU():
     beklenen = 10.0 * math.log10(
         1.0 / (math.sqrt(1 + math.sqrt(0.5)) - math.sqrt(1 - math.sqrt(0.5))) ** 2)
     assert beklenen == pytest.approx(2.32, abs=0.01)
-    gamma = 10.0 ** (2.0)                        # 20 dB — asimptot bölgesi
+    gamma = 10.0 ** (2.0)                        # 20 dB, asimptot bölgesi
     hedef = ber_dqpsk(gamma)
     alt, ust = 0.01, 1e6
     for _ in range(200):
@@ -118,10 +106,8 @@ def test_bilinmeyen_modulasyon_REDDEDILIYOR():
 
 
 def test_modulasyon_ABLASYONU():
-    """🔒 A4 (K-177): modülasyon çerçevenin özelliği (hızı belirler); her
-    çerçeve kendi konfigünden kurulur. Eskiden kanalın özelliğiydi ve bu test
-    DBPSK konfigünün çerçevesini DQPSK kanalında değerlendiriyordu —
-    koşularda çerçeve ve kanal hep aynı konfigden, sonuç birebir."""
+    """A4 (K-177): modülasyon çerçevenin özelliğidir, her çerçeve kendi
+    konfigünden kurulur."""
     kanal = _kanal(modulasyon="dbpsk")
     dbpsk = kanal.kahin_per(cerceve_kur(kanal.konfig, "veri"), 10.0)
     kanal2 = _kanal()
@@ -129,14 +115,12 @@ def test_modulasyon_ABLASYONU():
     assert dqpsk > dbpsk, "DQPSK aynı SINR'de daha kırılgan olmalı"
 
 
-# ==========================================================================
-# 🔒 (a) PARÇALI PER == TEK PARÇA
-# ==========================================================================
+# --- parçalı PER == tek parça ---
 
 @pytest.mark.parametrize("sinr_db", [4.0, 8.0, 10.0, 13.0, 18.0])
 @pytest.mark.parametrize("parca", [2, 5, 10, 37])
 def test_PARCALI_PER_tek_parcaya_CEBIRSEL_esit(sinr_db, parca):
-    """🔒 Kapanış ölçütü (a). Yaklaşık değil, birebir."""
+    """Parçalı PER tek parçaya cebirsel olarak eşittir."""
     kanal = _kanal()
     c = cerceve_kur(kanal.konfig, "veri")
     sinr = 10.0 ** (sinr_db / 10.0)
@@ -158,8 +142,8 @@ def test_esit_olmayan_parcalar_da_esit():
 
 
 def test_BIT_TOPLAMI_degismezi_ATESLENIYOR():
-    """🔴 Bu değişmez olmasaydı parçalı PER sessizce tek parçadan ayrışırdı —
-    kusur 1'in tam olarak geri gelmesi."""
+    """Bit toplamı değişmezi: parçalar çerçevenin bit sayısını tutmazsa hata
+    verilir."""
     kanal = _kanal()
     c = cerceve_kur(kanal.konfig, "veri")
     with pytest.raises(DegismezHatasi):
@@ -171,7 +155,7 @@ def test_BIT_TOPLAMI_degismezi_ATESLENIYOR():
 
 
 def test_kotu_parca_TUM_cerceveyi_bozuyor():
-    """Tek bir kötü parça çerçeveyi düşürebilmeli — patlamalı hatanın kaynağı."""
+    """Tek bir kötü parça çerçeveyi düşürebilmelidir."""
     kanal = _kanal()
     c = cerceve_kur(kanal.konfig, "veri")
     iyi = 10.0 ** 2.0
@@ -209,21 +193,15 @@ def test_menzilde_PER_gecis_bandi():
     bant = sinr_icin(0.01) - sinr_icin(0.99)
     assert 1.0 < bant < 6.0, f"geçiş bandı {bant:.2f} dB"
     assert bant < 2.0 * kanal.konfig.golgeleme_sigma_db, (
-        "🔴 geçiş bandı gölgeleme σ'sının iki katından dar olmalı — "
+        "geçiş bandı gölgeleme σ'sının iki katından dar olmalı — "
         "gölgelemenin eklenme gerekçesi buydu")
 
 
-# ==========================================================================
-# 🔒 (f) TEK `per()` GÖVDESİ
-# ==========================================================================
+# --- tek `per()` gövdesi ---
 
 def test_TEK_per_govdesi_VAR():
-    """🔒 Kapanış ölçütü (f).
-
-    ⚠️ Ne kanıtlar: `sim2/` altında PER'e benzer ikinci bir gövde YOK.
-    Ne kanıtlamaz: `kanal.py` içindeki gövdenin doğru olduğunu — onu
-    yukarıdaki cebirsel eşitlik testleri kanıtlar.
-    """
+    """`sim2/` altında PER'e benzer ikinci bir gövde olmamalıdır. Gövdenin
+    doğruluğunu yukarıdaki eşitlik testleri denetler."""
     per_fonksiyonlari: list[str] = []
     olasilik_govdesi: list[str] = []
     for yol in sorted(SIM2.rglob("*.py")):
@@ -243,9 +221,9 @@ def test_TEK_per_govdesi_VAR():
                         f"{yol.relative_to(KOK).as_posix()}:{n.lineno} "
                         f"→ {n.attr}")
     assert not per_fonksiyonlari, (
-        f"🔴 `kanal.py` dışında PER fonksiyonu: {per_fonksiyonlari}")
+        f"`kanal.py` dışında PER fonksiyonu: {per_fonksiyonlari}")
     assert not olasilik_govdesi, (
-        f"🔴 `kanal.py` dışında olasılık gövdesi: {olasilik_govdesi}")
+        f"`kanal.py` dışında olasılık gövdesi: {olasilik_govdesi}")
 
 
 def test_kahin_ve_gercek_alim_AYNI_govdeyi_cagiriyor():
@@ -261,9 +239,7 @@ def test_kahin_ve_gercek_alim_AYNI_govdeyi_cagiriyor():
     assert gercek == pytest.approx(kanal.kahin_per(c, sinr), rel=1e-9)
 
 
-# ==========================================================================
-# SINR İZİ ve GİRİŞİM
-# ==========================================================================
+# --- SINR izi ve girişim ---
 
 def test_sinr_izi_BIT_TOPLAMI_tam():
     kanal = _kanal("bagimsiz-yok")
@@ -276,19 +252,13 @@ def test_sinr_izi_BIT_TOPLAMI_tam():
 
 
 def test_ONBELGE_bit_tasimiyor():
-    """Önbelgeye düşen parçanın bit payı sıfır olmalı — kusur 1'in fiziği."""
+    """Önbelgeye düşen parçanın bit payı sıfırdır."""
     kanal = _kanal("bagimsiz-yok")
     c = cerceve_kur(kanal.konfig, "veri")
     iz = kanal.sinr_izi(0, 1, c, bas_s=0.0)
-    # ⚠️ BEKLENTİ KONFİGDEN TÜRETİLİR. Eskiden "240e-6" elle yazılıydı ve
-    # parça süresi 190 µs olunca (8 Eylül 2026, Doppler tam ölçek hızına
-    # bağlandı) testi kırdı — iddiası hâlâ doğruyken.
-    #
-    # 🔴 VE YAPI DEĞİŞTİ: parça süresi artık ÖNBELGEDEN KISA (190 < 192 µs).
-    # Yani ilk parça tamamen önbelgenin içinde kalıyor ve hiç gövde biti
-    # taşımıyor; `_iz` sıfır örtüşmeli parçayı atladığı için bit taşıyan
-    # İLK parça, önbelgeyi geçen ilk sınıra kadar olan paydır.
-    # İddia değişmedi: önbelgeye düşen pay SIFIRDIR.
+    # Beklenti konfigden türetilir. Parça süresi (190 µs) önbelgeden (192 µs)
+    # kısadır: ilk parça tamamen önbelgenin içinde kalır ve bit taşımaz; bit
+    # taşıyan ilk parça önbelgeyi geçen ilk sınıra kadar olan paydır.
     dt = kanal.konfig.sonumleme_parca_suresi_s
     onbelge = kanal.konfig.onbelge_s
     ilk_sinir = math.ceil(onbelge / dt) * dt
@@ -298,12 +268,8 @@ def test_ONBELGE_bit_tasimiyor():
 
 
 def _iyi_bag(kanal, t_s=10.0):
-    """Gerçekten alınabilen bir bağ ve ona yakın bir girişimci bulur.
-
-    ⚠️ Rastgele bir çift seçmek yanlış olurdu: 0–1 çifti bu tohumda menzil
-    dışında ve PER'i zaten 1,0 — girişim eklemek onu "daha kötü" yapamaz ve
-    test hiçbir şey ölçmez.
-    """
+    """Alınabilen bir bağ ve ona yakın bir girişimci bulur. Rastgele bir çiftin
+    PER'i zaten 1,0 olabilir, o zaman girişimin etkisi görünmez."""
     a = kanal.topoloji.anlik(t_s)
     for i, komsular in enumerate(a.komsular):
         for j in komsular:
@@ -319,9 +285,7 @@ def test_girisim_SINRi_dusuruyor_ve_PERi_yukseltiyor():
     i, j, k = _iyi_bag(kanal)
     temiz = kanal.alim_per(i, j, c, bas_s=10.0)
     assert temiz < 0.5, "menzil içi bağ alınabilir olmalı"
-    # 🔴 Girişimci ZAMANDA ÖRTÜŞMELİ. İlk yazımda 9,5 s'de başlıyordu ve
-    # 2,24 ms sonra bitiyordu — alım 10,0 s'de başlarken çoktan susmuştu,
-    # test hiçbir şey ölçmüyordu (kirli == temiz, birebir).
+    # Girişimci alımla zamanda örtüşmelidir.
     kanal.ortam.ekle(Iletim(gonderen=k, cerceve=c, baslangic_s=9.9995,
                             guc_w=kanal.yayilim.verici_gucu_w))
     kirli = kanal.alim_per(i, j, c, bas_s=10.0)
@@ -329,8 +293,7 @@ def test_girisim_SINRi_dusuruyor_ve_PERi_yukseltiyor():
 
 
 def test_ALICI_kendi_gucunu_girisime_KATAMIYOR():
-    """🔴 Eski simülatörde bu bir `assert` ile korunuyordu ve `-O` altında
-    kalkıyordu."""
+    """Alıcının kendi gücü girişime katılamaz."""
     kanal = _kanal("statik-yok")
     c = cerceve_kur(kanal.konfig, "veri")
     kanal.ortam.ekle(Iletim(gonderen=0, cerceve=c, baslangic_s=10.0,
@@ -341,9 +304,9 @@ def test_ALICI_kendi_gucunu_girisime_KATAMIYOR():
 
 
 def test_parca_sinirlari_GIRISIM_olaylarini_da_iceriyor():
-    """🔒 İki kaynağın BİRLEŞİMİ. Yalnız sönümleme ızgarası alınsaydı,
-    çerçevenin ortasında başlayan bir iletimin yarattığı SINR sıçraması
-    ortalamaya gömülürdü."""
+    """Parça sınırları iki kaynağın birleşimidir. Yalnız sönümleme ızgarası
+    alınsaydı çerçevenin ortasında başlayan bir iletimin yarattığı SINR
+    sıçraması ortalamaya karışırdı."""
     kanal = _kanal("statik-yok")
     c = cerceve_kur(kanal.konfig, "veri")
     once = kanal.girisim.parca_sinirlari(10.0, c.sure_s)
@@ -397,9 +360,7 @@ def test_uc_kolda_da_calisiyor():
         assert 0.0 <= p <= 1.0
 
 
-# ==========================================================================
-# A2 · DSSS İŞLEM KAZANCI — `v2/15` A2 (K-173)
-# ==========================================================================
+# --- DSSS işlem kazancı (`v2/15` A2, K-173) ---
 def _a2_kanal():
     return _kanal(islem_kazanci=True, bant_genisligi_hz=22e6,
                   gurultu_figuru_db=7.0)
@@ -413,8 +374,7 @@ def test_A2_KAPALIYKEN_carpan_TAM_BIR_acikken_22_ve_11():
 
 
 def test_A2_ACIKKEN_bant_22_MHz_ZORUNLU():
-    """Çarpan B/R_b ancak gerçek kanal bandında fiziksel — 2 MHz eski
-    dünyanın birim seçimidir."""
+    """B/R_b çarpanı ancak gerçek kanal bandında (22 MHz) fizikseldir."""
     from sim2.cekirdek.degismezler import DegismezHatasi
     with pytest.raises(DegismezHatasi):
         Konfig(kol="t", islem_kazanci=True)
@@ -438,11 +398,10 @@ def _esik_db(per_fn, hedef):
 
 
 def test_A2_PER_SINR_egrisi_ns3_ile_ORTUSUR():
-    """🔒 KAPI (`v2/15` A2). ns-3 `DsssErrorRateModel` (depodaki kopya,
-    satır 34–57; G1 Pei & Henderson): DBPSK ½e^(−22γ) · DQPSK Ferrari–
-    Corazza yaklaşımı x = 11γ. Bizim DQPSK'mız kesin kapalı form → gövde
-    eşikleri 0,1 dB içinde; önbelge formülü aynı → birebir. Ölçülen fark
-    en çok 0,05 dB (`arsiv/teshis/a2_islem_kazanci_2026-09-26/`)."""
+    """ns-3 `DsssErrorRateModel` ile karşılaştırma (depodaki kopya, satır
+    34-57): DBPSK ½e^(−22γ), DQPSK Ferrari-Corazza yaklaşımı x = 11γ. Buradaki
+    DQPSK kesin kapalı formdur; gövde eşikleri 0,1 dB içinde kalmalıdır
+    (ölçülen en çok 0,05 dB, `arsiv/teshis/a2_islem_kazanci_2026-09-26/`)."""
     import math
     kanal = _a2_kanal()
     c = cerceve_kur(kanal.konfig, "veri")
@@ -475,9 +434,7 @@ def test_A2_girisime_karsi_kazanc_TAM_10log11():
             kapali.kahin_per(c0, 11.0 * s), rel=1e-12)
 
 
-# ==========================================================================
-# A4 · HIZ UYARLAMASI — `v2/15` A4 (K-177)
-# ==========================================================================
+# --- hız uyarlaması (`v2/15` A4, K-177) ---
 def _a4_konfig(**ek):
     return Konfig(kol="t", islem_kazanci=True, bant_genisligi_hz=22e6,
                   gurultu_figuru_db=7.0, hiz_uyarlamasi=True, **ek)
@@ -517,8 +474,8 @@ def test_A4_CCK_SEP16_tablosu_DOGRUDAN_integralle_ORTUSUR():
 
 
 def test_A4_dort_HIZIN_esikleri_SIRALI_ve_KAYNAKLA_UYUMLU():
-    """Duyarlılık (PER %10, 512 B, 22 MHz, NF 7): ölçülen −97,0 · −92,5 ·
-    −89,9 · −86,9 dBm; 1 ve 2 Mb/s `v2/14`ün kaynaklı değerleriyle aynı."""
+    """Duyarlılık (PER %10, 512 B, 22 MHz, NF 7): −97,0, −92,5, −89,9, −86,9
+    dBm; 1 ve 2 Mb/s `v2/14`ün kaynaklı değerleriyle aynıdır."""
     import math
     k = _a4_konfig()
     kanal = Kanal(k, topoloji_kur(k, Akislar(1)))
@@ -533,14 +490,11 @@ def test_A4_dort_HIZIN_esikleri_SIRALI_ve_KAYNAKLA_UYUMLU():
         assert olcu == pytest.approx(beklenen, abs=0.2)
 
 
-# ==========================================================================
-# A7 · REFERANS DÜNYA — `v2/15` A7 (K-178)
-# ==========================================================================
+# --- referans dünya (`v2/15` A7, K-178) ---
 def test_A7_referans_BAG_BUTCESI_ile_AYNI_SAYILAR():
-    """🔒 KAPI (`v2/15` A7): `arsiv/teshis/referans_dunya_2026-09-25/
-    bag_butcesi.py` — EIRP 20 dBm, 22 MHz, NF 7 → gürültü −93,6 dBm; 2 Mb/s
-    sönümsüz duyarlılık menzili 5,2 km; 10 dB payla nominal bağ 1,65 km.
-    (Betik 576 B'lık çerçeveyle, simülatörün veri çerçevesi 512 B.)"""
+    """`arsiv/teshis/referans_dunya_2026-09-25/bag_butcesi.py` ile aynı
+    sayılar: EIRP 20 dBm, 22 MHz, NF 7 → gürültü −93,6 dBm; 2 Mb/s sönümsüz
+    duyarlılık menzili 5,2 km; 10 dB payla nominal bağ 1,65 km."""
     from sim2.kanal.dunya import referans_2026, snr_esigi_db
     from sim2.kanal.kanal import cerceve_per
     from sim2.kanal.yayilim import Yayilim, lin_to_db
@@ -558,7 +512,7 @@ def test_A7_referans_BAG_BUTCESI_ile_AYNI_SAYILAR():
         (k.menzil_snr_db - s10) / (10 * k.yol_kaybi_usteli))
     assert duyarlilik_menzili == pytest.approx(5200.0, rel=0.03)
     assert k.sinr_esigi_db == pytest.approx(s50 + 2 * k.golgeleme_sigma_db)
-    # K-185/K-188 (Faz 4.1a): alan 7 km → 33 km — bağ 1 Mb/s'te ~9–10 km
+    # K-185, K-188: alan 33 km; bağ 1 Mb/s'te ~9-10 km
     assert (k.olcek, k.alan_en_m, k.irtifa_min_m, k.irtifa_maks_m) == (
         1.0, 33000.0, 50.0, 300.0)
     assert (k.gm_hiz_min_ms * 3.6, k.gm_hiz_maks_ms * 3.6) == pytest.approx(
@@ -595,9 +549,7 @@ def test_A7_referans_KARISTIRICI_TABAN_gucu_darbelide_TELAFI():
         REFERANS_KARISTIRICI_DBM + d.tepe_telafisi_db)
 
 
-# ==========================================================================
-# A8 · REFERANS DÜNYADA BÜTÜN ANAHTARLAR — `v2/15` A8 (K-181)
-# ==========================================================================
+# --- referans dünyada bütün anahtarlar (`v2/15` A8, K-181) ---
 _ANAHTARLI_SINIRLAR = ("hiz_uyarlamasi", "yayilma_kazanci",
                        "enerji_sezmeli_cca", "yayilim_gecikmesi")
 
@@ -615,8 +567,8 @@ def test_A8_referans_dunyada_BUTUN_anahtarlar_ACIK():
 
 
 def test_A8_kapsam_ANAHTARLI_siniri_satirdan_OKUR():
-    """🔴 Anahtarı açık koşu o sınırı "modellenmeyen" diye beyan etmez;
-    kapalı koşu eder. Liste Faz 1'de güncellenmemişti (K-181)."""
+    """Anahtarı açık koşu o sınırı "modellenmeyen" diye beyan etmez, kapalı
+    koşu eder (K-181)."""
     from sim2.kanal.dunya import referans_2026
     from sim2.yapilandirma.kapsam import MODELLENMEYEN, kapsam_bolumu
     tam = {ad for ad, _ in MODELLENMEYEN}
@@ -629,8 +581,8 @@ def test_A8_kapsam_ANAHTARLI_siniri_satirdan_OKUR():
 
 
 def test_K188_kapsam_THETA_ve_BOLUNME_satirin_DUNYASINDAN():
-    """🔴 K-188: referans satırı eski dünyanın Θ'sını ve bölünme payını
-    beyan ediyordu. Satır kendi dünyasının tablosunu okur."""
+    """Θ ve bölünme payı satırın kendi dünyasının tablosundan okunur (K-188).
+    """
     from sim2.kanal.dunya import referans_2026
     from sim2.yapilandirma.kapsam import kapsam_bolumu
     from sim2.yapilandirma.senaryolar import (MOBILITE_THETA,

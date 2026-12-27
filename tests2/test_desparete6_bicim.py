@@ -1,6 +1,6 @@
-"""DESPARETE 6 · ortak biçim (`protokoller/desparete6_bicim.py`): değerler
-`v2/bilesen/00-DIZIN.md`'nin değer tablosuyla birebir (ad ve sayı), bayrakların
-etkin hâlleri, ortak birimler (`00-DIZIN` "Ortak birimler")."""
+"""DESPARETE 6 ortak biçimi (`protokoller/desparete6_bicim.py`): değerler
+`v2/bilesen/00-DIZIN.md`nin değer tablosuyla birebir (ad ve sayı), bayrakların
+etkin hâlleri ve ortak birimler."""
 
 from __future__ import annotations
 
@@ -72,7 +72,7 @@ def test_bayraklar_grup_kapaliyken_alt_bayraklar_etkisiz():
     assert TAM.katman_etkin and TAM.sure_istegi_etkin
     assert not (KATMANSIZ.katman_etkin or KATMANSIZ.bit_etkin
                 or KATMANSIZ.gonderici_etkin or KATMANSIZ.haric_etkin)
-    # Kapı kolunda genel mekanizmalar açık (`06` §0.4.5).
+    # Kapı kolunda genel mekanizmalar açıktır (`06` §0.4.5).
     assert KATMANSIZ.veri_yok and KATMANSIZ.bekletme and KATMANSIZ.ilan_omru
     assert not BITSIZ.bit_etkin and BITSIZ.gonderici_etkin
     assert not GONDERICISIZ.gonderici_etkin and GONDERICISIZ.bit_etkin
@@ -98,7 +98,7 @@ def test_sira_numarasi_moduler():
 
 
 def test_maliyetin_tamsayi_bicimi_ve_toplami():
-    """B3 kural 2 · B4 kural 2."""
+    """B3 kural 2, B4 kural 2."""
     assert maliyet_tamsayi(1.1, 64) == 71          # ⌈70,4⌉ (B3 §12)
     assert maliyet_tamsayi(1.6, 64) == 103
     assert maliyet_tamsayi(1.0, 64) == 64

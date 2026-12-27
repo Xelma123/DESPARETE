@@ -1,7 +1,8 @@
-"""DESPARETE 6 · B2 · karıştırma kanıtı — birim testleri
+"""DESPARETE 6, B2: karıştırma kanıtı, birim testleri
 (`v2/bilesen/B2-KARISTIRMA-KANITI.md` §13; madde numaraları test adlarında).
-Madde 17, teşhisin kayıtlarını (`arsiv/teshis/faz5_3_b2_isaretler_2026-11-24/
-kayit_*.json`) teşhisin saf işlevleriyle (`isaret.py`) karşılaştırır."""
+Madde 17, teşhisin kayıtlarını
+(`arsiv/teshis/faz5_3_b2_isaretler_2026-11-24/kayit_*.json`) teşhisin
+işlevleriyle (`isaret.py`) karşılaştırır."""
 
 from __future__ import annotations
 
@@ -44,7 +45,7 @@ def _selam(b1: KomsuTablosu, j, t, sira, aralik=1.0):
     b1.selam_al(j, t, sira, aralik, None)
 
 
-# --- madde 1 ---------------------------------------------------------------
+# --- madde 1 ---
 def test_1_sayaclar():
     b1, b2 = KomsuTablosu(D), _b2()
     b2.saniye(10.0, 0.0, 0, b1)                      # ilk saniye: yalnız okur
@@ -62,13 +63,13 @@ def test_1_sayaclar():
     assert b2.son[:2] == pytest.approx((0.5, 10.0))
 
 
-# --- madde 2 ---------------------------------------------------------------
+# --- madde 2 ---
 def test_2_selam_kaybi_payi():
     b1, b2 = KomsuTablosu(D), _b2()
     assert b2.selam_kaybi(5.0, b1) is None           # örnek yok
     for i in range(10):                              # komşu 1: 0–9 s
         _selam(b1, 1, float(i), i)
-    b1.zaman_isle(12.6)                              # 10,5 · 11,5 · 12,5: sıfır
+    b1.zaman_isle(12.6)                              # 10,5, 11,5, 12,5: sıfır
     assert b2.selam_kaybi(12.6, b1) == pytest.approx(3 / 4)   # (8,6, 12,6]
     b1.zaman_isle(25.0)
     assert b2.selam_kaybi(25.0, b1) == 1.0           # son selam 9,0 = 25 − 16
@@ -76,19 +77,19 @@ def test_2_selam_kaybi_payi():
     # İleri sarmanın araya dağıttığı sıfırlar sayılır.
     b = KomsuTablosu(D)
     _selam(b, 2, 0.0, 0, 10.0)
-    _selam(b, 2, 3.0, 5, 10.0)                       # 0,6 · 1,2 · 1,8 · 2,4
+    _selam(b, 2, 3.0, 5, 10.0)                       # 0,6, 1,2, 1,8, 2,4
     assert _b2().selam_kaybi(3.0, b) == pytest.approx(4 / 6)
     # Silinen komşu sayılmaz.
     b.zaman_isle(33.0)
     assert not b.kayitli_mi(2) and _b2().selam_kaybi(33.0, b) is None
 
 
-# --- madde 3 ---------------------------------------------------------------
+# --- madde 3 ---
 def test_3_olagan_duzey_cbar():
     i = Isaretler(D)
     assert i.cbar() is None
     _, gir, cb = i.adim(0.1, 50.0, 0.9)              # c̄ yok: işaret çıkmaz
-    assert cb is None and not gir and i.cbar() == 50.0   # işaretten sonra eklendi
+    assert cb is None and not gir and i.cbar() == 50.0  # işaretten sonra
     i.adim(0.63, 10.0, 0.3)                          # m ≥ 0,62: düzeye girmez
     assert i.cbar() == 50.0
     _, gir, cb = i.adim(0.1, 10.0, 0.9)              # girişim işaretli: girmez
@@ -98,7 +99,7 @@ def test_3_olagan_duzey_cbar():
     assert i.cbar() == pytest.approx(mean(range(110, 140)))   # son 30
 
 
-# --- madde 4 ---------------------------------------------------------------
+# --- madde 4 ---
 def test_4_girisim_isaretinin_sinirlari():
     """Her sınır ayrı makinede: sınırdaki işaretsiz saniye c̄'ye girer."""
     for c, s, beklenen in ((D.G_ALFA * 50.0, 0.9, False),   # c = 0,4 · c̄
@@ -110,7 +111,7 @@ def test_4_girisim_isaretinin_sinirlari():
         assert cbar == 50.0 and gir is beklenen
 
 
-# --- madde 5 ---------------------------------------------------------------
+# --- madde 5 ---
 def test_5_kanal_kilidi():
     b2 = _b2()
     b2.saniye_adimi(10.0, 11.0, D.ED_ESIK, 70.0, 0.3)   # m = 0,55: işaret
@@ -120,7 +121,7 @@ def test_5_kanal_kilidi():
     assert b2.durum == YOK and b2.kendi_araliklar() == ((10.0, 11.0),)
 
 
-# --- madde 6 ---------------------------------------------------------------
+# --- madde 6 ---
 def test_6_girisim_alt_durumu():
     b2 = _b2()
     t = _duz(b2, 0.0, 30)
@@ -138,7 +139,7 @@ def test_6_girisim_alt_durumu():
     assert b2.durum == GIRISIM
 
 
-# --- madde 7 ---------------------------------------------------------------
+# --- madde 7 ---
 def test_7_oncelik_ve_bit():
     b2 = _b2()
     t = _duz(b2, 0.0, 30)
@@ -147,11 +148,11 @@ def test_7_oncelik_ve_bit():
     assert b2.durum == KILIT                         # ikisi birlikte: kilit
     assert b2.bit
     b2.kanca_basi()
-    _gir(b2, t + 2, m=0.2)                           # kilit bitti, girişim sürüyor
+    _gir(b2, t + 2, m=0.2)  # kilit bitti, girişim sürüyor
     assert b2.durum == GIRISIM and b2.bit and not b2.bit_degisti
 
 
-# --- madde 8 ---------------------------------------------------------------
+# --- madde 8 ---
 def test_8_araliklar():
     b2 = _b2()
     t = _duz(b2, 0.0, 30)                            # t = 30
@@ -160,7 +161,7 @@ def test_8_araliklar():
     assert b2.kendi_araliklar() == ((30.0, INF),)    # G_GIRIS s geriye
     _gir(b2, t + 2)
     b2.saniye_adimi(t + 3, t + 4, 0.1, 70.0, 0.3)    # 34'te çıkış
-    assert b2.kendi_araliklar() == ((30.0, 33.0),)   # son işaretli saniyenin sonu
+    assert b2.kendi_araliklar() == ((30.0, 33.0),)  # saniyenin sonu
     # Bitişik aralık birleşir: kilit (40, 41], sonra girişim koşusu 41'den.
     b = _b2()
     t = _duz(b, 10.0, 30)                            # t = 40
@@ -178,7 +179,7 @@ def test_8_araliklar():
     assert c.kendi_araliklar()[0] == (6.0, 7.0)
 
 
-# --- madde 9 ---------------------------------------------------------------
+# --- madde 9 ---
 def test_9_bit_ve_olay():
     b2 = _b2()
     b2.saniye_adimi(0.0, 1.0, 0.9, 70.0, 0.3)
@@ -195,7 +196,7 @@ def test_9_bit_ve_olay():
     assert k.kendi_araliklar() == ((0.0, INF),)      # durum ve aralık sürer
 
 
-# --- madde 10 --------------------------------------------------------------
+# --- madde 10 ---
 def test_10_komsunun_bildirimi():
     b1, b2 = KomsuTablosu(D), _b2()
     _selam(b1, 4, 1.0, 0)
@@ -220,7 +221,7 @@ def test_10_komsunun_bildirimi():
     assert k.bildirim(4) == (0, None) and k.bildirim_araliklari(4) == ()
 
 
-# --- madde 11 --------------------------------------------------------------
+# --- madde 11 ---
 def _kayit(b1, j, t, deneme):
     b1.veri_sonucu(j, t, deneme < 7, deneme - 1, "veri")
 
@@ -262,7 +263,7 @@ def test_11_gonderici_olayi():
     assert k.gonderici_olayi(3) == (None, 0) and k.sayac["gonderici_olayi"] == 0
 
 
-# --- madde 12 --------------------------------------------------------------
+# --- madde 12 ---
 def test_12_gecerlilik():
     b1, b2 = KomsuTablosu(D), _b2()
     _selam(b1, 3, 0.0, 0, 10.0)
@@ -285,7 +286,7 @@ def test_12_gecerlilik():
     assert b2.aciklanan_olay_sayisi() == 1
 
 
-# --- madde 13 --------------------------------------------------------------
+# --- madde 13 ---
 def test_13_grup_kapali():
     b1, b2 = KomsuTablosu(D), _b2(KATMANSIZ)
     _selam(b1, 3, 0.0, 0, 10.0)
@@ -301,7 +302,7 @@ def test_13_grup_kapali():
     assert b2.bildirim(3) == (0, None) and b2.gonderici_olayi(3) == (None, 0)
 
 
-# --- madde 14 --------------------------------------------------------------
+# --- madde 14 ---
 def test_14_sira_once_durum_sonra_kayitlar():
     """Aynı saniye sonunda önce kendi durumum, sonra kayıtlar: kayıt o
     saniye sonunda açılan aralığa göre değerlendirilir (sayılmaz; olay
@@ -319,8 +320,8 @@ def test_14_sira_once_durum_sonra_kayitlar():
 
 
 def test_11_aralik_acilinca_sayim_sifirlanir():
-    """Kural 12'nin son maddesi (28 Kasım, K-2): aralık açılmadan önce
-    sayılmış kayıtlar seriyi sürdürmez."""
+    """Kural 12'nin son maddesi (K-2): aralık açılmadan önce sayılmış kayıtlar
+    seriyi sürdürmez."""
     b1, b2 = KomsuTablosu(D), _b2()
     _selam(b1, 3, 0.0, 0, 10.0)
     for t in (8.0, 9.0):
@@ -333,7 +334,7 @@ def test_11_aralik_acilinca_sayim_sifirlanir():
     assert b2.gonderici_olayi(3) == (None, 0)
 
 
-# --- madde 15 --------------------------------------------------------------
+# --- madde 15 ---
 def test_15_bellek_sinirlari():
     b1, b2 = KomsuTablosu(D), _b2()
     _selam(b1, 3, 0.0, 0, 10.0)
@@ -352,17 +353,17 @@ def test_15_bellek_sinirlari():
     assert k2.gonderici_olayi(3)[1] == D.KANIT_SAKLA
 
 
-# --- madde 16 --------------------------------------------------------------
+# --- madde 16 ---
 def test_16_ornek_senaryo():
     """§12'nin sayıları. i'nin saniye sonları …,4; k uzak alanda."""
     i = _b2()
-    for n in range(30):                              # karıştırıcıdan önce c̄ = 70
+    for n in range(30):  # karıştırıcıdan önce c̄ = 70
         i.saniye_adimi(119.4 + n, 120.4 + n, 0.1, 70.0, 0.3)
     i.saniye_adimi(149.4, 150.4, 0.1, 52.0, 0.48)    # işaretsiz (c ≥ 28)
     i.saniye_adimi(150.4, 151.4, 0.1, 25.0, 0.55)    # işaretsiz (s < 0,6)
     i.saniye_adimi(151.4, 152.4, 0.1, 23.0, 0.66)    # işaret 1
     assert i.durum == YOK and i.son[5]
-    # 3 · i'nin j'ye kayıtları tam denemeli; 152,9'daki kancada olay 152,8.
+    # 3. i'nin j'ye kayıtları tam denemeli; 152,9'daki kancada olay 152,8.
     b1 = KomsuTablosu(D)
     _selam(b1, 9, 140.0, 0, 30.0)
     for t in (151.6, 152.1, 152.8):
@@ -375,7 +376,7 @@ def test_16_ornek_senaryo():
     assert i.kendi_araliklar() == ((151.4, INF),)
     assert i.bit and i.bit_degisti
     assert i.gonderici_olayi(9) == (None, 0)         # kendimle açıklandı
-    # 4 · Çıkış: (164,4–165,4]'te c 46 ≥ 28.
+    # 4. Çıkış: (164,4–165,4]'te c 46 ≥ 28.
     for n in range(11):
         i.saniye_adimi(153.4 + n, 154.4 + n, 0.1, 21.0, 0.74)
     i.kanca_basi()
@@ -383,7 +384,7 @@ def test_16_ornek_senaryo():
     assert i.durum == YOK and not i.bit and i.bit_degisti
     (bas, son), = i.kendi_araliklar()
     assert bas == 151.4 and son == pytest.approx(164.4)
-    # 2 · Komşunun (k) gördüğü.
+    # 2. Komşunun (k) gördüğü.
     k1, k = KomsuTablosu(D), _b2()
     _selam(k1, 1, 140.0, 0, 30.0)                    # i, k'nin komşusu
     for t in (152.1, 152.9, 153.6):
@@ -398,7 +399,7 @@ def test_16_ornek_senaryo():
     k.selam_al(1, 165.9, False, k1)
     assert k.bildirim(1) == (0, 165.9)
     assert k.bildirim_araliklari(1) == ((155.1, 165.9),)
-    # 5 · Kanal kilidi (saniye sonları …,7): m ≈ 0,64.
+    # 5. Kanal kilidi (saniye sonları …,7): m ≈ 0,64.
     n32 = _b2()
     for n in range(30):
         n32.saniye_adimi(152.7 + n, 153.7 + n, 0.1, 70.0, 0.3)
@@ -410,7 +411,7 @@ def test_16_ornek_senaryo():
     assert n32.durum == GIRISIM and n32.bit and not n32.bit_degisti
 
 
-# --- madde 17 --------------------------------------------------------------
+# --- madde 17 ---
 def _isaret_modulu():
     spec = importlib.util.spec_from_file_location("b2_teshis_isaret",
                                                   TESHIS / "isaret.py")

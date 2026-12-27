@@ -1,8 +1,8 @@
-"""DESPARETE 6 · B7 · bekletme ve komut — birim testleri
-(`v2/bilesen/B7-BEKLETME-KOMUT.md` §13; madde numaraları test adlarında).
-B3 ve B4 küçük sahtelerdir (B7 yalnız `durum`, `ardil`, `ardil_degisti`,
-`onceki_ardil` okur); B1 gerçektir. Madde 7 (komutun döngüsüzlüğü)
-simülatörle uçtan uca sınamada (`test_desparete6.py`)."""
+"""DESPARETE 6, B7: bekletme ve komut, birim testleri
+(`v2/bilesen/B7-BEKLETME-KOMUT.md` §13; madde numaraları test adlarında). B3 ve
+B4 küçük sahtelerdir (B7 yalnız `durum`, `ardil`, `ardil_degisti`,
+`onceki_ardil` okur), B1 gerçektir. Madde 7 (komutun döngüsüzlüğü)
+`test_desparete6.py`dedir."""
 
 from __future__ import annotations
 
@@ -51,7 +51,7 @@ def _tele(b7, t, gonderen, kaynak, sira):
     b7.cerceve_duyuldu(t, gonderen, "veri", b7.kimlik, kaynak, GECIT, sira)
 
 
-# --- madde 1 ---------------------------------------------------------------
+# --- madde 1 ---
 def test_1_bekletme():
     b7, b1, b3, b4 = _kur()
     c = b7.cevap(10.0, 7, GECIT, 120, b3, b4)            # yol yok
@@ -72,14 +72,14 @@ def test_1_bekletme():
     assert k.cevap(1.0, 7, GECIT, 1, k3, k4).eylem == DUSUR
 
 
-# --- madde 2 ---------------------------------------------------------------
+# --- madde 2 ---
 def test_2_dusmenin_sebebi():
     b7, b1, b3, b4 = _kur()
     c = b7.cevap(1.0, 7, GECIT, 1, b3, b4)
     c = b7.cevap(2.0, 7, GECIT, 1, b3, b4)
     assert c.eylem == DUSUR and not c.rota_gecersiz      # hedef_yok
     b4.kur(5)
-    b7.guncelle(3.0, b1, b4)                             # bir kez ardıl kuruldu
+    b7.guncelle(3.0, b1, b4)  # bir kez ardıl kuruldu
     b4.ardil = None
     b7.cevap(4.0, 7, GECIT, 2, b3, b4)
     c = b7.cevap(5.0, 7, GECIT, 2, b3, b4)
@@ -95,7 +95,7 @@ def test_2_dusmenin_sebebi():
     assert g.sayac["dusen_hedef_yok"] == 1
 
 
-# --- madde 3 ---------------------------------------------------------------
+# --- madde 3 ---
 def test_3_yeniden_sorma():
     b7, b1, b3, b4 = _kur()
     assert b7.uyandirma(1.0) is None                     # tampon boş
@@ -107,7 +107,7 @@ def test_3_yeniden_sorma():
     b7.guncelle(1.3, b1, b4)
     u = b7.uyandirma(1.3)
     assert u == (UYANDIRMA_EN_KISA_S, f"{ETIKET}2")      # en kısa gecikme
-    b7.uyandi(f"{ETIKET}1")                              # eski nesil: yok sayılır
+    b7.uyandi(f"{ETIKET}1")  # eski nesil: yok sayılır
     assert b7.uyandirma(1.3005) is None                  # plan (1,301) sürüyor
     b7.uyandi(f"{ETIKET}2")                              # plan doldu
     assert b7.uyandirma(1.301) == (D.YENIDEN_SOR_S, f"{ETIKET}3")
@@ -124,18 +124,18 @@ def test_3_yeniden_sorma():
     assert g.cevap(1.251, GECIT, 12, 1, g3, g4).sonraki == 4
 
 
-# --- madde 4 ---------------------------------------------------------------
+# --- madde 4 ---
 def test_4_kaydin_temizlenmesi():
     b7, b1, b3, b4 = _kur()
     b7.cevap(1.0, 7, GECIT, 1, b3, b4)
-    b7.guncelle(3.0, b1, b4)                             # 2,0 s: henüz eski değil
+    b7.guncelle(3.0, b1, b4)  # 2,0 s: henüz eski değil
     assert b7.bekleyen_var
     b7.guncelle(3.01, b1, b4)                            # TUTMA + PAY aşıldı
     assert not b7.bekleyen_var and b7.sayac["kayit_temizlenen"] == 1
     assert b7.uyandirma(3.01) is None
 
 
-# --- madde 5 ---------------------------------------------------------------
+# --- madde 5 ---
 def test_5_geri_iz():
     g, g1, g3, g4 = _kur(kimlik=GECIT)
     g3.d.update({4: OLAGAN, 5: OLAGAN, 6: OLAGAN})
@@ -152,20 +152,20 @@ def test_5_geri_iz():
     _tele(g, 1.3, 6, 13, 65535)
     _tele(g, 1.4, 4, 13, 0)                              # 65535 → 0 taşması
     assert g.komut_sonraki(1.4, 13, g3) == 4
-    b7, b1, b3, b4 = _kur()                              # kendi telemetrimden yok
+    b7, b1, b3, b4 = _kur()  # kendi telemetrimden yok
     b3.d[4] = OLAGAN
     _tele(b7, 1.0, 4, BEN, 7)
     assert b7.komut_sonraki(1.0, BEN, b3) is None
 
 
-# --- madde 6 ---------------------------------------------------------------
+# --- madde 6 ---
 def test_6_komutun_karari():
     b7, b1, b3, b4 = _kur()
     b3.d.update({4: OLAGAN, 5: SON_CARE})
     _tele(b7, 10.0, 4, 12, 1)
     assert b7.cevap(11.0, GECIT, 12, 1, b3, b4).sonraki == 4     # taze, O
     _tele(b7, 11.5, 5, 12, 2)
-    c = b7.cevap(12.0, GECIT, 12, 2, b3, b4)                     # S: yine gider
+    c = b7.cevap(12.0, GECIT, 12, 2, b3, b4)  # S: yine gider
     assert c.eylem == GONDER and c.sonraki == 5
     assert b7.sayac["komut_izi_s"] == 1
     b3.d[5] = KULLANILMAZ
@@ -183,18 +183,18 @@ def test_6_komutun_karari():
     assert c.eylem == DUSUR and c.rota_gecersiz
 
 
-# --- madde 8 ---------------------------------------------------------------
+# --- madde 8 ---
 def test_8_ornek_senaryo():
     b7, b1, b3, b4 = _kur()
     b4.kur(3)
     b7.guncelle(190.0, b1, b4)                           # önceden ardıl vardı
     b4.kanca_basi()
-    # 1 · Kısa açlık (200,00'dan).
+    # 1. Kısa açlık (200,00'dan).
     b4.ardil = None
     assert b7.cevap(200.10, 7, GECIT, 120, b3, b4).eylem == BEKLET
     assert b7.uyandirma(200.10) == (0.5, f"{ETIKET}1")   # 200,60
     assert b7.cevap(200.40, 8, GECIT, 33, b3, b4).eylem == BEKLET
-    b7.uyandi(f"{ETIKET}1")                              # 200,60: tampon dökülür
+    b7.uyandi(f"{ETIKET}1")  # 200,60: tampon dökülür
     for k, s in ((7, 120), (8, 33)):
         assert b7.cevap(200.60, k, GECIT, s, b3, b4).eylem == BEKLET
     assert b7.uyandirma(200.60) == (0.5, f"{ETIKET}2")   # 201,10
@@ -204,22 +204,22 @@ def test_8_ornek_senaryo():
     for k, s in ((7, 120), (8, 33)):
         assert b7.cevap(200.851, k, GECIT, s, b3, b4).eylem == GONDER
     assert b7.sayac["bekleme_toplam_s"] == pytest.approx(0.751 + 0.451)
-    # 2 · Uzun açlık (210,00–212,50).
+    # 2. Uzun açlık (210,00–212,50).
     b4.kanca_basi()
     b4.ardil = None
     assert b7.cevap(210.20, 7, GECIT, 121, b3, b4).eylem == BEKLET
     assert b7.cevap(210.70, 7, GECIT, 121, b3, b4).eylem == BEKLET
     c = b7.cevap(211.20, 7, GECIT, 121, b3, b4)          # 1,00 ≥ 1 s
     assert c.eylem == DUSUR and c.rota_gecersiz
-    # 3 · Taze iz: iz[12] = (k, 345, 215,30); komut 216,00'da.
+    # 3. Taze iz: iz[12] = (k, 345, 215,30); komut 216,00'da.
     k, l, m = 4, 11, 6
     b3.d.update({k: OLAGAN, m: OLAGAN})
     _tele(b7, 215.30, k, 12, 345)
     assert b7.cevap(216.00, GECIT, 12, 900, b3, b4).sonraki == k
-    # 4 · İzin komşusu son çarede: q2 yine k'ye.
+    # 4. İzin komşusu son çarede: q2 yine k'ye.
     b3.d[k] = SON_CARE
     assert b7.cevap(217.00, GECIT, 12, 901, b3, b4).sonraki == k
-    # 5 · Bayat iz: 12'nin son telemetrisi 220,00'de.
+    # 5. Bayat iz: 12'nin son telemetrisi 220,00'de.
     _tele(b7, 220.00, k, 12, 350)
     assert b7.cevap(223.50, GECIT, 12, 902, b3, b4).eylem == BEKLET
     gecikme, etiket = b7.uyandirma(223.50)
@@ -228,7 +228,7 @@ def test_8_ornek_senaryo():
     b7.uyandi(etiket)                                    # 224,00
     c = b7.cevap(224.00, GECIT, 12, 902, b3, b4)         # tampon dökülür
     assert c.sonraki == m
-    # 6 · İzin komşusu silinmiş: q4 bekletilir, 1 s içinde iz yoksa düşer.
+    # 6. İzin komşusu silinmiş: q4 bekletilir, 1 s içinde iz yoksa düşer.
     b1.selam_al(m, 224.0, 0, 2.0, None)
     b1.zaman_isle(254.5)
     b7.guncelle(254.5, b1, b4)

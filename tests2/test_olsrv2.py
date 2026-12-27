@@ -1,9 +1,9 @@
-"""OLSRv2 (RFC 7181 · NHDP 6130 · RFC 5444 · DAT 7779) — tel biçimi,
+"""OLSRv2 (RFC 7181, NHDP 6130, RFC 5444, DAT 7779) testleri: tel biçimi,
 algoritmalar ve uçtan uca koşu.
 
-Sadakatin ölçüsü (`arsiv/teshis/olsrv2_2026-10-11/tasarim.md`): kodlayıcı
-RFC 6130 Ek B'nin örnek HELLO'larını bayt bayt üretmeli; MPR kümesi RFC 7181
-§18.3'ün özelliklerini, DAT metriği RFC 7779 §10.2'nin formülünü tutmalı.
+Kodlayıcı RFC 6130 Ek B'nin örnek HELLO'larını bayt bayt üretmelidir; MPR
+kümesi RFC 7181 §18.3'ün özelliklerini, DAT metriği RFC 7779 §10.2'nin
+formülünü tutmalıdır (`arsiv/teshis/olsrv2_2026-10-11/tasarim.md`).
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ from sim2.yapilandirma.konfig import Konfig
 _H = 0x0A000000
 
 
-# ---------------------------------------------------------------- RFC 5444
+# --- RFC 5444 ---
 def test_RFC6130_EK_B_iki_ornek_HELLO_bayt_bayt():
     """RFC 6130 Ek B: 5 adresli HELLO 45 bayt, kısa biçimi 29 bayt."""
     adres = [_H + 1, _H + 2, _H + 3, _H + 4, _H + 5]
@@ -40,8 +40,8 @@ def test_RFC6130_EK_B_iki_ornek_HELLO_bayt_bayt():
                        adresler=adres,
                        adres_tlv=[(2, 0, {_H + 1: b"\x00"}), (3, 0, durum)])
     assert uzun == bytes([
-        0, 0x73, 0, 45, 1, 0, 0x12, 0x34,              # MF=7 · MAL=3 · 45
-        0, 8, 1, 16, 1, 0x64, 0, 16, 1, it,            # VALIDITY · INTERVAL
+        0, 0x73, 0, 45, 1, 0, 0x12, 0x34,              # MF=7, MAL=3, 45
+        0, 8, 1, 16, 1, 0x64, 0, 16, 1, it,            # VALIDITY, INTERVAL
         5, 128, 3, 0x0A, 0, 0, 1, 2, 3, 4, 5,          # 5 adres, baş 3
         0, 14, 2, 80, 0, 1, 0,                         # LOCAL_IF, indeks 0
         3, 52, 1, 4, 4, 2, 2, 1, 0])                   # LINK_STATUS 1..4
@@ -95,7 +95,7 @@ def test_GIDIS_DONUS_ve_iletme_yalniz_hop_alanlari():
     assert (ilet[8], ilet[9]) == (254, 1)
 
 
-# ---------------------------------------------------------------- §18 MPR
+# --- §18 MPR ---
 def _d(y, s, n1, n2_d1, d2):
     adaylar = [n2_d1[y]] if n2_d1[y] is not None else []
     adaylar += [n1[x][1] + d2[(x, y)] for x in s if (x, y) in d2]
@@ -122,18 +122,18 @@ def test_MPR_KUMESI_RFC7181_18_3_ozellikleri(tohum):
 
 
 def test_MPR_tek_kapsayan_ve_kisa_yol_korunur():
-    """y1'e yalnız a erişir (adım 2); y2'ye b'den (1 + 1) c'den (1 + 5)
-    ucuz — en kısa uzaklık korunur; c gereksiz."""
+    """y1'e yalnız a erişir (adım 2); y2'ye b'den (1 + 1) c'den (1 + 5) daha
+    ucuz gidilir. En kısa uzaklık korunur, c gereksizdir."""
     n1 = {1: (WILL_DEFAULT, 1), 2: (WILL_DEFAULT, 1), 3: (WILL_DEFAULT, 1)}
     d2 = {(1, 101): 1, (2, 102): 1, (3, 102): 5}
     assert mpr_sec(n1, {101: None, 102: None}, d2) == {1, 2}
 
 
 def test_BAYRAK_MPR_atlama_sayisiyla_YONLENDIRME_MPR_metrikle():
-    """§18.4 B (olsrd2'nin bayrak alanı "Hopcount metric") · §18.5 gelen
-    metrik. 10'a hem 1 hem 2 üzerinden erişilir; 2'nin bağı çok ucuz.
-    Bayrak: eşitlikte küçük kimlik → 1. Yönlendirme: d = 1 + 1 < 1000 + 1
-    → 2."""
+    """§18.4 B (olsrd2'nin bayrak alanı "Hopcount metric") ve §18.5 gelen
+    metrik. 10'a hem 1 hem 2 üzerinden erişilir, 2'nin bağı çok ucuzdur.
+    Bayrak: eşitlikte küçük kimlik → 1. Yönlendirme: d = 1 + 1 < 1000 + 1 → 2.
+    """
     from protokoller.olsrv2 import _Bag, _Komsu
     p = OLSRv2(0)
     for n, m in ((1, 1000), (2, 1)):
@@ -148,7 +148,7 @@ def test_BAYRAK_MPR_atlama_sayisiyla_YONLENDIRME_MPR_metrikle():
     assert [n for n, k in p._komsu.items() if k.routing_mpr] == [2]
 
 
-# ---------------------------------------------------------------- DAT
+# --- DAT ---
 def test_DAT_METRIGI_RFC7779_10_2():
     """L_in_metric = (2^24/8)·min(toplam/alınan, 8)/(hız/1000); kayıp HELLO
     aralıkları alınanı ölçekler; alınan < 1 → MAXIMUM_METRIC."""
@@ -171,7 +171,7 @@ def test_DAT_METRIGI_RFC7779_10_2():
     assert list(p._bag[1].alinan)[-1] == 0                  # kuyruk kaydı
 
 
-# ---------------------------------------------------------------- NHDP
+# --- NHDP ---
 def _gozlem(t):
     return SimpleNamespace(saat_s=t, paket=None)
 
@@ -181,9 +181,9 @@ def _hello(p, t):
 
 
 def test_IKI_DUGUM_HELLO_ile_simetrik_bag_ve_metrikler():
-    """A'nın HELLO'su B'de bağı HEARD yapar; B'nin HELLO'su A'yı HEARD
-    ilan eder → A'da SYMMETRIC, L_out_metric B'nin ilan ettiği gelen
-    metrik; A'nın sonraki HELLO'su B'de SYMMETRIC (§12.5 · §15.3.2.1)."""
+    """A'nın HELLO'su B'de bağı HEARD yapar; B'nin HELLO'su A'yı HEARD ilan
+    eder → A'da SYMMETRIC, L_out_metric B'nin ilan ettiği gelen metriktir;
+    A'nın sonraki HELLO'su B'de SYMMETRIC (§12.5, §15.3.2.1)."""
     a, b = OLSRv2(0), OLSRv2(1)
     b.kontrol_alindi(_gozlem(0.1), 0, "HELLO", _hello(a, 0.1), True)
     assert b._durum(b._bag[0], 0.1) == 2                    # HEARD
@@ -203,8 +203,8 @@ def test_IKI_DUGUM_HELLO_ile_simetrik_bag_ve_metrikler():
 
 
 def test_TC_ANSN_eski_atilir_COMPLETE_eskileri_temizler():
-    """§16.3.3.1: AR_seq > ANSN → at · §16.3.4.1: ANSN'i eski demetler
-    silinir."""
+    """§16.3.3.1: AR_seq > ANSN → at; §16.3.4.1: ANSN'i eski demetler silinir.
+    """
     p = OLSRv2(0)
 
     def tc(ansn, komsular, sira):
@@ -228,7 +228,7 @@ def test_TC_ANSN_eski_atilir_COMPLETE_eskileri_temizler():
     assert set(p._tr) == {(5, 8)} and p._tr[(5, 8)][0] == 11
 
 
-# ---------------------------------------------------------------- uçtan uca
+# --- uçtan uca ---
 _V = Konfig(kol="t")
 _N = 14
 _EN = _V.alan_en_m * (_N / _V.dugum_sayisi) ** 0.5

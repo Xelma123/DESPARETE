@@ -1,9 +1,9 @@
-"""Kaynak rotası — K-232 (DSR ailesi, RFC 4728 §6.7; JarmRout).
+"""Kaynak rotası (K-232; DSR ailesi, RFC 4728 §6.7; JarmRout).
 
-Protokol `Karar.rota` ile paketin başlığına ara düğümleri yazar; başlıkta
-yazdığı için gözlem penceresinde görünür, adres başına bayt çerçeveyi uzatır
-ve yönlendirme ek yüküne (`veri_baslik_bayt`) sayılır. Rota taşımayan
-protokolde hiçbir şey değişmez.
+Protokol `Karar.rota` ile paketin başlığına ara düğümleri yazar. Rota gözlem
+penceresinde görünür, adres başına bayt çerçeveyi uzatır ve yönlendirme ek
+yüküne (`veri_baslik_bayt`) sayılır. Rota taşımayan protokolde hiçbir şey
+değişmez.
 """
 
 from __future__ import annotations
@@ -96,12 +96,12 @@ def test_ROTA_baslikta_gorunur_ve_baytina_gore_cerceve_uzar(monkeypatch):
     kosu.kostur()
     r = korunum_bolumu(kur, kosu.dugumler)
     assert r["korunum_tamam"] and r["mutabakat_tamam"], r
-    # Ara düğümler başlıktaki rotayı gördü (asıl: (j, 99) · eş: (k,)).
+    # Ara düğümler başlıktaki rotayı gördü (asıl: (j, 99); kopya: (k,)).
     gorulen = [g for p in protokoller for g in p.gorulen]
     assert any(len(g) == 2 and g[1] == 99 for g in gorulen)
     assert any(len(g) == 1 for g in gorulen)
     # Yönlendirme ek yükü: her veri iletiminin (yeniden denemeler dâhil)
-    # başlığı adres başına 4 bayt — sayaç birebir.
+    # başlığı adres başına 4 bayttır.
     sayac = kur.sayaclar.disa_ver()
     assert sum(beklenen) > 0
     assert sayac["veri_baslik_bayt"] == sum(beklenen)

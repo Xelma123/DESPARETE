@@ -1,10 +1,8 @@
-"""
-Evre metrikleri — adım ⑤'in testleri.
+"""Evre metriklerinin testleri.
 
-🔴 BU TESTLERİN ORTAK SORUSU: metrik, sonucu görmeden tanımlanmış mı?
-Sentetik defterlerle çalışırlar; cevabı ÖNCEDEN bilinen dünyalar kurup
-metriğin o cevabı verip vermediğine bakarlar. Simülatör koşturmazlar —
-koşturan doğrulama `kalibrasyon/evre_metrikleri_kapilari.py`dedir.
+Sentetik defterlerle çalışır: cevabı önceden bilinen dünyalar kurulur ve
+metriğin o cevabı verip vermediğine bakılır. Simülatörle yapılan doğrulama
+`kalibrasyon/evre_metrikleri_kapilari.py`dedir.
 """
 
 from __future__ import annotations
@@ -40,32 +38,27 @@ def _defter(dogumlar, teslim_kimlikleri=(), bas=BAS, bitis=BITIS):
 
 
 def _duzgun(hiz_hz=40.0, bas=BAS, bitis=BITIS):
-    """Sabit hızda doğan paketler — `(kimlik, dogum_s)` listesi."""
+    """Sabit hızda doğan paketler: `(kimlik, dogum_s)` listesi."""
     adim = 1.0 / hiz_hz
     n = int(round((bitis - bas) / adim))
     return [(i, bas + i * adim) for i in range(n)]
 
 
-# ==========================================================================
-# KAFES — iki sabit, ikisi de dışarıdan
-# ==========================================================================
+# --- kafes sabitleri ---
 
 def test_kafes_sabitleri_RFC_degerleri():
-    """Izgara AODV'nin HELLO_INTERVAL'ı, pencere OLSR'ın TOP_HOLD_TIME'ı.
-
-    🔒 Değerlerin kendisi burada dondurulur ki biri onları 'ayarlamak'
-    isterse test kırılsın. Değiştirmek isteyen `08-EVRE-METRIKLERI.md` §02'yi
-    değiştirmek zorunda.
-    """
-    assert IZGARA_ADIMI_S == 1.0        # RFC 3561 · AODV HELLO_INTERVAL
-    assert PENCERE_S == 15.0            # RFC 3626 · OLSR TOP_HOLD_TIME
-    # 🔒 Y10 — TEK α; band ondan TÜRER (`z(1 − α/2)`), elle yazılmaz.
+    """Izgara AODV'nin HELLO_INTERVAL'ı, pencere OLSR'ın TOP_HOLD_TIME'ıdır
+    (`08` §02)."""
+    assert IZGARA_ADIMI_S == 1.0        # RFC 3561, AODV HELLO_INTERVAL
+    assert PENCERE_S == 15.0            # RFC 3626, OLSR TOP_HOLD_TIME
+    # Y10: tek α; band ondan türer (`z(1 − α/2)`).
     assert ALFA == 0.05
     assert BANT_SE_KATI == pytest.approx(1.959964, abs=1e-6)
 
 
 def test_evreler_BOLUMLEMESI_TAM_bosluk_yok():
-    """TEMİZ ∪ ŞOK ∪ TOPARLANMA = ölçüm penceresi, kesişimsiz."""
+    """Temiz, şok ve toparlanma evreleri ölçüm penceresini kesişimsiz ve
+    boşluksuz böler."""
     e = Evreler(_defter([]), BAS, ACILMA, BITIS)
     sok_bas, sok_bitis = e.sok_araligi
     top_bas, top_bitis = e.toparlanma_araligi
@@ -91,12 +84,10 @@ def test_izgara_OLCUM_SONUNU_asmiyor():
     assert e.izgara()[0] == ACILMA
 
 
-# ==========================================================================
-# PDR — pay ve payda AYNI kümeden
-# ==========================================================================
+# --- PDR: pay ve payda aynı kümeden ---
 
 def test_pdr_DOGUM_anina_gore_kovalaniyor():
-    """Teslim anı evreden sonraya düşse bile paket DOĞDUĞU evreye yazılır."""
+    """Teslim anı evreden sonraya düşse bile paket doğduğu evreye yazılır."""
     dogumlar = [(0, 149.9), (1, 150.1)]
     d = PaketDefteri(pencere_bas_s=BAS, pencere_bitis_s=BITIS)
     for k, t in dogumlar:
@@ -109,7 +100,7 @@ def test_pdr_DOGUM_anina_gore_kovalaniyor():
 
 
 def test_BOS_evrede_None_donuyor_SIFIR_degil():
-    """🔴 'Ölçülmedi' ile 'sıfır' aynı şey değildir."""
+    """Boş evrede `None` ("ölçülmedi", sıfır değil)."""
     e = Evreler(_defter([]), BAS, ACILMA, BITIS)
     assert e.pdr(BAS, ACILMA) == (None, 0)
     assert e.sok_derinligi() == (None, None)
@@ -117,9 +108,7 @@ def test_BOS_evrede_None_donuyor_SIFIR_degil():
     assert e.toparlanma_suresi() is None
 
 
-# ==========================================================================
-# M1 · ŞOK DERİNLİĞİ
-# ==========================================================================
+# --- M1: şok derinliği ---
 
 def test_sok_derinligi_BILINEN_dunyada_dogru():
     """Temizde hepsi teslim, şokta yarısı → derinlik tam 0,5."""
@@ -143,12 +132,10 @@ def test_KARISTIRICISIZ_dunyada_sok_derinligi_SIFIR():
     assert e.toparlanma_suresi() == 0.0
 
 
-# ==========================================================================
-# M2 · TOPARLANMA TAMLIĞI
-# ==========================================================================
+# --- M2: toparlanma tamlığı ---
 
 def test_toparlanma_tamligi_BIRDEN_BUYUK_kirpilmiyor():
-    """🔒 Kırpmak, bozuk bir ölçümü gizlemek olurdu."""
+    """1'den büyük değer kırpılmaz; kırpmak bozuk bir ölçümü gizlerdi."""
     dogumlar = _duzgun()
     teslim = [k for k, t in dogumlar
               if t >= ACILMA + PENCERE_S or k % 2 == 0]
@@ -156,13 +143,11 @@ def test_toparlanma_tamligi_BIRDEN_BUYUK_kirpilmiyor():
     assert e.toparlanma_tamligi() > 1.5
 
 
-# ==========================================================================
-# M3 · TOPARLANMA SÜRESİ
-# ==========================================================================
+# --- M3: toparlanma süresi ---
 
 def test_toparlanma_suresi_HIC_TOPARLANMAZSA_None():
-    """🔴 SANSÜR SAYIYA ÇEVRİLMEZ — yoksa hiç toparlanmayan bir protokol,
-    ölçüm penceresinin uzunluğu kadar iyi görünürdü."""
+    """Hiç toparlanmayan protokolde süre `None`dur; sayıya çevrilseydi
+    pencerenin uzunluğu kadar iyi görünürdü."""
     dogumlar = _duzgun()
     teslim = [k for k, t in dogumlar if t < ACILMA]
     e = Evreler(_defter(dogumlar, teslim), BAS, ACILMA, BITIS)
@@ -182,10 +167,7 @@ def test_toparlanma_suresi_BILINEN_ani_buluyor():
 
 
 def test_toparlanma_suresi_IZGARA_FAZINA_dayanikli():
-    """G3'ün sentetik karşılığı: ızgarayı yarım adım kaydır, karar değişmesin.
-
-    🔒 Bu kapı doğrudan 8 Eylül dersinden geliyor — ρ'nun üç sabit örnekleme
-    anı darbe periyoduyla örtüşüyordu ve bu SONRADAN fark edilmişti.
+    """G3'ün sentetik karşılığı: ızgara yarım adım kaydırılınca karar değişmez.
     """
     dogumlar = _duzgun()
     teslim = [k for k, t in dogumlar if not (ACILMA <= t < 200.0)]
@@ -196,12 +178,10 @@ def test_toparlanma_suresi_IZGARA_FAZINA_dayanikli():
     assert abs(temel - kaydirilmis) <= IZGARA_ADIMI_S
 
 
-# ==========================================================================
-# M4 · TESPİT GECİKMESİ
-# ==========================================================================
+# --- M4: tespit gecikmesi ---
 
 def test_poisson_esigi_kuyruk_orani_TUTUYOR():
-    """P(X > k) ≤ alfa olan EN KÜÇÜK k."""
+    """P(X > k) ≤ alfa olan en küçük k."""
     import math
     # Kuyruk sözleşmesi α'dan bağımsızdır; iki farklı değerde sınanır.
     for alfa in (0.01, ALFA / 170.0):
@@ -214,19 +194,19 @@ def test_poisson_esigi_kuyruk_orani_TUTUYOR():
 
 
 def test_SUSAN_protokol_HIZLI_gorunemiyor():
-    """🔴 Hiç beyan etmeyen kol `None` alır — sıfır DEĞİL."""
+    """Hiç beyan etmeyen kol `None` alır, sıfır değil."""
     e = Evreler(_defter(_duzgun()), BAS, ACILMA, BITIS)
     assert e.tespit_gecikmesi(RotaDefteri()) is None
 
 
 def test_tespit_TEMIZ_EVRE_gurultusunu_eliyor():
-    """Sürekli arka plan beyanı varsa, açılmadan sonraki İLK beyan tespit
-    SAYILMAZ — boş hipotez o gürültüden kestirilir."""
+    """Sürekli arka plan beyanı varsa açılmadan sonraki ilk beyan tespit
+    sayılmaz; boş hipotez o gürültüden kestirilir."""
     r = RotaDefteri()
     # Temiz evrede saniyede ~3 beyan: gürültü tabanı yüksek.
     for i in range(300):
         r.beyan_isle(0, Beyan("kopma", komsu=i % 7), BAS + i / 3.0)
-    # Açılmadan hemen sonra AYNI hızda devam — yükselme YOK.
+    # Açılmadan sonra aynı hızda devam; yükselme yok.
     for i in range(300):
         r.beyan_isle(0, Beyan("kopma", komsu=i % 7), ACILMA + i / 3.0)
     e = Evreler(_defter(_duzgun()), BAS, ACILMA, BITIS)
@@ -245,16 +225,11 @@ def test_tespit_GERCEK_yukselmeyi_yakaliyor():
     assert gecikme == pytest.approx(6.0, abs=IZGARA_ADIMI_S)
 
 
-# ==========================================================================
-# SÖZLÜK
-# ==========================================================================
+# --- sözlük ---
 
 def test_evre_sozlugu_TESHISI_SONUCTAN_ayiriyor():
-    """`en_dip` bir sonuç değil teşhistir ve pencere sayısıyla birlikte döner.
-
-    🔴 Bir eğrinin minimumu AŞAĞI YANLI bir kestiricidir: pencere sayısı
-    arttıkça düşer. Pencere sayısı yanında durmazsa okuyucu bunu bilemez.
-    """
+    """`en_dip` bir teşhistir ve pencere sayısıyla birlikte döner; bir eğrinin
+    minimumu pencere sayısı arttıkça düşen, aşağı yanlı bir kestiricidir."""
     dogumlar = _duzgun()
     teslim = [k for k, t in dogumlar if not (ACILMA <= t < 200.0)]
     s = evre_sozlugu(_defter(dogumlar, teslim), RotaDefteri(),
@@ -267,7 +242,7 @@ def test_evre_sozlugu_TESHISI_SONUCTAN_ayiriyor():
 
 
 def test_evre_sozlugu_ACILMA_verilmezse_metrikler_YOK():
-    """⚠️ 'Ölçülmedi' ile 'ölçüldü ve tanımsız' ayrı şeydir."""
+    """Açılma verilmezse evre metrikleri yoktur ("ölçülmedi")."""
     from sim2.olcum.metrikler import metrik_sozlugu
     d = _defter(_duzgun())
     yok = metrik_sozlugu({}, d, RotaDefteri())
@@ -278,13 +253,8 @@ def test_evre_sozlugu_ACILMA_verilmezse_metrikler_YOK():
 
 
 def test_ACILMA_PENCERE_DISINDAYSA_satir_SEBEBINI_yaziyor():
-    """🔴 SESSİZ ATLAMA YOK.
-
-    Karıştırıcı açılmadan biten bir koşuda evreler tanımsızdır — ama bunu
-    yazmadan atlamak, 8 Eylül 2026'da üç kalibrasyon tablosunu boşaltan
-    hatanın aynısı olurdu: ölçülmemiş bir şey ölçülmüş gibi görünür.
-    Satır sebebini KENDİ söyler.
-    """
+    """Karıştırıcı açılmadan biten koşuda evreler tanımsızdır ve satır sebebini
+    yazar."""
     from sim2.olcum.metrikler import metrik_sozlugu
     d = _defter([(0, 1.0)], bas=0.5, bitis=3.0)
     s = metrik_sozlugu({}, d, RotaDefteri(), acilma_s=150.0)
@@ -292,25 +262,13 @@ def test_ACILMA_PENCERE_DISINDAYSA_satir_SEBEBINI_yaziyor():
     assert "150.0" in s["evre_metrikleri_yok"]
 
 
-# ==========================================================================
-# `ham` BÖLÜMÜ — evre metrikleri SATIRDAN yeniden üretilebiliyor mu?
-# ==========================================================================
+# --- evre metrikleri satırın `ham` bölümünden yeniden üretilebilir ---
 
 def test_evre_metrikleri_HAM_BOLUMDEN_yeniden_uretilebiliyor():
-    """🔴 `analiz/` KATMANININ DOĞRULAMA KAPISI — bugün burada koşuyor.
-
-    `analiz/` `sim2/`den içe aktarma yapamaz; yüzdeliklerin ve evre
-    metriklerinin ikinci bir gerçeklemesi orada olacak. İki gerçeklemenin
-    SESSİZCE ayrışmasını engelleyen tek şey, ham listenin sonuç satırında
-    bulunmasıdır.
-
-    🔴 Ve 8 Eylül 2026'ya kadar bu MÜMKÜN DEĞİLDİ: `ham` bölümü satıra hiç
-    yazılmıyordu, üstelik PAYDA (`dogum_s`) defterde de yoktu — yalnız
-    `pencerede_uretilen` SAYISI vardı ve bir sayıdan zaman kovası çıkmaz.
-
-    Bu test, satırdaki `sok_derinligi` ve `toparlanma_tamligi`yi YALNIZ
-    `ham` + `kapsam` bölümlerinden yeniden hesaplar.
-    """
+    """Satırdaki `sok_derinligi` ve `toparlanma_tamligi` yalnız `ham` ve
+    `kapsam` bölümlerinden yeniden hesaplanır. `analiz/` `sim2/`den içe
+    aktaramadığı için ikinci bir gerçekleme taşır; ham liste ikisinin
+    ayrışmadığını denetlemeyi sağlar."""
     from bisect import bisect_left
     import sys as _sys
     _sys.path.insert(0, str(KOK / "tests2"))
@@ -329,9 +287,7 @@ def test_evre_metrikleri_HAM_BOLUMDEN_yeniden_uretilebiliyor():
     dogum = sorted(ham["dogum_s"])
     teslim = sorted(ham["teslim_dogum_s"])
 
-    # 🔒 İKİSİ DE KOŞUMUN TAMAMINI kapsıyor; pencere FİLTREYLE elde edilir.
-    # Kapsamların ayrışması, pay ile paydanın farklı kümelerden gelmesi
-    # demektir — `pdr_pencere`de bir kez düzeltilmiş olan kusur.
+    # İkisi de koşumun tamamını kapsar; pencere filtreyle elde edilir.
     assert set(teslim) <= set(dogum)
 
     def _pdr(a, b):
@@ -353,10 +309,8 @@ def test_evre_metrikleri_HAM_BOLUMDEN_yeniden_uretilebiliyor():
 
 
 def test_kapsam_bolumu_KONFIGDEN_turuyor():
-    """🔒 Elle yazılan liste bayatlar; türetilen liste bayatlayamaz.
-
-    Sönümlemesi kapalı bir koşu bunu KENDİ satırında söyler.
-    """
+    """Kapsam bölümü konfigden türetilir; sönümlemesi kapalı bir koşu bunu
+    kendi satırında söyler."""
     import sys as _sys
     _sys.path.insert(0, str(KOK / "tests2"))
     from test_kosum import _kos                       # noqa: E402
@@ -368,28 +322,22 @@ def test_kapsam_bolumu_KONFIGDEN_turuyor():
     kapsam = sonuc_satiri(kur, kosu.dugumler, "en_yakin_kimlik")["kapsam"]
     assert "sonumleme" in kapsam["bu_kosumda_kapali"]
     assert "karistirici" in kapsam["bu_kosumda_kapali"]
-    # Yapısal sınırlar da satırda ve HER BİRİ sonucu hangi yöne çektiğini
-    # söylüyor — "ne yok" tek başına okuyucuya bir şey anlatmaz.
+    # Yapısal sınırlar da satırdadır ve her biri sonucu hangi yöne çektiğini
+    # söyler.
     assert set(kapsam["modellenmeyen"]) == {ad for ad, _ in MODELLENMEYEN}
     for ad, yon in kapsam["modellenmeyen"].items():
-        assert len(yon) > 20, f"🔴 '{ad}' sınırının yönü yazılmamış"
+        assert len(yon) > 20, f"'{ad}' sınırının yönü yazılmamış"
 
 
-# ==========================================================================
-# Y10 · TEK α — M4'ün eşiği BONFERRONI ile kuruluyor
-# ==========================================================================
+# --- M4'ün eşiği Bonferroni ile kurulur (Y10) ---
 
 def test_Y10_M4_esigi_BONFERRONI_ile_kuruluyor():
-    """🔒 Eşik pencere BAŞINA `ALFA / taranan pencere`dir (Y10, K-123).
+    """Eşik pencere başına `ALFA / taranan pencere`dir (Y10, K-123).
 
-    Sayı örneği (bas 50 · açılma 150 · bitiş 320 · ızgara 1 s): taranan
-    pencere 170, pencere başına α = 2,94e-4. Temiz evrede 100 beyan → λ = 1,0
-    ve Poisson eşiği **6**. Y10 ÖNCESİ kural (pencere başına sabit 0,01)
-    eşiği **4** veriyordu: tek bir pencereye düşen BEŞ beyan eskiden "tespit"
-    sayılırdı, bugün sayılmaz. Yedi beyan iki kuralda da tespittir.
-
-    ⚠️ Bu kapı deterministiktir: sentetik yanlış alarm ölçümü ayrı bir alette
-    (`python -u kalibrasyon/anlamlilik_sabitleri.py`) ve orada da bir kapıdır.
+    Örnek (başlangıç 50, açılma 150, bitiş 320, ızgara 1 s): 170 pencere,
+    pencere başına α = 2,94e-4. Temiz evrede 100 beyan λ = 1,0 ve Poisson eşiği
+    6 verir; pencere başına sabit 0,01 eşiği 4 yapardı. Sentetik yanlış alarm
+    ölçümü `kalibrasyon/anlamlilik_sabitleri.py`dedir.
     """
     taranan = int((BITIS - ACILMA) / IZGARA_ADIMI_S)
     assert taranan == 170
@@ -412,14 +360,12 @@ def test_Y10_M4_esigi_BONFERRONI_ile_kuruluyor():
     assert gecikme == pytest.approx(11.0)
 
 
-# ==========================================================================
-# K-196 · HATA PAYI KÜMELENMEYE DAYANIKLI
-# ==========================================================================
+# --- hata payı kümelenmeye dayanıklı (K-196) ---
 
 def test_K196_negatif_binom_esigi_kuyruk_orani_ve_MOMENTLER_tutuyor():
-    """P(X > k) ≤ alfa olan EN KÜÇÜK k; dağılım istenen ortalama ve
-    varyansı taşıyor. Olasılıklar modüldeki log-gamma yolundan BAĞIMSIZ,
-    ardışık oranla (`P(k+1)/P(k) = (k+r)/(k+1)·(1−p)`) kurulur."""
+    """P(X > k) ≤ alfa olan en küçük k; dağılım istenen ortalama ve varyansı
+    taşır. Olasılıklar modülden bağımsız, ardışık oranla (`P(k+1)/P(k) =
+    (k+r)/(k+1)·(1−p)`) kurulur."""
     from sim2.olcum.evre import _negatif_binom_esigi
     for alfa in (0.01, ALFA / 170.0):
         for ort, var in ((0.8, 5.8), (2.0, 6.0), (26.0, 200.0), (0.3, 3.0)):
@@ -437,7 +383,7 @@ def test_K196_negatif_binom_esigi_kuyruk_orani_ve_MOMENTLER_tutuyor():
 
 
 def test_K196_varyans_ortalamayi_ASMAZSA_esik_POISSON_ile_ayni():
-    """🔒 Beyanları bağımsız olan kolda eşik K-196 öncesiyle BİREBİR."""
+    """Varyans ortalamayı aşmıyorsa eşik Poisson'unkiyle aynıdır."""
     from sim2.olcum.evre import _negatif_binom_esigi
     for alfa in (0.01, ALFA / 170.0):
         for lam in (0.0, 0.5, 1.0, 3.0, 7.0):
@@ -447,12 +393,10 @@ def test_K196_varyans_ortalamayi_ASMAZSA_esik_POISSON_ile_ayni():
 
 
 def test_K196_tespit_KUMELENEN_temiz_gurultusunu_eliyor():
-    """Temizde her 10 s'de bir kovaya 8 beyan yığılıyor (ortalama 0,8,
-    varyans 5,8). Açılmadan sonra AYNI desen sürüyor — yükselme YOK.
-
-    Poisson(0,8) eşiği 5 olurdu ve ilk yığın "tespit" sayılırdı (K-193'te
-    karıştırıcısız OLSR'ın başına gelen tam buydu); negatif binomun eşiği
-    31. Gerçek bir sıçrama (tek kovada 60 beyan) yine yakalanır."""
+    """Temizde her 10 s'de bir kovaya 8 beyan yığılır (ortalama 0,8, varyans
+    5,8) ve açılmadan sonra aynı desen sürer. Poisson(0,8) eşiği 5 olurdu ve
+    ilk yığın tespit sayılırdı; negatif binomun eşiği 31'dir. Gerçek bir
+    sıçrama (tek kovada 60 beyan) yine bulunur."""
     r = RotaDefteri()
     for t0 in range(int(BAS), int(BITIS), 10):
         for j in range(8):
@@ -465,13 +409,10 @@ def test_K196_tespit_KUMELENEN_temiz_gurultusunu_eliyor():
 
 
 def test_K196_toparlanma_KUMELENEN_kayipta_ANINDA_ve_SE_GENISLER():
-    """Temizde her 20 s'nin ilk 5 s'i tam kesinti (PDR 0,75; kayıp zamanda
-    kümeli). Açılmadan sonra AYNI desen — toparlanma süresi 0 olmalı.
-
-    Yalnız Agresti–Caffo ile band ≈ 0,75 − 1,96·0,02 ≈ 0,71 idi; ilk
-    pencere (kesinti 150–155 içinde, PDR 0,667) bandın DIŞINDA kalıyor ve
-    metrik karıştırıcısız bir "toparlanma" uyduruyordu. Kümelenmeye dayanıklı
-    SE temizin kendi pencere oynaklığını taşır."""
+    """Temizde her 20 s'nin ilk 5 s'i tam kesintidir (PDR 0,75) ve açılmadan
+    sonra aynı desen sürer; toparlanma süresi 0 olmalıdır. Yalnız Agresti-Caffo
+    ile band ≈ 0,71 olur ve ilk pencere (PDR 0,667) dışında kalırdı.
+    Kümelenmeye dayanıklı SE temizin pencere oynaklığını taşır."""
     dogumlar = _duzgun()
     teslim = [k for k, t in dogumlar if (t - BAS) % 20.0 >= 5.0]
     e = Evreler(_defter(dogumlar, teslim), BAS, ACILMA, BITIS)
@@ -486,9 +427,7 @@ def test_K196_toparlanma_KUMELENEN_kayipta_ANINDA_ve_SE_GENISLER():
     assert se == pytest.approx(e._kume_se())
 
 
-# ==========================================================================
-# K-209 · ÇİZELGELİ KARIŞTIRICI (evre metrikleri v2, öğrenci onayı K-207)
-# ==========================================================================
+# --- çizelgeli karıştırıcı (K-209) ---
 CIZELGE = (15.0, 15.0)
 
 
@@ -517,8 +456,8 @@ def test_K209_DONEMLER_kismi_son_sessiz_dahil():
 
 
 def test_K209_M1_M2_M3_BILINEN_dunyada():
-    """Açıkta hiçbir paket geçmez, sessizde hepsi: M1 = 1 · M2 = 1 · M3
-    tanımsız (sansürden ayrı alan)."""
+    """Açıkta hiçbir paket geçmez, sessizde hepsi geçer: M1 = 1, M2 = 1, M3
+    tanımsız."""
     dogum = _duzgun()
     d = _defter(dogum, [k for k, t in dogum if not _acik_mi(t)])
     s = evre_sozlugu(d, RotaDefteri(), BAS, ACILMA, BITIS, cizelge=CIZELGE)
@@ -532,8 +471,8 @@ def test_K209_M1_M2_M3_BILINEN_dunyada():
 
 
 def test_K209_M4_ILK_ACIK_DONEMLE_sinirli():
-    """İkinci açık dönemdeki patlama çizelgede tespit DEĞİL (ilk açılmayı
-    kaçırdı); ilk açık dönemdeki patlama yakalanır."""
+    """İkinci açık dönemdeki patlama tespit sayılmaz, ilk açık dönemdeki
+    sayılır."""
     def defter(patlama_s):
         r = RotaDefteri()
         for i in range(100):
@@ -574,8 +513,7 @@ def test_K209_CIZELGE_konfigden_TURER():
         kol="t", senaryo="formasyon-surekli", tohum=1003,
         tehdit_senaryosu="derin_sizma", trafik_deseni="yere_toplama", **ek))
     assert karistirici_cizelgesi(birincil) == (15.0, 15.0)
-    # 🔒 TEK TANIM: evre bölümlemesi karıştırıcının kendi `devrede_mi`siyle
-    # aynı (kayıp anatomisi o fonksiyonu kullanıyor).
+    # Evre bölümlemesi karıştırıcının kendi `devrede_mi`siyle aynıdır.
     kar = birincil.kanal.karistirici
     uyeler = getattr(kar, "uyeler", (kar,))
     ac = birincil.konfig.karistirici_baslangic_s
@@ -591,12 +529,10 @@ def test_K209_CIZELGE_konfigden_TURER():
     assert karistirici_cizelgesi(yok) is None
 
 
-# ==========================================================================
-# K-239 · EVRE METRİKLERİ YORUMLANAMAYAN PROTOKOL KAYDI
-# ==========================================================================
+# --- evre metrikleri yorumlanamayan protokol kaydı (K-239) ---
 def _satir(protokol, tohum, d=0.0, d_se=0.01, senaryo="formasyon-yok",
            sok=0.0, bulaniklik=0.1):
-    """Çizelgeli kapının KAYIT satırı (yalnız hükmün okuduğu alanlar)."""
+    """Çizelgeli denetimin kayıt satırı (yalnız hükmün okuduğu alanlar)."""
     return {"senaryo": senaryo, "protokol": protokol, "tohum": tohum,
             "sure_s": 1.0, "pdr_temiz": 0.5, "pdr_acik": 0.5,
             "pdr_sessiz": 0.5 + d, "sok": sok, "sok_se": 0.05, "d": d,
@@ -607,8 +543,8 @@ def _satir(protokol, tohum, d=0.0, d_se=0.01, senaryo="formasyon-yok",
 
 def test_K239_G1C_KAYIT_dahil_kayitsiz_kalir_olu_kirmizi(monkeypatch):
     """D'si iki tohumda 2 SE dışında kalan protokol kayıtlıysa G1ç geçer,
-    kayıtsızsa kalır; kayıtlı protokolün D'si artık içerideyse kayıt ölüdür
-    ve kapı kalır."""
+    kayıtsızsa kalır; kayıtlı protokolün D'si artık içerideyse kayıt ölüdür ve
+    denetim kalır."""
     import kalibrasyon.evre_metrikleri_kapilari as E
     monkeypatch.setattr(E, "EVRE_YORUMLANAMAZ", {"x": {"G1c": "olculdu"}})
     temiz = [_satir("a", t) for t in (1003, 1004)]
@@ -640,8 +576,8 @@ def test_K239_G4C_KAYIT_dahil_kayitsiz_kalir_olu_kirmizi(monkeypatch):
 
 
 def test_DD12_EVRE_YORUMLANAMAZ_KAYDI_KODA_BAGLI(monkeypatch, tmp_path):
-    """Her kayıt ölçüldüğü protokol dosyasının özetini taşır ve özet bugünkü
-    dosyaya uyar; kod değişirse kayıt uygulanmaz (JARM-3)."""
+    """Her kayıt ölçüldüğü protokol dosyasının özetini taşır; kod değişirse
+    kayıt uygulanmaz (DD-12)."""
     import kalibrasyon.evre_metrikleri_kapilari as E
     from sim2.cekirdek.kimlik import dosya_hash
     assert set(E.EVRE_YORUMLANAMAZ) == set(E.EVRE_YORUMLANAMAZ_KOD)
@@ -672,10 +608,9 @@ def _g1p_satir(protokol, tohum, tespit=None):
 
 
 def test_K256_G1P_M4_KAYIT_dahil_kayitsiz_kalir_olu_kirmizi(monkeypatch):
-    """G1-P'nin M4 maddesi (1 Aralık 2026): kayıtlı protokolün tespiti
-    sayılmaz ve kapı geçer; aynı tespit kayıtsız protokoldeyse kapı kalır
-    (iki tespit); kayıtlı protokolde artık tespit yoksa kayıt ölüdür ve kapı
-    kalır. Koşumda ölçülmeyen protokolün kaydı ölü sayılmaz."""
+    """G1-P'nin M4 maddesi: kayıtlı protokolün tespiti sayılmaz ve denetim
+    geçer; kayıtsız protokoldeyse kalır; kayıtlı protokolde artık tespit yoksa
+    kayıt ölüdür ve denetim kalır. Ölçülmeyen protokolün kaydı ölü sayılmaz."""
     import kalibrasyon.evre_metrikleri_kapilari as E
     monkeypatch.setattr(E, "EVRE_YORUMLANAMAZ", {"x": {"G1P_M4": "olculdu"}})
     monkeypatch.setattr(E, "EVRE_YORUMLANAMAZ_KOD", {})
@@ -689,12 +624,10 @@ def test_K256_G1P_M4_KAYIT_dahil_kayitsiz_kalir_olu_kirmizi(monkeypatch):
     assert E._g1p_hukum(taban)
 
 
-
 def test_K249_M4_TEMIZDE_SIFIR_beyanda_TEK_beyan_TESPIT_DEGIL():
-    """G1-P (17 Ekim 2026): karıştırıcısız Babel koşu boyunca TEK bir kopma
-    beyan ediyordu ve temiz evresi boştu; Poisson(0) eşiği 0 olduğu için o
-    tek beyan "tespit" sayılıyordu. Sıfır gözlemin üst sınırıyla
-    (−ln α / 100 kova ≈ 0,030 → eşik 2) tek beyan tespit değildir."""
+    """Temiz evresi boş olan kolda tek bir kopma beyanı tespit değildir.
+    Poisson(0) eşiği 0 olurdu; sıfır gözlemin üst sınırı (−ln α / 100 kova ≈
+    0,030) eşiği 2 yapar."""
     r = RotaDefteri()
     r.beyan_isle(1, Beyan("kopma", komsu=31), ACILMA + 46.2)
     e = Evreler(_defter(_duzgun()), BAS, ACILMA, BITIS)

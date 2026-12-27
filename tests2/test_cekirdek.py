@@ -1,9 +1,5 @@
-"""
-ADIM 0 + ADIM 1 — `sim2/cekirdek/` kapanış ölçütleri.
-
-Her test bir kapanış ölçütüne karşılık gelir; ölçüt geçilmeden sonraki adıma
-geçilmez.
-"""
+"""`sim2/cekirdek/` testleri: değişmezler, olay kuyruğu, korunum defteri, RNG,
+sayaçlar ve kimlik."""
 
 from __future__ import annotations
 
@@ -39,9 +35,7 @@ def _sayac_tanimlari() -> tuple[SayacTanimi, ...]:
     return tuple(t for t in TANIMLAR if isinstance(t, SayacTanimi))
 
 
-# ==========================================================================
-# DEĞİŞMEZLER — `python -O` altında kalkmıyor
-# ==========================================================================
+# --- değişmezler: `python -O` altında da çalışır ---
 
 def test_degismez_kirildiginda_patliyor():
     dogrula(True, "geçmeli")
@@ -52,12 +46,7 @@ def test_degismez_kirildiginda_patliyor():
 
 
 def test_degismezler_O_bayragi_altinda_HALA_atesliyor():
-    """🔴 Adım 0'ın kapanış ölçütü.
-
-    Eski simülatörde yedi değişmez `assert` ile yazılmıştı ve `python -O`
-    altında **sessizce kalkıyordu**; dördü kalktığında sessiz bir yanlış
-    cevap üretiyordu. Bu test o sınıfın geri gelmesini engeller.
-    """
+    """Değişmezler `assert` ile yazılsaydı `python -O` altında kalkardı."""
     betik = (
         "import sys; sys.path.insert(0, r'%s')\n"
         "from sim2.cekirdek.degismezler import dogrula, DegismezHatasi\n"
@@ -70,16 +59,13 @@ def test_degismezler_O_bayragi_altinda_HALA_atesliyor():
     p = subprocess.run([sys.executable, "-O", "-c", betik],
                        capture_output=True, text=True, encoding="utf-8")
     assert "ATESLEDI" in p.stdout, (
-        f"🔴 `-O` altında değişmez ATEŞLEMEDİ.\nstdout={p.stdout!r}\n"
+        f"`-O` altında değişmez ATEŞLEMEDİ.\nstdout={p.stdout!r}\n"
         f"stderr={p.stderr!r}")
 
 
 def test_sim2_altinda_ciplak_assert_YOK():
-    """🔴 Değişmezler `assert` ile yazılmamalı — AST ile denetlenir.
-
-    Dizgi araması yorumdaki ve docstring'deki `assert` kelimesini de bulurdu;
-    AST yalnız gerçek deyimi görür.
-    """
+    """`sim2/` altında `assert` ile yazılmış değişmez olmamalıdır (AST ile
+    denetlenir)."""
     bulunan: list[str] = []
     for yol in sorted(SIM2.rglob("*.py")):
         if "__pycache__" in yol.parts:
@@ -89,13 +75,13 @@ def test_sim2_altinda_ciplak_assert_YOK():
             if isinstance(n, ast.Assert):
                 bulunan.append(f"{yol.relative_to(KOK).as_posix()}:{n.lineno}")
     assert not bulunan, (
-        f"🔴 `sim2/` altında çıplak `assert`: {bulunan}. "
+        f"`sim2/` altında çıplak `assert`: {bulunan}. "
         f"`cekirdek.degismezler.dogrula()` kullan — `assert` `-O` altında "
         f"sessizce kalkar.")
 
 
 def test_ayrintili_dogrulama_kapaliyken_kosul_HIC_hesaplanmiyor():
-    """Y11 — koruma kendi sınırıyla birlikte yazılır."""
+    """Y11: ayrıntılı doğrulama kapalıyken koşul hiç hesaplanmaz."""
     import sim2.cekirdek.degismezler as D
     cagri = {"n": 0}
 
@@ -115,9 +101,7 @@ def test_ayrintili_dogrulama_kapaliyken_kosul_HIC_hesaplanmiyor():
         D.AYRINTILI_DOGRULAMA = eski
 
 
-# ==========================================================================
-# OLAY KUYRUĞU
-# ==========================================================================
+# --- olay kuyruğu ---
 
 def test_esit_zamanli_olaylar_EKLENME_sirasinda_kosuyor():
     k = OlayKuyrugu()
@@ -139,11 +123,8 @@ def test_gecmise_olay_SESSIZCE_yutulmuyor():
 
 
 def test_kostur_YENIDEN_BASLATILABILIR_sifir_tedirginlik():
-    """🔒 Ölçüm penceresi üç ayrı çağrıyla işlenir.
-
-    Üç çağrı, tek çağrıyla **birebir aynı** sonucu vermek zorunda — yoksa
-    ısınma/pencere/boşalma ayrımı sonucu değiştirirdi.
-    """
+    """Ölçüm penceresi üç ayrı çağrıyla işlenir; sonuç tek çağrıyla birebir
+    aynı olmalıdır."""
     def kur() -> tuple[OlayKuyrugu, list[float]]:
         k = OlayKuyrugu()
         iz: list[float] = []
@@ -174,9 +155,7 @@ def test_bitisten_sonraki_olaylar_kuyrukta_kaliyor():
     assert k.simdi == 5.0
 
 
-# ==========================================================================
-# KORUNUM DEFTERİ
-# ==========================================================================
+# --- korunum defteri ---
 
 def test_korunum_denklemi_normal_akista_tutuyor():
     d = KorunumDefteri()
@@ -207,11 +186,8 @@ def test_her_dusme_sebebi_ATESLENEBILIYOR(sebep: str):
 
 
 def test_rota_gecersiz_sebebi_BASTAN_var():
-    """🔴 Δ · COR · üç kopma sayacı bu sebebe bağlı.
-
-    Sebep listesi bir ŞEMA taahhüdüdür; sonradan eklemek eski satırları
-    karşılaştırılamaz yapar.
-    """
+    """Δ, COR ve kopma sayaçları bu sebebe dayanır. Sebep listesi sonuç
+    şemasının parçasıdır."""
     assert "rota_gecersiz" in DUSME_SEBEPLERI
 
 
@@ -225,20 +201,18 @@ def test_bilinmeyen_sebep_ve_nereden_reddediliyor():
 
 
 def test_kontrol_ISTISNA_FIRLATMIYOR_satiri_isaretliyor():
-    """Bozuk koşu sessizce ortalamaya karışmasın diye satır işaretlenir."""
+    """Bozuk koşu istisna vermez, satırı işaretlenir."""
     d = KorunumDefteri()
     d.uretilen = 10          # elle bozuldu
     r = d.kontrol()
     assert r["korunum_tamam"] is False and r["fark"] == 10
 
 
-# ==========================================================================
-# RNG — iki listeli tasarım
-# ==========================================================================
+# --- RNG: iki listeli tasarım ---
 
 @pytest.mark.parametrize("tohum", range(1, 31))
 def test_ayni_tohum_BIREBIR_ayni_dizi(tohum: int):
-    """30 tohum — Adım 0'ın belirlenimcilik ölçütü."""
+    """Belirlenimcilik: aynı tohum aynı diziyi verir (30 tohum)."""
     a = [Akislar(tohum)[ad].random() for ad in AKIS_ADLARI]
     b = [Akislar(tohum)[ad].random() for ad in AKIS_ADLARI]
     assert a == b
@@ -250,12 +224,8 @@ def test_farkli_akislar_farkli_dizi():
 
 
 def test_YENI_HASH_ALANI_eski_cekimleri_KAYDIRMIYOR():
-    """🔴 Adım 0'ın en önemli ölçütü — kusur 7'nin yapısal çözümü.
-
-    Eski simülatörde akış listesi kapalıydı ve akış eklemek çekim sırasını
-    kaydırıp **daha önce ölçülmüş her sayıyı** bayatlatıyordu (bu yaşandı).
-    Hash alanları durumsuz olduğu için o bedel bir daha ödenmez.
-    """
+    """Yeni bir hash alanı eklemek eski çekimleri değiştirmemelidir; hash
+    alanları durumsuzdur."""
     import sim2.cekirdek.rng as R
     once = [hash_cekimi("kanal_karar", 1000, 3, 7, i) for i in range(300)]
     eski = R.HASH_ALANLARI
@@ -264,7 +234,7 @@ def test_YENI_HASH_ALANI_eski_cekimleri_KAYDIRMIYOR():
         sonra = [hash_cekimi("kanal_karar", 1000, 3, 7, i) for i in range(300)]
     finally:
         R.HASH_ALANLARI = eski
-    assert once == sonra, "🔴 yeni hash alanı eski çekimleri kaydırdı"
+    assert once == sonra, "yeni hash alanı eski çekimleri kaydırdı"
 
 
 def test_hash_alanlari_birbirine_CARPISMIYOR():
@@ -308,7 +278,7 @@ def test_dugum_alt_akislari_ayrik():
     for _ in range(37):                       # düğüm 2 bol bol çeksin
         b.dugum("protokol_kesif", 2).random()
     d1_tekrar = [b.dugum("protokol_kesif", 1).random() for _ in range(5)]
-    assert d1 == d1_tekrar, "🔴 düğümler arası sessiz kuplaj"
+    assert d1 == d1_tekrar, "düğümler arası sessiz kuplaj"
 
 
 def test_bilinmeyen_akis_ve_alan_reddediliyor():
@@ -334,9 +304,7 @@ def test_akis_listesi_ile_hash_alanlari_CAKISMIYOR():
     assert not (set(AKIS_ADLARI) & set(HASH_ALANLARI))
 
 
-# ==========================================================================
-# SAYAÇ KAYIT DEFTERİ — kusur 6
-# ==========================================================================
+# --- sayaç kayıt defteri ---
 
 def test_pencere_ikizi_OTOMATIK_turiyor():
     c = Sayaclar()
@@ -350,17 +318,9 @@ def test_pencere_ikizi_OTOMATIK_turiyor():
 
 
 def test_pencere_KAPANINCA_ikiz_DONAR():
-    """🔴 B2 — ikiz `[pencere başı, pencere SONU)` sayar, koşu sonuna kadar DEĞİL.
-
-    Düzeltmeden önce `pencere_bitir` yalnız bir bayrak indiriyordu ve ikiz
-    koşu sonunda `değer − pencere_başı` olarak türüyordu; yani boşalma
-    aralığı da ikizin içindeydi. Ölçüldü (`statik-yok`, tohum 1000): kontrol
-    baytının %9,1'i, beacon'ın %10,7'si boşalmadan geliyordu — veri tarafında
-    ise %0,0, çünkü trafik çizelgesi pencerede biter. Pay büyüyüp payda
-    büyümediği için `nrl_bayt_pencere` %10 şişiyordu ve şişme protokol
-    ailesine göre farklıydı (periyodik kontrol boşalmada akar, keşif trafiği
-    susar) — bir büyüklük sorunu değil, KARŞILAŞTIRMA GEÇERLİLİĞİ sorunu.
-    """
+    """İkiz sayaç `[pencere başı, pencere sonu)` aralığını sayar, koşu sonuna
+    kadar değil. Yoksa boşalma aralığındaki kontrol trafiği de pencere ikizine
+    girerdi."""
     c = Sayaclar()
     c.pencere_baslat()
     c.artir("kontrol_cerceve", 100)
@@ -376,26 +336,23 @@ def test_pencere_KAPANINCA_ikiz_DONAR():
 
 
 def test_pencere_icinde_olculdu_ikize_GIRER():
-    """🔒 Koşu SONUNDA yazılan ama PENCEREDE ölçülmüş sayacın yolu.
+    """Koşu sonunda yazılan ama pencerede ölçülmüş sayacın yolu.
 
-    🔴 Bu, dondurmanın tuzağıdır ve ölçülerek bulundu: `kopma_fiziksel`
-    geometriden, koşu bittikten SONRA, ölçüm penceresi için hesaplanır.
-    Sıradan `artir` ile yazılsaydı pencere çoktan donmuş olurdu ve ikiz
-    **0** çıkardı. Ölçüldü (`bagimsiz-surekli`, tohum 1000): ham 49, ikiz
-    49 → 0 olurdu ve `algilama_duyarliligi_pencere` 0,0 yerine `None`
-    dönerdi — yani Risk 3'ün NİCEL yarısı sessizce ölürdü.
+    `kopma_fiziksel` geometriden, koşu bittikten sonra ölçüm penceresi için
+    hesaplanır. Sıradan `artir` ile yazılsaydı pencere donmuş olacağı için
+    ikizi 0 kalırdı.
     """
     c = Sayaclar()
     c.pencere_baslat()
     c.artir("kopma_algilanan", 12)
     c.pencere_bitir()
-    # Koşu bitti; kâhin sayaç ŞİMDİ yazılıyor ama PENCEREYİ ölçüyor.
+    # Koşu bitti; sayaç şimdi yazılıyor ama pencereyi ölçüyor.
     c.pencere_icinde_olculdu("kopma_fiziksel", 49)
     d = c.disa_ver()
     assert d["kopma_fiziksel"] == 49
     assert d["kopma_fiziksel" + PENCERE_SONEKI] == 49, "ikiz 0'a DÜŞMEMELİ"
     assert d["algilama_duyarliligi" + PENCERE_SONEKI] == pytest.approx(12 / 49)
-    # 🔒 Sıradan `artir` ile yazılsaydı ne olurdu — tuzağın kendisi:
+    # Sıradan `artir` ile yazılsaydı:
     c2 = Sayaclar()
     c2.pencere_baslat()
     c2.pencere_bitir()
@@ -404,7 +361,7 @@ def test_pencere_icinde_olculdu_ikize_GIRER():
 
 
 def test_pencere_icinde_olculdu_pencere_ACILMADIYSA_ikiz_None():
-    """*"Ölçüm yok"* ile *"sıfır"* ayrımı bu yolda da korunur."""
+    """Pencere açılmadıysa ikiz `None`dır ("ölçüm yok", sıfır değil)."""
     c = Sayaclar()
     c.pencere_icinde_olculdu("kopma_fiziksel", 7)
     d = c.disa_ver()
@@ -413,14 +370,9 @@ def test_pencere_icinde_olculdu_pencere_ACILMADIYSA_ikiz_None():
 
 
 def test_pencere_acik_ile_pencere_basladi_AYRI_kavram():
-    """🔴 İkisi 16 Eylül 2026'dan önce aynı şeydi ve bu sessiz bir kaçaktı.
-
-    `pencere_basladi` *"ikiz var mı"* sorusuna cevap verir ve pencere
-    kapandıktan sonra da `True` kalır. `pencere_acik` *"bu artış ikize girer
-    mi"* sorusuna cevap verir. Mesaj biçimi dökümü birincisini kullanıyordu;
-    yani ikizler donduğunda döküm donmaz ve `Σ bicim["pencere"]` ile
-    `kontrol_iletim_pencere` AYRIŞIRDI.
-    """
+    """`pencere_basladi` ikizin var olup olmadığını, `pencere_acik` bu artışın
+    ikize girip girmediğini söyler. Mesaj biçimi dökümü birincisini kullansaydı
+    pencere kapandıktan sonra ikizlerden ayrışırdı."""
     c = Sayaclar()
     assert not c.pencere_basladi and not c.pencere_acik
     c.pencere_baslat()
@@ -431,7 +383,7 @@ def test_pencere_acik_ile_pencere_basladi_AYRI_kavram():
 
 
 def test_tepe_sayaci_FARKLA_turetilmiyor():
-    """🔴 Maksimum bir toplam değildir; farkla türetmek yanlış sayı verir."""
+    """Maksimum bir toplam değildir; farkla türetilmez."""
     c = Sayaclar()
     c.tepe_guncelle("en_yuksek_doluluk", 7)
     c.pencere_baslat()
@@ -443,7 +395,7 @@ def test_tepe_sayaci_FARKLA_turetilmiyor():
 
 
 def test_pencere_acilmadiysa_ikiz_None_SIFIR_DEGIL():
-    """*"Ölçüm yok"* ile *"sıfır"* aynı şey değildir."""
+    """"Ölçüm yok" ile "sıfır" farklı şeylerdir."""
     c = Sayaclar()
     c.artir("teslim_paket", 5)
     d = c.disa_ver()
@@ -452,11 +404,8 @@ def test_pencere_acilmadiysa_ikiz_None_SIFIR_DEGIL():
 
 
 def test_turev_payda_sifirken_None():
-    """⚠️ Örnek türev `pdr` idi; 8 Eylül 2026'da `pdr` sayaç kayıt
-    defterinden ÇIKARILDI (kohort uyuşmazlığı — `sayaclar.py`ye bak) ve
-    artık tek tanımı `olcum/metrikler.py`de, paket defterinden. Test edilen
-    şey `pdr` değil TÜREV MAKİNESİ olduğu için hayatta kalan bir türevle
-    yazıldı; iddia aynen korundu."""
+    """Türev makinesi: payda sıfırken `None`. `pdr` burada sınanmaz, tek tanımı
+    `olcum/metrikler.py`dedir."""
     c = Sayaclar()
     c.pencere_baslat()
     c.artir("veri_alim_hedefte", 5)       # mac_deneme = 0 → payda sıfır
@@ -477,16 +426,16 @@ def test_turevler_HEM_tam_kosu_HEM_pencere_uretiyor():
     for tv in (t for t in TANIMLAR if isinstance(t, Turev)):
         assert tv.ad in d, f"{tv.ad} tam koşu sürümü yok"
         assert tv.ad + PENCERE_SONEKI in d, f"{tv.ad} pencere sürümü yok"
-    # 🔒 PSR alıcı tarafında (K-113); onaya dayalı oran ayrı adla kalır.
+    # PSR alıcı tarafındadır (K-113); onaya dayalı oranın adı ayrıdır.
     assert d["psr_pencere"] == pytest.approx(0.70)
     assert d["mac_basari_orani_pencere"] == pytest.approx(0.55)
-    # 🔒 `pdr` BURADA OLMAMALI: sayaç oranı olarak kaldırıldı, tek tanımı
-    # paket defterinde. Buraya geri gelirse iki tanım yeniden doğar.
+    # `pdr` sayaç oranı değildir; tek tanımı paket defterindendir.
     assert "pdr" not in d and "pdr_pencere" not in d
 
 
 def test_ikizsiz_sayac_GEREKCE_tasimak_zorunda():
-    """🔴 Risk 2'nin yapısal panzehiri — yükleme anında zorlanır."""
+    """İkizi olmayan sayaç gerekçe taşımak zorundadır; yükleme anında
+    denetlenir."""
     for t in _sayac_tanimlari():
         if not t.pencere_ikizi:
             assert t.ikizsiz_gerekce.strip(), (
@@ -512,13 +461,8 @@ def test_tanimsiz_sayac_SESSIZCE_yaratilmiyor():
 
 
 def test_IKINCI_bir_sayac_listesi_YOK():
-    """🔴 Kusur 6'nın kalbi.
-
-    Eski simülatörde 25 sayaç ifadesi iki yerde birebir tekrarlanıyordu ve
-    `_PENCERE_SAYACLARI` elle tutulan **ikinci bir listeydi**. Bu test,
-    `sim2/` altında sayaç adlarının `sayaclar.py` DIŞINDA dizgi olarak
-    geçmediğini AST ile denetler.
-    """
+    """`sim2/` altında sayaç adlarının ikinci bir listesi olmamalıdır (AST ile
+    denetlenir)."""
     adlar = {t.ad for t in _sayac_tanimlari()}
     ihlal: list[str] = []
     for yol in sorted(SIM2.rglob("*.py")):
@@ -531,9 +475,8 @@ def test_IKINCI_bir_sayac_listesi_YOK():
                     ihlal.append(
                         f"{yol.relative_to(KOK).as_posix()}:{n.lineno} "
                         f"→ {n.value!r}")
-    # Sayaç adları elbette çağrı argümanı olarak geçecek (`artir("x")`);
-    # bu test onları YASAKLAMAZ — yasakladığı şey, sayaç adlarının bir
-    # LİSTE/DEMET olarak ikinci kez toplanmasıdır.
+    # Sayaç adları çağrı argümanı olabilir (`artir("x")`); yasak olan, bir
+    # liste ya da demette yeniden toplanmalarıdır.
     listeler: list[str] = []
     for yol in sorted(SIM2.rglob("*.py")):
         if "__pycache__" in yol.parts or yol.name == "sayaclar.py":
@@ -548,7 +491,7 @@ def test_IKINCI_bir_sayac_listesi_YOK():
                     listeler.append(
                         f"{yol.relative_to(KOK).as_posix()}:{n.lineno}")
     assert not listeler, (
-        f"🔴 sayaç adlarının ikinci bir listesi var: {listeler}. "
+        f"sayaç adlarının ikinci bir listesi var: {listeler}. "
         f"Pencere ikizi ve sonuç şeması YALNIZ `TANIMLAR`dan türemeli.")
 
 
@@ -564,9 +507,7 @@ def test_kahin_sayaclar_isaretli():
         "fiziksel kopma geometriden bilinir — kâhin işaretlenmeli")
 
 
-# ==========================================================================
-# KİMLİK
-# ==========================================================================
+# --- kimlik ---
 
 def test_kosu_kimligi_BELIRLENIMCI_ve_ayirt_edici():
     ortak = dict(arac="A", kurulum="K",
@@ -579,7 +520,7 @@ def test_kosu_kimligi_BELIRLENIMCI_ve_ayirt_edici():
                              **ortak)
     assert a != kosu_kimligi(kol="aodv", tohum=6, tedavi="T", protokol="P",
                              **ortak)
-    # 🔒 K-171: tedavi ve protokol de kimliği AYIRIR.
+    # K-171: tedavi ve protokol de kimliği ayırır.
     assert a != kosu_kimligi(kol="aodv", tohum=5, tedavi="T2", protokol="P",
                              **ortak)
     assert a != kosu_kimligi(kol="aodv", tohum=5, tedavi="T", protokol="P2",
@@ -587,7 +528,7 @@ def test_kosu_kimligi_BELIRLENIMCI_ve_ayirt_edici():
 
 
 def test_tedavi_hash_YALNIZ_tedavi_alanlarini_kapsiyor():
-    """🔴 K-171: kurulum + tedavi konfigürasyonun TAMAMINI kapsar."""
+    """K-171: kurulum ve tedavi özetleri konfigürasyonun tamamını kapsar."""
     temel = {"alan_m": 1000.0, "kol": "A", "senaryo": "S0"}
     tedavi = ("kol", "senaryo")
     a = tedavi_hash(temel, tedavi)
@@ -610,7 +551,7 @@ def test_protokol_hash_SIRADAN_bagimsiz_ve_ayirt_edici():
 
 
 def test_arac_hash_SATIR_SONUNA_duyarsiz(tmp_path):
-    """🔒 K-171: aynı kod CRLF ya da LF çıkarıldığında aynı özet."""
+    """K-171: aynı kod CRLF ya da LF satır sonuyla aynı özeti verir."""
     (tmp_path / "a").mkdir()
     (tmp_path / "b").mkdir()
     (tmp_path / "a" / "m.py").write_bytes(b"x = 1\r\ny = 2\r\n")
@@ -623,7 +564,8 @@ def test_arac_hash_SATIR_SONUNA_duyarsiz(tmp_path):
 
 
 def test_calisma_kimligi_kosu_kimligine_GIRMIYOR():
-    """🔴 Girseydi her çalıştırma yeni kimlik üretir, kopya tespiti ölürdü."""
+    """Çalışma kimliği koşu kimliğine girmez; girseydi her çalıştırma yeni
+    kimlik üretirdi."""
     ortak = dict(arac="A", kurulum="K", kol="x", tohum=1, tedavi="T",
                  protokol="P", sayac_semasi="s", akis_listesi="a")
     assert kosu_kimligi(**ortak) == kosu_kimligi(**ortak)
@@ -641,7 +583,7 @@ def test_kurulum_hash_tedavi_alanlarini_DISLIYOR():
 
 
 def test_kurulum_hash_AYIRICI_gercek():
-    """Eski simülatörde ayırıcı `b""` idi — bir no-op."""
+    """Özetlerde ayırıcı gerçek bir bayt olmalıdır (`b""` değil)."""
     a = kurulum_hash({"x": "ab", "y": "c"}, ())
     b = kurulum_hash({"x": "a", "y": "bc"}, ())
     assert a != b
@@ -661,19 +603,12 @@ def test_arac_hash_yalniz_sim2_yi_kapsiyor():
 
 
 def test_her_ham_sayac_BIR_YERDE_ARTIRILIYOR():
-    """🔴 TANIMLI AMA HİÇ ARTIRILMAYAN SAYAÇ — bu depoda ÜÇ KEZ yaşandı.
+    """Tanımlı olup hiç artırılmayan sayaç olmamalıdır (K-141).
 
-    `kopma_fiziksel` 9 Eylül'e kadar hiç sayılmıyordu (`olcum/kopma.py`);
-    `rota_etkilendi` 19 Eylül'e kadar hiç artırılmıyordu ve sayaçtan türeyen
-    `cor` ile `cor_pencere` bu yüzden HER koşuda boştu (`04` K-141). İkisinde
-    de sayaç kütükte duruyor, satıra yazılıyor ve hiçbir kapı konuşmuyordu.
-
-    🔒 Tarama: her ham sayacın adı `sim2/` içinde (kütüğün kendisi hariç)
-    tırnaklı olarak geçmeli. Kontrol düzlemi sayaçları `kontrol_durum.say`
-    üzerinden ÖNEKSİZ adla artırıldığı için önek düşülmüş adı da kabul eder.
-
-    ⚠️ Sınırı: ad bir belge dizesinde tırnaklı geçerse tarama kandırılır.
-    Yakaladığı şey, yaşanan iki örneğin ortak hâlidir: adın HİÇ geçmemesi.
+    Her ham sayacın adı `sim2/` içinde (kütük hariç) tırnaklı olarak
+    geçmelidir. Kontrol düzlemi sayaçları `kontrol_durum.say` ile öneksiz adla
+    artırıldığı için öneki düşülmüş ad da kabul edilir. Ad yalnız bir belge
+    dizesinde geçerse tarama yanılır.
     """
     import re
     from sim2.cekirdek.sayaclar import TANIMLAR

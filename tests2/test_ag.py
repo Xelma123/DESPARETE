@@ -1,15 +1,9 @@
-"""
-ADIM 5 — `sim2/ag/` kapanış ölçütleri.
+"""`sim2/ag/` testleri: paket, kuyruk, trafik ve korunum defteri.
 
-Yol haritası: *"Kayıpsız kanalda korunum tam. 10–15 akış × 4 pkt/s × 512 B."*
-
-🔴 KORUNUM DENKLEMİ BU KATMANDA DOĞAR
-=====================================
     üretilen = teslim + düşen + kuyrukta + uçuşta
 
-Denklemin tutması *"hiçbir paket kaybolmuyor"* DEMEZ — bir geçişin kendisi
-silinirse (paket "uçuşta" asılı kalırsa) eşitlik yine tutar. Onu yakalayan
-şey koşu sonundaki boşalma kontrolüdür. Aşağıda ikisi de sınanır.
+Denklemin tutması paketin kaybolmadığını göstermez: bir geçiş hiç işlenmezse
+eşitlik yine tutar. Bu durumu koşu sonundaki boşalma kontrolü yakalar.
 """
 
 from __future__ import annotations
@@ -41,9 +35,7 @@ def _paket(kimlik=0, kaynak=1, hedef=2, dogum=0.0, ttl=32) -> Paket:
                  dogum_s=dogum, boyut_bayt=512, ttl_kalan=ttl)
 
 
-# ==========================================================================
-# PAKET
-# ==========================================================================
+# --- paket ---
 
 def test_paket_DONDURULMUS():
     p = _paket()
@@ -52,7 +44,7 @@ def test_paket_DONDURULMUS():
 
 
 def test_ttl_azaltmak_KIMLIGI_degistirmiyor():
-    """🔒 "Aynı paket" sorusu her katmanda aynı cevabı vermeli."""
+    """Paketin kimliği her katmanda aynı kalmalıdır."""
     p = _paket(kimlik=77, ttl=3)
     q = p.ttl_azalt()
     assert q.kimlik == p.kimlik == 77
@@ -69,8 +61,8 @@ def test_TTL_tukenince_azaltmak_REDDEDILIYOR():
 
 
 def test_gecikme_DOGUMDAN_olculuyor():
-    """Kuyruğa giriş anından değil: kuyrukta beklemek gecikmenin parçasıdır
-    ve onu dışarıda bırakmak yükü gizler."""
+    """Gecikme kuyruğa giriş anından değil doğumdan ölçülür; kuyrukta bekleme
+    gecikmenin parçasıdır."""
     p = _paket(dogum=10.0)
     assert p.gecikme_s(10.25) == pytest.approx(0.25)
     with pytest.raises(DegismezHatasi):
@@ -94,14 +86,12 @@ def test_paket_sayaci_BENZERSIZ():
 
 
 def test_SEMA_TAAHHUDU_uc_alan_yerinde():
-    """🔴 Sonradan eklenemeyecek üç alan (`06` bölümü, sonuç şeması)."""
+    """Sonuç şemasının dayandığı üç alan."""
     adlar = {f.name for f in dataclasses.fields(Paket)}
     assert {"akis_kimligi", "dogum_s", "ttl_kalan"} <= adlar
 
 
-# ==========================================================================
-# KUYRUK
-# ==========================================================================
+# --- kuyruk ---
 
 def test_kuyruk_FIFO():
     k = Kuyruk(5)
@@ -114,8 +104,8 @@ def test_kuyruk_FIFO():
 
 
 def test_kuyruk_DOLUNCA_reddediyor():
-    """🔴 Sonsuz kuyruk gecikme metriğini anlamsızlaştırır: ağ ne kadar
-    yüklenirse yüklensin paket düşmez ve PDR yapay olarak 1'e yakın kalır."""
+    """Kuyruk sonlu olmalıdır; yoksa yük ne olursa olsun paket düşmez ve PDR
+    yapay olarak 1'e yakın kalır."""
     k = Kuyruk(3)
     assert all(k.ekle(_paket(kimlik=n)) for n in range(3))
     assert k.dolu_mu
@@ -137,13 +127,11 @@ def test_sifir_kapasite_REDDEDILIYOR():
         Kuyruk(0)
 
 
-# ==========================================================================
-# TRAFİK
-# ==========================================================================
+# --- trafik ---
 
 def test_akis_sayisi_ve_AYRIK_dugumler():
-    """Aynı düğüm iki akışın kaynağı olsaydı, ölçülen şey protokolün değil
-    o düğümün darboğazının farkı olurdu."""
+    """Aynı düğüm iki akışın kaynağı olursa ölçülen fark o düğümün
+    darboğazından gelir."""
     t = TrafikUreteci(K, Akislar(1))
     assert len(t.akislar) == K.akis_sayisi == 10
     dugumler = [n for a in t.akislar for n in (a.kaynak, a.hedef)]
@@ -172,11 +160,8 @@ def test_cizelge_SIRALI():
 
 
 def test_AKIS_ICI_sira_korunuyor():
-    """🔒 IPDV'nin ön koşulu: bir akışın paketleri doğum sırasını korumalı.
-
-    Titreşim periyodun yarısını aşsaydı doğumlar akış içinde sıra değiştirir
-    ve ölçülen titreşim trafiğin değil, çizelgenin yapaylığı olurdu.
-    """
+    """Bir akışın paketleri doğum sırasını korumalıdır (IPDV'nin ön koşulu).
+    Titreşim periyodun yarısını aşarsa doğumlar akış içinde sıra değiştirir."""
     t = TrafikUreteci(K, Akislar(1))
     for akis in t.akislar:
         anlar = [d.t_s for d in t.cizelge if d.akis_kimligi == akis.kimlik]
@@ -190,11 +175,9 @@ def test_asiri_titresim_REDDEDILIYOR():
 
 
 def test_TRAFIK_protokolden_BAGIMSIZ():
-    """🔒 Aynı tohumda her protokol birebir aynı paketleri, aynı anlarda görür.
-
-    Koşu sırasında çekim yapılsaydı, çekim sayısı protokole göre değişir ve
-    iki kol FARKLI TRAFİK görürdü — 30 tohum bunu kurtarmaz.
-    """
+    """Aynı tohumda her protokol aynı paketleri aynı anlarda görür. Çekim koşu
+    sırasında yapılsaydı sayısı protokole göre değişir ve kollar farklı trafik
+    görürdü."""
     a = Akislar(7)
     ilk = TrafikUreteci(K, a)
     b = Akislar(7)
@@ -225,9 +208,7 @@ def test_paket_kur_akistan_dogru_alanlari_aliyor():
     assert p.ttl_kalan == K.ttl_baslangic
 
 
-# --------------------------------------------------------------------------
-# Y4 · YERE TOPLAMA — `v2/07` §06.2 · §18 Y4
-# --------------------------------------------------------------------------
+# --- yere toplama (`v2/07` §06.2, §18 Y4) ---
 KY = Konfig(kol="t", trafik_deseni="yere_toplama")
 
 
@@ -260,8 +241,7 @@ def test_Y4_yere_toplama_URETIM_HIZI_akis_basina_ILAN_EDILENE_esit():
 def test_K157_kaynak_sira_KAYNAK_BASINA_ardisik_ve_paketi_TANIR():
     """Her kaynağın paketleri 0, 1, 2, … sırası alır; `(kaynak, kaynak_sira)`
     bütün koşuda eşsizdir. Yere toplamada geçit birden çok komut akışının
-    kaynağıdır ve TEK sayaç kullanır — sayaç akış başına olsaydı geçitin iki
-    komut paketi aynı kimliği taşırdı."""
+    kaynağıdır ve tek sayaç kullanır."""
     for konfig in (K, KY):
         t = TrafikUreteci(konfig, Akislar(1))
         sayac = PaketSayaci()
@@ -288,16 +268,11 @@ def test_Y4_varsayilan_ESLER_ARASI_ve_GECIT_YOK():
     assert not K.yere_toplama
 
 
-# ==========================================================================
-# 🔒 KAPANIŞ ÖLÇÜTÜ — KORUNUM
-# ==========================================================================
+# --- korunum ---
 
 def _kayipsiz_kosum(konfig: Konfig, tohum: int = 1):
     """İdeal aktarıcı: her paket doğar, kuyruğa girer, hedefine teslim edilir.
-
-    ⚠️ MAC ve protokol henüz yok; bu koşum onların YERİNE geçmez. Ölçtüğü tek
-    şey, `ag/` katmanının kendi geçişlerinin defteri tutup tutmadığıdır.
-    """
+    Yalnız `ag/` katmanının kendi geçişlerini sınar; MAC ve protokol yoktur."""
     trafik = TrafikUreteci(konfig, Akislar(tohum))
     defter = KorunumDefteri()
     sayac = PaketSayaci()
@@ -323,17 +298,17 @@ def _kayipsiz_kosum(konfig: Konfig, tohum: int = 1):
 
 
 def test_KORUNUM_kayipsiz_kanalda_TAM():
-    """🔒 Adım 5'in kapanış ölçütü."""
+    """Kayıpsız kanalda korunum denklemi tam tutmalıdır."""
     defter, teslim, kuyruklar = _kayipsiz_kosum(K)
     rapor = defter.kontrol()
     assert rapor["korunum_tamam"] is True, rapor
     assert rapor["fark"] == 0
     assert rapor["uretilen"] == len(teslim)
     assert rapor["dusen_toplam"] == 0
-    # 🔒 Boşalma kontrolü: denklem tutuyor ama BOŞALDI MI?
+    # Boşalma kontrolü.
     assert rapor["kuyrukta"] == 0 and rapor["ucusta"] == 0
     assert all(k.bos_mu for k in kuyruklar.values())
-    # 🔒 Ve defterin MODELİ gerçekle uyuşuyor mu?
+    # Defterin modeli gerçek kuyruklarla uyuşuyor mu.
     m = defter.mutabakat(
         kuyrukta_gercek=sum(len(k) for k in kuyruklar.values()),
         ucusta_gercek=0)
@@ -341,7 +316,7 @@ def test_KORUNUM_kayipsiz_kanalda_TAM():
 
 
 def test_KORUNUM_bes_dusme_sebebiyle_de_TAM():
-    """Denklem yalnız kayıpsız hâlde değil, her düşme sebebiyle de tutmalı."""
+    """Denklem her düşme sebebiyle de tutmalıdır."""
     defter = KorunumDefteri()
     defter.uret(100)
     defter.kuyruktan_al(60)
@@ -360,32 +335,25 @@ def test_KORUNUM_bes_dusme_sebebiyle_de_TAM():
 
 
 def test_KORUNUM_DENKLEMININ_KOR_NOKTASI():
-    """🔴 BU TEST BİR ŞEY BULDU ve `korunum.py`yi değiştirdi.
+    """Korunum denkleminin göremediği hata: dolu kuyruk paketi reddeder,
+    çağıran `dus(...)` çağırmaz.
 
-    Amacı denklemi kırmaktı: dolu kuyruk paketi reddediyor, çağıran
-    `dus(...)` yapmayı unutuyor. Beklenti "denklem kırılır" idi.
-
-    ÖLÇÜLEN: denklem **TUTUYOR**. `uret()` hem `uretilen`i hem `kuyrukta`yı
-    artırdığı için defter paketin kuyrukta olduğunu sanıyor; gerçek kuyruk
-    onu reddetmiş olsa bile `5 = 0 + 0 + 5 + 0`. Paket sessizce yok oldu ve
-    korunum denklemi bunu GÖRMEDİ.
-
-    Bu bir hata değil, denklemin tanımının sınırı: defterin kendi
-    geçişlerinin tutarlılığını ölçer, gerçeği doğru modelleyip modellemediğini
-    değil. Onu ölçen şey `mutabakat()` — bu testin doğurduğu metot.
+    `uret()` hem `uretilen`i hem `kuyrukta`yı artırdığı için denklem tutar (`5
+    = 0 + 0 + 5 + 0`), oysa paket kaybolmuştur. Denklem defterin iç
+    tutarlılığını ölçer; gerçekle uyuşmasını `mutabakat()` denetler.
     """
     defter = KorunumDefteri()
     kuyruk = Kuyruk(2)
     for n in range(5):
         defter.uret()
         if not kuyruk.ekle(_paket(kimlik=n)):
-            pass                       # 🔴 KASITLI HATA: düşürülmüyor
+            pass                       # bilerek düşürülmüyor
 
-    # 1) Denklem tutuyor — kör nokta budur.
+    # 1) Denklem tutuyor.
     assert defter.denklem_tutuyor_mu() is True
     assert defter.kontrol()["fark"] == 0
 
-    # 2) Mutabakat kırılıyor — kör noktayı gören kontrol.
+    # 2) Mutabakat tutmuyor.
     m = defter.mutabakat(kuyrukta_gercek=len(kuyruk), ucusta_gercek=0)
     assert m["mutabakat_tamam"] is False
     assert m["kuyruk_farki"] == 3, "defter 3 fazla paket olduğunu sanıyor"
@@ -405,8 +373,8 @@ def test_MUTABAKAT_dogru_kullanimda_tutuyor():
 
 
 def test_negatif_gecis_ANINDA_patliyor():
-    """Sessiz paket kaybı bu alanın en zor bulunan hata sınıfıdır; tek
-    yapısal panzehiri geçişin anında patlamasıdır."""
+    """Geçersiz bir geçiş hemen hata vermelidir; sessiz paket kaybını bulmak
+    zordur."""
     defter = KorunumDefteri()
     defter.uret(2)
     defter.kuyruktan_al(2)
@@ -424,8 +392,7 @@ def test_bilinmeyen_dusme_sebebi_REDDEDILIYOR():
 
 
 def test_TASMA_kuyruk_kucukse_gercekten_oluyor():
-    """Kapasite küçültülünce taşma ölçülebilir olmalı — yoksa kuyruğun
-    sonluluğu hiçbir zaman sınanmamış demektir."""
+    """Kapasite küçültülünce taşma ölçülebilir olmalıdır."""
     kucuk = Konfig(kol="t", kuyruk_kapasitesi=1)
     kuyruk = Kuyruk(kucuk.kuyruk_kapasitesi)
     kabul = sum(kuyruk.ekle(_paket(kimlik=n)) for n in range(10))
@@ -433,7 +400,7 @@ def test_TASMA_kuyruk_kucukse_gercekten_oluyor():
 
 
 def test_pencerede_uretilen_TAM_KOSUDAN_az():
-    """Ölçüm penceresi ile tüm koşu AYRI defterlerdir."""
+    """Ölçüm penceresi ile bütün koşu ayrı sayılır."""
     t = TrafikUreteci(K, Akislar(1))
     assert 0 < t.penceredeki_dogum() < t.toplam_dogum
     bas, bitis = K.olcum_penceresi

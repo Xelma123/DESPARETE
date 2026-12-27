@@ -1,5 +1,5 @@
-"""DESPARETE 5 · kendi "karıştırılıyorum" durumum (KK-03 A; Y-3, Y-6).
-Simülatörsüz: sayaçlar elle verilir."""
+"""DESPARETE 5: kendi karıştırılma durumum (KK-03 A; Y-3, Y-6). Simülatörsüz;
+sayaçlar elle verilir."""
 
 from __future__ import annotations
 

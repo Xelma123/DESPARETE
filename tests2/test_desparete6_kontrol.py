@@ -1,8 +1,8 @@
-"""DESPARETE 6 · B6 · kontrol iletileri — birim testleri
+"""DESPARETE 6, B6: kontrol iletileri, birim testleri
 (`v2/bilesen/B6-KONTROL-ILETILERI.md` §13; madde numaraları test adlarında).
-B1–B4 gerçek nesnelerdir. Uyandırmalar zaman sırasıyla, titreşimsiz ateşlenir
-(titreşimin değeri madde 6'da). Kanal kilidinde kuyrukta bekleme ve sırayla
-gitme simülatörle uçtan uca sınamada (`test_desparete6.py`)."""
+B1-B4 gerçek nesnelerdir. Uyandırmalar zaman sırasıyla ve titreşimsiz ateşlenir
+(titreşim madde 6'da). Kanal kilidinde kuyrukta bekleme
+`test_desparete6.py`dedir."""
 
 from __future__ import annotations
 
@@ -85,7 +85,7 @@ class _N:
         return [t for t, _ in self.selamlar]
 
 
-# --- madde 1 ---------------------------------------------------------------
+# --- madde 1 ---
 def test_1_bicim():
     assert SELAM.sabit_bit == 65                         # 9 bayt
     for n in (0, 1, 15, 39):
@@ -94,8 +94,8 @@ def test_1_bicim():
         assert KontrolIstegi.kur(None, SELAM, yuk).mesaj_bayt == 9 + 2 * n
     assert KontrolIstegi.kur(None, TUR_ISTEGI,
                              {"istenen": 7, "kalan": 64}).mesaj_bayt == 3
-    # Alanların kodlanması (kural 1, 6): oran ⌊d_r · 255⌋, aralık
-    # ⌈1,1 · I / 0,01⌉ (üst sınır) ve 0xFFFF'te doyar.
+    # Alanların kodlanması (kural 1, 6): oran ⌊d_r · 255⌋, aralık ⌈1,1 · I /
+    # 0,01⌉ (üst sınır), 0xFFFF'te doyar.
     class _B2:
         bit, durum = True, "yok"
 
@@ -119,7 +119,7 @@ def test_1_bicim():
         "aralik"] == 0xFFFF                              # doyar
 
 
-# --- madde 2 ---------------------------------------------------------------
+# --- madde 2 ---
 def test_2_cozme():
     b6 = KontrolIletileri(9, D, TAM)
     yuk = KontrolIstegi.kur(None, SELAM, {
@@ -136,7 +136,7 @@ def test_2_cozme():
         5, TUR_ISTEGI, {"istenen": 9, "kalan": 63}).yuk) == (9, 63)
 
 
-# --- madde 3 ---------------------------------------------------------------
+# --- madde 3 ---
 def test_3_zamanlama():
     u = _N()
     u.kanca(0.30)                                        # açılış
@@ -159,21 +159,21 @@ def test_3_zamanlama():
     assert [y["aralik"] for t, y in u.selamlar if t > son][:3] == [55, 110, 220]
 
 
-# --- madde 4 ---------------------------------------------------------------
+# --- madde 4 ---
 def test_4_en_kisa_ara_olaylari_birlestirir():
     u = _N()
     u.kanca(0.0)
-    u.calis(5.0)                                         # selamlar 0,001 · 1,001 · 3,001
+    u.calis(5.0)  # selamlar 0,001, 1,001, 3,001
     once = len(u.selamlar)
     u.selam_al(5, 3.1, 1, SON)                           # olay: yeni komşu
     u.selam_al(6, 3.3, 1, SON)                           # olay: yeni komşu
     u.calis(3.6)
     yeni = [t for t in u.zamanlar() if t > 3.01]
-    assert yeni == pytest.approx([3.501])                # tek selam, 3,001 + 0,5
+    assert yeni == pytest.approx([3.501])  # tek selam, 3,001 + 0,5
     assert len(u.selamlar) == once + 1
 
 
-# --- madde 5 ---------------------------------------------------------------
+# --- madde 5 ---
 def _yollu(oran=1.0, C_j=36, kimlik=9, gecit=0):
     """Ardılı 5 olan, selamları süren bir düğüm (C = 64 + C_j)."""
     u = _N(kimlik=kimlik, gecit=gecit)
@@ -187,7 +187,7 @@ def test_5_olaylar_maliyet_esigi():
     u = _yollu(C_j=36)                                   # C 100
     z = u.zamanlar()[-1]                                 # son selam (I = 2)
     assert u.b6.C_ilan == 100 and u.b6.I == 2.0
-    u.selam_al(5, z + 0.1, 1, 50)                        # C 114: %14, olay değil
+    u.selam_al(5, z + 0.1, 1, 50)  # C 114: %14, olay değil
     assert u.b6.sayac["olay_maliyet"] == 0
     u.selam_al(5, z + 0.2, 1, 51)                        # C 115: tam %15, olay
     assert u.b6.sayac["olay_maliyet"] == 1
@@ -230,27 +230,27 @@ def test_5_olaylar_turleri_ve_olmayanlar():
     assert all(y["maliyet"] == 0 for _, y in g.selamlar)
 
 
-# --- madde 6 ---------------------------------------------------------------
+# --- madde 6 ---
 def test_6_titresim():
     u = _yollu(C_j=36)
     for t, x in u.uyandirmalar:
         if x.etiket.startswith(ETIKET_SELAM):
             assert x.jitter_s == pytest.approx(D.TITRESIM_ORANI * u.b6.I) or \
                 x.jitter_s <= D.TITRESIM_ORANI * D.I_MAX + 1e-12
-    u.selam_al(5, 4.1, 1, SON)                           # açlık: çoklu yayın istek
-    u.selam_al(8, 4.2, 1, 500)                           # uygulanamaz ilanlı komşu
+    u.selam_al(5, 4.1, 1, SON)  # açlık: çoklu yayın istek
+    u.selam_al(8, 4.2, 1, 500)  # uygulanamaz ilanlı komşu
     for i in range(1, 4):
         u.selam_al(8, 4.2 + 0.25 * i, 1, 500)
     coklu = [x for _, x in u.istekler if x.hedef is None]
     assert coklu and all(x.jitter_s == pytest.approx(
         D.TITRESIM_ORANI * D.ISTEK_ARALIK_S) for x in coklu)
     v = _yollu(C_j=36)
-    v.selam_al(5, 4.1, 1, 200)                           # uygulanamaz: yok sayma
+    v.selam_al(5, 4.1, 1, 200)  # uygulanamaz: yok sayma
     tek = [x for _, x in v.istekler if x.hedef is not None]
-    assert tek and all(x.jitter_s == 0.0 for x in tek)   # tek alıcılı: titreşimsiz
+    assert tek and all(x.jitter_s == 0.0 for x in tek)  # titreşimsiz
 
 
-# --- madde 7 ---------------------------------------------------------------
+# --- madde 7 ---
 def test_7_kanal_kilidinde_selam_kurulur():
     u = _N()
     u.kanca(180.0)
@@ -260,7 +260,7 @@ def test_7_kanal_kilidinde_selam_kurulur():
     assert u.b6.sayac["kilitte_kurulan"] >= 5            # kilitte de kurulur
 
 
-# --- madde 8 ---------------------------------------------------------------
+# --- madde 8 ---
 def test_8_uyandirma_nesli_ve_son_tarih():
     u = _N()
     u.kanca(0.0)
@@ -274,17 +274,17 @@ def test_8_uyandirma_nesli_ve_son_tarih():
     v = _N()
     for i in range(4):
         v.selam_al(5, 299.25 + 0.25 * i, 9, 100, aralik=2.0)
-    v.calis(305.0)                                       # selam planı 305'i geçince
+    v.calis(305.0)  # selam planı 305'i geçince
     son = [(t, x) for t, x in v.uyandirmalar
            if x.etiket.startswith(ETIKET_SON_TARIH)]
-    assert len(son) == 1                                 # anı değişmedikçe bir kez
+    assert len(son) == 1  # anı değişmedikçe bir kez
     t_kur, x = son[0]
     assert t_kur + x.gecikme_s == pytest.approx(305.0)
     assert any(x.hedef == 5 and dict(x.yuk)["kalan"] == 1
                for _, x in v.istekler)                   # rota isteği gitti
 
 
-# --- madde 9 ---------------------------------------------------------------
+# --- madde 9 ---
 def test_9_uyarlanir_aralik_kapali():
     u = _N(b=Bayraklar(uyarlanir_aralik=False))
     u.kanca(0.0)
@@ -298,9 +298,9 @@ def test_9_uyarlanir_aralik_kapali():
     assert u.b6.I == D.I_MAX and u.selamlar[-1][1]["aralik"] == 220
 
 
-# --- madde 10 --------------------------------------------------------------
+# --- madde 10 ---
 def test_10_ornek_senaryo():
-    # 1 · Açılış: 0,30'da ilk selam; I 0,5 → 1, alan 1,1; sonra 1,30 (I → 2).
+    # 1. Açılış: 0,30'da ilk selam; I 0,5 → 1, alan 1,1; sonra 1,30 (I → 2).
     u = _N()
     u.kanca(0.30)
     u.calis(5.5)
@@ -308,7 +308,7 @@ def test_10_ornek_senaryo():
         [0.30 + EK, 1.30 + EK, 3.30 + EK, 5.30 + EK])
     assert [y["sira"] for _, y in u.selamlar][:2] == [0, 1]
     assert [y["aralik"] for _, y in u.selamlar][:2] == [110, 220]
-    # 2 · Bit değişimi: planlı selam 152,9'da (I = 2); 153,4'te bit 1.
+    # 2. Bit değişimi: planlı selam 152,9'da (I = 2); 153,4'te bit 1.
     b = _N()
     b.kanca(149.9)
     b.calis(153.0)
@@ -320,7 +320,7 @@ def test_10_ornek_senaryo():
                                    154.9 + 2 * EK, 156.9 + 2 * EK])
     assert [y["aralik"] for t, y in b.selamlar if t > 153.0][:3] == [55, 110, 220]
     assert b.selamlar[-1][1]["bit"] is True
-    # 3–4 · Maliyet: C_ilan 205; 224 olay değil (19 < 30,75); 244 olay.
+    # 3-4. Maliyet: C_ilan 205; 224 olay değil (19 < 30,75); 244 olay.
     c = _yollu(C_j=141)                                  # C 205
     z = c.zamanlar()[-1]
     assert c.b6.C_ilan == 205
@@ -331,7 +331,7 @@ def test_10_ornek_senaryo():
     c.calis(z + 0.6 + 2 * EK)
     assert c.zamanlar()[-1] == pytest.approx(z + 0.6 + EK)
     assert c.selamlar[-1][1]["maliyet"] == 244
-    # 6 · Geri çekme: açlık, C ∞: olay, selam en kısa arayla
+    # 6. Geri çekme: açlık, C ∞: olay, selam en kısa arayla
     # (olay anında ya da son selamdan 0,5 s sonra, hangisi geçse).
     t_ev = c.zamanlar()[-1] + 0.6
     c.calis(t_ev)
@@ -341,7 +341,7 @@ def test_10_ornek_senaryo():
     c.calis(beklenen + EK)
     assert c.zamanlar()[-1] == pytest.approx(beklenen)
     assert c.selamlar[-1][1]["maliyet"] == SON
-    # 7 · Rota isteğinin yanıtı (l'nin tarafı): son selamı 304,0'da, istek
+    # 7. Rota isteğinin yanıtı (l'nin tarafı): son selamı 304,0'da, istek
     # 305,0'da gelir; kural 12 "hemen gönder", en kısa ara dolmuştur.
     l = _N(kimlik=11)
     for i in range(4):
@@ -354,8 +354,8 @@ def test_10_ornek_senaryo():
     l.kanca(305.0)
     l.calis(305.0 + 2 * EK)
     assert l.zamanlar()[-1] == pytest.approx(305.0 + EK)
-    # 8 · Kendim kanal kilidinde: 183,7'de bit 1; selamlar 183,7 · 184,2 ·
-    # 185,2 · 187,2 · 189,2'de kurulur; kilit bitince olay, alan 0,55.
+    # 8. Kendim kanal kilidinde: 183,7'de bit 1; selamlar 183,7, 184,2, 185,2,
+    #    187,2, 189,2'de kurulur; kilit bitince olay, alan 0,55.
     k = _N()
     k.kanca(180.0)
     k.calis(183.6)

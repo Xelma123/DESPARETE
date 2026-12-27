@@ -1,7 +1,5 @@
-"""Duyarlılık aracı — modül sabiti oynatma (Faz 4.4, 2 Ekim 2026).
-
-Simülasyon koşturmaz: yalnız oynatılan değer ve yamanın geri alınması.
-"""
+"""Duyarlılık aracında modül sabiti oynatma: oynatılan değer ve değişikliğin
+geri alınması. Simülasyon koşturmaz."""
 from __future__ import annotations
 
 import sys

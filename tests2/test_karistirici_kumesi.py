@@ -1,12 +1,8 @@
-"""
-Y5a — çoklu ve hareketli karıştırıcı MEKANİZMASI (`v2/07` §18 Y5, §05.3).
+"""Çoklu ve hareketli karıştırıcı mekanizması (`v2/07` §18 Y5, §05.3).
 
-Ailelerin sayıları (Y5b) öğrenci kararını bekliyor; bu dosya yalnız mekanizmayı
-bağlar ve tanımları doğrudan kurar. Varsayılan yolun (tek merkez karıştırıcı)
-birebir kaldığını regresyon aleti sınar.
-
-🔒 HİÇBİR KAPI BOŞ GEÇMEZ: güç sınanan her yerde güç sıfırdan büyük, görünür
-üye sınanan her yerde görünür bir an bulunmuş olmalı (K-110 dersi).
+Tanımlar burada doğrudan kurulur, ailelerin sayıları
+`test_tehdit_senaryolari.py`dedir. Güç sınanan yerde gücün sıfırdan büyük,
+görünür üye sınanan yerde görünür bir anın bulunmuş olması da denetlenir.
 """
 
 from __future__ import annotations
@@ -52,7 +48,6 @@ def _devrede_an(kanal: Kanal, gecikme_s: float = 10.0) -> float:
     return kanal.konfig.karistirici_baslangic_s + gecikme_s
 
 
-# ==========================================================================
 def test_Y5a_TEK_TANIM_varsayilan_karistiriciyla_BIREBIR():
     """Merkezde sabit tek tanım = bugünkü varsayılan nesne: aynı sınıf, aynı güç."""
     kanal = _kanal()
@@ -83,8 +78,8 @@ def test_Y5a_KUME_gucu_UYELERIN_TOPLAMI_ve_ARAYUZ_ayni():
 
 
 def test_Y5a_TASIYICI_DINLEME_yalniz_GORUNUR_uyelerin_gucune_bakar():
-    """🔒 Tasarımın değişen TEK çağrı noktası: taşıyıcı dinleme yalnız CSMA'ya
-    görünen üyelerin gücüne bakar. Tek karıştırıcıda sonuç bugünküyle aynıdır."""
+    """Taşıyıcı dinleme yalnız CSMA'ya görünen üyelerin gücüne bakar. Tek
+    karıştırıcıda sonuç değişmez."""
     kanal = _kanal("surekli")
     kume = _kur(kanal, (MERKEZ, KaristiriciTanimi(
         platform="sabit_yer", sinif="aldatici",
@@ -158,7 +153,7 @@ def test_Y5a_GOLGELEME_KIMLIGI_uye_basina_AYRI(monkeypatch):
 
 
 def test_Y5a_KAPALIYKEN_girisim_KARISTIRICISIZ_kanalla_BIREBIR():
-    """K-104 kapısının genellemesi: açılmadan önce küme hiçbir şey eklemez."""
+    """Açılmadan önce küme hiçbir şey eklemez (K-104)."""
     kanal = _kanal()
     kume = _kur(kanal, (MERKEZ, KaristiriciTanimi(
         platform="sabit_yer", yorunge=Yorunge(baslangic=(0.1, 0.9)))))

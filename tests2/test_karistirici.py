@@ -1,11 +1,5 @@
-"""
-ADIM 4 — `kanal/karistirici.py`: beş sınıf.
-
-🔴 İKİSİ MİMARİYİ DEĞİŞTİRİYOR ve bu dosya ikisini de bağlıyor:
-  · **reaktif** ortamdan besleniyor — zamanın saf fonksiyonu DEĞİL
-  · **aldatıcı** CSMA'ya görünüyor — eski *"karıştırıcı CSMA'yı tetiklemez"*
-    beyanı bu sınıf için kalkıyor
-"""
+"""`kanal/karistirici.py` testleri: beş sınıf. Reaktif sınıf ortamdan beslenir,
+zamanın saf fonksiyonu değildir; aldatıcı sınıf CSMA'ya görünür."""
 
 from __future__ import annotations
 
@@ -39,46 +33,22 @@ def _kanal(sinif: str, guc_dbm: float = GUC_DBM, **ek) -> Kanal:
 
 
 def _devrede_an(k: Konfig, gecikme_s: float = 10.0) -> float:
-    """🔒 Karıştırıcının GERÇEKTEN devrede olduğu bir an — konfigden türer.
-
-    🔴 NEDEN VAR: `karistirici_baslangic_s` eklendiğinde (150 s) güç yolundan
-    geçen testler t≈0'da ölçüyordu ve karıştırıcı orada KAPALI. Üçü kırıldı,
-    ikisi ise BOŞ YERE YEŞİL kaldı — biri kayan nokta gürültüsüyle (bağıl
-    fark 3,1e-16), biri de "meşgul etmiyor" diye kapalı bir karıştırıcıyı
-    doğrulayarak. Sabiti elle yazmak aynı çürümeyi tekrar üretirdi.
-    """
+    """Karıştırıcının gerçekten devrede olduğu bir an;
+    `karistirici_baslangic_s`den türetilir. Karıştırıcı kapalıyken ölçen bir
+    test boş yere geçerdi."""
     return k.karistirici_baslangic_s + gecikme_s
 
 
-# 🔴 EŞİK DEĞİL, İKİ FİZİKSEL İDDİA — 8 Eylül 2026 denetimi
-# ==========================================================
-# Burada `ANLAMLI_PER_ARTISI = 1e-6` duruyordu ve iki kusuru vardı:
-#   1. Bir FARK eşiğiydi. *"Neden 1e-6"* sorusunun cevabı yoktu; köken
-#      defteri de test sabitlerini kapsamıyor, yani hiçbir yerde yoktu.
-#   2. Yanındaki *"kirli 1,0 · temiz ~1e-64"* ölçümünün ÜRETİCİSİ yoktu.
-#
-# 🔒 ÖLÇÜLDÜ (25 dBm karıştırıcı · gölgeleme ve sönümleme kapalı · ilk komşu
-# çifti · `karistirici_baslangic_s + 10 s`; dört sınıfın DÖRDÜ de aynı):
-#     temiz PER = 1,076e−64        karıştırılmış PER = 1,000000
-#
-# Ayrım **64 ondalık mertebe**. Yani (1e−63; 1) aralığındaki HER eşik aynı
-# kararı verir — seçilecek bir sayı yok, kurulacak bir BRAKET var.
-#
-# 🔒 Bu yüzden tek bir fark eşiği yerine İKİ MUTLAK İDDİA sınanır:
-#     · temiz bağ çerçeveyi teslim EDER          → PER < TEMIZ_TAVANI
-#     · karıştırılmış bağ çerçeveyi teslim ETMEZ → PER > KIRLI_TABANI
-# İkisi de fiziksel cümledir ve ölçülen ayrımın çok içindedir: 1e−3, ölçülen
-# temizin 10^61 katı; 0,5 ise ölçülen kirlinin yarısı. Bir ULP farkı ikinci
-# iddiayı asla geçemez, çünkü iddia FARKA değil DEĞERE bakıyor.
-#
-# Üretici: `python -m pytest tests2/test_karistirici.py -q`
-TEMIZ_TAVANI = 1e-3      # "temiz bağ çalışıyor"      — ölçülen 1,1e−64
-KIRLI_TABANI = 0.5       # "karıştırılmış bağ çökmüş" — ölçülen 1,000
+# İki mutlak ölçüt: temiz bağ çerçeveyi teslim eder (PER < TEMIZ_TAVANI),
+# karıştırılmış bağ etmez (PER > KIRLI_TABANI).
+# Ölçülen (25 dBm karıştırıcı, gölgeleme ve sönümleme kapalı, ilk komşu çifti):
+# temiz PER 1,1e−64, karıştırılmış PER 1,000. Aradaki her eşik aynı kararı
+# verir. Fark eşiği kullanılmaz, çünkü kayan nokta gürültüsü onu geçebilir.
+TEMIZ_TAVANI = 1e-3      # temiz bağ çalışıyor, ölçülen 1,1e−64
+KIRLI_TABANI = 0.5       # karıştırılmış bağ çökmüş, ölçülen 1,000
 
 
-# ==========================================================================
-# KURULUM ve GÜÇ KAPISI
-# ==========================================================================
+# --- kurulum ve güç denetimi ---
 
 def test_bes_sinifin_besi_de_KURULUYOR():
     beklenen = {"surekli": "Surekli", "reaktif": "Reaktif",
@@ -94,14 +64,8 @@ def test_karistiricisiz_kolda_None():
 
 
 def test_OLCULMEMIS_GUCLE_kosmak_REDDEDILIYOR(monkeypatch):
-    """🔒 Kapı kalkmadı, İKİ KEZ YER DEĞİŞTİRDİ.
-
-    Önce "uygulanmamış sınıf" kapısıydı; beş sınıf uygulanınca tetiklenemez
-    oldu. Yerini "ölçülmemiş güç" kapısı aldı. 8 Eylül 2026'da güçler ÖLÇÜLDÜ
-    ve tablo doldu — kapı yine tetiklenemez hâle geldi ama KALKMADI: yeni bir
-    sınıf eklenip gücü ölçülmezse koşum durmalı. Test artık o durumu KURUYOR,
-    çünkü tablonun boş olmasına dayanan eski hâli tabloyla birlikte bayatladı.
-    """
+    """Gücü ölçülmemiş bir sınıfla koşmak reddedilir. Tablo dolu olduğu için
+    test bu durumu kendisi kurar."""
     monkeypatch.setitem(senaryolar.KARISTIRICI_GUCU_DBM, "surekli", None)
     k = Konfig(kol="t", senaryo="statik-surekli")
     assert k.karistirici_guc_dbm is None
@@ -110,18 +74,13 @@ def test_OLCULMEMIS_GUCLE_kosmak_REDDEDILIYOR(monkeypatch):
 
 
 def test_karistirici_BASLANGICTAN_ONCE_susuyor():
-    """🔴 `karistirici_baslangic_s` kapısı — kendisi test edilmeliydi.
-
-    Bu kapı eklendiğinde güç yolundan geçen üç testi kırdı, ikisini de boş
-    yere yeşil bıraktı. Kapının KENDİSİ test edilmiş olsaydı, etkisi
-    başkalarının içinde sessizce keşfedilmezdi.
-    """
+    """Karıştırıcı `karistirici_baslangic_s`den önce susar."""
     kanal = _kanal("surekli", guc_dbm=25.0)
     bas = kanal.konfig.karistirici_baslangic_s
     j = kanal.karistirici
     assert not j.devrede_mi(bas - 1e-6), "başlangıçtan önce susmalı"
     assert j.devrede_mi(bas + 1e-6), "başlangıçtan sonra devrede olmalı"
-    # Güç yolunda da sıfır olmalı — `devrede_mi` yalnız bir bayrak değil.
+    # Güç yolunda da sıfır olmalıdır.
     konum = kanal.topoloji.konum(0, bas - 1e-6)
     assert j.alinan_guc_w(0, konum, bas - 1e-6) == 0.0
     assert j.alinan_guc_w(0, kanal.topoloji.konum(0, bas + 1e-6),
@@ -134,9 +93,7 @@ def test_karistirici_SENARYODAN_geliyor():
     assert "karistirici" not in inspect.signature(Kanal.__init__).parameters
 
 
-# ==========================================================================
-# SÜREKLİ ve DARBELİ
-# ==========================================================================
+# --- sürekli ve darbeli ---
 
 def test_surekli_HER_AN_acik_ve_CSMAya_gorunmez():
     j = _kanal("surekli").karistirici
@@ -146,12 +103,9 @@ def test_surekli_HER_AN_acik_ve_CSMAya_gorunmez():
 
 
 def test_darbeli_ORTALAMA_gucu_surekliyle_esitliyor(monkeypatch):
-    """🔒 `surekli_darbeli`nin sorduğu soru: *aynı ORTALAMA güçte darbeli
-    olmak fark eder mi?* Tepe telafisi görev çevriminden TÜRETİLİR.
-
-    ⚠️ Güç tablosu ölçülmediği için burada geçici olarak doldurulur; darbeli
-    senaryo override kabul etmez (override nihai güçtür ve telafiyi atlar).
-    """
+    """Darbeli sınıf ortalama güçte sürekliye eşittir; tepe telafisi görev
+    çevriminden türetilir. Güç tablosu burada geçici olarak doldurulur, çünkü
+    darbeli senaryo override kabul etmez."""
     monkeypatch.setitem(senaryolar.KARISTIRICI_GUCU_DBM, "surekli", 5.0)
     monkeypatch.setitem(senaryolar.KARISTIRICI_GUCU_DBM,
                         "surekli_darbeli", 5.0)
@@ -182,9 +136,7 @@ def test_darbeli_gorev_cevrimi_ve_GECIS_ANLARI():
         assert list(anlar) == sorted(anlar)
 
 
-# ==========================================================================
-# 🔴 REAKTİF — ortama tepki verir
-# ==========================================================================
+# --- reaktif ---
 
 def test_reaktif_BOS_ORTAMDA_susuyor():
     kanal = _kanal("reaktif")
@@ -193,14 +145,11 @@ def test_reaktif_BOS_ORTAMDA_susuyor():
 
 
 def test_reaktif_ILETIM_BASLAYINCA_patliyor_ve_YENIDEN_SILAHLANIYOR():
-    """🔴 Bu testin şekli bir TASARIM HATASINDAN geliyor.
+    """Reaktif karıştırıcı enerji sürdükçe sezer, patlar ve yeniden sezer.
 
-    İlk yazımda karıştırıcı iletim başına BİR kez patlıyordu. Zamanlama
-    hesaplandı: sezme 16 µs + patlama 144 µs = 160 µs, ama önbelge 192 µs —
-    yani patlama, tepki verdiği çerçevenin GÖVDESİNE HİÇ DEĞMİYORDU
-    (kapsanan gövde payı %0,0). Gerçek bir reaktif karıştırıcı kanalı sürekli
-    dinler; enerji sürdükçe sezer, patlar, yeniden sezer. Yeni hâlde kapsanan
-    gövde payı **%90,6**.
+    İletim başına tek patlama yetmezdi: sezme 16 µs + patlama 144 µs = 160 µs,
+    önbelge 192 µs olduğu için patlama gövdeye hiç değmezdi. Bu hâlde kapsanan
+    gövde payı %90,6'dır.
     """
     kanal = _kanal("reaktif")
     k = kanal.konfig
@@ -219,13 +168,13 @@ def test_reaktif_ILETIM_BASLAYINCA_patliyor_ve_YENIDEN_SILAHLANIYOR():
     # iletim bitince susar
     assert not j.acik_mi(bas + c.sure_s + 1e-6)
 
-    # 🔒 GÖVDE KAPSAMA — sayının kendisi
+    # Gövde kapsama payı.
     govde_bas, _ = c.govde_araligi(bas)
     n = 2000
     kapsanan = sum(j.acik_mi(govde_bas + c.govde_suresi_s * i / n)
                    for i in range(n)) / n
     assert kapsanan > 0.85, (
-        f"🔴 reaktif karıştırıcı gövdenin yalnız %{100*kapsanan:.1f}'ini "
+        f"reaktif karıştırıcı gövdenin yalnız %{100*kapsanan:.1f}'ini "
         f"kapsıyor; tek atışlık tasarımda bu %0,0 idi")
 
 
@@ -242,26 +191,24 @@ def test_reaktif_gecis_anlari_PARCA_SINIRINA_giriyor():
 
 
 def test_reaktif_sezme_HASH_tabanli_ve_belirlenimci():
-    """🔒 Sıralı akış olsaydı, çok iletim yapan protokol akışı kaydırır ve
-    karıştırıcı kollar arasında farklı davranırdı."""
+    """Sezme hash tabanlıdır; sıralı akış olsaydı çok iletim yapan protokol
+    akışı kaydırırdı."""
     kanal = _kanal("reaktif")
     c = cerceve_kur(kanal.konfig, "veri")
     kanal.ortam.ekle(Iletim(gonderen=7, cerceve=c, baslangic_s=20.0,
                             guc_w=kanal.yayilim.verici_gucu_w))
     j = kanal.karistirici
     ilk = [j.acik_mi(20.0 + 1e-5 * n) for n in range(60)]
-    # araya bir sürü başka sorgu sıkıştır — durumlu olsaydı ayrışırdı
+    # araya başka sorgular sıkıştırılır; durumlu olsaydı sonuç değişirdi
     for n in range(500):
         j.acik_mi(100.0 + 0.001 * n)
     assert [j.acik_mi(20.0 + 1e-5 * n) for n in range(60)] == ilk
 
 
-# ==========================================================================
-# 🔴 ALDATICI — CSMA'ya görünür
-# ==========================================================================
+# --- aldatıcı ---
 
 def test_aldatici_CSMAya_GORUNUYOR():
-    """🔴 Eski *"karıştırıcı CSMA'yı tetiklemez"* beyanı bu sınıf için kalkar."""
+    """Aldatıcı karıştırıcı taşıyıcı dinlemeyi meşgul eder."""
     j = _kanal("aldatici").karistirici
     gorunur = [t for t in (0.0001 * n for n in range(3000))
                if j.csma_ya_gorunur(t)]
@@ -276,17 +223,12 @@ def test_aldatici_TASIYICI_DINLEMEYI_mesgul_ediyor():
     assert kanal.karistirici.devrede_mi(bas), "karıştırıcı devrede değil"
     mesgul = [kanal.girisim.kanal_mesgul_mu(0, bas + 0.0001 * n)
               for n in range(400)]
-    assert any(mesgul), "🔴 aldatıcı karıştırıcı kanalı meşgul göstermiyor"
+    assert any(mesgul), "aldatıcı karıştırıcı kanalı meşgul göstermiyor"
 
 
 def test_surekli_TASIYICI_DINLEMEYI_mesgul_ETMIYOR():
-    """Ayrım sınıfa aittir: gürültü karıştırıcısı geçerli önbelge basmaz.
-
-    🔴 BU TEST BOŞ YERE YEŞİLDİ: `karistirici_baslangic_s` eklendikten sonra
-    t≈0'da ölçüyordu ve orada karıştırıcı zaten KAPALI — yani "meşgul
-    etmiyor" iddiası sınıfı değil, kapalı olmayı doğruluyordu. Bir testin
-    geçmesi, doğru sebeple geçtiği anlamına gelmiyor.
-    """
+    """Gürültü karıştırıcısı geçerli önbelge basmaz, taşıyıcı dinlemeyi meşgul
+    etmez. Ölçüm karıştırıcı devredeyken yapılır."""
     kanal = _kanal("surekli", guc_dbm=20.0)
     bas = _devrede_an(kanal.konfig)
     assert kanal.karistirici.devrede_mi(bas), "karıştırıcı devrede değil"
@@ -302,13 +244,10 @@ def test_aldatici_icerik_hash_alanini_KULLANIYOR():
     assert len({j.sahte_icerik(0.01 * n) for n in range(50)}) > 5
 
 
-# ==========================================================================
-# TARAMALI
-# ==========================================================================
+# --- taramalı ---
 
 def test_taramali_gorev_cevrimi_KONAK_SAYISINA_bolunuyor():
-    """🔒 TEPE gücü sürekliyle eşit, ortalaması konak sayısına bölünür.
-    Ortalamayı da eşitlemek onu darbelinin kopyası yapardı."""
+    """Tepe gücü sürekliyle eşittir, ortalaması konak sayısına bölünür."""
     kanal = _kanal("taramali")
     j = kanal.karistirici
     n = kanal.konfig.taramali_konak_sayisi
@@ -327,9 +266,7 @@ def test_taramali_konak_boyunca_SABIT():
         assert len(degerler) == 1, "konak içinde durum değişmemeli"
 
 
-# ==========================================================================
-# UÇTAN UCA — karıştırıcı PER'i yükseltiyor
-# ==========================================================================
+# --- uçtan uca: karıştırıcı PER'i yükseltir ---
 
 @pytest.mark.parametrize("sinif", ["surekli", "reaktif", "aldatici", "taramali"])
 def test_karistirici_PERi_YUKSELTIYOR(sinif):
@@ -342,14 +279,11 @@ def test_karistirici_PERi_YUKSELTIYOR(sinif):
 
     kanal = _kanal(sinif, guc_dbm=25.0, golgeleme_acik=False,
                    sonumleme_acik=False)
-    # 🔒 Karıştırıcının DEVREDE olduğu bir an; elle yazılmış 10,0 s
-    # `karistirici_baslangic_s` eklendiğinde testi sessizce boşaltmıştı.
+    # Karıştırıcının devrede olduğu bir an.
     bas = _devrede_an(kanal.konfig)
     if sinif == "taramali":
-        # 🔴 Taramalı karıştırıcı konak süresince (100 ms) tek kanaldadır ve
-        # çerçeve 2,24 ms'dir: rastgele bir an seçmek çoğu zaman onu BAŞKA
-        # kanalda yakalar ve test hiçbir şey ölçmez. Bizim kanalımızda
-        # olduğu bir an aranır.
+        # Taramalı karıştırıcı konak süresince (100 ms) tek kanaldadır, çerçeve
+        # 2,24 ms'dir; bizim kanalımızda olduğu bir an aranır.
         j_kar = kanal.karistirici
         bas = next(t for t in (bas + 0.05 * n for n in range(400))
                    if j_kar.acik_mi(t) and j_kar.acik_mi(t + c.sure_s))
@@ -357,15 +291,13 @@ def test_karistirici_PERi_YUKSELTIYOR(sinif):
         kanal.ortam.ekle(Iletim(gonderen=i, cerceve=c, baslangic_s=bas,
                                 guc_w=kanal.yayilim.verici_gucu_w))
 
-    # 🔒 ÖN KOŞUL: karıştırıcı gerçekten devrede mi? Bu satır olmadan test,
-    # kapalı bir karıştırıcıyı ölçüp geçmiş sayılabiliyordu.
+    # Ön koşul: karıştırıcı gerçekten devrede.
     assert kanal.karistirici.devrede_mi(bas), "karıştırıcı devrede değil"
 
     taban = temiz.alim_per(i, j, c, bas_s=bas)
     kirli = kanal.alim_per(i, j, c, bas_s=bas)
-    # 🔴 `kirli > taban` YETMEZ: reaktif kolu bir ULP farkıyla (bağıl 3,1e-16)
-    # karıştırıcı KAPALIYKEN geçiyordu. İki MUTLAK iddia sınanır; gerekçesi
-    # ve ölçülen braket dosya başındaki notta.
+    # `kirli > taban` yetmez, kayan nokta gürültüsü de bunu sağlayabilir; iki
+    # mutlak ölçüt sınanır.
     assert taban < TEMIZ_TAVANI, \
         f"temiz bağ zaten çalışmıyor (PER {taban}) — test bir şey ölçemez"
     assert kirli > KIRLI_TABANI, \

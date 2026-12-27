@@ -1,6 +1,5 @@
-"""Babel (RFC 8966; hakem babeld 1.14) — tel biçimi, Ek A'nın maliyeti,
-uygulanabilirlik, rota seçimi, tetikler, istekler ve uçtan uca koşu
-(K-242)."""
+"""Babel (RFC 8966; babeld 1.14) testleri: tel biçimi, Ek A'nın maliyeti,
+uygulanabilirlik, rota seçimi, tetikler, istekler ve uçtan uca koşu (K-242)."""
 
 from __future__ import annotations
 
@@ -26,7 +25,7 @@ def _g(t):
 
 
 def _paketler(niyetler):
-    """(hedef, jitter, TLV'ler) — niyetlerdeki Babel paketleri."""
+    """Niyetlerdeki Babel paketleri: (hedef, jitter, TLV'ler)."""
     return [(n.hedef, n.jitter_s, paket_coz(bytes(dict(n.yuk)["babel"])))
             for n in niyetler if isinstance(n, KontrolIstegi)]
 
@@ -51,11 +50,11 @@ def _yuk(tlvler):
     return (("babel", tuple(paket_kodla(tlvler))),)
 
 
-# ---------------------------------------------------------------- §4
+# --- §4 ---
 def test_TLV_BOYUTLARI_RFC8966_4_6():
-    """§4.2 başlık 4 B · Hello 8 · IHU (AE 1) 12 · Update (AE 1, /32) tam
-    önekle 16, ortak 3 bayt atlanınca 13 · Route Request 8, joker (AE 0) 4 ·
-    Seqno Request 20."""
+    """§4.2 başlık 4 B, Hello 8, IHU (AE 1) 12, Update (AE 1, /32) tam önekle
+    16, ortak 3 bayt atlanınca 13, Route Request 8, joker (AE 0) 4, Seqno
+    Request 20."""
     assert len(paket_kodla([])) == 4
     assert len(paket_kodla([Hello(1, 400)])) == 4 + 8
     assert len(paket_kodla([Ihu(256, 1200, adres(3))])) == 4 + 12
@@ -67,7 +66,7 @@ def test_TLV_BOYUTLARI_RFC8966_4_6():
     assert len(paket_kodla([RotaIstegi(0, 0)])) == 4 + 4
     assert len(paket_kodla([SiraIstegi(a, 32, 5, 64, a)])) == 4 + 20
     ham = paket_kodla([Hello(9, 400)])
-    assert ham[:4] == bytes((42, 2, 0, 8))                 # Magic · Version
+    assert ham[:4] == bytes((42, 2, 0, 8))                 # Magic, Version
     assert struct.unpack(">BBHHH", ham[4:12]) == (4, 6, 0, 9, 400)
     assert paket_kodla([RotaIstegi(0, 0)])[4:] == bytes((9, 2, 0, 0))
 
@@ -104,9 +103,9 @@ def test_PAKET_MTU_ICINDE_BOLUNUR():
     assert cozulen == tlv
 
 
-# ---------------------------------------------------------------- Ek A
+# --- Ek A ---
 def test_ETX_EK_A_2_2_babeld():
-    """babeld `neighbour_rxcost` · `neighbour_cost`."""
+    """babeld `neighbour_rxcost`, `neighbour_cost`."""
     assert rxcost(0xFFFF) == 256
     assert rxcost(0xC000) == 0x800000 // 0x4001         # en yeni iki Hello
     assert rxcost(0x0F00) == 0x800000 // (0x0F00 + 1)
@@ -162,7 +161,7 @@ def test_IHU_SIKLIGI_babeld_send_hello():
     assert ihu[2] == [adres(1), adres(2), adres(3)]     # Hello sırası 3
 
 
-# ---------------------------------------------------------------- §3.5
+# --- §3.5 ---
 def test_UYGULANABILIRLIK_3_5_1_ve_KAYNAK_TABLOSU_3_7_3():
     p = Babel(0)
     o = adres(5)
@@ -202,9 +201,9 @@ def test_SECIM_EK_A_3_ve_YARI_OMUR_4_s():
 
 def test_UYGULANAMAZ_GUNCELLEME_3_5_3_MAY_yok_sayilir_3_8_2_2_istek():
     """Seçili rotanın aynı router-id'li uygulanamaz güncellemesi yok sayılır
-    (MAY; kayıt değişmez, rota seçili kalır), ilan edene tek-yayın sıra
-    isteği gider (SHOULD); farklı router-id'li olanı seçimden çıkarır (MUST)
-    ve kayıp yolu açlık isteğini çoklu-yayın gönderir."""
+    (MAY) ve ilan edene tek alıcılı sıra isteği gider (SHOULD). Farklı
+    router-id'li olanı seçimden çıkarır (MUST) ve kayıp yolu açlık isteğini
+    çoklu yayınla gönderir."""
     p = Babel(0)
     o, x = adres(9), adres(30)
     _komsu_hazir(p, 1)
@@ -232,10 +231,10 @@ def test_UYGULANAMAZ_GUNCELLEME_3_5_3_MAY_yok_sayilir_3_8_2_2_istek():
 
 
 def test_ACLIK_3_8_2_1_ve_geri_cekme_yinelemesi():
-    """Geri çekilen seçili rota: acil geri çekme 2 · 4 · 8 s sonra yinelenir,
-    çoklu-yayın rota isteği (babeld); uygulanamaz rota varken çoklu-yayın
-    sıra isteği (MUST), +2 · +6 · +14 s'de yinelenir (Ek B). Üçü aynı
-    çoklu-yayın tamponunda, acil boşaltmayla tek pakette (§3.1)."""
+    """Geri çekilen seçili rota: acil geri çekme 2, 4 ve 8 s sonra yinelenir,
+    çoklu yayın rota isteği gider (babeld); uygulanamaz rota varken çoklu yayın
+    sıra isteği (MUST) +2, +6 ve +14 s'de yinelenir (Ek B). Üçü aynı tamponda,
+    tek pakette gider (§3.1)."""
     p = Babel(0)
     o = adres(9)
     _komsu_hazir(p, 1)
@@ -267,10 +266,9 @@ def test_ACLIK_3_8_2_1_ve_geri_cekme_yinelemesi():
 
 
 def test_SURE_DOLUMUNDA_KAYIP_route_lost_MAY_sira_istegi():
-    """Seçili rotanın süresi dolup başka rota kalmayınca (babeld
-    `route_lost`): ilk seçimde acil tetik; kayıpta yinelenen geri çekme ve
-    eski metrik ≤ ∞/2 olduğu için çoklu-yayın sıra isteği (§3.8.2.1 MAY);
-    rota isteği yok."""
+    """Seçili rotanın süresi dolup başka rota kalmayınca (babeld `route_lost`):
+    yinelenen geri çekme ve eski metrik ≤ ∞/2 olduğu için çoklu yayın sıra
+    isteği (§3.8.2.1 MAY); rota isteği yoktur."""
     p = Babel(0)
     o = adres(9)
     _komsu_hazir(p, 1)
@@ -311,7 +309,7 @@ def test_TETIK_KURALLARI_babeld_send_triggered_update():
     assert tetik(o, 3000, o, 1500) == ("normal", [])
     assert tetik(o, SONSUZ, o, 800) == ("normal", [])         # yeni rota
     p._istek[(o, o)] = SimpleNamespace(sira=1, bitis=99.0, acil_yanit=True)
-    assert tetik(o, 800, o, 800) == ("acil", [])              # istek karşılandı
+    assert tetik(o, 800, o, 800) == ("acil", [])  # istek karşılandı
 
 
 def test_SIRA_ISTEGI_3_8_1_2_kaynak_ve_ara_dugum():
@@ -328,7 +326,7 @@ def test_SIRA_ISTEGI_3_8_1_2_kaynak_ve_ara_dugum():
     ara._bitir(0.0)
     assert ara._secili[o] == 2
     ara._giden.clear()
-    # İstekçi seçili komşu: uygulanabilir öteki rotaya, acil tek-yayın.
+    # İstekçi seçili komşu: uygulanabilir öteki rotaya, acil unicast.
     ara._sira_istegi_al(2, SiraIstegi(o, 32, 7, 10, o), 0.5)
     assert ara._giden == [("tlv", SiraIstegi(o, 32, 7, 9, o), 1, True)]
     ara._giden.clear()
@@ -404,7 +402,7 @@ def test_JOKER_ISTEK_ve_ACILIS():
     assert RotaIstegi(0, 0) in tlv
 
 
-# ---------------------------------------------------------------- uçtan uca
+# --- uçtan uca ---
 _V = Konfig(kol="t")
 _N = 12
 _EN = _V.alan_en_m * (_N / _V.dugum_sayisi) ** 0.5
@@ -446,10 +444,10 @@ def test_BABEL_uctan_uca_defter_ve_tam_rota():
 
 
 def test_TAMPON_3_1_BIRLESTIRME_ve_HELLO_TASIR():
-    """§3.1 · babeld'in tamponları: aynı kancalarda biriken aynı önekin
-    duyuruları tek Update'e iner; acil TLV gelince tampon acil boşalır;
-    Hello bekleyen çoklu-yayın tamponunu da taşır ve eski boşaltma
-    uyandırması paket üretmez."""
+    """§3.1, babeld'in tamponları: aynı kancalarda biriken aynı önekin
+    duyuruları tek Update'e iner; acil TLV gelince tampon hemen boşalır; Hello
+    bekleyen çoklu yayın tamponunu da taşır ve eski boşaltma uyandırması paket
+    üretmez."""
     p = Babel(0)
     o, x = adres(9), adres(12)
     _komsu_hazir(p, 1)

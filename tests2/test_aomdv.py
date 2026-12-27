@@ -1,18 +1,17 @@
-"""
-AOMDV — makale (Marina & Das 2001) + RFC 3561 uygunluk kapıları.
+"""AOMDV: makale (Marina & Das 2001) ve RFC 3561 uygunluk testleri.
 
-🔴 BU DOSYA BİR KABUL KAPISIDIR — `test_aodv.py` ve `test_olsr.py` gibi.
-AODV'den MİRAS alınan RFC davranışı (HELLO, halka araması, tampon, hız
-sınırları, RERR öncül kuralı) `test_aodv.py`de sınanıyor ve burada tekrar
-edilmez; burası makalenin DEĞİŞTİRDİĞİ her şeyi ve beyanlı seçimleri sınar.
+AODV'den alınan davranış (HELLO, halka araması, tampon, hız sınırları, RERR
+öncül kuralı) `test_aodv.py`de sınanır; burada makalenin değiştirdikleri ve
+gerçekleme seçimleri sınanır.
 
-🔒 U1–U4 EŞLEMESİ (`06` §4.3 · §9, K-194) — AOMDV'nin kapıları adıyla:
-    U1  `test_U1_YAPI_…` (yapı yarısı; sayısal yarısı `kalibrasyon/aodv_uygunluk.py`)
-    U2  `test_BAG_KOPUNCA_…` (yedek yol kalır, RERR yok) · `test_SON_YOL_…`
-        (son yol kopunca RERR) · `test_U2_AOMDV_…` (kaynak yeniden keşfeder)
-    U3  AODV'nin U3'ü miras (keşif rotalar kurulunca durur) — bulgu K-144
-    U4  `test_U4_AOMDV_…` (genişleyen halka ve RREQ_RETRIES AODV ile aynı;
-        RREQ makalenin biçiminde, ilk atlama alanıyla)
+U1-U4 karşılıkları (`06` §4.3, §9; K-194):
+
+    U1  `test_U1_YAPI_…` (sayısal yarısı `kalibrasyon/aodv_uygunluk.py`)
+    U2  `test_BAG_KOPUNCA_…` (yedek yol kalır, RERR yok), `test_SON_YOL_…` (son
+        yol kopunca RERR), `test_U2_AOMDV_…` (kaynak yeniden keşfeder)
+    U3  AODV'ninkiyle ortak (K-144)
+    U4  `test_U4_AOMDV_…` (halka araması ve RREQ_RETRIES AODV ile aynı; RREQ'te
+        ilk atlama alanı)
 """
 
 from __future__ import annotations
@@ -60,9 +59,7 @@ def _al(p: AOMDV, t: float, gonderen: int, bicim: str, yuk: tuple) -> tuple:
                             bicim == "RREQ")
 
 
-# ==========================================================================
-# BİÇİM — RREQ'e `ilk_atlama` (makale §3.2)
-# ==========================================================================
+# --- biçim: RREQ'e `ilk_atlama` (makale §3.2) ---
 def test_BICIM_RREQ_AODV_ARTI_ILK_ATLAMA_4_bayt():
     y = dict(_rreq(0, 1, 9, 0, 0))
     y_aodv = {k: v for k, v in y.items() if k != "ilk_atlama"}
@@ -71,9 +68,7 @@ def test_BICIM_RREQ_AODV_ARTI_ILK_ATLAMA_4_bayt():
     assert K_CEVAP == 3, "makalenin deneylerindeki k"
 
 
-# ==========================================================================
-# ŞEKİL 3 · GÜNCELLEME KURALI
-# ==========================================================================
+# --- Şekil 3: güncelleme kuralı ---
 def test_SEKIL3_yeni_sira_LISTEYI_SIFIRLAR_esit_sirada_yalniz_KUCUK_ILAN():
     p = AOMDV(5)
     assert p._kural(9, 7, 2, 1, 100.0)                       # (1)–(6)
@@ -85,8 +80,8 @@ def test_SEKIL3_yeni_sira_LISTEYI_SIFIRLAR_esit_sirada_yalniz_KUCUK_ILAN():
 
 
 def test_SEKIL3_SOZLUK_SIRASI_esit_ilanda_KIMLIK_karar_verir():
-    """(9): `(adv_i, i) > (adv_j, j)` — eşit ilanda büyük kimlikli düğüm
-    küçük kimlikli komşudan yol alır, tersi alamaz."""
+    """(9): `(adv_i, i) > (adv_j, j)`; eşit ilanda büyük kimlikli düğüm küçük
+    kimlikli komşudan yol alır, tersi alamaz."""
     buyuk = AOMDV(5)
     buyuk._kural(9, 7, 2, 1, 100.0)
     buyuk._rota[9].ilan_et()                                 # (3, 5)
@@ -102,8 +97,8 @@ def test_SEKIL3_SOZLUK_SIRASI_esit_ilanda_KIMLIK_karar_verir():
 
 
 def test_ILAN_EDILEN_atlama_YOLLARIN_EN_BUYUGU_ve_ILAN_ANINDA():
-    """§3.1: ilan edilen atlama, yolların atlamalarının EN BÜYÜĞÜDÜR ve
-    düğüm bir ilan GÖNDERDİĞİNDE güncellenir — o ana kadar ∞."""
+    """§3.1: ilan edilen atlama yolların atlamalarının en büyüğüdür ve düğüm
+    ilan gönderdiğinde güncellenir; o ana kadar ∞."""
     p = AOMDV(5)
     p._kural(9, 7, 1, 1, 100.0)
     p._kural(9, 7, 3, 2, 100.0)
@@ -112,9 +107,7 @@ def test_ILAN_EDILEN_atlama_YOLLARIN_EN_BUYUGU_ve_ILAN_ANINDA():
     assert p._rota[9].ilan_et() == 4
 
 
-# ==========================================================================
-# §3.2 · RREQ — yinelenen kopyalar ve bağ-ayrık yollar
-# ==========================================================================
+# --- §3.2: RREQ, yinelenen kopyalar ve bağ-ayrık yollar ---
 def test_RREQ_YENI_ILK_ATLAMA_yedek_ters_yol_kurar_ama_ILETILMEZ():
     p = AOMDV(5)
     ilk = _al(p, 1.0, 1, "RREQ", _rreq(0, 77, 9, 1, ilk=1))
@@ -127,7 +120,7 @@ def test_RREQ_YENI_ILK_ATLAMA_yedek_ters_yol_kurar_ama_ILETILMEZ():
     assert not _istekler(ikinci), "§3.2: yalnız ilk kopya iletilir"
     assert p._rota[0].yollar == {1: 2, 2: 2}
     assert p._sayac["rreq_yeni_yol"] == 1
-    # Aynı ilk atlamadan gelen kopya BASTIRILIR.
+    # Aynı ilk atlamadan gelen kopya bastırılır.
     _al(p, 1.2, 3, "RREQ", _rreq(0, 77, 9, 0, ilk=2))
     assert 3 not in p._rota[0].yollar
     assert p._sayac["rreq_bastirilan"] == 1
@@ -144,16 +137,14 @@ def test_HEDEF_en_cok_K_BENZERSIZ_KOMSUYA_cevap_verir_ilk_atlamadan_bagimsiz():
     cevaplar = []
     for i, komsu in enumerate((1, 2, 3, 4, 1)):
         cikti = _al(p, 1.0 + 0.1 * i, komsu, "RREQ",
-                    _rreq(0, 77, 9, 2, ilk=11))            # hep AYNI ilk atlama
+                    _rreq(0, 77, 9, 2, ilk=11))  # hep aynı ilk atlama
         cevaplar += [x for x in _istekler(cikti) if x.bicim is RREP]
     assert [c.hedef for c in cevaplar] == [1, 2, 3], (
         "k = 3 benzersiz komşu, ilk atlamadan bağımsız")
     assert p._sayac["cevap_siniri"] == 2
 
 
-# ==========================================================================
-# §3.2 · RREP — ara düğüm, farklı ters yollar
-# ==========================================================================
+# --- §3.2: RREP, ara düğüm ve farklı ters yollar ---
 def test_RREP_ara_dugumde_FARKLI_TERS_YOLDAN_ve_KENDI_ILANIYLA():
     p = AOMDV(5)
     p._komsu.update({1: 0.0, 2: 0.0})
@@ -167,9 +158,7 @@ def test_RREP_ara_dugumde_FARKLI_TERS_YOLDAN_ve_KENDI_ILANIYLA():
     assert dict(_istekler(ikinci)[0].yuk)["atlama"] == 1, "ilan: max(1, 1)"
 
 
-# ==========================================================================
-# BAKIM — S3 · S4 · S9
-# ==========================================================================
+# --- bakım: S3, S4, S9 ---
 def test_BAG_KOPUNCA_yedek_yol_KALIR_RERR_YOK_KOPMA_ve_KURTARMA_AYNI_ANDA():
     from sim2.olcum.rota_olaylari import RotaDefteri
     p = AOMDV(0)
@@ -188,7 +177,7 @@ def test_BAG_KOPUNCA_yedek_yol_KALIR_RERR_YOK_KOPMA_ve_KURTARMA_AYNI_ANDA():
 
 
 def test_YEDEK_yolun_kopmasi_BEYAN_DEGILDIR():
-    """S9 · birincil yol sağlam: hedef etkilenmedi — Δ AOMDV lehine yazılmaz."""
+    """S9: birincil yol sağlamsa hedef etkilenmemiştir, kopma beyan edilmez."""
     p = AOMDV(0)
     p._komsu.update({1: 0.0, 2: 0.0})
     p._rota[9] = CokluRota(hedef_sira=5, yollar={1: 2, 2: 3},
@@ -203,7 +192,7 @@ def test_SON_YOL_kopunca_GECERSIZ_ve_RERR():
     p._komsu[1] = 0.0
     p._rota[9] = CokluRota(hedef_sira=5, yollar={1: 2}, son_gecerli_s=100.0,
                            oncular={4})
-    # Öncül 4 komşu (K-244: tek öncüle tek-yayın RERR, rota gerekir).
+    # Öncül 4 komşu (K-244: tek öncüle unicast RERR, rota gerekir).
     p._rota[4] = CokluRota(hedef_sira=0, yollar={4: 1}, son_gecerli_s=100.0)
     cikti = p.iletim_basarisiz(_gozlem(0, 2.0), hedef=1, tur="veri")
     r = p._rota[9]
@@ -227,12 +216,11 @@ def test_RERR_yalniz_GONDERENDEN_gecen_yolu_siler():
 
 
 def test_S10_GECERSIZ_girdiye_DUSUK_SIRALI_ilan_KABUL_edilir():
-    """🔴 Ölçümle bulunan kusurun kapısı (22 Eylül 2026).
+    """Geçersiz girdiye düşük sıralı ilan kabul edilir (S10).
 
-    Yerel sıra şişmesi: geçersizleştirme sırayı YEREL olarak artırır. Şekil
-    3 harfiyen uygulanınca kaynak hedefin kendi cevabını reddediyor, keşif
-    kapanıyor ve paketler tampon tavanından düşüyordu (küçük dünya
-    `bagimsiz-yok`: 184 RREP, 79 paket). Kaldırılırsa kapı yanar.
+    Geçersizleştirme sırayı yerel olarak artırır. Şekil 3 olduğu gibi
+    uygulanınca kaynak hedefin kendi cevabını reddediyor ve paketler tampon
+    süresinden düşüyordu.
     """
     p = AOMDV(0)
     p._kesif[9] = None
@@ -243,9 +231,7 @@ def test_S10_GECERSIZ_girdiye_DUSUK_SIRALI_ilan_KABUL_edilir():
     assert _uyandirmalar(cikti), "tampon yeniden sorulmadı"
 
 
-# ==========================================================================
-# U1 · YAPI — gerçek koşu
-# ==========================================================================
+# --- U1: yapı, gerçek koşu ---
 def test_U1_YAPI_teslim_COK_ATLAMALI_defter_kapali_kahin_asilmiyor_COK_YOL():
     from kalibrasyon.kahin import EnGuvenilirKahin, KanalGrafigi
 
@@ -283,12 +269,10 @@ def test_kosum_beaconi_KAPALI_ve_ad():
     assert AOMDV.kosum_beaconi is False and AOMDV.ad == "aomdv"
 
 
-# ==========================================================================
-# U2 · U4 — AODV'nin kapılarının AOMDV karşılıkları (K-194)
-# ==========================================================================
+# --- U2 ve U4: AODV testlerinin AOMDV karşılıkları (K-194) ---
 def test_U2_AOMDV_son_yol_kopunca_KAYNAK_yeniden_KESFEDER():
-    """U2'nin ikinci yarısı: son yolu kopan KAYNAK yeni keşif başlatır, paket
-    BEKLER; RREQ makalenin biçimindedir (ilk atlama alanı)."""
+    """Son yolu kopan kaynak yeni keşif başlatır, paket bekler; RREQ'te ilk
+    atlama alanı vardır."""
     p = AOMDV(0)
     p._komsu[1] = 0.0
     p._rota[9] = CokluRota(hedef_sira=5, yollar={1: 2}, son_gecerli_s=100.0)
@@ -304,8 +288,8 @@ def test_U2_AOMDV_son_yol_kopunca_KAYNAK_yeniden_KESFEDER():
 
 
 def test_U4_AOMDV_genisleyen_halka_ve_RREQ_RETRIES_AODV_ile_AYNI():
-    """§6.4 · §6.3 — keşif AODV'den miras: TTL dizisi RFC kadar, deneme hakkı
-    bitince keşif bırakılır. Makale keşfin ZAMANLAMASINI değiştirmez."""
+    """§6.4, §6.3: TTL dizisi RFC'deki gibidir, deneme hakkı bitince keşif
+    bırakılır. Makale keşfin zamanlamasını değiştirmez."""
     p = AOMDV(0)
     karar = p.sonraki_atlama(_gozlem(0, 1.0, paket_hedefi=9))
     ilk = [i for i in _istekler(karar.niyetler) if i.bicim is RREQ]
@@ -322,14 +306,11 @@ def test_U4_AOMDV_genisleyen_halka_ve_RREQ_RETRIES_AODV_ile_AYNI():
     assert 9 not in p._kesif and p._sayac["kesif_basarisiz"] == 1
 
 
-# ==========================================================================
-# K-210 · AOMDV'NİN RFC 3561 TABANI (makalenin sustuğu yerlerde AODV-h kuralı)
-# ==========================================================================
+# --- makalenin sustuğu yerlerde RFC 3561 (K-210) ---
 def test_K210_RREP_iletiminde_ONCULLER_ve_ters_yol_OMRU():
     """RFC §6.7 son paragraf: ters yolun ömrü `max(mevcut, şimdi +
-    ACTIVE_ROUTE_TIMEOUT)`, hedefe doğru sonraki atlamanın girdisinin öncülüne
-    kaynağa doğru sonraki atlama. İlk yazımda yoktu; RERR yukarı ulaşmıyor,
-    eşler arası statik 1001'de 1 697 paket kara deliğe düşüyordu (K-210)."""
+    ACTIVE_ROUTE_TIMEOUT)` olur ve hedefe doğru sonraki atlamanın öncülüne
+    kaynağa doğru sonraki atlama eklenir; yoksa RERR yukarı ulaşmaz (K-210)."""
     from protokoller.aodv_bicim import ACTIVE_ROUTE_TIMEOUT_S, SONSUZ_SIRA
     q = AOMDV(5)
     q._komsu.update({2: 0.9, 3: 0.9})

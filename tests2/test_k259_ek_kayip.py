@@ -1,12 +1,9 @@
-"""
-K-259 (2 Aralık 2026) — iki kapsam duyarlılığı: alımda ek kayıp ve araç
-seçenekleri.
+"""Kapsam duyarlılıkları (K-259): alımda ek kayıp ve araç seçenekleri.
 
-🔴 ORTAK SORU: `ek_alim_kaybi_db` varsayılanda (0 dB) simülatörü bit bit
-eskisi bırakıyor mu, verildiğinde İHA'dan İHA'ya ve karıştırıcıdan İHA'ya
-gelen HER sinyali tam o kadar düşürüyor mu, ve kalibrasyon araçlarının
-`--dugum` · `--ek-kayip` seçenekleri konfige doğru geçiyor mu? Beklenti
-`arsiv/teshis/faz6_duyarlilik_2026-12-02/beklenti.md` §3.
+`ek_alim_kaybi_db` varsayılanda (0 dB) simülatörü değiştirmemeli, verildiğinde
+İHA'dan ve karıştırıcıdan gelen her sinyali tam o kadar düşürmelidir.
+Kalibrasyon araçlarının `--dugum` ve `--ek-kayip` seçenekleri konfige doğru
+geçmelidir (`arsiv/teshis/faz6_duyarlilik_2026-12-02/beklenti.md` §3).
 """
 
 from __future__ import annotations
@@ -67,8 +64,7 @@ def test_K259_varsayilanda_yavas_kayip_BIT_BIT_eskisi():
 def test_K259_her_alimda_TAM_X_dB_dusuk_IHA_ve_KARISTIRICI():
     sifir, ekli = _kur(0.0), _kur(EK_DB)
     # İHA'dan İHA'ya: yavaş kayıp X dB fazla, anlık sinyal 10^(−X/10) katı
-    # (sönümleme aynı tohumda aynı; hash alanları protokolden ve ayardan
-    # bağımsız).
+    # (sönümleme aynı tohumda aynıdır).
     for i, j in ((1, 2), (3, 0), (5, 4)):
         for t in (12.0, 160.5):
             a0, b0 = sifir.topoloji.konum(i, t), sifir.topoloji.konum(j, t)
@@ -79,7 +75,7 @@ def test_K259_her_alimda_TAM_X_dB_dusuk_IHA_ve_KARISTIRICI():
                     i, j, a0, b0) + EK_DB, abs=1e-9)
             assert ekli.kanal.girisim.sinyal_w(i, j, t) == pytest.approx(
                 ORAN * sifir.kanal.girisim.sinyal_w(i, j, t), rel=1e-9)
-    # Karıştırıcıdan İHA'ya: açık dönemde (ilk açılış 150 s) aynı oran.
+    # Karıştırıcıdan İHA'ya: açık dönemde aynı oran.
     acik = sifir.konfig.karistirici_baslangic_s + 0.5
     for j in range(_BIRINCIL["dugum_sayisi"]):
         p0 = sifir.kanal.karistirici.alinan_guc_w(
@@ -102,7 +98,7 @@ def test_K259_TEDAVI_ekseni_kurulum_hashine_GIRMEZ():
 
 
 def _temiz_ortam(monkeypatch, DS):
-    # 🔒 Önce `setenv` (geri alma kaydı için; `test_kosum.py`'deki notlar).
+    # Önce `setenv` (geri alma kaydı için).
     for ad in (DS.ORTAM, DS.ALAN_ORTAM, DS.DUGUM_ORTAM, DS.EK_KAYIP_ORTAM):
         monkeypatch.setenv(ad, "x")
         monkeypatch.delenv(ad)

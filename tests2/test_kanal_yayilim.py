@@ -1,12 +1,8 @@
-"""
-ADIM 4 — `kanal/cerceve.py` ve `kanal/yayilim.py` kapanış ölçütleri.
+"""`kanal/cerceve.py` ve `kanal/yayilim.py` testleri.
 
-Bu dosyanın koruduğu iki şey:
-  1. 🔴 **Kusur 1**: çerçeve süresi ve hataya açık bit TEK yerde tanımlı.
-     Ölçüldü — yeni parametrelerde iki tanım arasındaki fark %2,34'ten
-     **%9,38'e** çıkıyor, yani kusur büyüyordu.
-  2. Yayılımın her parçasının **analitik** karşılığı var: Friis · kTB ·
-     dekat başına 10α · dipol kapalı formu · menzilde SINR = β.
+Çerçeve süresi ve hataya açık bit sayısı tek yerde tanımlıdır. Yayılımın her
+parçası analitik karşılığıyla sınanır: Friis, kTB, dekat başına 10α, dipol
+kapalı formu, menzilde SINR = β.
 """
 
 from __future__ import annotations
@@ -34,9 +30,7 @@ K = Konfig(kol="test")
 Y = Yayilim(K)
 
 
-# ==========================================================================
-# ÇERÇEVE — kusur 1
-# ==========================================================================
+# --- çerçeve ---
 
 def test_cerceve_suresi_ANALITIK():
     """512 B @ 2 Mb/s + 192 µs önbelge = 2240 µs."""
@@ -49,12 +43,9 @@ def test_cerceve_suresi_ANALITIK():
 
 
 def test_hataya_acik_bit_ONBELGEYI_SAYMIYOR():
-    """🔴 Kusur 1'in kalbi.
-
-    Önbelge 1 Mb/s DBPSK ile gönderilir, gövde 2 Mb/s DQPSK ile. Süreyi gövde
-    bit hızıyla çarpmak, 192 µs'lik dayanıklı önbelgeyi 384 kırılgan gövde
-    biti gibi saymak olurdu — yalnızca tutarsız değil, fiziksel olarak yanlış.
-    """
+    """Önbelge hataya açık bite sayılmaz: önbelge 1 Mb/s DBPSK ile, gövde 2
+    Mb/s DQPSK ile gönderilir. Süreyi gövde hızıyla çarpmak 192 µs'lik
+    önbelgeyi 384 gövde biti sayardı."""
     c = cerceve_kur(K, "veri")
     assert c.hataya_acik_bit == 4096
     yanlis = round(c.sure_s * K.bit_hizi_bps)
@@ -94,12 +85,8 @@ def test_cerceve_DONDURULMUS():
 
 
 def test_TEK_bit_sayimi_VAR():
-    """🔴 Kusur 1'in geri gelme yolunu kapatan test.
-
-    `bit_hizi_bps` veya `onbelge_s` ile ARİTMETİK yapan tek yer
-    `kanal/cerceve.py` olmalı. Karşılaştırma (doğrulama) serbesttir;
-    çarpma/bölme değil.
-    """
+    """`bit_hizi_bps` ya da `onbelge_s` ile çarpma ve bölme yapan tek yer
+    `kanal/cerceve.py` olmalıdır; karşılaştırma serbesttir."""
     yasak = {"bit_hizi_bps", "onbelge_s"}
     ihlal: list[str] = []
     for yol in sorted(SIM2.rglob("*.py")):
@@ -115,13 +102,11 @@ def test_TEK_bit_sayimi_VAR():
                         f"{yol.relative_to(KOK).as_posix()}:{n.lineno} "
                         f"→ {alt.attr}")
     assert not ihlal, (
-        f"🔴 İKİNCİ bir bit/süre sayımı yazılmış: {ihlal}. Ölçüldü — iki "
+        f"İKİNCİ bir bit/süre sayımı yazılmış: {ihlal}. Ölçüldü — iki "
         f"tanım 512 B @ 2 Mb/s'te %9,38 ayrışıyor.")
 
 
-# ==========================================================================
-# GÜRÜLTÜ ve VERİCİ GÜCÜ — analitik
-# ==========================================================================
+# --- gürültü ve verici gücü ---
 
 def test_gurultu_tabani_kTB_ANALITIK():
     """N = k·T·B·F. 290 K, 2 MHz, 6 dB → ≈ −105,0 dBm."""
@@ -148,24 +133,14 @@ def test_dekat_basina_10_alfa():
 
 
 def test_verici_gucu_MENZILDEN_turetiliyor():
-    """🔒 Kapalı devre: menzilde SINR tam olarak β olmalı."""
+    """Menzilde SINR tam olarak β olmalıdır."""
     assert Y.menzilde_yavas_sinr_db() == pytest.approx(K.sinr_esigi_db, abs=1e-9)
-    # ⚠️ DEĞER İKİ KEZ DEĞİŞTİ ve ikisi de TÜRETİLMİŞ bir sonucun kaymasıdır:
-    #   β 10 → 16 dB   (5 Eylül)  →  18,50 → 24,50 dBm
-    #   α  3 → 2       (5 Eylül)  →  24,50 →  0,03 dBm
-    #
-    # 🔴 0,03 dBm ≈ 1 mW İLK BAKIŞTA SAÇMA GÖRÜNÜR — değildir. Bu simülatör
-    # 1:50 geometrik ölçek modelidir; aynı SINR'ı korumak için
-    #     Pt_gerçek = Pt_sim + 10·α·log₁₀(50) = 0,03 + 34,0 = 34,0 dBm
-    # yani **2,5 W** — makul bir taktik İHA veri bağı. α = 3 iken aynı hesap
-    # 75,5 dBm = 35 kW veriyordu, yani var olamayacak bir telsiz. Ölçek
-    # tutarlılığı, α'yı seçen iki hesaptan biriydi (K-096).
-    #
-    # 🔒 Bu sayı bir GİRDİ değil; menzil + eşik + yol kaybı üstelinden ÇIKAR.
-    # Burada sabitlenmesinin sebebi onu dondurmak değil, sessizce kaymasını
-    # engellemek: değiştiğinde bu test kırılır ve gerekçesi yazılmak zorunda
-    # kalır. Yukarıdaki ilk `assert` ise gerçek kapalı devre kapısıdır ve
-    # α'dan da β'dan da bağımsız olarak tutmak zorundadır.
+    # 0,03 dBm ≈ 1 mW ölçekli dünyanın değeridir. 1:50 geometrik ölçekte aynı
+    # SINR için
+    #     Pt_gerçek = Pt_sim + 10·α·log₁₀(50) = 0,03 + 34,0 = 34,0 dBm = 2,5 W
+    # (α = 3 ile aynı hesap 35 kW verirdi, K-096). Bu bir girdi değil, menzil,
+    # eşik ve yol kaybı üstelinden türeyen sonuçtur; değişirse testin
+    # gerekçeyle güncellenmesi için sabitlenir.
     assert w_to_dbm(Y.verici_gucu_w) == pytest.approx(0.03, abs=0.02)
 
 
@@ -179,9 +154,7 @@ def test_menzil_degisince_guc_DA_degisiyor():
                                                           abs=1e-9)
 
 
-# ==========================================================================
-# ANTEN DESENİ — kapalı form
-# ==========================================================================
+# --- anten deseni ---
 
 def test_dipol_yatayda_KAYIPSIZ():
     assert Y.anten_kaybi_db(0.0) == pytest.approx(0.0, abs=1e-12)
@@ -200,8 +173,8 @@ def test_dipol_kaybi_yukselisle_ARTIYOR_ve_kapali_formu_tutuyor():
 
 
 def test_dipol_OLCULEN_p95_degerini_veriyor():
-    """🔒 Anten kararını çeviren ölçüm: 120 m bandında yükseliş p95 = 40,6°
-    ve orada tek uç kaybı 3,27 dB. 300 m bandında p95 = 66,4° → 9,70 dB."""
+    """120 m bandında yükseliş p95 = 40,6° ve tek uç kaybı 3,27 dB; 300 m
+    bandında p95 = 66,4° ve 9,70 dB."""
     assert Y.anten_kaybi_db(math.radians(40.6)) == pytest.approx(3.27, abs=0.05)
     assert Y.anten_kaybi_db(math.radians(66.4)) == pytest.approx(9.70, abs=0.1)
 
@@ -219,9 +192,7 @@ def test_anten_ablasyonu():
         assert kapali.anten_kaybi_db(math.radians(derece)) == 0.0
 
 
-# ==========================================================================
-# GÖLGELEME
-# ==========================================================================
+# --- gölgeleme ---
 
 def _rastgele_noktalar(n, tohum=5):
     import random
@@ -232,7 +203,7 @@ def _rastgele_noktalar(n, tohum=5):
 
 
 def test_sigma_SIFIRDA_golgeleme_kapali_haline_BIREBIR():
-    """🔒 Kapanış ölçütü (b)."""
+    """σ = 0'da gölgeleme kapalı hâliyle birebir aynıdır."""
     sifir = Yayilim(Konfig(kol="t", golgeleme_sigma_db=0.0))
     kapali = Yayilim(Konfig(kol="t", golgeleme_acik=False))
     for i, (a, b) in enumerate(_rastgele_noktalar(50)):
@@ -243,8 +214,8 @@ def test_sigma_SIFIRDA_golgeleme_kapali_haline_BIREBIR():
 
 
 def test_golgeleme_ILAN_EDILEN_sigmayi_veriyor():
-    """🔴 Trilineer ağırlıklar varyansı düşürür; düzeltme olmasaydı ilan
-    edilen σ alanın çoğunda GERÇEKLEŞMEZDİ (hücre merkezinde 1/8'e kadar)."""
+    """Trilineer ağırlıklar varyansı düşürür (hücre merkezinde 1/8'e kadar);
+    düzeltme ilan edilen σ'yı sağlar."""
     ornekler = [Y.golgeleme_db(i % 40, (i * 7 + 3) % 40, a, b)
                 for i, (a, b) in enumerate(_rastgele_noktalar(3000, tohum=11))]
     olculen = ist.pstdev(ornekler)
@@ -260,11 +231,8 @@ def test_golgeleme_BAG_SIMETRIK():
 
 
 def test_golgeleme_SUREKLI_isinlanma_yok():
-    """🔒 Hareket eden düğüm gölgeleme alanında sürekli ilerlemeli.
-
-    Hücre sınırını geçerken de sıçrama olmamalı — trilineer yumuşatmanın
-    varlık sebebi budur.
-    """
+    """Hareket eden düğüm gölgeleme alanında sürekli ilerler; hücre sınırında
+    sıçrama yoktur."""
     h = K.golgeleme_hucre_m
     a = Nokta3(500.0, 500.0, 70.0)
     en_buyuk = 0.0
@@ -275,7 +243,7 @@ def test_golgeleme_SUREKLI_isinlanma_yok():
         fark = abs(Y.golgeleme_db(1, 2, a, b1) - Y.golgeleme_db(1, 2, a, b2))
         en_buyuk = max(en_buyuk, fark)
     assert en_buyuk < 1.5, (
-        f"🔴 gölgeleme {en_buyuk:.2f} dB sıçradı — düğüm ışınlanıyor")
+        f"gölgeleme {en_buyuk:.2f} dB sıçradı — düğüm ışınlanıyor")
 
 
 def test_golgeleme_FARKLI_baglar_farkli_deger():
@@ -291,9 +259,7 @@ def test_golgeleme_BELIRLENIMCI():
     assert baska.golgeleme_db(2, 9, a, b) != Y.golgeleme_db(2, 9, a, b)
 
 
-# ==========================================================================
-# YAVAŞ SINR — `kopma_fiziksel`in temeli
-# ==========================================================================
+# --- yavaş SINR (`kopma_fiziksel`in temeli) ---
 
 def test_yavas_sinr_menzilde_ESIGE_esit_temiz_kosulda():
     kapali = Yayilim(Konfig(kol="t", golgeleme_acik=False,

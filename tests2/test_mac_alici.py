@@ -1,15 +1,8 @@
-"""
-ADIM 6a — `mac/alici.py` kapanış ölçütleri.
+"""`mac/alici.py` testleri.
 
-Yol haritası:
-    🔴 Çakışan iki çerçeveden **yalnız biri** alınıyor (sıfır ihlal).
-    Her başarısız alım bir **sebep** taşıyor, `Σ sebep = toplam`.
-
-Bu dosya iki kusuru bağlıyor:
-  · **Kusur 2** — eski simülatörde bir düğüm zamanda çakışan İKİ çerçeveyi de
-    başarıyla alabiliyordu; her alım bağımsız bir PER çekimiydi ve alıcının
-    meşgul olup olmadığı hiç sorulmuyordu.
-  · **Kusur 3** — capture effect / önbelge kilidi yoktu.
+  - Çakışan iki çerçeveden en çok biri alınır (alıcı kilidi).
+  - Her başarısız alım bir sebep taşır; sebeplerin toplamı denemeye eşittir.
+  - Güçlü çerçeve yakalama penceresinde zayıfı ezer (capture effect).
 """
 
 from __future__ import annotations
@@ -59,9 +52,7 @@ def _yakin_cift(kanal, t_s=0.0):
     raise AssertionError("uygun üçlü yok")
 
 
-# ==========================================================================
-# DURUM MAKİNESİ
-# ==========================================================================
+# --- durum makinesi ---
 
 def test_baslangicta_BOS():
     k, kanal = _kur()
@@ -71,7 +62,7 @@ def test_baslangicta_BOS():
 
 
 def test_YARIM_CIFT_gonderirken_alinamaz():
-    """🔴 Tek radyolu telsizde gönderirken almak imkânsız."""
+    """Tek radyolu telsiz gönderirken alamaz."""
     k, kanal = _kur()
     i, j, _ = _yakin_cift(kanal)
     z = AliciZinciri(j, k, kanal)
@@ -114,10 +105,8 @@ def test_temiz_kanalda_KILITLENIP_ALIYOR():
 
 
 def test_kilitlenmemis_cerceve_IKINCI_KEZ_sayilmiyor():
-    """🔴 `cerceve_bitti` kilitli olmayan çerçeve için `None` dönmeli.
-
-    Dönmeseydi, `cerceve_geldi`de zaten reddedilmiş bir çerçeve ikinci kez
-    sayılır ve `Σ sebep = toplam` bozulurdu.
+    """`cerceve_bitti` kilitli olmayan çerçeve için `None` döndürür;
+    döndürmeseydi `cerceve_geldi`de reddedilmiş çerçeve ikinci kez sayılırdı.
     """
     k, kanal = _kur()
     i, j, m = _yakin_cift(kanal)
@@ -129,16 +118,10 @@ def test_kilitlenmemis_cerceve_IKINCI_KEZ_sayilmiyor():
     assert z.cerceve_bitti(ikinci, 10.0005 + ikinci.cerceve.sure_s) is None
 
 
-# ==========================================================================
-# 🔒 KAPANIŞ ÖLÇÜTÜ — ÇAKIŞAN İKİ ÇERÇEVEDEN YALNIZ BİRİ
-# ==========================================================================
+# --- çakışan iki çerçeveden yalnız biri ---
 
 def test_CAKISAN_IKI_CERCEVEDEN_yalniz_biri(monkeypatch):
-    """🔒 Kapanış ölçütünün birinci yarısı — sıfır ihlal.
-
-    Eski simülatörde her alım bağımsız bir PER çekimiydi ve İKİSİ DE
-    başarılı olabiliyordu. Burada bu yapısal olarak imkânsız.
-    """
+    """Çakışan iki çerçeveden en çok biri başarıyla alınır."""
     k, kanal = _kur(golgeleme_acik=False, sonumleme_acik=False,
                     yakalama_etkisi_acik=False)
     i, j, m = _yakin_cift(kanal)
@@ -147,7 +130,7 @@ def test_CAKISAN_IKI_CERCEVEDEN_yalniz_biri(monkeypatch):
         z = AliciZinciri(j, k, kanal)
         t0 = 10.0 + 0.013 * n
         ilk = _iletim(kanal, i, t0)
-        # ikinci çerçeve BİRİNCİNİN İÇİNDE başlıyor
+        # ikinci çerçeve birincinin içinde başlıyor
         ikinci = _iletim(kanal, m, t0 + 0.3 * ilk.cerceve.sure_s)
         kanal.ortam.ekle(ilk)
         kanal.ortam.ekle(ikinci)
@@ -168,15 +151,12 @@ def test_CAKISAN_IKI_CERCEVEDEN_yalniz_biri(monkeypatch):
             ihlal += 1
         assert len(sonuclar) == 2, "her çerçeve TAM BİR sonuç üretmeli"
         kanal.ortam.bitenleri_at(1e9)
-    assert ihlal == 0, f"🔴 {ihlal} kez iki çerçeve de alındı"
+    assert ihlal == 0, f"{ihlal} kez iki çerçeve de alındı"
 
 
 def test_SEBEP_TOPLAMI_deneme_sayisina_esit():
-    """🔒 Kapanış ölçütünün ikinci yarısı: `Σ sebep = toplam`.
-
-    Sebep kümesi kapalı olduğu için toplamın denemeye eşit olmaması, bir
-    denemenin ya hiç sayılmadığı ya İKİ KEZ sayıldığı anlamına gelir.
-    """
+    """Sebeplerin toplamı denemeye eşittir; eşit değilse bir deneme hiç
+    sayılmamış ya da iki kez sayılmıştır."""
     k, kanal = _kur("bagimsiz-yok")
     r = random.Random(4242)
     sayim = {s: 0 for s in ALIM_SONUCLARI}
@@ -219,19 +199,11 @@ def test_SEBEP_TOPLAMI_deneme_sayisina_esit():
         f"hiç görülmeyen sebep: {gorulmeyen}")
 
 
-# ==========================================================================
-# 🔴 KUSUR 3 — CAPTURE EFFECT
-# ==========================================================================
+# --- yakalama (capture effect) ---
 
 def test_GUCLU_cerceve_zayifi_EZIYOR():
-    """⚠️ İki çerçeve de KİLİTLENEBİLİR olmalı; aralarındaki fark yakalama
-    eşiğini (10 dB) aşmalı.
-
-    İlk yazımda zayıf çerçeve `Pt × 1e-3` idi ve önbelgeyi hiç
-    kilitleyemiyordu — alıcı boşta kalıyor, yakalama dalı hiç koşmuyordu.
-    Kurulum fiziksel olarak tutarsızdı: yakalama, kilitli bir çerçevenin
-    ezilmesidir; kilitlenemeyen çerçeve zaten ezilecek bir şey değildir.
-    """
+    """İki çerçeve de kilitlenebilir olmalı ve aralarındaki fark yakalama
+    eşiğini (10 dB) aşmalıdır."""
     k, kanal = _kur(golgeleme_acik=False, sonumleme_acik=False)
     i, j, m = _yakin_cift(kanal)
     z = AliciZinciri(j, k, kanal)
@@ -264,8 +236,8 @@ def test_ZAYIF_cerceve_gucluyu_EZEMIYOR():
 
 
 def test_YAKALAMA_PENCERESI_disinda_ezemiyor():
-    """🔴 Pencere koşulu olmasaydı alıcı, neredeyse bitmiş bir gövdeyi bırakıp
-    yeni bir önbelgeye geçer — gerçek alıcılar bunu yapmaz."""
+    """Pencere koşulu olmasaydı alıcı neredeyse bitmiş bir gövdeyi bırakıp yeni
+    bir önbelgeye geçerdi."""
     k, kanal = _kur(golgeleme_acik=False, sonumleme_acik=False)
     i, j, m = _yakin_cift(kanal)
     z = AliciZinciri(j, k, kanal)
@@ -296,13 +268,11 @@ def test_YAKALAMA_ABLASYONU():
     assert z.kilitli_iletim is zayif
 
 
-# ==========================================================================
-# ÖNBELGE ↔ GÖVDE — iki AYRI başarısızlık kipi
-# ==========================================================================
+# --- önbelge ve gövde: iki ayrı başarısızlık kipi ---
 
 def test_ONBELGE_ve_GOVDE_ayri_cekimler():
-    """🔴 Aynı çekim kullanılsaydı önbelgeyi geçen her çerçeve gövdeyi de
-    geçerdi ve `alim_red_per` HİÇ ateşlenmezdi."""
+    """Önbelge ve gövde ayrı çekimlerdir; aynı çekim kullanılsaydı
+    `alim_red_per` hiç oluşmazdı."""
     k, kanal = _kur("bagimsiz-yok")
     a = kanal.topoloji.anlik(30.0)
     sayim = {s: 0 for s in ALIM_SONUCLARI}
@@ -332,12 +302,10 @@ def test_ONBELGE_govdeden_DAYANIKLI():
         assert onbelge < govde, f"{db} dB: önbelge gövdeden dayanıksız çıktı"
 
 
-# ==========================================================================
-# 🔒 KUSUR 5 — MAC'te FİZİK YOK
-# ==========================================================================
+# --- MAC'te fizik yok ---
 
 def test_alicida_TEK_BIR_FIZIK_FORMULU_YOK():
-    """🔒 `mac/` yalnız durum makinesidir; SINR, PER ve güç `kanal/`a sorulur."""
+    """`mac/` yalnız durum makinesidir; SINR, PER ve güç `kanal/`a sorulur."""
     yasak_ad = {"exp", "log", "log10", "log1p", "expm1", "sqrt", "hypot"}
     yasak_alan = {"gurultu_w", "verici_gucu_w", "yol_kaybi_db",
                   "golgeleme_db", "guc_kazanci", "bit_hizi_bps", "onbelge_s"}
@@ -352,7 +320,7 @@ def test_alicida_TEK_BIR_FIZIK_FORMULU_YOK():
             if isinstance(n, ast.Name) and n.id in yasak_ad:
                 ihlal.append(f"{yol.name}:{n.lineno} → {n.id}")
     assert not ihlal, (
-        f"🔴 `mac/` içinde fizik: {ihlal}. Kusur 5 tam olarak buydu — "
+        f"`mac/` içinde fizik: {ihlal}. Kusur 5 tam olarak buydu — "
         f"`alim_per`, `_girisim_w`, `_parca_sinirlari` aslında kanal fiziğiydi "
         f"ve `mac.py` içinde duruyordu.")
 
@@ -393,21 +361,7 @@ def test_sonuc_dogrula_KIRILDIGINDA_konusuyor():
 
 
 def test_durum_listesi_KAPALI():
-    """🔴 `DURUMLAR` BILDIRILMIS ama HIC KULLANILMIYORDU — 9 Eylul 2026.
-
-    Mimari denetiminin D4 kapisi bunu goruyordu, ama esigi yanlis oldugu
-    icin ayni notta 29 CANLI ad daha vardi ve gercek olan aralarinda
-    kayboluyordu. Esik duzeltilince geriye TEK bu kaldi.
-
-    🔒 Kardesi `mac/dcf.py::DCF_DURUMLARI`nin boyle bir testi VAR
-    (`test_mac_dcf.py::test_durum_listesi_KAPALI`) ve alici zincirinin
-    yoktu: iki yerde ayni disiplin, birinde uygulanmis birinde degil.
-    `03` B5 — *bildirim != kullanim*.
-
-    Iddia: alici zinciri, ilan edilen UC durumun UCUNU de fiilen ziyaret
-    eder. Bir durum ilan edilip hic ulasilamiyorsa ya makine ya liste
-    yanlistir.
-    """
+    """Alıcı zinciri ilan edilen üç durumun üçünü de ziyaret eder."""
     k, kanal = _kur(golgeleme_acik=False, sonumleme_acik=False)
     i, j, _ = _yakin_cift(kanal)
     z = AliciZinciri(j, k, kanal)
@@ -417,8 +371,8 @@ def test_durum_listesi_KAPALI():
     z.cerceve_geldi(it, 10.0)
     gorulen.add(z.durum)                      # "onbelge_kilidi"
 
-    # 🔒 Gövde asamasi, ONBELGE bittikten SONRA baslar. Sinir `cerceve.py`den
-    # okunur — elle yazilmis bir sure ikinci bir dogru kaynagi acardi.
+    # Gövde aşaması önbelge bittikten sonra başlar; sınır `cerceve.py`den
+    # okunur.
     onbelge_bitis = it.cerceve.onbelge_araligi(it.baslangic_s)[1]
     z._kilit_ani_s = onbelge_bitis            # gövde asamasina gec
     gorulen.add(z.durum)                      # "govde_aliyor"

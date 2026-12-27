@@ -1,9 +1,8 @@
-"""
-`analiz/` — ön-kaydın analiz planı (`v2/06` §0.4, §7) · K-184.
+"""`analiz/` testleri: ön-kaydın analiz planı (`v2/06` §0.4, §7).
 
-Sınanan: Wilcoxon (kesin/yaklaşık, NaN tuzağı), Holm, δ, GA, hüküm, güç,
-eşleştirme kimlik denetimi ve ham ikinci gerçekleme — sonuncusu GERÇEK bir
-koşu satırında simülatörün kendi sayılarına karşı.
+Wilcoxon (kesin ve yaklaşık, sıfır farklar), Holm, δ, GA, hüküm, güç,
+eşleştirme kimlik denetimi ve ham denetimi; sonuncusu gerçek bir koşu satırında
+simülatörün sayılarına karşı.
 """
 
 from __future__ import annotations
@@ -26,7 +25,7 @@ from analiz.istatistik import (AnalizHatasi, delta_esigi, guc_egrisi,  # noqa: E
 from analiz.satir import eslestir, gecerli_suz, ham_denetimi, yuzdelik  # noqa: E402
 
 
-# --------------------------------------------------------------- mimari
+# --- mimari ---
 def test_analiz_SIMULATORDEN_HICBIR_SEY_ice_aktarmaz():
     """`olcum/metrikler.py` başlığı: `analiz/` JSONL üzerinde çalışır."""
     for dosya in (KOK / "analiz").glob("*.py"):
@@ -43,7 +42,7 @@ def test_analiz_SIMULATORDEN_HICBIR_SEY_ice_aktarmaz():
                                                 "kalibrasyon"), (dosya, ad)
 
 
-# ------------------------------------------------------------ Wilcoxon
+# --- Wilcoxon ---
 def test_wilcoxon_KESIN_dagilim_bilinen_deger():
     """On pozitif fark, bağsız: çift yönlü kesin p = 2 / 2¹⁰."""
     s = wilcoxon_eslestirilmis([float(i) for i in range(1, 11)], [0.0] * 10)
@@ -65,7 +64,7 @@ def test_NAN_TUZAGI_tum_sifir_farklar_p_BIR_ve_holm_NAN_ALMAZ():
         wilcoxon_eslestirilmis([1.0, float("nan")], [0.0, 0.0])
 
 
-# ---------------------------------------------------------------- Holm
+# --- Holm ---
 def test_holm_BILINEN_ornek_ve_MONOTON():
     assert holm([0.01, 0.04, 0.03]) == pytest.approx([0.03, 0.06, 0.06])
     assert holm([0.5, 0.9]) == pytest.approx([1.0, 1.0])
@@ -74,7 +73,7 @@ def test_holm_BILINEN_ornek_ve_MONOTON():
     assert all(a[1] <= b[1] for a, b in zip(sirali, sirali[1:]))
 
 
-# ------------------------------------------------------- δ · GA · hüküm
+# --- δ, GA, hüküm ---
 def test_delta_EN_GURULTULU_cift_ve_formul():
     d = {"a": [0.0, 0.02], "b": [0.0, 0.10]}
     sd = math.sqrt(((0.05) ** 2 + (0.05) ** 2) / 1)
@@ -96,13 +95,12 @@ def test_GA_TOHUMLA_belirlenimci_ve_ORTALAMAYI_kapsar():
     (0.01, -0.06, True, "asagi"), (0.01, -0.06, False, "asagi"),
     (0.20, 0.06, True, "ayirt_edilemedi"), (0.20, 0.06, False, "ayirt_edilemedi")])
 def test_HUKUM_tablosu(p, fark, kapi, beklenen):
-    """`v2/06` §0.4.6'nın birleşik tablosu (K-264), eşik δ = 0,05 burada
-    yalnız örnek değer. Kapı geçmeyen sayısal üstünlük "ayırt edilemedi"
-    değil, §0.4.5'in hükmüdür; eşiğe eşit fark eşiği geçer (≥)."""
+    """`v2/06` §0.4.6'nın birleşik tablosu (K-264); eşik δ = 0,05 burada örnek
+    değerdir. Eşiğe eşit fark eşiği geçer (≥)."""
     assert hukum(p, fark, 0.05, kapi) == beklenen
 
 
-# ----------------------------------------------------------------- güç
+# --- güç ---
 def test_GUC_merkezlenmemis_gurultuyu_REDDEDER_ve_egri_ARTAR():
     with pytest.raises(AnalizHatasi):
         guc_egrisi([0.1, 0.2, 0.3], 10, [0.0])
@@ -116,7 +114,7 @@ def test_GUC_merkezlenmemis_gurultuyu_REDDEDER_ve_egri_ARTAR():
     assert mde80({0.0: 0.0, 0.02: 0.5}) is None
 
 
-# ----------------------------------------------------------- eşleştirme
+# --- eşleştirme ---
 def _satir(tohum, deger, arac="a", kurulum="k", evren=None, gecerli=True):
     return {"kimlik": {"tohum": tohum, "protokol": "p", "arac_hash": arac,
                        "kurulum_hash": kurulum,
@@ -142,7 +140,7 @@ def test_ESLESTIRME_kimlik_denetimi_SESSIZ_GECMEZ():
     assert len(g) == 1 and d[0]["tohum"] == 1
 
 
-# ---------------------------------------------- ham — İKİNCİ GERÇEKLEME
+# --- ham denetimi ---
 def test_HAM_denetimi_GERCEK_satirda_SIMULATORLE_birebir():
     """Kısa bir gerçek koşu: `ham`dan yeniden üretilen pencere PDR'si,
     gecikme yüzdelikleri ve görev teslim oranı satırdakiyle TAM eşit."""
@@ -171,12 +169,11 @@ def test_yuzdelik_IKINCI_gerceklemesi_metriklerle_AYNI():
     assert yuzdelik([], 50) is None
 
 
-# ------------------------------------------------------ hücre koşucusu
+# --- aile tabloları ---
 def test_HUCRE_aile2_tablosu_HUKUM_ve_HOLM():
-    """K-189: özgün her rakipten tutarlı biçimde iyiyse üstün; mekanizma
-    kapısı geçmezse "fark var, mekanizmaya bağlanamadı" (`v2/06` §0.4.5,
-    birleşik tablo §0.4.6, K-264; ilk hâli "ayırt edilemedi" diyordu); δ
-    geliştirme farklarından."""
+    """K-189: özgün her rakipten tutarlı biçimde iyiyse üstün; mekanizma kapısı
+    geçmezse "fark var, mekanizmaya bağlanamadı" (`v2/06` §0.4.5, §0.4.6,
+    K-264). δ geliştirme farklarındandır."""
     from analiz.hucre import aile2_tablosu, delta_gelistirme
     tohumlar = range(2000, 2040)
 
@@ -199,10 +196,10 @@ def test_HUCRE_aile2_tablosu_HUKUM_ve_HOLM():
     assert all(s.hukum == "fark_var_mekanizmaya_baglanamadi" for s in kapisiz)
 
 
-# --------------------------------- K-222 · açık evre PDR'si ve fark-içinde-fark
+# --- açık evre PDR'si ve fark-içinde-fark (K-222) ---
 def test_K222_DONEM_PDR_evre_sozluguyle_BIREBIR():
-    """Satırın `ham`ından açık/sessiz dönem PDR'si — simülatörün evre
-    sözlüğüyle TAM eşit (ikinci gerçekleme); bozulunca ham denetimi konuşur."""
+    """Satırın `ham`ından hesaplanan açık ve sessiz dönem PDR'si simülatörün
+    evre sözlüğüyle tam eşittir; bozulunca ham denetimi tutmaz."""
     sys.path.insert(0, str(KOK / "tests2"))
     from test_evre import _defter, _duzgun
 
@@ -231,9 +228,9 @@ def test_K222_DONEM_PDR_evre_sozluguyle_BIREBIR():
 
 
 def test_K246_GECIKME_TAVANI_ON_KAYITLI():
-    """Gecikme tavanının eşikleri ön-kayıtlıdır (K-246): ana 5 s (ArduPilot
-    GCS failsafe, MAVLink 4–5 kaçan heartbeat), duyarlılık 3,5 s
-    (QGroundControl) ve 10 s (PX4). Değişirse yeni K kaydı ve `06` §10."""
+    """Gecikme tavanının eşikleri ön-kayıtlıdır (K-246): ana 5 s (ArduPilot GCS
+    failsafe, MAVLink 4-5 kaçan heartbeat), duyarlılık 3,5 s (QGroundControl)
+    ve 10 s (PX4)."""
     from analiz.satir import GECIKME_TAVANI_DUYARLILIK_S, GECIKME_TAVANI_S
     assert GECIKME_TAVANI_S == 5.0
     assert GECIKME_TAVANI_DUYARLILIK_S == (3.5, 10.0)
@@ -270,9 +267,9 @@ def _did_satiri(tohum, sayim, cizelge=(15.0, 15.0), arac="a",
 
 
 def test_K222_FARK_ICINDE_FARK_karistirmaya_ozgu_kazanci_AYIRIR(monkeypatch):
-    """Özgün protokol her hücrede rakipten 0,10 iyi (karıştırmadan bağımsız
-    üstünlük) → DiD tam sıfır; birincilde ek kazanç → DiD > 0 ve anlamlı.
-    DD-08 (K-242): DiD sayılardan kesirle — sıfır vaka tam sıfırdır."""
+    """Özgün protokol her hücrede rakipten 0,10 iyiyse DiD tam sıfır;
+    birincilde ek kazanç varsa DiD > 0 ve anlamlı. DiD kesirle hesaplanır
+    (DD-08, K-242)."""
     from analiz import hucre as H
     from analiz.hucre import fark_icinde_fark_tablosu
 
@@ -334,11 +331,11 @@ def test_DD08_FARK_ICINDE_FARK_birincil_ve_ikizin_UYUMUNU_denetler(
                                  (20.0, 10.0))
 
 
-# ----------------------------------------- K-269 · kontrol yükünün ana ölçüsü
+# --- kontrol yükünün ana ölçüsü (K-269) ---
 def test_K269_KONTROL_PAYLARI_elle_hesapla_ve_RET():
-    """Ana ölçü protokolün kendi yükü (iletileri + veri başlığı), MAC onayları
-    ayrı; payda veri + kontrol kanal süresi. Tutarsız sayaç ve beacon
-    gönderen satır sessiz geçmez."""
+    """Ana ölçü protokolün kendi yüküdür (iletileri ve veri başlığı), MAC
+    onayları ayrıdır; payda veri ve kontrol kanal süresidir. Tutarsız sayaç ve
+    beacon gönderen satır reddedilir."""
     from analiz.satir import kontrol_paylari
     s = {"kontrol_airtime_s_pencere": 10.0, "kontrol_cerceve_pencere": 300.0,
          "kontrol_iletim_pencere": 100.0, "veri_baslik_airtime_s_pencere": 1.0,
@@ -357,9 +354,9 @@ def test_K269_KONTROL_PAYLARI_elle_hesapla_ve_RET():
 
 
 def test_K269_KONTROL_PAYLARI_GERCEK_satirda_TUTARLI():
-    """K-259'un referans koşularında (DESPARETE 6 ve Babel, 1200–1207):
-    payda bütün koşuda toplam gönderim süresine BİREBİR eşit; onay süresi
-    referans dünyanın onay çerçevesinden; protokol + onay = toplam."""
+    """K-259'un referans koşularında (DESPARETE 6 ve Babel, 1200-1207) payda
+    bütün koşuda toplam gönderim süresine birebir eşittir; protokol + onay =
+    toplam."""
     import json
     from analiz.satir import kontrol_paylari
     from sim2.kanal.cerceve import cerceve_kur
@@ -379,7 +376,7 @@ def test_K269_KONTROL_PAYLARI_GERCEK_satirda_TUTARLI():
                 assert p["protokol"] + p["onay"] == pytest.approx(p["toplam"])
 
 
-# ---------------------------------------------- K-272 · temas kaybının tanımı
+# --- temas kaybının tanımı (K-272) ---
 def test_K272_TEMAS_KAYBI_elle_hesap_esikler_ve_RET():
     """Varış = doğum + gecikme; pencerenin iki ucu sınır; boşluk eşiği aşarsa
     kayıp `boşluk − eşik`. Komut akışı sayılmaz, pencere dışı varış sayılmaz;
@@ -392,8 +389,8 @@ def test_K272_TEMAS_KAYBI_elle_hesap_esikler_ve_RET():
                      "teslim_akis_kimlikleri": (0, 0, 0, 0, 2, 0),
                      "teslim_dogum_s": (9.0, 11.0, 19.5, 94.0, 50.0, 99.9),
                      "teslim_gecikmeleri_s": (1.0, 1.0, 0.5, 1.0, 0.1, 5.0)}}
-    # Akış 0'ın varışları 10 · 12 · 20 · 95 (104,9 pencere dışında);
-    # boşluklar 10 · 2 · 8 · 75 · 5 → 5 + 3 + 70 = 78 s, üç olay.
+    # Akış 0'ın varışları 10, 12, 20, 95 (104,9 pencere dışında); boşluklar 10,
+    # 2, 8, 75, 5 → 5 + 3 + 70 = 78 s, üç olay.
     # Akış 1 hiç varmadı: 100 s'lik boşluk → 95 s, bir olay.
     t = temas_kaybi(satir)
     assert t["akis"][0] == (pytest.approx(78.0), 3)
@@ -410,10 +407,10 @@ def test_K272_TEMAS_KAYBI_elle_hesap_esikler_ve_RET():
         temas_kaybi(bozuk)
 
 
-# ------------------------------- ana deneyin analizi (10 Aralık 2026)
+# --- ana deneyin analizi ---
 def test_YON_HUKMU_hukumun_SAYISAL_YARISI():
-    """`yon_hukmu` = `hukum`un kapı sorulmadan önceki iki koşulu: "lehine"
-    ⇔ üstün ya da fark var (kapısız); "aleyhine" ⇔ aşağı."""
+    """`yon_hukmu`, `hukum`un kapı sorulmadan önceki iki koşuludur: "lehine"
+    üstün ya da kapısız fark, "aleyhine" aşağı demektir."""
     from analiz.istatistik import yon_hukmu
     for p in (0.001, 0.049, 0.05, 0.3):
         for fark in (-0.1, -0.0326, -0.01, 0.0, 0.02, 0.0326, 0.2):
@@ -430,8 +427,8 @@ def test_YON_HUKMU_hukumun_SAYISAL_YARISI():
 
 
 def test_K267_MEKANIZMA_KAPISI_anlamli_DUSUS_ister():
-    """Aile 3 (`v2/06` §5.3): kapı, katman kapalıyken teslim ANLAMLI
-    düşerse geçer; anlamlı ama ters yönlü fark ve sıfır fark geçirmez."""
+    """Aile 3 (`v2/06` §5.3): kapı, katman kapalıyken teslim anlamlı düşerse
+    geçer; ters yönlü ve sıfır fark geçirmez."""
     from analiz.hucre import mekanizma_kapisi
     tohumlar = range(2000, 2040)
     tam = [_satir(t, 0.70 + ((t * 7) % 5) / 100.0) for t in tohumlar]
@@ -493,12 +490,10 @@ def test_K270_AILE1_kayip_farki_HOLM_m2(monkeypatch):
 
 
 def test_KESIRLE_esli_farklar_BAGLARI_KORUR():
-    """±1/20 ve ±2/20 (paydalar aynı): ondalık çıkarma eşit büyüklükleri son
-    basamakta ayırır (0,04999…93 ↔ 0,05000…44) ve Wilcoxon'un bağlarını
-    bozar (W 16, p 0,776). Kesirle üretilen farklar tam eşittir: W 18,
-    p tam 1,0 (W⁺ = W⁻). Fark-içinde-farkın yolu (DD-08) H2.x, mekanizma
-    kapısı ve dayanıklılıkta da (10 Aralık 2026); ortalama ve GA aynı
-    işlevlerle. Kesir ölçünün aynısı değilse sessiz geçmez."""
+    """±1/20 ve ±2/20 farkları: ondalık çıkarma eşit büyüklükleri son basamakta
+    ayırır ve Wilcoxon'un bağlarını bozar (W 16, p 0,776). Kesirle üretilen
+    farklar tam eşittir: W 18, p tam 1,0 (DD-08). Kesir ölçünün aynısı değilse
+    hata verilir."""
     from fractions import Fraction
 
     from analiz.hucre import aile2_tablosu, mekanizma_kapisi

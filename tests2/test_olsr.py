@@ -1,16 +1,8 @@
-"""
-OLSR — RFC 3626 uygunluk kapıları (U1–U4) ve gerçekleme değişmezleri.
+"""OLSR (RFC 3626) testleri: uygunluk denetimleri U1-U4 (`v2/06` §4.4, K-137)
+ve gerçekleme değişmezleri. Tam ölçekli U1 `kalibrasyon/`dadır.
 
-🔴 BU DOSYA BİR KABUL KAPISIDIR
-===============================
-`v2/06` §4.4: *"U1–U4 koşulur; geçilmeden protokol kabul edilmez"* —
-K-137'nin iki parçalı hâliyle. Burası yapı yarısı; tam ölçek kanıtı
-`kalibrasyon/`da koşar.
-
-🔒 SINAV VEKTÖRLERİ BELGENİN KENDİSİNDEN
-========================================
-Biçim boyutları §3.3'ün *"Packet Length < 16"* kuralına, Vtime kodlaması
-§18.3'ün dört çözülmüş örneğine bağlı — ikisi de ham metinden (`02` §R2.1).
+Sınav vektörleri belgeden alınır: biçim boyutları §3.3'ün "Packet Length < 16"
+kuralından, Vtime kodlaması §18.3'ün dört çözülmüş örneğinden (`02` §R2.1).
 """
 
 from __future__ import annotations
@@ -72,11 +64,9 @@ def _simetrik_yap(p: OLSR, n: int, t: float = 0.0) -> None:
     p._kirli = True
 
 
-# ==========================================================================
-# BİÇİMLER — §3.3 · §6.1 · §9.1 · §18.3
-# ==========================================================================
+# --- biçimler (§3.3, §6.1, §9.1, §18.3) ---
 def test_RFC_BASLIK_16_bayt_ve_mesaj_boyutlari():
-    """🔒 §3.4 adım 1: *"Packet Length < 16"* — 4 (paket) + 12 (mesaj)."""
+    """§3.4 adım 1: "Packet Length < 16"; 4 (paket) + 12 (mesaj)."""
     assert BASLIK_BAYT == 16
     bos_hello = dict(_hello(1, 1, {}))
     assert HELLO.bayt(bos_hello) == 20, "HELLO = 16 başlık + 4 gövde"
@@ -88,18 +78,16 @@ def test_RFC_BASLIK_16_bayt_ve_mesaj_boyutlari():
 
 
 def test_RFC_Vtime_ORNEKLERI_birebir():
-    """🔒 §18.3'ün dört çözülmüş örneği — ham metinden."""
+    """§18.3'ün dört çözülmüş örneği."""
     for t, (a, b) in ((2, (0, 5)), (6, (8, 6)), (15, (14, 7)), (30, (14, 8))):
         k = zaman_kodla(t)
         assert (k >> 4, k & 0x0F) == (a, b), f"{t} s yanlış kodlandı"
         assert zaman_coz(k) == pytest.approx(t)
 
 
-# ==========================================================================
-# §7.1.1 · BAĞ ALGILAMA ve §14 · HİSTEREZİS
-# ==========================================================================
+# --- bağ algılama (§7.1.1) ve histerezis (§14) ---
 def test_BAG_ALGILAMA_kendi_adresini_duyunca_SIMETRIK_olur():
-    """Asimetrik → simetrik, ve histerezis bağı KURMADAN simetri yok."""
+    """Asimetrikten simetriğe; histerezis bağı kurmadan simetri yoktur."""
     p = OLSR(0)
     # 1, 0'ı henüz duymuyor: bağ asimetrik.
     p.kontrol_alindi(_gozlem(0, 1.0), 1, "HELLO", _hello(1, 1, {}), True)
@@ -115,7 +103,7 @@ def test_BAG_ALGILAMA_kendi_adresini_duyunca_SIMETRIK_olur():
 
 
 def test_HISTEREZIS_iki_ardisik_kayip_bagi_KOPARIR():
-    """§14.3: 0,875 → 0,4375 → 0,21875 < 0,3 — bağ bekleyen ve KAYIP."""
+    """§14.3: 0,875 → 0,4375 → 0,21875 < 0,3; bağ bekleyen ve kayıp olur."""
     p = OLSR(0)
     kod = bag_kodu(SYM_NEIGH, SYM_LINK)
     for i in range(1, 4):
@@ -131,10 +119,8 @@ def test_HISTEREZIS_iki_ardisik_kayip_bagi_KOPARIR():
 
 
 def test_HISTEREZIS_titresim_SIRA_DEGISIMI_KAYIP_DEGILDIR():
-    """🔴 PSN titreşimden ÖNCE verildiği için havada sıra değişebilir.
-
-    Düzeltilmeden ölçüldü: ~900 pakete karşı 2 563 sahte kayıp.
-    """
+    """PSN titreşimden önce verildiği için havada sıra değişebilir; sıra
+    değişimi kayıp sayılmaz."""
     p = OLSR(0)
     kod = bag_kodu(SYM_NEIGH, SYM_LINK)
     for psn, t in ((1, 1.0), (3, 1.1), (2, 1.3)):      # 2, 3'ten sonra geldi
@@ -145,9 +131,9 @@ def test_HISTEREZIS_titresim_SIRA_DEGISIMI_KAYIP_DEGILDIR():
 
 
 def test_K223_IKI_ATLAMA_kumesi_L_SYM_TIME_ile_histerezisten_bagimsiz():
-    """§8.2.1 harfiyen: bağ girdisinin L_SYM_time'ı dolmamışsa 2-atlama kaydı
-    yazılır — histerezis bağı henüz kurmamış olsa da (`OLSR-d`). Kayıt ancak
-    komşu histerezisle simetrik olunca MPR ve rota tablosunda kullanılır."""
+    """§8.2.1: bağ girdisinin L_SYM_time'ı dolmamışsa 2-atlama kaydı yazılır,
+    histerezis bağı henüz kurmamış olsa da (`OLSR-d`). Kayıt ancak komşu
+    simetrik olunca MPR ve rota tablosunda kullanılır."""
     p = OLSR(0)
     y = _hello(1, 1, {bag_kodu(NOT_NEIGH, ASYM_LINK): [0],
                       bag_kodu(SYM_NEIGH, SYM_LINK): [5]})
@@ -159,14 +145,13 @@ def test_K223_IKI_ATLAMA_kumesi_L_SYM_TIME_ile_histerezisten_bagimsiz():
     assert 5 not in p._rota and 1 not in p._mpr, "bekleyen komşu kullanıldı"
 
 
-# ==========================================================================
-# §8.3.1 · MPR BULUŞSALI
-# ==========================================================================
+# --- MPR buluşsalı (§8.3.1) ---
 def test_MPR_TEK_ERISEN_komsu_secilir():
-    """N2'deki bir düğüme TEK başına erişen komşu MPR olur (adım 3).
+    """N2'deki bir düğüme tek başına erişen komşu MPR olur (adım 3).
 
         1 → {10}   2 → {10, 11}   3 → {12}
-    11 yalnız 2'den, 12 yalnız 3'ten → MPR {2, 3}; 10 zaten 2'den kapsanıyor.
+    11 yalnız 2'den, 12 yalnız 3'ten erişilir → MPR {2, 3}; 10 zaten 2'den
+    kapsanır.
     """
     p = OLSR(0)
     for n in (1, 2, 3):
@@ -177,9 +162,7 @@ def test_MPR_TEK_ERISEN_komsu_secilir():
     assert p._mpr == frozenset({2, 3})
 
 
-# ==========================================================================
-# §9.2 · §9.3 · TC ÜRETİMİ ve §3.4.1 · İLETME
-# ==========================================================================
+# --- TC üretimi (§9.2, §9.3) ve iletme (§3.4.1) ---
 def test_TC_yalniz_MPR_SECICISI_varken_uretilir_ve_bos_TC_SURER():
     p = OLSR(0)
     assert p._tc_kur(1.0) == (), "MPR seçicisi yokken TC üretildi"
@@ -189,7 +172,7 @@ def test_TC_yalniz_MPR_SECICISI_varken_uretilir_ve_bos_TC_SURER():
     assert y["komsu_adresi"] == (5,) and y["ttl"] == TC_TTL
     ansn = y["ansn"]
     del p._secici[5]
-    # §9.3: küme boşaldı → boş TC geçerlilik süresi boyunca SÜRER, sonra DURUR.
+    # §9.3: küme boşaldı; boş TC geçerlilik süresi boyunca sürer, sonra durur.
     bos = p._tc_kur(3.0)
     assert bos and dict(bos[0].yuk)["komsu_adresi"] == ()
     assert dict(bos[0].yuk)["ansn"] != ansn, "§9.2: kaldırmada ANSN artmalı"
@@ -221,7 +204,7 @@ def test_TC_ILETME_yalniz_MPR_SECICISINDEN_ve_tekrar_BASTIRILIR():
 
 
 def test_TC_SIMETRIK_OLMAYANDAN_islenmez_TEKRAR_kumesine_yazilmaz():
-    """§9.5 adım 1 · §3.4.1 adım 1 — sonraki kopya işlenebilsin."""
+    """§9.5 adım 1, §3.4.1 adım 1: sonraki kopya işlenebilsin."""
     p = OLSR(0)
     _simetrik_yap(p, 2)
     p.kontrol_alindi(_gozlem(0, 1.0), 3, "TC",
@@ -232,11 +215,9 @@ def test_TC_SIMETRIK_OLMAYANDAN_islenmez_TEKRAR_kumesine_yazilmaz():
     assert (8, 9) in p._topoloji, "simetrik komşudan gelen kopya işlenmedi"
 
 
-# ==========================================================================
-# §10 · YÖNLENDİRME TABLOSU
-# ==========================================================================
+# --- yönlendirme tablosu (§10) ---
 def test_ROTA_TABLOSU_hat_topolojisinde_EN_KISA_YOL():
-    """0 — 1 — 2 — 3 — 4 : 2-atlama kümesi + topoloji zinciri (h = 2'den)."""
+    """0-1-2-3-4 hattı: 2-atlama kümesi + topoloji zinciri (h = 2'den)."""
     p = OLSR(0)
     _simetrik_yap(p, 1)
     p._iki[(1, 2)] = 100.0
@@ -246,20 +227,15 @@ def test_ROTA_TABLOSU_hat_topolojisinde_EN_KISA_YOL():
     assert p._rota == {1: (1, 1), 2: (1, 2), 3: (1, 3), 4: (1, 4)}
 
 
-# ==========================================================================
-# U2 · TEK BAĞ KOPTUĞUNDA — NEIGHB_HOLD_TIME dolunca tablo güncellenir
-# ==========================================================================
+# --- U2: tek bağ koptuğunda, NEIGHB_HOLD_TIME dolunca tablo güncellenir ---
 def test_U2_bag_kopunca_tablo_guncellenir_ve_KOPMA_KURTARMA_ayni_anahtarda():
-    """🔴 `06` §4.3 U2 + K-139'un beyan anlamı, gerçek `RotaDefteri` ile."""
+    """`06` §4.3 U2 ve beyanın anlamı (K-139), gerçek `RotaDefteri` ile."""
     from sim2.olcum.rota_olaylari import RotaDefteri
     p = OLSR(0)
     defter = RotaDefteri()
     _simetrik_yap(p, 1)
-    # 🔒 1'in simetrisi 1,5 s'de DOLACAK — baştan kurulur ve zamanın gerçekten
-    # geçmesi beklenir. Böylece TEMBEL SÜZME de sınanır: protokol hiçbir olay
-    # olmadan, en erken bitiş anı geçince kendiliğinden yeniden hesaplamalı.
-    # (İlk yazımda bitiş hesaptan SONRA elle değiştiriliyordu; bu, gerçek
-    # akışta hiç olmayan bir yolla "değişti" bayrağını atlıyordu.)
+    # 1'in simetrisi 1,5 s'de dolar. Protokol hiçbir olay olmadan, en erken
+    # bitiş anı geçince rotaları yeniden hesaplamalıdır.
     p._bag[1].sym_bitis = 1.5
     p._iki[(1, 5)] = 100.0
     p._guncelle(1.0)
@@ -280,13 +256,11 @@ def test_U2_bag_kopunca_tablo_guncellenir_ve_KOPMA_KURTARMA_ayni_anahtarda():
     assert defter.delta_ler() == pytest.approx((0.8,))
 
 
-# ==========================================================================
-# §13 · BAĞ KATMANI BİLDİRİMİ — MAY; `OLSR-b`de açık (K-147), `OLSR-c`de
-# varsayılan KAPALI (K-196)
-# ==========================================================================
+# --- bağ katmanı bildirimi (§13, MAY) ---
+# `OLSR-b`de açık (K-147), `OLSR-c`de varsayılan kapalı (K-196).
 def test_K196_S13_VARSAYILAN_KAPALI_ve_KIMLIGE_girer():
-    """K-196: varsayılan OLSR MAC vazgeçmesine §13 ile tepki VERMEZ — bağ ve
-    rota yerinde, kopma beyanı yok; seçim koşu kimliğine girer."""
+    """Varsayılan OLSR MAC vazgeçmesine §13 ile tepki vermez: bağ ve rota
+    yerinde kalır, kopma beyanı yoktur. Seçim koşu kimliğine girer (K-196)."""
     p = OLSR(0)
     _simetrik_yap(p, 1)
     p._iki[(1, 5)] = 100.0
@@ -299,14 +273,12 @@ def test_K196_S13_VARSAYILAN_KAPALI_ve_KIMLIGE_girer():
 
 
 def test_S13_bag_katmani_KOPTU_deyince_LOST_LINK_ve_KOPMA_histerezis_geri_acar():
-    """🔴 §13'ün üç maddesi + §14.3 ile birlikte yaşaması (`s13=True`,
-    `OLSR-b`).
+    """§13'ün üç maddesi §14.3 ile birlikte (`s13=True`, `OLSR-b`).
 
-    (2) `L_LOST_LINK_time = L_time = şimdi + NEIGHB_HOLD_TIME` · (1) bağ
-    simetrik sayılmaz ve HELLO'da LOST_LINK ilan edilir · (3) §8.5 kaybı:
-    rota düşer, kopma beyan edilir. Eski davranış (`return ()`) geri gelirse
-    kapı yanar. Son iddia RFC'nin bileşimini belgeler: kalitesi eşiği aşan
-    bir sonraki paket `L_LOST_LINK_time`ı geri alır.
+    (2) `L_LOST_LINK_time = L_time = şimdi + NEIGHB_HOLD_TIME`; (1) bağ
+    simetrik sayılmaz ve HELLO'da LOST_LINK ilan edilir; (3) §8.5 kaybı: rota
+    düşer, kopma beyan edilir. Kalitesi eşiği aşan bir sonraki paket
+    `L_LOST_LINK_time`ı geri alır.
     """
     p = OLSR(0, s13=True)
     _simetrik_yap(p, 1)
@@ -329,23 +301,20 @@ def test_S13_bag_katmani_KOPTU_deyince_LOST_LINK_ve_KOPMA_histerezis_geri_acar()
         blok[kod] = y["komsu_adresi"][i:i + n]
         i += n
     assert 1 in blok.get(bag_kodu(NOT_NEIGH, LOST_LINK), ()), "(1) LOST_LINK ilanı"
-    # §14.3 · kalitesi 0,95 olan bağda bir sonraki paket kaliteyi eşiğin
-    # üstüne taşır → L_LOST_LINK_time = şimdi − 1, bağ geri açılır.
+    # §14.3: kalitesi 0,95 olan bağda bir sonraki paket kaliteyi eşiğin üstüne
+    # taşır → L_LOST_LINK_time = şimdi − 1, bağ geri açılır.
     p.kontrol_alindi(_gozlem(0, 2.5), 1, "HELLO",
                      _hello(1, 1, {bag_kodu(SYM_NEIGH, SYM_LINK): [0]}), True)
     assert p._simetrik_mi(1, 2.5)
     assert p.teshis(0)["bag_katmani_kopma"] == 1
 
 
-# ==========================================================================
-# U4 · ZAMANLAYICILAR — RFC'nin titreşim dağılımı
-# ==========================================================================
+# --- U4: zamanlayıcılar, RFC'nin titreşim dağılımı ---
 def test_U4_HELLO_ve_TC_araligi_RFC_dagiliminda():
-    """🔴 §3.5: *"Actual message interval = MESSAGE_INTERVAL − jitter"*.
+    """§3.5: "Actual message interval = MESSAGE_INTERVAL − jitter".
 
-    `Uyandirma(ARALIK − MAXJITTER, jitter=MAXJITTER)` → `ARALIK − U(0, MAXJ)`.
-    Basit yol (sabit periyot + gecikme) HELLO aralığını 2,0 s tutardı; RFC
-    1,75 s der ve fark kontrol yükünün %14'ü.
+    `Uyandirma(ARALIK − MAXJITTER, jitter=MAXJITTER)` → `ARALIK − U(0, MAXJ)`;
+    ortalama HELLO aralığı 1,75 s'dir.
     """
     p = OLSR(0)
     ilk = _uyandirmalar(p.zamanlayici_doldu(_gozlem(0, 1.0), "bakim"))
@@ -364,25 +333,16 @@ def test_kosum_beaconi_KAPALI():
     assert OLSR.kosum_beaconi is False
 
 
-# ==========================================================================
-# U3 · PROAKTİF YÜK — koşu süresiyle DOĞRUSAL ölçeklenir
-# ==========================================================================
+# --- U3: proaktif yük koşu süresiyle doğrusal ölçeklenir ---
 def test_U3_kontrol_yuku_PERIYODIK_ve_sure_ile_DOGRUSAL():
-    """🔴 `06` §4.3 U3: *"OLSR yükü periyodik ve sabit"*.
+    """`06` §4.3 U3: "OLSR yükü periyodik ve sabit".
 
-    🔒 Ölçüt SONUÇ GÖRÜLMEDEN yazıldı: 120 s'lik koşunun kontrol çerçevesi,
-    60 s'likin **[1,7 ; 2,3]** katı — periyodik bir yük süreyle doğrusal
-    büyür, yani SABİT HIZDADIR. Ölçülen (19 Eylül): **2,200** — HELLO 2,02
-    (tam periyodik), TC 2,26 (ilk dakikada yakınsama: TC'ler MPR seçicileri
-    oluşunca başlıyor). §13'ten sonra (22 Eylül, K-147): **2,130**.
+    Ölçüt: 120 s'lik koşunun kontrol çerçevesi 60 s'likin [1,7 ; 2,3] katıdır.
+    Ölçülen 2,200 (HELLO 2,02, TC 2,26; TC'ler MPR seçicileri oluşunca başlar),
+    §13'ten sonra 2,130 (K-147).
 
-    🔴 İLK YAZIMDA BURADA ÇÜRÜMÜŞ BİR KARŞILAŞTIRMA VARDI: *"reaktif bir
-    protokolün keşfi başta yığılır ve oran belirgin biçimde 2'nin altına
-    düşerdi"*. ÖLÇÜLDÜ, düşmüyor: aynı dünyada AODV'nin oranı **1,854** —
-    bu bandın İÇİNDE. Statik ağda bile AODV'nin keşfi susmuyor (boştaki
-    komşu zaman aşımları ve MAC vazgeçmeleri sürekli RERR → yeniden keşif
-    üretiyor). Yani bu kapı OLSR'ın KENDİ iddiasını — yük sabit hızda —
-    sınar; OLSR'ı AODV'den AYIRT ETMEZ ve etmesi de gerekmiyor (`04` K-142).
+    Aynı dünyada AODV'nin oranı 1,854'tür, yani bu ölçüt OLSR'ı AODV'den
+    ayırmaz; yalnız yükün sabit hızda olduğunu gösterir (K-142).
     """
     cerceve = {}
     for bitis in (60.0, 120.0):
@@ -396,9 +356,7 @@ def test_U3_kontrol_yuku_PERIYODIK_ve_sure_ile_DOGRUSAL():
     assert 1.7 <= oran <= 2.3, f"yük doğrusal ölçeklenmiyor: oran {oran:.3f}"
 
 
-# ==========================================================================
-# U1 · YAPI KAPISI — eşiksiz; sayısal yarısı kalibrasyonda
-# ==========================================================================
+# --- U1: yapı denetimi (sayısal yarısı kalibrasyonda) ---
 def test_U1_YAPI_kapisi_teslim_COK_ATLAMALI_defter_kapali_kahin_asilmiyor():
     from kalibrasyon.kahin import EnGuvenilirKahin, KanalGrafigi
 

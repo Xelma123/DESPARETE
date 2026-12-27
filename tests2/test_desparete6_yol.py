@@ -1,8 +1,11 @@
-"""DESPARETE 6 · B4 · yol — birim testleri (`v2/bilesen/B4-YOL.md` §13; madde
+"""DESPARETE 6, B4: yol, birim testleri (`v2/bilesen/B4-YOL.md` §13; madde
 numaraları test adlarında). B1, B2 ve B3 gerçek nesnelerdir; kanca sırası
-kabuğunki gibidir (B1 → B2 → B3 → B4). Madde 12 simülatörsüz küçük bir test
-dünyasıdır: 8 düğümün her birinde B1–B4, rastgele maliyet değişimleri,
-kopmalar, açlık ve tur artışları; her olaydan sonra ardıl grafiği denetlenir."""
+kabuğunki gibidir (B1, B2, B3, B4).
+
+Madde 12 simülatörsüz küçük bir test dünyasıdır: 8 düğümün her birinde B1-B4,
+rastgele maliyet değişimleri, kopmalar, açlık ve tur artışları; her olaydan
+sonra ardıl grafiği denetlenir.
+"""
 
 from __future__ import annotations
 
@@ -77,7 +80,7 @@ def _M(oran):
     return math.ceil(64 / oran - 1e-9)
 
 
-# --- madde 1 ---------------------------------------------------------------
+# --- madde 1 ---
 def test_1_uygulanabilirlik():
     assert uygulanabilir(5, SON, (7, 100))              # ∞ hep
     assert uygulanabilir(5, 500, None)                  # FD yok
@@ -88,7 +91,7 @@ def test_1_uygulanabilirlik():
     assert uygulanabilir(0, 500, (65535, 100))          # 65535 → 0 taşması
 
 
-# --- madde 2 ---------------------------------------------------------------
+# --- madde 2 ---
 def test_2_yol_maliyeti():
     u = _D()
     u.komsu(5, 1, 100, oran=0.625)                      # M = 103
@@ -103,33 +106,33 @@ def test_2_yol_maliyeti():
     assert w.b4.aday_listesi() == () and w.b4.ardil is None
 
 
-# --- madde 3 ---------------------------------------------------------------
+# --- madde 3 ---
 def test_3_aday_kumesi():
     u = _D()
     t = u.komsu(1, 1, 100)                              # ardıl 1, FD (1, 164)
     assert u.b4.fd == (1, 164)
-    for i in range(3):                                  # 2: KULLANILMAZ (3 örnek)
+    for i in range(3):  # 2: KULLANILMAZ (3 örnek)
         u.selam(2, t + 0.1 * (i + 1), 1, 10)
     u.komsu(7, 1, 70, t0=t + 0.4)                       # 7: sonra S olacak
     u.komsu(3, 1, SON, t0=t + 2)                        # 3: ∞ ilan
     u.komsu(4, 1, 164, t0=t + 3)                        # 4: uygulanamaz (= FD)
     u.komsu(5, 1, 50, t0=t + 4, aralik=0.5)             # 5: 1,75 s'de bayatlar
     u.komsu(6, 1, 60, t0=t + 5)                         # 6: O
-    u.selam(7, t + 6, 1, 70, bit=True)                  # 7: S (örnekleri 3 s önce)
+    u.selam(7, t + 6, 1, 70, bit=True)  # 7: S (örnekleri 3 s önce)
     u.kanca(t + 7.0)
     liste = u.b4.aday_listesi()
     assert [(a.komsu, a.sinif) for a in liste] == [(6, O), (1, O), (7, S)]
     assert 5 not in [a.komsu for a in liste]            # 4,75 + 1,75 aşıldı
 
 
-# --- madde 4 ---------------------------------------------------------------
+# --- madde 4 ---
 def test_4_secim_zorunlu_O_once_sonra_S():
     u = _D()
     u.olc(1, 1, 136, t0=-20.0)                          # m 200 (O)
     u.olc(2, 1, 86, t0=-10.0)                           # m 150
     assert u.b4.ardil == 2
     u.selam(2, 2.0, 1, 86, bit=True, aralik=100.0)      # 2 S'ye düşer
-    assert u.b4.ardil == 1                              # O önce (daha pahalı da olsa)
+    assert u.b4.ardil == 1  # O önce (daha pahalı da olsa)
     u.selam(1, 2.1, 1, SON, aralik=100.0)               # 1 ∞: O boş
     assert u.b4.ardil == 2                              # S'deki aday (E1)
     u.selam(1, 2.2, 2, 136, aralik=100.0)               # 1 yeni turla döner
@@ -143,7 +146,7 @@ def test_4_istege_bagli_gecis_iki_maliyet_birden():
     u.olc(2, 1, 150, oran=0.5, t0=4.0)                  # m 278, ms 278
     assert u.b4.ardil == 1 and u.b4._ilan[2].ms == 278.0
     u.selam(1, 20.0, 1, 136, aralik=100.0)
-    u.selam(2, 20.1, 1, 60, oran=0.5, aralik=100.0)     # m_2 188 < 200, ms ~276
+    u.selam(2, 20.1, 1, 60, oran=0.5, aralik=100.0)  # m_2 188 < 200, ms ~276
     assert u.b4.ardil == 1                              # ms henüz büyük
     for k in range(1, 60):                              # ms_2 188'e yaklaşır
         u.selam(1, 20.0 + 0.5 * k, 1, 136, aralik=100.0)
@@ -165,7 +168,7 @@ def test_4_esitlik_sirasi():
     u.komsu(5, 1, 136, oran=0.5)                        # M 128, m 264
     u.komsu(3, 1, 136, oran=0.5, t0=1.0)                # aynı m ve M
     assert u.b4.ardil == 5                              # mevcut ardıl
-    x = _D()                                            # zorunlu seçimde küçük M
+    x = _D()  # zorunlu seçimde küçük M
     x.olc(4, 1, 72, oran=1 / 3, t0=0.0)                 # M 192 + 72 = 264
     x.olc(3, 1, 136, oran=0.5, t0=4.0)                  # M 128 + 136 = 264
     assert x.b4.ardil == 4                              # mevcut ardıl kalır
@@ -177,7 +180,7 @@ def test_4_esitlik_sirasi():
     x.b4.ilan_al(3, 10.2, 2, 136, x.b1)
     x.kanca(10.2)                                       # ikisi birlikte döner
     assert x.b4.ardil == 3                              # eşit m, küçük M
-    y = _D()                                            # eşit m ve M: küçük adres
+    y = _D()  # eşit m ve M: küçük adres
     y.olc(5, 1, 136, oran=0.5, t0=0.0)
     y.olc(3, 1, 136, oran=0.5, t0=4.0)
     y.selam(5, 10.0, 1, SON, oran=0.5, aralik=100.0)
@@ -188,12 +191,12 @@ def test_4_esitlik_sirasi():
     assert y.b4.ardil == 3
 
 
-# --- madde 5 ---------------------------------------------------------------
+# --- madde 5 ---
 def test_5_duzgunlestirme():
     u = _D(Bayraklar(duzgun_gecis=True))
     u.komsu(1, 1, 136)                                  # m 200
     r = u.b4._ilan[1]
-    assert r.ms == 200.0                                # yeni adayda m ile başlar
+    assert r.ms == 200.0  # yeni adayda m ile başlar
     u.selam(1, 1.0, 1, 36)                              # m 100
     u.kanca(1.0 + D.DUZ_S)
     beklenen = 200.0 + (100 - 200) * (1 - math.exp(-(0.25 / D.DUZ_S)))
@@ -206,24 +209,24 @@ def test_5_duzgunlestirme():
     assert u.b4.aday_listesi()[0].sinif == S and r.ms != once
 
 
-# --- madde 6 ---------------------------------------------------------------
+# --- madde 6 ---
 def test_6_fd():
     u = _D()
     u.komsu(1, 3, 100)                                  # C 164
     assert u.b4.fd == (3, 164)
-    u.selam(1, 1.0, 3, 90)                              # aynı tur, küçük: güncellenir
+    u.selam(1, 1.0, 3, 90)  # aynı tur, küçük: güncellenir
     assert u.b4.fd == (3, 154)
     u.selam(1, 2.0, 3, 95)                              # büyük: değişmez
     assert u.b4.fd == (3, 154) and u.b4.C == 159
-    u.selam(1, 3.0, 4, 200)                             # yeni tur: yeniden kurulur
+    u.selam(1, 3.0, 4, 200)  # yeni tur: yeniden kurulur
     assert u.b4.fd == (4, 264)
-    u.selam(1, 4.0, 4, SON)                             # geri çekme FD'yi değiştirmez
+    u.selam(1, 4.0, 4, SON)  # geri çekme FD'yi değiştirmez
     assert u.b4.C == SON and u.b4.fd == (4, 264)
     u.kanca(4.0 + D.FD_UNUT_S + 0.1)
     assert u.b4.fd is None                              # `FD_UNUT_S`
 
 
-# --- madde 7 ---------------------------------------------------------------
+# --- madde 7 ---
 def test_7_yok_sayma():
     u = _D()
     u.komsu(1, 1, 100)                                  # FD (1, 164)
@@ -233,7 +236,7 @@ def test_7_yok_sayma():
     assert u.istekler() == [(1, 2, D.ISTEK_ATLAMA, "yok_sayma")]
     u.selam(1, 3.0, 1, 180)                             # yine: istek yok
     assert u.istekler() == []
-    u.selam(1, 4.0, 2, 180)                             # uygulanabilir (yeni tur)
+    u.selam(1, 4.0, 2, 180)  # uygulanabilir (yeni tur)
     assert u.b4.ardil == 1 and u.b4.C == 244 and u.b4.fd == (2, 244)
     # Süre dolunca son ilan uygulanır; uygulanamıyorsa ardıl çıkar.
     v = _D()
@@ -252,7 +255,7 @@ def test_7_yok_sayma():
     assert w.b4.ardil == 2 and w.istekler() == []
 
 
-# --- madde 8 ---------------------------------------------------------------
+# --- madde 8 ---
 def test_8_aclik_ve_istek_dizisi():
     u = _D()
     u.komsu(1, 1, 100)                                  # FD (1, 164)
@@ -267,7 +270,8 @@ def test_8_aclik_ve_istek_dizisi():
         u.kanca(2.0 + 0.25 * k)
         if u.istekler():
             gonderim.append(2.0 + 0.25 * k)
-    assert gonderim[:4] == pytest.approx([2.5, 3.0, 3.5, 7.0])   # 3 yineleme, 5 s
+    # 3 yineleme, 5 s
+    assert gonderim[:4] == pytest.approx([2.5, 3.0, 3.5, 7.0])
     # Uygulanamaz ilanlı komşu yoksa istek gitmez.
     v = _D()
     v.komsu(1, 1, 100)
@@ -278,7 +282,7 @@ def test_8_aclik_ve_istek_dizisi():
 def test_8_kendi_durumumda_bastirma_cikista_hemen():
     u = _D()
     u.komsu(1, 1, 100)
-    u.komsu(2, 1, 170, t0=0.8)                          # örnekleri 1,55'e kadar
+    u.komsu(2, 1, 170, t0=0.8)  # örnekleri 1,55'e kadar
     u.b2.saniye_adimi(1.6, 2.0, 0.9, 70.0, 0.3)         # kendi durumum: kilit
     u.selam(1, 2.0, 1, SON)
     assert u.b4.aclik and u.istekler() == []            # bastırıldı
@@ -289,7 +293,7 @@ def test_8_kendi_durumumda_bastirma_cikista_hemen():
     assert u.istekler() == [(None, 2, D.ISTEK_ATLAMA, "aclik")]
 
 
-# --- madde 9 ---------------------------------------------------------------
+# --- madde 9 ---
 def test_9_istek_gelince_yanit_ve_gecit():
     u = _D()
     u.komsu(1, 5, 100)                                  # rotam (5, 164)
@@ -298,7 +302,7 @@ def test_9_istek_gelince_yanit_ve_gecit():
     g = _D(kimlik=GECIT)
     g.kanca(0.0)
     assert g.b4.ilan() == (D.TUR_BASLANGIC, 0)
-    g.istek(3, 1.0, 5, 10)                              # turum 1 < 5: bir artar
+    g.istek(3, 1.0, 5, 10)  # turum 1 < 5: bir artar
     assert g.b4.tur == 2 and "tur_artti" in g.b4.hemen
     g.istek(3, 1.1, 2, 10)                              # 2 ≥ 2: yanıt, artmaz
     assert g.b4.tur == 2 and "istek_yaniti" in g.b4.hemen
@@ -310,9 +314,9 @@ def test_9_iletme_bastirma_ve_geri_yayilma():
     u.komsu(2, 5, 120, t0=1.0)                          # aday 2
     u.istek(7, 2.0, 6, 10)                              # tur 5 < 6: ilet
     assert u.istekler() == [(1, 6, 9, "iletme")]        # önce ardıl, h − 1
-    u.istek(7, 2.5, 6, 10)                              # 1 s içinde: bastırılır
+    u.istek(7, 2.5, 6, 10)  # 1 s içinde: bastırılır
     assert u.istekler() == []
-    u.istek(1, 3.6, 7, 10)                              # isteyen ardılın kendisi
+    u.istek(1, 3.6, 7, 10)  # isteyen ardılın kendisi
     assert u.istekler() == [(2, 7, 9, "iletme")]        # sıradaki aday
     u.istek(7, 3.7, 6, 1)                               # h = 1: iletilmez
     assert u.istekler() == []
@@ -321,7 +325,7 @@ def test_9_iletme_bastirma_ve_geri_yayilma():
     assert [x[0] for x in u.b4._iletilen] == [7]        # 7'lik kayıt bekliyor
 
 
-# --- madde 10 --------------------------------------------------------------
+# --- madde 10 ---
 def test_10_ilan():
     u = _D()
     u.komsu(1, 4, 100)
@@ -335,7 +339,7 @@ def test_10_ilan():
     assert g.b4.ilan() == (1, 0)                        # geçit: kendi turu
 
 
-# --- madde 11 --------------------------------------------------------------
+# --- madde 11 ---
 def test_11_olaylar():
     u = _D()
     for i in range(3):
@@ -346,13 +350,13 @@ def test_11_olaylar():
     u.komsu(2, 1, 60, t0=1.0)                           # ardıl değişti
     assert u.b4.ardil == 2
     assert u.b4.hemen == set()                          # tek başına olay değil
-    u.selam(2, 2.0, 2, 60)                              # tur değişti, istek yok
+    u.selam(2, 2.0, 2, 60)  # tur değişti, istek yok
     assert u.b4.ilan()[0] == 2 and u.b4.hemen == set()
     u.selam(2, 3.0, 2, SON)                             # 1 eski turlu: açlık
     assert u.b4.aclik and "sonsuz_sonlu" in u.b4.hemen  # sonlu → ∞
 
 
-# --- madde 12 --------------------------------------------------------------
+# --- madde 12 ---
 def _dongu_var(ag) -> bool:
     for u in ag.values():
         gorulen, x = set(), u.b4.kimlik
@@ -436,48 +440,48 @@ def test_12_dongusuzluk_kucuk_test_dunyasi(tohum):
     assert tur_artisi >= 1 and aclik > 0                # dünya kolay değildi
 
 
-# --- madde 13 --------------------------------------------------------------
+# --- madde 13 ---
 def test_13_ornek_senaryo():
     """§12 (maliyetler birim: ETX × 64). i'nin FD'si (7, 2,0 = 128)."""
     j, k, l, m = 1, 2, 3, 4
     u = _D()
     u.b4.fd, u.b4._fd_t = (7, 128), 0.0
-    # 1 · Olağan: j (7 · 1,2 = 77), k (7 · 1,4 = 90), l (7 · 2,3 = 148).
+    # 1. Olağan: j (7 · 1,2 = 77), k (7 · 1,4 = 90), l (7 · 2,3 = 148).
     u.olc(j, 7, 77, oran=1 / 1.1, t0=-20.0)             # bağ 1,1 → 71
     u.olc(k, 7, 90, oran=1 / 1.3, t0=-15.0)             # bağ 1,3 → 84
     u.olc(l, 7, 148, oran=1.0, t0=-10.0)                # bağ 1,0 → 64
     assert [(a.komsu, a.m) for a in u.b4.aday_listesi()] == [(j, 148), (k, 174)]
     assert u.b4.ardil == j and u.b4.ilan() == (7, 148)
     assert u.b4.fd == (7, 128)                          # 148 > 128: değişmez
-    # 2 · Ardıl karıştırılıyor: j SON ÇARE, zorunlu geçiş k'ye.
+    # 2. Ardıl karıştırılıyor: j son çare, zorunlu geçiş k'ye.
     u.selam(j, 3.0, 7, 77, oran=1 / 1.1, bit=True, aralik=100.0)
     assert u.b4.ardil == k and u.b4.ilan() == (7, 174)
-    # 3 · Karıştırma bitiyor: j OLAĞAN, maliyeti hariç aralıkla 1,1'de.
+    # 3. Karıştırma bitiyor: j olağan, maliyeti hariç aralıkla 1,1'de.
     u.selam(j, 4.0, 7, 77, oran=1 / 1.1, bit=False, aralik=100.0)
     assert u.b4.ardil == j and u.b4.C == 148
-    # 4 · Uygulanamaz ilan (7, 2,1 = 135): yok sayılır, istek (istenen 8).
+    # 4. Uygulanamaz ilan (7, 2,1 = 135): yok sayılır, istek (istenen 8).
     u.selam(j, 5.0, 7, 135, oran=1 / 1.1, aralik=100.0)
     assert u.b4.ardil == j and u.b4.C == 148
     assert u.istekler() == [(j, 8, D.ISTEK_ATLAMA, "yok_sayma")]
-    u.selam(j, 5.5, 8, 135, oran=1 / 1.1, aralik=100.0)               # yanıt: yeni tur
+    u.selam(j, 5.5, 8, 135, oran=1 / 1.1, aralik=100.0)  # yanıt: yeni tur
     assert u.b4.ilan() == (8, 206) and u.b4.fd == (8, 206)
-    # 5 · Açlık: j ve k ∞; l'nin ilanı (8, 3,5 = 224) uygulanamaz.
+    # 5. Açlık: j ve k ∞; l'nin ilanı (8, 3,5 = 224) uygulanamaz.
     u.selam(l, 5.6, 8, 224, aralik=100.0)
     u.selam(k, 5.7, 7, SON, oran=1 / 1.3, aralik=100.0)
     u.selam(j, 5.8, 8, SON, oran=1 / 1.1, aralik=100.0)
     assert u.b4.aclik and u.b4.ilan() == (8, SON)
     assert u.istekler() == [(None, 9, D.ISTEK_ATLAMA, "aclik")]
-    u.selam(l, 6.0, 9, 224, aralik=100.0)                             # yeni tur
+    u.selam(l, 6.0, 9, 224, aralik=100.0)  # yeni tur
     assert u.b4.ardil == l and u.b4.ilan() == (9, 288)
     assert u.b4.fd == (9, 288)
-    # 6 · Susan komşu: k'nin ilanı 3,5 × 2,2 = 7,7 s sonra ∞ sayılır.
+    # 6. Susan komşu: k'nin ilanı 3,5 × 2,2 = 7,7 s sonra ∞ sayılır.
     v = _D()
     v.komsu(k, 1, 90, oran=1 / 1.3, aralik=2.2)         # son ilan 0,75'te
     v.kanca(0.75 + 7.7)
     assert v.b4.ardil == k
     v.kanca(0.75 + 7.71)
     assert v.b4.ardil is None
-    # 7 · Süre dolmadan istek (kural 4a): l'nin aralığı 2,0; son ilan 300,0.
+    # 7. Süre dolmadan istek (kural 4a): l'nin aralığı 2,0; son ilan 300,0.
     w = _D()
     w.komsu(l, 9, 224, t0=299.25, aralik=2.0)           # son ilan 300,0
     w.kanca(304.9)
@@ -488,11 +492,11 @@ def test_13_ornek_senaryo():
     assert w.istekler() == []                           # ilan başına bir
     w.selam(l, 305.1, 9, 224, aralik=2.0)               # tazelendi, tur artmaz
     assert w.b4.ardil == l and w.b4.ilan() == (9, 288)
-    # 8 · Tercih edilir uygulanamaz ilan (kural 10a).
+    # 8. Tercih edilir uygulanamaz ilan (kural 10a).
     x = _D()
     x.olc(l, 9, 224, t0=310.0)                          # ardıl l, FD (9, 288)
-    x.olc(5, 9, 352, t0=314.0)                          # (9 · 5,5): yolu benden
-    x.olc(m, 8, 192, oran=1 / 1.2, t0=318.0)            # eski turlu: uygulanamaz
+    x.olc(5, 9, 352, t0=314.0)  # (9 · 5,5): yolu benden
+    x.olc(m, 8, 192, oran=1 / 1.2, t0=318.0)  # eski turlu: uygulanamaz
     assert x.b4.ardil == l and x.istekler() == []       # l O'da: 10a yok
     x.selam(l, 333.0, 9, 224, bit=True, aralik=100.0)   # l S'ye düşer, O boş
     assert x.b4.ardil == l
@@ -502,7 +506,7 @@ def test_13_ornek_senaryo():
     x.selam(m, 333.6, 10, 192, oran=1 / 1.2, aralik=100.0)   # 192 < 288
     assert x.b4.ardil == m and x.b4.ilan() == (10, 269)
     assert x.b4.fd == (10, 269)
-    # 9 · Kendim karıştırılırken [338, 349]: m'nin son ilanı 338,5'te.
+    # 9. Kendim karıştırılırken [338, 349]: m'nin son ilanı 338,5'te.
     y = _D()
     for n in range(5):                                  # 330,5 … 338,5
         y.selam(m, 330.5 + 2 * n, 10, 192, oran=1 / 1.2, aralik=2.0)
@@ -518,12 +522,12 @@ def test_13_ornek_senaryo():
         350.0 + (2.5 * 2.0 - 1.0))
 
 
-# --- madde 14 --------------------------------------------------------------
+# --- madde 14 ---
 def test_14_ilanin_yasi():
     u = _D()
     u.komsu(1, 1, 100, aralik=2.0)                      # son ilan 0,75; ömür 7
     u.b2.saniye_adimi(2.0, 3.0, 0.9, 70.0, 0.3)         # kendi [2, ∞)
-    u.kanca(20.0)                                       # sürmekteki aralık: yaş 1,25
+    u.kanca(20.0)  # sürmekteki aralık: yaş 1,25
     assert u.b4.ardil == 1
     a = _D()
     a.komsu(1, 1, 100, aralik=2.0)
@@ -569,7 +573,7 @@ def test_14_ilanin_yasi():
     assert x.b4.ardil is None
 
 
-# --- madde 15 --------------------------------------------------------------
+# --- madde 15 ---
 def test_15_sure_dolmadan_istek():
     u = _D()
     u.komsu(1, 3, 100, aralik=2.0)                      # son ilan 0,75
@@ -606,7 +610,7 @@ def test_15_sure_dolmadan_istek():
         assert w.istekler() == []
 
 
-# --- madde 16 --------------------------------------------------------------
+# --- madde 16 ---
 def _tercih_kur(b=TAM, C_m=192, oran_m=1 / 1.2, sinif_m_s=False, tur_m=8):
     """Ardıl l S'de (FD (9, 288)); m uygulanamaz (eski tur)."""
     x = _D(b)
@@ -663,7 +667,7 @@ def test_16_birden_cok_ve_10_11_beklemesi():
     y.komsu(3, 9, 224)
     y.b4.ilan_al(6, 0.9, 8, 90, y.b1)
     y.b4.ilan_al(4, 0.9, 8, 80, y.b1)
-    for i in range(4):                                  # ikisi birlikte ölçülür
+    for i in range(4):  # ikisi birlikte ölçülür
         for j in (4, 6):
             s = y.sira.get(j, -1) + 1
             y.sira[j] = s
@@ -684,7 +688,7 @@ def test_16_birden_cok_ve_10_11_beklemesi():
     assert z.b4.sayac["istek_tercih"] == 0
 
 
-# --- madde 17 --------------------------------------------------------------
+# --- madde 17 ---
 def test_17_istek_gelince_28_kasim_ekleri():
     u = _D()
     u.komsu(1, 5, 100)
@@ -695,7 +699,7 @@ def test_17_istek_gelince_28_kasim_ekleri():
     assert u.istekler() == []
 
 
-# --- madde 18 --------------------------------------------------------------
+# --- madde 18 ---
 def test_18_olcum_beyanlari():
     # Bağ KULLANILMAZ olunca kopma; yeni ardılla aynı kancada rota kuruldu.
     # 1 selam göndermeyi sürdürür ama 30 s'dir beni listelemiyor: d_f

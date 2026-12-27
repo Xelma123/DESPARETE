@@ -1,7 +1,6 @@
-"""DESPARETE 6 · B5 · iletim kararı — birim testleri
-(`v2/bilesen/B5-ILETIM-KARARI.md` §13; madde numaraları test adlarında).
-Madde 5 (geç bağlama) ile §12'nin simülatöre bağlı adımları (vazgeçme, tam
-kilit) simülatörle uçtan uca sınamada (`test_desparete6.py`)."""
+"""DESPARETE 6, B5: iletim kararı, birim testleri
+(`v2/bilesen/B5-ILETIM-KARARI.md` §13; madde numaraları test adlarında). Madde
+5 ile §12'nin simülatöre bağlı adımları `test_desparete6.py`dedir."""
 
 from __future__ import annotations
 
@@ -30,7 +29,7 @@ class _B4:
         return (Aday(self.ardil, 150, self._s, True),)
 
 
-# --- madde 1 ---------------------------------------------------------------
+# --- madde 1 ---
 def test_1_telemetri_ardila_O_da_S_de():
     b5 = Iletim()
     gonder = Cevap(GONDER, None, False)
@@ -39,7 +38,7 @@ def test_1_telemetri_ardila_O_da_S_de():
     assert b5.sayac["tel_ardil_O"] == 1 and b5.sayac["tel_ardil_S"] == 1
 
 
-# --- madde 2 ---------------------------------------------------------------
+# --- madde 2 ---
 def test_2_ardil_yokken_B7nin_karari():
     b5 = Iletim()
     assert b5.karar(True, _B4(), Cevap(BEKLET, None, False)) == Sonuc(
@@ -52,10 +51,10 @@ def test_2_ardil_yokken_B7nin_karari():
     assert b5.sayac["tel_aclik_dusur"] == 2
 
 
-# --- madde 3 ---------------------------------------------------------------
+# --- madde 3 ---
 def test_3_komutun_sonraki_atlamasi_B7den():
     b5 = Iletim()
-    b4 = _B4(4, O)                                       # ardıl komutta kullanılmaz
+    b4 = _B4(4, O)  # ardıl komutta kullanılmaz
     assert b5.karar(False, b4, Cevap(GONDER, 7, False)) == Sonuc(7, False, False)
     assert b5.karar(False, b4, Cevap(BEKLET, None, False)) == Sonuc(
         None, True, False)
@@ -63,7 +62,7 @@ def test_3_komutun_sonraki_atlamasi_B7den():
         None, False, True)
 
 
-# --- madde 4 ---------------------------------------------------------------
+# --- madde 4 ---
 def test_4_tek_alici_kopya_ve_rota_yok():
     """Sonucun taşıdığı yalnız sonraki atlama, bekletme ve düşmenin
     sebebidir: kopya, sapma ve kaynak rotası alanı yoktur."""
@@ -72,10 +71,10 @@ def test_4_tek_alici_kopya_ve_rota_yok():
     b5 = Iletim()
     for ardil in (3, 4, 5):
         s = b5.karar(True, _B4(ardil, O), Cevap(GONDER, None, False))
-        assert s.sonraki == ardil                        # ardıl dışında aday yok
+        assert s.sonraki == ardil  # ardıl dışında aday yok
 
 
-# --- madde 6 ---------------------------------------------------------------
+# --- madde 6 ---
 def test_6_sira_B4_guncellendikten_sonra():
     """Aynı kancada önce B4 güncellenir, sonra B7'nin cevabı, sonra B5."""
     b1 = KomsuTablosu(D)
@@ -111,20 +110,20 @@ def test_6_sira_B4_guncellendikten_sonra():
     assert b5.karar(True, b4, c).sonraki == 1
 
 
-# --- madde 7 ---------------------------------------------------------------
+# --- madde 7 ---
 def test_7_ornek_senaryo_karar_duzeyinde():
     b5 = Iletim()
     gonder = Cevap(GONDER, None, False)
-    # 1 · Olağan: ardıl j (O).
+    # 1. Olağan: ardıl j (O).
     assert b5.karar(True, _B4(1, O), gonder).sonraki == 1
-    # 2 · Ardıl karıştırılıyor: B4 olağan aday k'ye geçti; p2 k'ye.
+    # 2. Ardıl karıştırılıyor: B4 olağan aday k'ye geçti; p2 k'ye.
     assert b5.karar(True, _B4(2, O), gonder).sonraki == 2
-    # 3 · Olağan aday yok: k S'de ardıl kalır; p3 k'ye. Yeni turla l: p4 l'ye.
+    # 3. Olağan aday yok: k S'de ardıl kalır; p3 k'ye. Yeni turla l: p4 l'ye.
     assert b5.karar(True, _B4(2, S), gonder).sonraki == 2
     assert b5.karar(True, _B4(3, O), gonder).sonraki == 3
-    # 5 · Açlık: B7 bekletir; ardıl doğunca yeniden sorulan paket ardıla.
+    # 5. Açlık: B7 bekletir; ardıl doğunca yeniden sorulan paket ardıla.
     assert b5.karar(True, _B4(), Cevap(BEKLET, None, False)).beklet
     assert b5.karar(True, _B4(3, O), gonder).sonraki == 3
-    # 6 · Komut: sonraki atlama B7'nin geri izinden.
+    # 6. Komut: sonraki atlama B7'nin geri izinden.
     assert b5.karar(False, _B4(3, O), Cevap(GONDER, 12, False)).sonraki == 12
     assert b5.sayac["tel_ardil_S"] == 1 and b5.sayac["komut_gonder"] == 1
