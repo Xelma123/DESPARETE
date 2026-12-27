@@ -1,46 +1,4 @@
-"""
-Paket — veri düzleminin taşınan birimi.
 
-🔒 DONDURULMUŞ ve KİMLİĞİ DEĞİŞMEZ
-==================================
-Bir paketin kimliği doğduğu anda belirlenir ve hiçbir atlamada değişmez.
-TTL azalması yeni bir nesne üretir; kimlik aynı kalır. Böylece "aynı paket"
-sorusu her katmanda aynı cevabı verir — teslim defteri, gecikme ölçümü ve
-korunum denklemi hepsi bu kimliğe bağlı.
-
-🔴 ÜÇ ALAN ŞEMA TAAHHÜDÜ — sonradan eklenemezler
-================================================
-Sonuç şemasına sonradan alan eklemek, daha önce yazılmış satırları
-karşılaştırılamaz yapar. Bu üçü metrikler yazılmadan ÖNCE burada:
-
-  · `akis_kimligi` — IPDV (gecikme titreşimi) **akış içi** sıralama ister.
-    Akış kimliği olmadan iki akışın paketleri karışır ve ölçülen titreşim
-    trafiğin değil, akışların birbirine göre kaymasının titreşimi olur.
-  · `dogum_s` — uçtan uca gecikmenin sıfır noktası. Kuyruğa giriş anı
-    değil DOĞUM anı: kuyrukta beklemek gecikmenin parçasıdır.
-  · `ttl_kalan` — TTL olmadan döngüye giren paket "uçuşta" olarak sonsuza
-    dek asılı kalır ve korunum denklemi sessizce tutar (kaybı gizler).
-
-⚠️ `boyut_bayt` paketin KENDİ boyutudur; çerçeve süresi ondan `kanal/cerceve`
-tarafından türetilir. Burada bir süre hesabı YOKTUR — kusur 1'in kuralı.
-
-`kaynak_sira` (K-157) — paketin, kaynağın KENDİ ürettiği paketler arasındaki
-sırası. Başlıkta yazar (IPv4 kimlik alanı, DESPARETE Data Sequence); gözlem
-penceresine açılan kimlik budur, küresel `kimlik` DEĞİL (`v2/05` §3.3).
-`kopya` (D-23 · K-231) — 0 asıl paket; ≥ 1, protokolün `Karar.kopyalar` ile
-istediği uçtan uca eş. Eşin kimliği AYNIDIR: hedefte ilk varan teslim
-sayılır, sonraki eşler bastırılır (`kosum/teslim.py`). Gözlem penceresine
-açılmaz.
-
-`rota` (K-232) — kaynak rotası (DSR ailesi, RFC 4728 §6.7): paketin
-başlığında yazan ara düğümler. Protokol `Karar.rota` ile koyar; başlıkta
-yazdığı için gözlem penceresinde görünür ve adres başına bayt olarak
-çerçeveyi uzatır (`kosum/gonderim.py`). Rota taşımayan protokolde boş.
-
-⚠️ Varsayılan 0 yalnız trafik üreticisini kullanmayan kalibrasyon ve test
-kurucuları içindir: orada her paket aynı sırayı taşır ve paket kimliğine
-dayanan bir protokol mantığı bu kurucularla ölçülemez.
-"""
 
 from __future__ import annotations
 
