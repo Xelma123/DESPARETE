@@ -1,26 +1,4 @@
-"""
-Kuyruk — düğüm başına sonlu FIFO.
 
-🔴 SONSUZ KUYRUK YASAK
-======================
-Sonsuz kuyruk gecikme metriğini anlamsızlaştırır: ağ ne kadar yüklenirse
-yüklensin paket düşmez, yalnız gecikme büyür ve PDR yapay olarak 1'e yakın
-kalır. Gerçek bir telsizde tampon sonludur ve taşma bir KAYIP sebebidir.
-Kapasite `Konfig.kuyruk_kapasitesi`den gelir ve sıfır olamaz.
-
-🔒 DÜŞME KORUNUM DEFTERİNDEN GEÇER
-==================================
-Kuyruk paketi kendi başına "yok etmez". Taşma olduğunda çağıran, defterin
-`dus("kuyruk_tasmasi", nereden="kuyruk")` geçişini yapmak ZORUNDADIR.
-`Kuyruk` bunu kendi yapmaz çünkü defter tek geçiş noktasıdır ve iki farklı
-yerden düşürmek denklemi çift sayardı.
-
-⚠️ TEPE DOLULUK AYRI İZLENİR
-============================
-`en_yuksek_doluluk` bir `tepe` sayacıdır ve **farkla türetilemez**: pencere
-içindeki en yüksek değer, pencere sonu ile başı arasındaki fark değildir.
-`cekirdek/sayaclar.py` bunu ayrı izler; kuyruk yalnız anlık doluluğu bildirir.
-"""
 
 from __future__ import annotations
 
@@ -35,7 +13,7 @@ __all__ = ["Kuyruk"]
 class Kuyruk:
     """Sonlu FIFO. Dolu kuyruğa gelen paket KABUL EDİLMEZ (kuyruk sonu atma).
 
-    🔒 Kuyruk sonu atma (drop-tail) seçildi; alternatifler ve neden elendiği:
+     Kuyruk sonu atma (drop-tail) seçildi; alternatifler ve neden elendiği:
       · *baştan atma* — en eski paket düşer; gecikme dağılımını yapay olarak
         sıkıştırır ve p95'i olduğundan iyi gösterir
       · *rastgele erken atma (RED)* — bir tıkanıklık denetimi mekanizmasıdır;
@@ -65,7 +43,7 @@ class Kuyruk:
     def ekle(self, paket: Paket) -> bool:
         """Paketi kuyruğa alır. Dolu ise `False` — çağıran DÜŞÜRMEK zorunda.
 
-        🔴 Dönüş değeri yok sayılamaz: `False` dönerse paket hiçbir yerde
+         Dönüş değeri yok sayılamaz: `False` dönerse paket hiçbir yerde
         değildir ve defterden geçirilmezse korunum denklemi kırılır. Testi var.
         """
         if self.dolu_mu:
