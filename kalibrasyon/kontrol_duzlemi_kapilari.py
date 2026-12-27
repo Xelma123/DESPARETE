@@ -1,17 +1,13 @@
-"""
-KONTROL DÜZLEMİ KAPILARI — P1–P8, TAM BOYUTLU dünyada gerçek kontrol trafiğiyle.
+"""Kontrol düzlemi denetimleri P1-P8, 40 düğümlük dünyada gerçek kontrol
+trafiğiyle.
 
 Üretici:
     PYTHONIOENCODING=utf-8 python -u kalibrasyon/kontrol_duzlemi_kapilari.py
 
-🔒 BAĞLAYICI KAPILAR TESTLERDİR (`tests2/test_kontrol_duzlemi.py`); bu betik
-aynı kapıları 40 düğümlük çalışma noktasında koşturur ve KANITINI sayıyla
-basar. Casus (bağımsız gözlem) testtekinin AYNISIDIR — içe aktarılır, ikinci
-bir gerçeklemesi yazılmadı.
-
-⚠️ Senaryo ayarları `main()` içinde durur ve bir kalibrasyon sayısı DEĞİLDİR:
-hiçbir köken kaydı bu betiğin çıktısına dayanmaz. Kapılar istatistiksel değil,
-KESİN eşitliklerdir; tohum sayısı bir karar belirlemez.
+Bağlayıcı denetimler testlerdedir (`tests2/test_kontrol_duzlemi.py`); bu betik
+aynılarını tam boyutta koşturur ve sonucu sayıyla basar. Casus (bağımsız
+gözlem) testtekinin aynısıdır. Denetimler kesin eşitliktir, istatistiksel
+değildir; hiçbir köken kaydı bu çıktıya dayanmaz.
 """
 
 from __future__ import annotations
@@ -192,18 +188,9 @@ def main() -> None:
           f" · kismi kanca reddi {kismi_red}")
     print(f"  P7 belirlenim : ayni tohum ayni satir {'EVET' if a == b else 'HAYIR'}")
 
-    # 🔒 VERDİKT ÇIKIŞ KODUNDA — 16 Eylül 2026.
-    # Bu betik 16–20 dakika koşuyor, `EVET/HAYIR` basıyor ve her hâlükârda 0
-    # ile çıkıyordu. Bağlayıcı karşılığı test takımındadır ve orası geçiyor;
-    # ama bu betik kapıları 40 DÜĞÜMLÜK çalışma noktasında koşturur ve
-    # testlerin görmediği bir ayrışma burada görünür. Görüneni okunur kılmak
-    # bir satırlık iştir.
-    #
-    # ⚠️ P6'nın alan SAYILARI burada bir eşiğe bağlanmadı ve bu bilinçli:
-    # yüzeyin genişliği `v2/05` ile `gozlem/pencere.py`nin izin listelerinde
-    # TEK KAYNAK olarak duruyor ve yüzey taraması testi onu bağlıyor. Sayıyı
-    # buraya da yazmak ikinci bir kopya olurdu (`v2/03` §B5) ve iki kopya bir
-    # gün ayrışır. Burada yalnız KANIT basılır.
+    # Sonuç çıkış kodundadır. P6'nın alan sayıları burada bir eşiğe bağlanmaz:
+    # gözlem yüzeyinin genişliği `gozlem/pencere.py`nin izin listelerinde
+    # tanımlıdır ve yüzey taraması testi onu denetler.
     kapilar: dict[str, bool] = {}
     for k in kanitlar:
         ad = k["ad"]
@@ -226,10 +213,10 @@ def main() -> None:
     print("--- KAPI OZETI ---")
     for ad, gecti in kapilar.items():
         if not gecti:
-            print(f"  🔴 KALDI : {ad}")
+            print(f"  KALDI : {ad}")
     print(f"  {sum(kapilar.values())}/{len(kapilar)} GECTI")
     if not all(kapilar.values()):
-        raise SystemExit("🔴 KONTROL DUZLEMI KAPISI KALDI — yukarisi okunmali")
+        raise SystemExit("KONTROL DUZLEMI KAPISI KALDI — yukarisi okunmali")
 
 
 if __name__ == "__main__":

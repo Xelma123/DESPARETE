@@ -1,12 +1,9 @@
-"""
-Kalibrasyon araçlarının DÜNYA seçimi — Faz 4.0 (K-183).
+"""Kalibrasyon araçlarının dünya seçimi (K-183).
 
-Araç `--dunya referans_2026` alır. `secimi_oku()` argümanı listeden çıkarır
-ve ortam değişkenine yazar: havuz işçileri (Windows `spawn`) onu devralır.
-Verilmezse `olcek_1_50` — araçların bugüne kadarki bütün çıktıları birebir.
-
-🔒 Ölçütler dünyaya göre DEĞİŞMEZ; değişen yalnız konfigürasyon ve tarama
-aralıklarıdır (her araçta `--dunya`ya bağlı, gerekçeli).
+Araçlar `--dunya referans_2026` alır. `secimi_oku()` argümanı listeden çıkarıp
+ortam değişkenine yazar; havuz işçileri (Windows `spawn`) onu devralır.
+Verilmezse `olcek_1_50` kullanılır. Ölçütler dünyaya göre değişmez, yalnız
+konfigürasyon ve tarama aralıkları değişir.
 """
 
 from __future__ import annotations
@@ -22,13 +19,12 @@ __all__ = ["ORTAM", "ALAN_ORTAM", "DUGUM_ORTAM", "EK_KAYIP_ORTAM",
            "etiket", "kapsam_ozeti"]
 
 ORTAM = "DESPARETE_DUNYA"
-# Faz 4.1 (K-185): alan × güç ortak taraması için referans alanını geçersiz
-# kılar (yalnız referans dünyada; kare alan). Verilmezse `REFERANS_ALAN_M`.
+# Alan ve güç ortak taraması için referans alanını değiştirir (K-185; yalnız
+# referans dünyada, kare alan). Verilmezse `REFERANS_ALAN_M`.
 ALAN_ORTAM = "DESPARETE_ALAN_M"
-# 🔒 K-259 (2 Aralık 2026) · iki kapsam duyarlılığı: `--dugum N` düğüm
-# sayısını, `--ek-kayip X` alımdaki ek kaybı (dB, `Konfig.ek_alim_kaybi_db`)
-# değiştirir. `--alan` gibi ortama yazılır, havuz işçileri devralır; her iki
-# dünyada geçerlidir. Verilmezse araçlar birebir eskisidir.
+# Kapsam duyarlılıkları (K-259): `--dugum N` düğüm sayısını, `--ek-kayip X`
+# alımdaki ek kaybı (dB, `Konfig.ek_alim_kaybi_db`) değiştirir. Her iki dünyada
+# geçerlidir.
 DUGUM_ORTAM = "DESPARETE_DUGUM"
 EK_KAYIP_ORTAM = "DESPARETE_EK_KAYIP_DB"
 DUNYALAR = ("olcek_1_50", "referans_2026")
@@ -70,8 +66,8 @@ def secimi_oku(argv: list[str] | None = None) -> str:
 
 
 def _kapsam_ekleri(ek: dict) -> dict:
-    """K-259: ortamdaki düğüm sayısı ve ek kayıp — çağrıda açıkça verilen
-    değer önce gelir (aracın kendi taraması ezilmez)."""
+    """Ortamdaki düğüm sayısını ve ek kaybı ekler (K-259); çağrıda açıkça
+    verilen değer önce gelir."""
     cikti = dict(ek)
     dugum = os.environ.get(DUGUM_ORTAM)
     if dugum is not None and "dugum_sayisi" not in cikti:
@@ -93,8 +89,8 @@ def referans_mi() -> bool:
 
 
 def konfig(**ek) -> Konfig:
-    """Seçili dünyanın konfigürasyonu — `Konfig(**ek)` ya da
-    `referans_2026(**ek)` (türetilen alanlar verilemez)."""
+    """Seçili dünyanın konfigürasyonu: `Konfig(**ek)` ya da
+    `referans_2026(**ek)`."""
     ek = _kapsam_ekleri(ek)
     if referans_mi():
         from sim2.kanal.dunya import referans_2026
@@ -112,8 +108,8 @@ def konfig(**ek) -> Konfig:
 
 
 def kapsam_ozeti() -> str:
-    """Araçların başlığına yazılan tek satır: dünya ve verilmişse alan,
-    düğüm sayısı, ek kayıp (K-259). Çıktı dosyası kendi ayarını taşısın."""
+    """Araçların başlığına yazılan satır: dünya ve verilmişse alan, düğüm
+    sayısı, ek kayıp (K-259)."""
     parca = [f"DUNYA: {secili()}"]
     for ad, ortam in (("alan_m", ALAN_ORTAM), ("dugum", DUGUM_ORTAM),
                       ("ek_alim_kaybi_db", EK_KAYIP_ORTAM)):
@@ -124,8 +120,8 @@ def kapsam_ozeti() -> str:
 
 
 def etiket(ad: str) -> str:
-    """Çıktı adı — referans dünyada sonek alır, eski çıktılar ezilmez.
-    K-259: düğüm sayısı ve ek kayıp verilmişse onlar da soneke girer."""
+    """Çıktı adı; referans dünya, düğüm sayısı ve ek kayıp soneke girer, eski
+    çıktılar ezilmez."""
     kapsam = ""
     dugum = os.environ.get(DUGUM_ORTAM)
     if dugum is not None:

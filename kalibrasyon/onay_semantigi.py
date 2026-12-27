@@ -1,97 +1,59 @@
-"""
-VERİ ONAYI SEMANTİĞİNİN ETKİSİ — seyirci kredisi kalibrasyon sayılarını ne kadar oynatıyor?
+"""Veri onayı semantiğinin etkisi: seyirci kredisi kalibrasyon sayılarını ne
+kadar değiştirir (`v2/13` §06 R1; `v2/07` §18 Y2; K-112, K-114).
 
-🔒 REFERANS DÜNYADA (Faz 4.5, K-219): ESKİ dünyanın tarihçesi (Y2 mekanizması);
-referans doğrulama listesinde koşulmaz.
+Eski dünyanın aletidir (K-219); referans doğrulama listesinde koşulmaz.
 
 Üretici:
-    PYTHONIOENCODING=utf-8 python -u kalibrasyon/onay_semantigi.py --kapi [--tohum N]
-    PYTHONIOENCODING=utf-8 python -u kalibrasyon/onay_semantigi.py olc <etiket> [--tohum N] [--tam] [--devam]
-    PYTHONIOENCODING=utf-8 python -u kalibrasyon/onay_semantigi.py analiz <etiket>
-    PYTHONIOENCODING=utf-8 python -u kalibrasyon/onay_semantigi.py y2kapi <etiket> [--tohum N]
+    PYTHONIOENCODING=utf-8 python -u kalibrasyon/onay_semantigi.py --kapi
+    [--tohum N]
+    PYTHONIOENCODING=utf-8 python -u kalibrasyon/onay_semantigi.py olc <etiket>
+    [--tohum N] [--tam] [--devam]
+    PYTHONIOENCODING=utf-8 python -u kalibrasyon/onay_semantigi.py analiz
+    <etiket>
+    PYTHONIOENCODING=utf-8 python -u kalibrasyon/onay_semantigi.py y2kapi
+    <etiket> [--tohum N]
 
-Bağlam: `v2/13-KONTROL-DUZLEMI.md` §06 R1 · K-112 §3 · K-113/K-114 — öğrenci
-kararı: *"önce etkisini ayrı ölçelim, sonra karar verelim."*
+Eski kodda bir onay çerçevesi, onu çözen herhangi bir düğümde işleniyordu;
+onayı ilk çözen seyirci, göndereni "başarılı" sayabiliyordu. Betik iki
+semantiği aynı tohum, senaryo ve kâhinle koşar:
 
-🔴 NE ÖLÇÜLÜYOR
-===============
-Veri yolunda bir onay çerçevesi, onu ÇÖZEN herhangi bir düğümde işleniyor:
-işleyici onayı kimin çözdüğünü sormuyor. Aynı anda biten alımlar düğüm
-sırasıyla işlendiği için, onayı ilk çözen SEYİRCİ göndereni "başarılı"
-sayabiliyor — gönderen o onayı hiç çözemese bile. Kontrol düzlemindeki onay
-bunu doğru yapıyor (yalnız gönderenin kendisi).
-
-Bu betik iki semantiği AYNI tohum, AYNI senaryo ve AYNI kâhinle koşar:
-
-  · mevcut      — bugünkü kod. Bir `Kosu` alt sınıfıyla koşulur ama davranış
-                  birebir aynıdır (kapı 1 bunu sınar); alt sınıf yalnız sayar.
-  · duzeltilmis — veri onayı YALNIZ gönderenin kendisi çözdüğünde işlenir.
-
-`sim2/`ye dokunulmaz: iki semantiğin tek farkı, olay döngüsünün çerçeve-bitti
-işleyicisinin onay dalındadır.
+  - mevcut: eski davranış; yalnız sayım eklenmiştir.
+  - duzeltilmis: veri onayı yalnız gönderenin kendisi çözdüğünde işlenir.
 
 Sayılanlar:
-  · seyirci kredisi — onayı gönderenden BAŞKA bir düğüm işledi ve gönderen o
-    anda gerçekten o onayı bekliyordu, yani kredi verildi
-  · hayalet kredi   — seyirci kredilendirdi VE gönderenin kendi alıcısı o onay
-    çerçevesini hiç çözemedi (K-112'nin tanımı)
 
-🔒 KARAR ÖLÇÜTÜ — ÖLÇÜMDEN ÖNCE YAZILDI (10 Eylül 2026)
-======================================================
-Kalibrasyon sayıları kâhin kollarında üretiliyor; soru, düzeltmenin onları
-deneyin görebileceği kadar oynatıp oynatmadığıdır. Her (senaryo, kâhin,
-metrik) için tohum başına eşleştirilmiş fark d = düzeltilmiş − mevcut:
+  - seyirci kredisi: onayı gönderenden başka bir düğüm işledi ve gönderen o
+    anda o onayı bekliyordu.
+  - hayalet kredi: seyirci kredilendirdi ve gönderenin kendi alıcısı o
+    çerçeveyi hiç çözemedi (K-112).
 
-    |ort(d)| + 2·SE(d) <  R   → ÇÖZÜNÜRLÜK ALTINDA  (kayıtlı sayılar ayakta)
-    |ort(d)| − 2·SE(d) >  R   → ÇÖZÜNÜRLÜK ÜSTÜNDE  (etkilenen kalibrasyonlar
-                                 düzeltmeden sonra yeniden koşulur)
-    arada                     → KARAR YOK            (tohum artırılır)
+Karar ölçütü (ölçümden önce yazıldı). Her (senaryo, kâhin, metrik) için tohum
+başına eşleştirilmiş fark d = düzeltilmiş − mevcut:
 
-R = `COZUNURLUK_R`, 40 tohumluk çözünürlük. Karar metrikleri PDR biriminde
-olanlardır: `pdr_pencere` · `sok_derinligi` · `toparlanma_tamligi` (son ikisi
-yalnız tam uzunlukta tanımlı). PSR ve MAC sayaçları tanımları gereği değişir;
-betimleyici raporlanır.
+    |ort(d)| + 2·SE(d) <  R   → çözünürlük altında (kayıtlı sayılar geçerli)
+    |ort(d)| − 2·SE(d) >  R   → çözünürlük üstünde (kalibrasyon yenilenir)
+    arada                     → karar yok (tohum artırılır)
 
-⚠️ Bir hücrede mevcut kolda seyirci kredisi hiç yoksa o hücrenin farkı tanım
-gereği sıfırdır ve "etki yok" DEĞİL "kusur bu hücrede tetiklenmedi" diye
-raporlanır (K-110'un boş geçen kapı dersi).
+R = `COZUNURLUK_R`, 40 tohumluk çözünürlük. Karar metrikleri `pdr_pencere`,
+`sok_derinligi` ve `toparlanma_tamligi`dir (son ikisi yalnız tam uzunlukta
+tanımlı). PSR ve MAC sayaçları betimleyicidir. Bir hücrede seyirci kredisi hiç
+yoksa fark tanım gereği sıfırdır ve kusurun tetiklenmediği yazılır.
 
-🔴 11 EYLÜL 2026 — İLK TASARIM DURDURULDU ve bu kayda geçer
-===========================================================
-İlk sürüm 160 koşuyu TAM UZUNLUKTA koşuyordu ve sonuçları yalnız sonda
-basıyordu. Süreyi koşu başına ~2 dk tahmin etmiştim; gerçekte kâhin kolunda
-tam uzunlukta bir koşu ~20–25 dk sürdü (hareketli kolda kâhin grafiği her
-dilimde yeniden kuruluyor). 79 dakikada 32/160'a gelmişti, yani toplam ~6
-saat — 30 dakikalık çalışma anlaşmasının çok üstünde. Durduruldu; sonuçlar
-diske yazılmadığı için KAYBOLDU (`03` B5 "ara kayıt tutmamak").
+Her koşunun sonucu hemen `ciktilar2/onay_semantigi/<etiket>.jsonl`e yazılır;
+`--devam` yarıda kalan ölçümü sürdürür. Varsayılan ölçüm kısa pencerededir
+(karıştırıcı 5 s'de açık, ölçüm [10; 40), koşu 50 s). `--tam` evre metriklerini
+de ölçer ve yalnız ETX kâhini ile iki karıştırıcılı kolu koşar.
 
-🔒 Düzeltme üç parça:
-  1. Her koşunun sonucu ANINDA `ciktilar2/onay_semantigi/<etiket>.jsonl`e
-     yazılır; `--devam` yarıda kalan ölçümü kaldığı yerden sürdürür.
-  2. Varsayılan ölçüm KISA pencerededir (duyarlılık denetiminin penceresi:
-     karıştırıcı 5 s'de açık, ölçüm [10; 40), koşu 50 s). PDR, PSR, MAC ve
-     gecikme burada tanımlıdır; evre metrikleri tanımlı değildir.
-  3. Kapı koşu başına süreyi ÖLÇER ve seçilen tohum sayısı için bandı basar.
-     Evre metriklerini ölçen tam uzunluk kipi (`--tam`) yalnız ETX kâhini ve
-     iki karıştırıcılı kolla sınırlıdır; bandı 30 dk'yı aşıyorsa önce sorulur.
+Aletin kendi denetimi (`--kapi`, kısa pencere, tek tohum):
 
-🔒 ALETİN KENDİ KAPISI (`--kapi`, kısa pencere, tek tohum)
-=========================================================
-  1. Düz `Kosu`, `duzeltilmis` kiple BİREBİR aynı parmak izini verir. Y2'den
-     önceki kodda (11 Eylül 2026 öncesi) karşılaştırma `mevcut` kiple
-     yapılıyordu, çünkü o gün düz koşu kusurlu semantiği taşıyordu.
-  2. `mevcut` kolda seyirci kredisi en az bir senaryoda > 0 — kusur bu
-     kurulumda gerçekten var (Y2'den sonra bilerek yeniden üretiliyor);
-     yoksa ölçüm boş geçerdi.
-  3. `duzeltilmis` kolda seyirci kredisi = 0 — düzeltme gerçekten uygulanıyor.
-  4. Bütün koşularda korunum + mutabakat + iletim sonucu kapalı kümesi geçerli.
-Kapı geçmeden ölçüm başlamaz.
+  1. Düz `Kosu`, `duzeltilmis` kiple birebir aynı parmak izini verir.
+  2. `mevcut` kolda seyirci kredisi en az bir senaryoda > 0.
+  3. `duzeltilmis` kolda seyirci kredisi = 0.
+  4. Bütün koşularda korunum, mutabakat ve iletim sonucu geçerli.
 
-🔒 Y2 KAPISI (`y2kapi <etiket>`) — `v2/07` §18 Y2
-=================================================
-Simülatördeki düzeltmenin, Y2'den ÖNCE ölçülmüş `duzeltilmis` kipin aynısı
-olduğunu sınar: düz koşunun parmak izi, kayıttaki `duzeltilmis` satırla her
-kol × kâhin × tohumda birebir aynı olmalı.
+Y2 denetimi (`y2kapi <etiket>`): düz koşunun parmak izi, düzeltmeden önce
+kaydedilmiş `duzeltilmis` satırla her kol, kâhin ve tohumda birebir aynı
+olmalıdır.
 """
 
 from __future__ import annotations
@@ -119,13 +81,13 @@ from kalibrasyon import dunya_secimi as DS  # noqa: E402  (K-183)
 from kalibrasyon.kahin import (EnGuvenilirKahin,  # noqa: E402
                                EnKisaYolKahin, KanalGrafigi)
 
-# 🔒 40 tohumluk çözünürlük — köken defterinde `OLCULMUS`.
-# Üretici: `python -u kalibrasyon/cozunurluk.py --tohum 40` (10 Eylül 2026).
+# 40 tohumluk çözünürlük. Üretici: `python -u kalibrasyon/cozunurluk.py --tohum
+# 40`.
 COZUNURLUK_R = 0.0318
 
 DIZIN = KOK / "ciktilar2" / "onay_semantigi"
 
-# Kalibrasyon sayılarının üretildiği kollar: iki mobilite × karıştırıcısız ve
+# Kalibrasyon sayılarının üretildiği kollar: iki mobilite, karıştırıcısız ve
 # referans karıştırıcı sınıfı.
 SENARYOLAR = ("statik-yok", "statik-surekli", "bagimsiz-yok",
               "bagimsiz-surekli")
@@ -133,11 +95,9 @@ TAM_SENARYOLAR = ("statik-surekli", "bagimsiz-surekli")
 KAHINLER = {EnGuvenilirKahin.ad: EnGuvenilirKahin,
             EnKisaYolKahin.ad: EnKisaYolKahin}
 KARAR_METRIKLERI = ("pdr_pencere", "sok_derinligi", "toparlanma_tamligi")
-# ⚠️ `psr_pencere` 11 Eylül 2026'daki `kisa_2026-09-11` ölçümünde ONAYA DAYALI
-# orandı (`mac_gonderim_basarili / mac_deneme`). Y1'den sonra (`v2/07` §18,
-# K-115) aynı ad alıcı tarafındaki PSR'dir; onaya dayalı oran
-# `mac_basari_orani_pencere` adını taşır. Eski dosya yeniden analiz edilirse
-# sütun eski tanımla okunur.
+# `psr_pencere` eski `kisa_2026-09-11` ölçümünde onaya dayalı orandı; Y1'den
+# sonra (K-115) alıcı tarafındaki PSR'dir. Onaya dayalı oranın adı
+# `mac_basari_orani_pencere`dir.
 BETIMLEYICI = ("psr_pencere", "gecikme_ort_s_pencere",
                "gecikme_p95_s_pencere", "mac_deneme", "mac_gonderim_basarili",
                "mac_onaysiz_onay", "mac_onaysiz_veri", "mac_vazgecme",
@@ -146,18 +106,17 @@ KIPLER = ("mevcut", "duzeltilmis")
 
 
 def _kisa_pencere() -> dict:
-    """Duyarlılık denetiminin penceresi — karıştırıcı ölçüm boyunca açık."""
+    """Kısa pencere; karıştırıcı ölçüm boyunca açık."""
     return dict(karistirici_baslangic_s=5.0, isinma_s=10.0,
                 olcum_bitis_s=40.0, kosu_bitis_s=50.0)
 
 
-# ==========================================================================
 class OlcenKosu(Kosu):
-    """Veri onayı dalını SAYAN ve istenirse DÜZELTEN `Kosu`.
+    """Veri onayı dalını sayan ve istenirse düzelten `Kosu`.
 
-    🔒 Onay dışındaki her çerçeve tipi hiç değişmeden `Kosu`ya gider. Onay
-    dalı `Kosu._cerceve_bitti`nin satır satır aynısıdır; tek eklemeler sayım
-    ve `duzeltilmis` kipte seyirci onayının işlenmemesidir.
+    Onay dışındaki çerçeveler değişmeden `Kosu`ya gider. Onay dalı
+    `Kosu._cerceve_bitti`ninkiyle aynıdır; eklenenler sayım ve `duzeltilmis`
+    kipte seyirci onayının işlenmemesidir.
     """
 
     def __init__(self, kur, protokol_fabrikasi, duzeltilmis: bool) -> None:
@@ -194,10 +153,9 @@ class OlcenKosu(Kosu):
             if kabul:
                 self.seyirci_kredisi += 1
                 self._seyirci_kredili.add(anahtar)
-        # 🔒 Y2'den sonra (11 Eylül 2026) `teslim.onay_alindi` onayı yalnız
-        # çözen düğüm göndericinin kendisiyse işler. `mevcut` kip eski kusuru
-        # BİLEREK yeniden üretir: seyircinin çözdüğü onayı gönderen çözmüş
-        # gibi işler. Gönderenin kendi çözdüğü onayda iki çağrı aynıdır.
+        # Y2'den sonra `teslim.onay_alindi` onayı yalnız gönderici çözdüyse
+        # işler. `mevcut` kip eski davranışı yeniden üretir: seyircinin çözdüğü
+        # onayı gönderen çözmüş gibi işler.
         onay_alindi(self, hedef, bilgi)
 
     @property
@@ -206,10 +164,9 @@ class OlcenKosu(Kosu):
         return len(self._seyirci_kredili - self._gonderen_cozdu)
 
 
-# ==========================================================================
 def _kos(senaryo: str, tohum: int, kahin: str, kip: str,
          pencere: dict) -> dict:
-    """Tek koşu. `kip`: `duz` (saf `Kosu`) · `mevcut` · `duzeltilmis`."""
+    """Tek koşu. `kip`: `duz` (saf `Kosu`), `mevcut` ya da `duzeltilmis`."""
     kfg = DS.konfig(kol="onay_semantigi", senaryo=senaryo, tohum=tohum,
                  **pencere)
     kur = kurulum_yap(kfg)
@@ -238,7 +195,7 @@ def _kos(senaryo: str, tohum: int, kahin: str, kip: str,
         seyirci_kredisi=kosu.seyirci_kredisi if olcen else None,
         gonderen_kredisi=kosu.gonderen_kredisi if olcen else None,
         hayalet_kredi=kosu.hayalet_kredi if olcen else None,
-        # PARMAK İZİ — kapı 1: alt sınıf ölçüleni değiştiriyor mu?
+        # Parmak izi: alt sınıf ölçüleni değiştiriyor mu.
         iz=[m.get("teslim_paket"), m.get("mac_deneme"),
             m.get("kontrol_cerceve"), m.get("mac_gonderim_basarili"),
             repr(m.get("gecikme_ort_s_pencere")), repr(m.get("pdr_pencere"))],
@@ -247,7 +204,7 @@ def _kos(senaryo: str, tohum: int, kahin: str, kip: str,
 
 
 def _is(gorev):
-    """Havuz işçisi. 🔒 Modül düzeyinde — Windows `spawn` başka türlü seçemez."""
+    """Havuz işçisi; Windows `spawn` için modül düzeyinde."""
     try:
         return gorev, _kos(*gorev), None
     except Exception as hata:                       # noqa: BLE001
@@ -271,9 +228,8 @@ def _gorevler(tohum_sayisi: int, tam: bool) -> list[tuple]:
             for k in KAHINLER for kip in KIPLER]
 
 
-# ==========================================================================
 def kapi(isci: int, tohum_sayisi: int) -> bool:
-    """Aletin kendi dört kapısı + koşu başına süre ve ölçüm bandı."""
+    """Aletin dört denetimi, koşu başına süre ve ölçüm bandı."""
     _baslik("K - ALETIN KENDI KAPISI  (kisa pencere · tek tohum · ETX kahini)")
     kahin = EnGuvenilirKahin.ad
     senaryolar = ("statik-surekli", "bagimsiz-surekli")
@@ -285,14 +241,13 @@ def kapi(isci: int, tohum_sayisi: int) -> bool:
 
     hatalar = [(g, h) for g, c, h in ham if h is not None]
     for g, h in hatalar:
-        print(f"  🔴 {g[0]} {g[3]}: {h}")
+        print(f"  HATA {g[0]} {g[3]}: {h}")
     if hatalar:
         return False
 
     g1 = g3 = g4 = True
-    # 🔒 Y2'den sonra (11 Eylül 2026) düz `Kosu` DÜZELTİLMİŞ semantiği taşır;
-    # kapı 1 düz koşuyu `duzeltilmis` kiple karşılaştırır. Y2'den önce
-    # `mevcut` kiple karşılaştırıyordu — K-114 §4.2'deki ölçüm o kodla koştu.
+    # Y2'den sonra düz `Kosu` düzeltilmiş semantiği taşır, bu yüzden
+    # `duzeltilmis` kiple karşılaştırılır.
     print(f"  {'senaryo':<18} {'iz duz==duzelt.':>15} {'seyirci(mevcut)':>16} "
           f"{'hayalet':>8} {'seyirci(duzelt.)':>17} {'gecerli':>8} "
           f"{'sure_s':>8}")
@@ -316,13 +271,11 @@ def kapi(isci: int, tohum_sayisi: int) -> bool:
                    ("2) kusur bu kurulumda tetikleniyor", g2),
                    ("3) duzeltme uygulaniyor", g3),
                    ("4) korunum + mutabakat + iletim sonucu", g4)):
-        print(f"  {ad:<42} {'OK' if ok else '🔴 KALDI'}")
+        print(f"  {ad:<42} {'OK' if ok else 'KALDI'}")
     hepsi = g1 and g2 and g3 and g4
 
-    # 🔒 SÜRE ÖLÇÜLÜR, TAHMİN EDİLMEZ — ilk tasarımın dersi.
-    # Bant katsayıları da ölçümden: bu aletin kısa ölçümü `n · en_uzun / isci`nin
-    # 1,21 katı (80 koşu, 28,0 dk) ve 1,27 katı (48 koşu, 17,3 dk) sürdü
-    # (K-114 §4.2). İlk sürümün 0,6–1,3 bandı ancak yetmişti.
+    # Süre ölçülür. Bant katsayıları da ölçümden: kısa ölçüm `n · en_uzun /
+    # isci`nin 1,21 ile 1,27 katı sürdü (K-114 §4.2).
     en_uzun = max(c["sure_s"] for c, _ in sonuc.values())
     n_kisa = len(_gorevler(tohum_sayisi, tam=False))
     merkez = n_kisa * en_uzun / isci / 60
@@ -332,16 +285,15 @@ def kapi(isci: int, tohum_sayisi: int) -> bool:
           f"· BANT {merkez * 0.9:.0f}–{merkez * 1.6:.0f} dk "
           f"(tum kosular; --devam'da yalniz kalanlar kosar)")
     print()
-    print(f"  {'🟢 KAPI GECTI' if hepsi else '🔴 KAPI GECMEDI'}")
+    print(f"  {'KAPI GECTI' if hepsi else 'KAPI GECMEDI'}")
     return hepsi
 
 
-# ==========================================================================
 def olc(etiket: str, tohum_sayisi: int, isci: int, tam: bool,
         devam: bool) -> int:
     yol = DIZIN / f"{etiket}.jsonl"
     if yol.exists() and not devam:
-        print(f"  🔴 {yol} zaten var. Kaldigi yerden surdurmek icin --devam.")
+        print(f"  {yol} zaten var. Kaldigi yerden surdurmek icin --devam.")
         return 1
     gorevler = _gorevler(tohum_sayisi, tam)
     yapilmis = set(_oku(etiket)) if yol.exists() else set()
@@ -356,9 +308,9 @@ def olc(etiket: str, tohum_sayisi: int, isci: int, tam: bool,
                 havuz.imap_unordered(_is, kalan, chunksize=1), start=1):
             if h is not None:
                 hata_sayisi += 1
-                print(f"  🔴 HATA {g[:4]}: {h}")
+                print(f"  HATA {g[:4]}: {h}")
             else:
-                # 🔒 ANINDA YAZILIR — ilk tasarımın kaybettiği şey.
+                # Sonuç hemen yazılır; kesilen ölçüm kaybolmaz.
                 yazici.yaz({"senaryo": g[0], "tohum": g[1], "kahin": g[2],
                             "kip": g[3], "cikti": c})
             if i % adim == 0 or i == len(kalan):
@@ -366,7 +318,7 @@ def olc(etiket: str, tohum_sayisi: int, isci: int, tam: bool,
                       f"{(time.perf_counter() - t0) / 60.0:.1f} dk",
                       flush=True)
     if hata_sayisi:
-        print(f"  🔴 {hata_sayisi} kosu hata verdi")
+        print(f"  {hata_sayisi} kosu hata verdi")
     return analiz(etiket)
 
 
@@ -382,7 +334,7 @@ def _oku(etiket: str) -> dict:
 
 def _esli(degerler: dict, senaryo: str, kahin: str, metrik: str
           ) -> tuple[float, float, float, float, int] | None:
-    """(ort mevcut, ort düzeltilmiş, ort fark, 2·SE fark, n) — eşleştirilmiş."""
+    """(ort mevcut, ort düzeltilmiş, ort fark, 2·SE fark, n), eşleştirilmiş."""
     tohumlar = sorted({a[3] for a in degerler if a[0] == senaryo
                        and a[1] == kahin})
     cift = []
@@ -408,8 +360,8 @@ def _karar(fark: float, se2: float) -> str:
     if abs(fark) + se2 < COZUNURLUK_R:
         return "COZUNURLUK ALTINDA"
     if abs(fark) - se2 > COZUNURLUK_R:
-        return "🔴 COZUNURLUK USTUNDE"
-    return "⚠️ KARAR YOK"
+        return "COZUNURLUK USTUNDE"
+    return "KARAR YOK"
 
 
 def analiz(etiket: str) -> int:
@@ -460,15 +412,13 @@ def analiz(etiket: str) -> int:
     return 0
 
 
-# ==========================================================================
 def y2_kapisi(etiket: str, isci: int, tohum_sayisi: int) -> bool:
-    """Y2 kapısı — `sim2`deki düzeltme, ölçülen `duzeltilmis` kipin AYNISI mı?
+    """`sim2`deki düzeltme, ölçülen `duzeltilmis` kiple aynı mı (Y2).
 
-    🔒 Karşılaştırılan şey, Y2'den ÖNCE kod değişmeden kaydedilmiş satırlardır
-    (`<etiket>.jsonl`, kip `duzeltilmis`). Bugünkü düz `Kosu` aynı kol, kâhin
-    ve tohumda aynı parmak izini vermiyorsa düzeltme ölçülenden farklı bir şey
-    yapıyordur. Aradaki Y1'in davranışı değiştirmediği ayrıca regresyonla
-    denetlenir (K-115).
+    Karşılaştırılan şey düzeltmeden önce kaydedilmiş satırlardır
+    (`<etiket>.jsonl`). Düz `Kosu` aynı kol, kâhin ve tohumda aynı parmak izini
+    vermelidir. Y1'in davranışı değiştirmediği ayrıca regresyonla denetlenir
+    (K-115).
     """
     kayit = _oku(etiket)
     gorevler = [(s, t, k, "duz", _kisa_pencere())
@@ -480,31 +430,31 @@ def y2_kapisi(etiket: str, isci: int, tohum_sayisi: int) -> bool:
              if (g[0], g[2], "duzeltilmis", g[1]) not in kayit]
     if eksik:
         for g in eksik:
-            print(f"  🔴 kayitta yok: {g}")
+            print(f"  kayitta yok: {g}")
         return False
     with Pool(min(isci, len(gorevler))) as havuz:
         ham = havuz.map(_is, gorevler, chunksize=1)
     hepsi = True
     for g, c, h in ham:
         if h is not None:
-            print(f"  🔴 {g[:3]}: {h}")
+            print(f"  HATA {g[:3]}: {h}")
             hepsi = False
             continue
         beklenen = kayit[(g[0], g[2], "duzeltilmis", g[1])]["iz"]
         ayni = c["iz"] == beklenen and c["gecerli"]
         hepsi = hepsi and ayni
         print(f"  {g[0]:<18} {g[2]:<20} tohum {g[1]}  "
-              f"{'BIREBIR' if ayni else '🔴 FARKLI'}")
+              f"{'BIREBIR' if ayni else 'FARKLI'}")
         if not ayni:
             print(f"      bugun   : {c['iz']} · gecerli {c['gecerli']}")
             print(f"      kayitli : {beklenen}")
     print()
-    print(f"  {'🟢 Y2 KAPISI GECTI' if hepsi else '🔴 Y2 KAPISI GECMEDI'}")
+    print(f"  {'Y2 KAPISI GECTI' if hepsi else 'Y2 KAPISI GECMEDI'}")
     return hepsi
 
 
 if __name__ == "__main__":
-    # 🔒 Windows `spawn` korumasi — Pool bu blok disinda acilmaz.
+    # Windows `spawn` için: havuz bu blok dışında açılmaz.
     arguman = sys.argv[1:]
     isci_sayisi = 10
     tohum = 8
@@ -520,7 +470,7 @@ if __name__ == "__main__":
         raise SystemExit(analiz(arguman[1]))
     if len(arguman) >= 2 and arguman[0] == "olc":
         if not kapi(isci_sayisi, tohum):
-            print("  🔴 KAPI GECMEDI — olcum baslatilmadi")
+            print("  KAPI GECMEDI — olcum baslatilmadi")
             raise SystemExit(1)
         raise SystemExit(olc(arguman[1], tohum, isci_sayisi,
                              tam="--tam" in arguman,

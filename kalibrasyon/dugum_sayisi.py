@@ -1,34 +1,25 @@
-"""
-DÜĞÜM SAYISI — C1 (`v2/12` §3 C1 · `v2/04` K-124 · `v2/07` §09.4).
+"""Düğüm sayısı (`v2/12` §3 C1, `v2/04` K-124, `v2/07` §09.4).
 
 Üretici:
     PYTHONIOENCODING=utf-8 python -u kalibrasyon/dugum_sayisi.py
 
-🔒 ÖLÇÜT TARAMADAN ÖNCE İLAN EDİLDİ — öğrenci onayı 15 Eylül 2026 (K-124):
+Ölçüt (taramadan önce ilan edildi):
 
-    SERT KISIT 1 — statik kolda tohumların HİÇBİRİNDE ulaşılamaz çift yok.
-    SERT KISIT 2 — yere toplama deseninde kaynakların ≥ %90'ı için geçide
-                   DÜĞÜM-AYRIK İKİNCİ bir yol var. Karıştırma altında yeniden
-                   yönlendirmeye yer kalmasının ölçüsü budur: tek yolu olan
-                   bir kaynak için yönlendirme protokolünün yapabileceği bir
-                   şey yoktur ve ölçülen şey protokol değil, topolojidir.
-    AMAÇ         — iki kısıtı da geçen adaylar arasında KOŞU MALİYETİ EN
-                   KÜÇÜK olan N.
+  - Kısıt 1: statik kolda tohumların hiçbirinde ulaşılamaz çift yok.
+  - Kısıt 2: yere toplama deseninde kaynakların en az %90'ı için geçide
+    düğüm-ayrık ikinci bir yol var. Tek yolu olan bir kaynakta yönlendirme
+    protokolünün yapabileceği bir şey yoktur.
+  - Amaç: iki kısıtı da geçen adaylar arasında koşu maliyeti en küçük olan N.
 
-🔒 ALAN N İLE ÖLÇEKLENİR, AYRICA TARANMAZ: yoğunluk sabit kalsın diye
-`alan(N) = ALAN_CAPASI_M × √(N / CAPA_N)`. 1800 m, N = 40 için ölçülmüş
-çapadır (`calisma_noktasi.py`: kopukluğun sıfır kaldığı en büyük alan) ve
-aynı yoğunluğu korumak alanın √N ile büyümesi demektir — `bag_kumesi.py` §J
-bu kuralı zaten kullanıyor. Alanı N başına yeniden taramak, aynı ölçütü beş
-kez koşturmak olurdu (~2 saat) ve yoğunluk çapası zaten ölçülmüş.
+Alan N ile ölçeklenir, ayrıca taranmaz: yoğunluk sabit kalsın diye `alan(N) =
+ALAN_CAPASI_M × √(N / CAPA_N)`. 1800 m, N = 40 için ölçülmüş çapadır
+(`calisma_noktasi.py`).
 
-⚠️ MALİYET ÖLÇÜLÜR, VARSAYILMAZ. "N² ile büyür" bir kestirimdir; gerçek
-maliyet kanal hesabının yoğunluğuna ve trafiğe de bağlıdır. Her aday için
-kısa pencereli bir koşu ZAMANLANIR (aynı protokol, aynı tohum, yere toplama).
+Koşu maliyeti varsayılmaz; her aday için kısa pencereli bir koşunun süresi
+ölçülür.
 
-🔴 BAĞ TANIMI KÂHİN GRAFİĞİDİR (gölgeleme ve sönümleme dâhil, yeniden
-denemelerle atlama başarısı ≥ `ATLAMA_ESIGI`). Geometrik disk DEĞİL: K-096 o
-diskin veri yolunda hiçbir yeri kapamadığını ölçtü.
+Bağ tanımı kâhin grafiğidir: gölgeleme ve sönümleme dâhil, yeniden denemelerle
+atlama başarısı ≥ `ATLAMA_ESIGI` (K-096).
 """
 
 from __future__ import annotations
@@ -51,37 +42,34 @@ from sim2.kosum.kurulum import kurulum_yap  # noqa: E402
 from sim2.yapilandirma.konfig import Konfig  # noqa: E402
 from kalibrasyon import dunya_secimi as DS  # noqa: E402  (K-183)
 
-# Aday düğüm sayıları — `12` §3 C1'in aralığı (30–50), beş nokta.
+# Aday düğüm sayıları (`12` §3 C1).
 ADAYLAR: tuple[int, ...] = (30, 35, 40, 45, 50)
-# Kısıtların ölçüldüğü tohum sayısı; alan seçimindeki ölçütle AYNI (30 tohum).
+# Kısıtların ölçüldüğü tohumlar; alan seçimindekiyle aynı.
 TOHUMLAR = range(1000, 1030)
 # Yoğunluk çapası: N = 40 için ölçülmüş alan (`calisma_noktasi.py`).
 ALAN_CAPASI_M: float = 1800.0
 CAPA_N: int = 40
-# Sert kısıt 2'nin eşiği: kaynakların en az bu payı için ikinci yol.
+# Kısıt 2'nin eşiği: kaynakların en az bu payı için ikinci yol.
 ALTERNATIF_ORAN: float = 0.90
-# 🔒 Ana deney tohumları (`06` §2). Yalnız GRAFİK ölçümü için — hiçbir kol
-# koşulmaz, mühür bozulmaz (`ana_deney_bolunmesi`).
+# Ana deney tohumları (`06` §2); yalnız grafik ölçümü için, hiçbir kol
+# koşulmaz.
 ANA_DENEY_TOHUMLARI = range(2000, 2040)
-# 🔒 B6 ölçümünün kolları ve anları. Kollar `MOBILITE_KOLLARI`nin tamamı:
-# bölünme yalnız hareketle doğabilir, o yüzden statik kol bir KONTROLDÜR
-# (orada sıfır çıkmazsa ölçümün kendisi bozuktur).
+# Bölünme ölçümünün kolları. Bölünme yalnız hareketle doğabilir; statik kol
+# kontroldür, orada sıfır çıkmalıdır.
 BOLUNME_KOLLARI: tuple[str, ...] = ("statik", "bagimsiz", "gorev", "formasyon")
-# Ölçüm penceresi [50; 320) — dokuz an, `karistirici_gucu.py`nin ızgarasıyla
-# aynı mantık: periyodik bir yapıyla ÖRTÜŞMEYEN aralık.
+# Ölçüm penceresi [50; 320) s içinde, periyodik yapılarla örtüşmeyen dokuz an.
 BOLUNME_ANLARI: tuple[float, ...] = tuple(50.0 + k * 31.1 for k in range(9))
 
 
 def _alan_capasi_m() -> float:
-    """🔴 K-188: çapa SEÇİLİ dünyadan. Sabit (1800 m) eski dünyanındır;
-    referans dünyada kullanılsaydı araç `--dunya referans_2026` ile bile
-    1800 m'lik alan kurardı (K-187'nin sınıfı, ikinci örnek)."""
+    """Çapa seçili dünyadan alınır (K-188); sabit 1800 m yalnız eski dünya
+    içindir."""
     return (DS.konfig(kol="dugum_sayisi").alan_en_m if DS.referans_mi()
             else ALAN_CAPASI_M)
 
 
 def alan_m(n: int) -> float:
-    """Yoğunluğu sabit tutan alan — çapadan TÜRETİLİR, taranmaz."""
+    """Yoğunluğu sabit tutan alan; çapadan türetilir."""
     return _alan_capasi_m() * math.sqrt(n / CAPA_N)
 
 
@@ -92,7 +80,6 @@ def _konfig(n: int, tohum: int, **ek) -> Konfig:
                   **ek)
 
 
-# ==========================================================================
 def _bilesenler(komsu: list[list[int]]) -> list[list[int]]:
     n = len(komsu)
     gorulen = [False] * n
@@ -114,7 +101,7 @@ def _bilesenler(komsu: list[list[int]]) -> list[list[int]]:
 
 
 def _ulasilamaz_cift(komsu: list[list[int]]) -> int:
-    """Birbirine ULAŞAMAYAN düğüm çifti sayısı — sert kısıt 1."""
+    """Birbirine ulaşamayan düğüm çifti sayısı (kısıt 1)."""
     n = len(komsu)
     toplam = n * (n - 1) // 2
     icinde = sum(len(b) * (len(b) - 1) // 2 for b in _bilesenler(komsu))
@@ -123,12 +110,11 @@ def _ulasilamaz_cift(komsu: list[list[int]]) -> int:
 
 def _iki_ayrik_yol_var_mi(komsu: list[list[int]], kaynak: int,
                           hedef: int) -> bool:
-    """Kaynaktan hedefe DÜĞÜM-AYRIK iki yol var mı?
+    """Kaynaktan hedefe düğüm-ayrık iki yol var mı.
 
-    🔒 Düğüm bölmeli akış: her ara düğüm `giriş → çıkış` kenarıyla bir
-    KAPASİTEYE indirgenir, böylece "düğüm-ayrık" kısıtı kenar akışına döner.
-    Açgözlü "bir yol bul, düğümlerini sil, tekrar ara" yöntemi ikinci yolu
-    OLDUĞUNDAN AZ bulur; ölçüt bir kapı olduğu için tam cevap gerekir.
+    Düğüm bölmeli akış kullanılır: her ara düğüm `giriş → çıkış` kenarıyla bir
+    kapasiteye indirgenir. Açgözlü "bir yol bul, düğümlerini sil, tekrar ara"
+    yöntemi ikinci yolu olduğundan az bulur.
     """
     n = len(komsu)
     kap: dict[tuple[int, int], int] = defaultdict(int)
@@ -167,7 +153,7 @@ def _iki_ayrik_yol_var_mi(komsu: list[list[int]], kaynak: int,
 
 
 def _is(gorev):
-    """Bir (N, tohum) — iki kısıtın ölçümü. Havuz işçisi."""
+    """Bir (N, tohum) için iki kısıtın ölçümü; havuz işçisi."""
     n, tohum = gorev
     try:
         kfg = _konfig(n, tohum)
@@ -194,18 +180,11 @@ def _is(gorev):
 
 
 def _bolunme_isi(gorev):
-    """Bir (mobilite kolu, tohum) — pencere boyunca bölünme. Havuz işçisi.
+    """Bir (mobilite kolu, tohum) için pencere boyunca bölünme; havuz işçisi.
 
-    🔒 BAĞ TANIMI KÂHİN GRAFİĞİDİR ve bu bir düzeltmedir (16 Eylül 2026).
-    İlk denemede bölünme `sim2/olcum/kopma.py`nin YAVAŞ SINR tanımıyla, koşu
-    içinde sayılmıştı. Ölçüldü ve geri alındı: aynı tohumda, aynı anda yavaş
-    SINR grafiği 55 bağ / derece 2,75 ve TEK PARÇA DEĞİL, kâhin grafiği ise
-    162 bağ / derece 8,10 ve TEK PARÇA. Yani yavaş SINR grafiği zaten hep
-    bölünmüştür ve o tanımla "bölünme" her satıra %100 yazardı — ölçtüğü şey
-    ağın bölünmesi değil, tek denemelik bir eşiğin seyrekliği olurdu.
-
-    🔒 Kâhin grafiği çalışma noktasının SEÇİLDİĞİ tanımdır (C1 ve
-    `calisma_noktasi.py`), yani bu sayı o kararla doğrudan kıyaslanabilir.
+    Bağ tanımı, çalışma noktasının seçildiği kâhin grafiğidir. Yavaş SINR
+    tanımı (`sim2/olcum/kopma.py`) burada kullanılmaz: o grafik hep parçalıdır
+    (aynı anda derece 2,75; kâhin grafiğinde 8,10).
     """
     kol, tohum = gorev
     try:
@@ -231,7 +210,7 @@ def _bolunme_isi(gorev):
 
 
 def _maliyet_s(n: int) -> float:
-    """Kısa pencereli bir koşunun duvar saati — maliyet ÖLÇÜLÜR."""
+    """Kısa pencereli bir koşunun duvar saati."""
     from protokoller.kosum_kosumu import DogrudanKomsu
     kfg = _konfig(n, 1000, senaryo="statik-surekli",
                   karistirici_baslangic_s=5.0, isinma_s=10.0,
@@ -243,26 +222,15 @@ def _maliyet_s(n: int) -> float:
 
 
 def ana_deney_bolunmesi(isci: int = 6) -> int:
-    """ANA DENEY TOHUMLARI (2000–2039) — kanal grafiği bölünmüş mü? (denetim B6)
+    """Ana deney tohumlarında (2000-2039) kanal grafiği bölünmüş mü.
 
-    🔴 NEDEN. C1 (K-125) çalışma noktasının **uçurumun kenarında** olduğunu
-    ölçtü: 1800 m / N = 40'ta kopukluk olasılığı 120 tohumla **%0,8**.
-    40 tohumluk ana deneyde en az bir kopuk tohum görme olasılığı
-    `1 − 0,992^40 ≈ %27`. Böyle bir tohumda teslim oranı **protokolden
-    bağımsız** bir sebeple çöker — ve sonuç satırının kapsam bölümünde bunu
-    söyleyen hiçbir alan yoktu.
+    120 tohumda kopukluk olasılığı %0,8 ölçüldü (K-125); 40 tohumda en az bir
+    kopuk tohum olasılığı `1 − 0,992^40 ≈ %27`dir ve böyle bir tohumda teslim
+    protokolden bağımsız düşer.
 
-    🔒 MÜHRÜ BOZMAZ. `06` §0.2'nin kuralı *"ana deney tohumları mühürden önce
-    HİÇBİR KOLDA KOŞULMAZ"*tır. Burada hiçbir kol koşulmuyor: yalnız kanal
-    grafiği kuruluyor (`KanalGrafigi`), hiçbir protokol çalışmıyor, hiçbir
-    metrik üretilmiyor, hiçbir paket doğmuyor. Grafik protokolden bağımsızdır
-    ve sonuç hakkında bilgi VERMEZ — hangi protokolün kazanacağına dair tek
-    bir bit bile sızmaz. ⚠️ Bu yüzden bu bölüm `_maliyet_s`i ÇAĞIRMAZ: o
-    gerçek bir koşu başlatır ve kuralı çiğnerdi.
-
-    🔒 Tanım C1'inkinin AYNISI — aynı işçi (`_is`), aynı kâhin grafiği, aynı
-    "kopuk tohum = ulaşılamaz çift > 0" ölçütü. İkinci bir tanım yazmak, iki
-    tanımın bir gün ayrışması demek olurdu.
+    Hiçbir kol koşulmaz (`06` §0.2): yalnız kanal grafiği kurulur, protokol
+    çalışmaz, metrik üretilmez. Bu yüzden gerçek bir koşu başlatan `_maliyet_s`
+    çağrılmaz. Tanım C1'inkiyle aynıdır.
     """
     tohumlar = list(ANA_DENEY_TOHUMLARI)
     print("ANA DENEY TOHUMLARININ BOLUNMESI — B6 (`v2/12` §3)")
@@ -272,7 +240,7 @@ def ana_deney_bolunmesi(isci: int = 6) -> int:
     print(f"  pencere boyunca {len(BOLUNME_ANLARI)} an: "
           f"{BOLUNME_ANLARI[0]:.0f}–{BOLUNME_ANLARI[-1]:.0f} s")
     print("  bag: KAHIN GRAFIGI · bolunmus an = ulasilamaz cift > 0")
-    print("  🔒 HICBIR KOL KOSULMUYOR — yalniz grafik kuruluyor (muhur bozulmaz)")
+    print("  HICBIR KOL KOSULMUYOR — yalniz grafik kuruluyor (muhur bozulmaz)")
     print()
     gorevler = [(kol, t) for kol in BOLUNME_KOLLARI for t in tohumlar]
     with Pool(isci) as havuz:
@@ -295,25 +263,25 @@ def ana_deney_bolunmesi(isci: int = 6) -> int:
         toplam_kopuk += len(kopuk)
         pay = ist.mean(s["bolunmus_an"] / s["an"] for _t, s in kayit)
         der = ist.mean(s["derece"] for _t, s in kayit)
-        isaret = " 🔴" if kopuk else ""
+        isaret = " !" if kopuk else ""
         print(f"  {kol:<20}{len(kopuk):>10}/{len(kayit):<5}{pay:>17.2%}"
               f"{der:>12.2f}{isaret}")
         for t, s in kopuk:
-            print(f"      🔴 tohum {t}: {s['bolunmus_an']}/{s['an']} anda "
+            print(f"      tohum {t}: {s['bolunmus_an']}/{s['an']} anda "
                   f"bolunmus · en cok {s['en_cok_ulasilamaz']} ulasilamaz cift")
     print()
     print(f"  bolunmus (kol, tohum) cifti : {toplam_kopuk}/{len(gorevler)}")
     if hatali:
-        print(f"  🔴 HATA: {hatali[:3]}")
+        print(f"  HATA: {hatali[:3]}")
         return 1
     print()
-    print("  🔒 Bu sayi bir KAPI DEGIL, bir BEYANDIR: kopuk bir tohum")
+    print("  Bu sayi bir KAPI DEGIL, bir BEYANDIR: kopuk bir tohum")
     print("     'kotu tohum' degildir ve ATILMAZ — atmak secilim yanliligi")
     print("     olurdu. Bolunmus bir (kol, tohum) ciftinde teslim kaybinin")
     print("     bir kismi YONLENDIRMEDEN BAGIMSIZDIR ve o tohum raporda")
     print("     ISIMLE anilir; betimleyici tablolar ve evre metrikleri")
     print("     orada ayrica okunur.")
-    print("  ⚠️ KARISTIRICI BU TANIMIN DISINDA: olculen sey TOPOLOJININ")
+    print("  KARISTIRICI BU TANIMIN DISINDA: olculen sey TOPOLOJININ")
     print("     bolunmesidir. Karistirmanin actigi gecici kopukluk evre")
     print("     metrikleriyle olculur.")
     return 0
@@ -335,7 +303,7 @@ def main(isci: int = 6) -> int:
         ham = havuz.map(_is, gorevler, chunksize=1)
     hata = next((h for _s, h in ham if h is not None), None)
     if hata:
-        print(f"  🔴 gorev PATLADI: {hata[:200]}")
+        print(f"  gorev PATLADI: {hata[:200]}")
         return 1
 
     print(f"  {'N':>4} {'alan m':>8} {'derece':>8} {'kopuk tohum':>12} "
@@ -356,18 +324,18 @@ def main(isci: int = 6) -> int:
                    "kopuk": kopuk, "oran": oran, "maliyet": maliyet}
         print(f"  {n:>4} {alan_m(n):>8.0f} {ozet[n]['derece']:>8.2f} "
               f"{kopuk:>12} {oran:>9.1%} {maliyet:>10.1f} "
-              f"{'EVET' if k1 else '🔴 HAYIR':>7} "
-              f"{'EVET' if k2 else '🔴 HAYIR':>7}")
+              f"{'EVET' if k1 else 'HAYIR':>7} "
+              f"{'EVET' if k2 else 'HAYIR':>7}")
 
     print()
     if not gecenler:
-        print("  🔴 HICBIR ADAY IKI KISITI BIRDEN GECMEDI — bu bir BULGUDUR:")
+        print("  HICBIR ADAY IKI KISITI BIRDEN GECMEDI — bu bir BULGUDUR:")
         print("     bu calisma noktasinda yere toplama deseni yeniden")
         print("     yonlendirmeye yer birakmiyor. Alan ya da guc yeniden")
         print("     secilmeden N secilemez.")
         return 1
     maliyet, secilen = min(gecenler)
-    print(f"  🟢 SECILEN: N = {secilen} · alan {alan_m(secilen):.0f} m · "
+    print(f"  SECILEN: N = {secilen} · alan {alan_m(secilen):.0f} m · "
           f"maliyet {maliyet:.1f} s · derece {ozet[secilen]['derece']:.2f} · "
           f"iki yollu {ozet[secilen]['oran']:.1%}")
     print("     Iki sert kisiti da gecen EN UCUZ aday. Sayi ELLE KONMADI.")
@@ -375,10 +343,9 @@ def main(isci: int = 6) -> int:
 
 
 if __name__ == "__main__":
-    DS.secimi_oku()                         # K-187: --dunya
+    DS.secimi_oku()                         # K-187
     print(f"  DUNYA: {DS.secili()}")
-    # 🔒 Windows `spawn` korumasi — Pool bu blok disinda acilmaz.
+    # Windows `spawn` için: havuz bu blok dışında açılmaz.
     if "--bolunme" in sys.argv:
         raise SystemExit(ana_deney_bolunmesi())
-    # 🔒 Windows `spawn` korumasi — Pool bu blok disinda acilmaz.
     raise SystemExit(main())

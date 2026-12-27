@@ -1,11 +1,11 @@
-"""Sönümlemenin bağıl hız tabanı (`sonumleme.py::BAGIL_HIZ_TABANI_MS`, 1 m/s)
-referans dünyada ne sıklıkla bağlıyor? Faz 4 kapanışı D1. Yalnız topoloji;
-simülasyon koşmaz.
+"""Sönümlemenin bağıl hız tabanının (`sonumleme.py::BAGIL_HIZ_TABANI_MS`, 1
+m/s) referans dünyada ne sıklıkla devreye girdiğini ölçer. Yalnız topolojiyi
+kullanır, simülasyon koşmaz.
 
     PYTHONIOENCODING=utf-8 py -3.11 kalibrasyon/bagil_hiz_tabani.py
 
-30 Eylül 2026 çıktısı (tohum 1003, t = 60 · 150 · 250 s, < 12 km çiftler):
-formasyon %0,2 (p10 3,49 · medyan 7,53 m/s) · bağımsız %0,0 · görev %0,0.
+Sonuç (tohum 1003, t = 60, 150, 250 s, < 12 km çiftler): formasyon %0,2 (p10
+3,49, medyan 7,53 m/s), bağımsız %0,0, görev %0,0.
 """
 import os
 import statistics as ist

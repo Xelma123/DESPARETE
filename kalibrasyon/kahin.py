@@ -1,90 +1,40 @@
-"""
-KÂHİN YÖNLENDİRİCİLER — kıyas için, protokol değil.
+"""Kâhin yönlendiriciler: kıyas aletidir, protokol değildir. `protokoller/`
+buradan içe aktarma yapamaz (mimari denetimi D7).
 
-⚠️ Aşağıdaki gerekçelerdeki sayılar (alan 1 800 m, 280 m'lik disk, PDR
-0,511 …) eski, ölçekli dünyanın 5 Eylül 2026 ölçümleridir. Yöntem referans
-dünyada aynıdır; referans dünyanın sayıları `v2/14`te ve U1 kayıtlarında.
+Aşağıdaki sayılar eski, ölçekli dünyadandır; yöntem referans dünyada aynıdır
+(`v2/14`).
 
-🔴 NEDEN YENİDEN YAZILDI (5 Eylül 2026, K-096 · K-097)
-======================================================
-Eski kâhin `Topoloji`nin komşuluk grafiğinde BFS yapıyordu. O grafik
-`nominal_bag_m` (280 m) yarıçaplı sert bir disktir ve **verici gücünün
-türetildiği çapadır** — veri yolunda hiçbir yeri kapamaz. Alan 1800 m'ye
-çıkınca o diskin derecesi 2,57'ye indi, yani kâhin **kopuk bir grafikte**
-yönlendirmeye çalışıyordu.
+Kâhin grafiği kanaldan kurulur (K-096, K-097). `nominal_bag_m` yarıçaplı disk
+kullanılmaz, çünkü tek bir yarıçap gerçek bağ kümesini temsil edemez: derece
+eşitlense bile kenarların yalnız yarısı örtüşür (Jaccard 0,53), gölgeleme σ = 3
+dB ve α = 2'de mesafede ±%41 demektir.
 
-⚠️ Ve daha derin bir sorun ölçüldü: **tek bir yarıçap gerçek bağ kümesini
-temsil edemiyor.** Derece eşitlense bile (r = 560 m'de 8,23 ↔ 8,25)
-kenarların yalnız yarısı örtüşüyor — Jaccard 0,53. Sebebi gölgeleme:
-σ = 3 dB, α = 2'de mesafede ±%41 demek. "Menzil" bir daire değil, kenarları
-1,4 kat oynayan bulanık bir buluttur. Yani sorun yarıçapın YANLIŞ olması
-değil, tek bir yarıçapın YETMEMESİdir.
-
-🔒 ÇÖZÜM: KÂHİN GRAFİĞİ KANALDAN GELİR — SÖNÜMLEME DÂHİL
-========================================================
-Bağ kalitesi, alıcıdaki gerçek anlık güçten hesaplanır:
-
-    SINR   = sinyal_w(i, j, t) / gurultu_w      (yol kaybı × gölgeleme × sönümleme)
+    SINR   = sinyal_w(i, j, t) / gurultu_w      (gölgeleme, sönümleme dâhil)
     p      = (1 − PER_veri) · (1 − PER_onay)    (tek deneme başarısı)
     atlama = 1 − (1 − p)^(deneme_siniri + 1)    (yeniden denemelerle)
-    ETX    = 1 / p                               (beklenen iletim sayısı)
+    ETX    = 1 / p                              (beklenen iletim sayısı)
 
-🔴 İLK YAZIMDA SÖNÜMLEME DIŞARIDAYDI ve gerekçesi de yazılmıştı: *"sönümleme
-saniyede yüzlerce kez değişir, onu bağ kalitesine katmak anlık bir fadingi
-bağın kalıcı özelliği saymak olurdu."* **Gerekçe yanlıştı** ve sonucu ölçüldü:
+Sönümleme dâhildir; hesaba katılmazsa eşikli grafikteki bağların %26'sı
+gerçekte 0,90'ın altında kalıyordu. Statik kolda sönümleme donmuştur, her bağın
+tek bir kazancı vardır. Hareketli kolda ortalaması alınır (sönümleme ~2 ms'de
+dekorele olur). Girişim dâhil değildir; grafiği anlık trafikle değiştirirdi.
+Yük 8 kat düşürülünce PDR değişmedi (0,511), yani kayıp tıkanıklıktan değil bağ
+kalitesindendir.
 
-    statik-yok, tohum 1002, eşikli graftaki 161 bağ
-        tek deneme başarısı, yavaş kanal   : ort 0,881 · en kötü 0,374
-        tek deneme başarısı, sönümleme dâhil: ort 0,710 · en kötü **0,000**
-        kâhinin "iyi" sandığı ama gerçekte atlama < 0,90 olan bağ: **%26**
+İki kâhin vardır:
 
-Yani kâhin, komşu tablosundaki hayalet bağ tuzağının (K-094) aynısına kendi
-düşmüştü — ve bunu "biraz iyimser" diye beyan etmiştim. "Biraz" değildi.
+  - `EnKisaYolKahin`: tam topoloji bilgisi, en az atlama.
+  - `EnGuvenilirKahin`: tam topoloji bilgisi, en az beklenen iletim (ETX).
 
-⚠️ STATİK KOLDA SÖNÜMLEME ZATEN DONDURULMUŞTUR. Orada ortalama alınacak bir
-şey yok: her bağın tek bir donmuş kazancı vardır ve bağın kalıcı kalitesi
-odur. Hareketli kolda ise doğru büyüklük ORTALAMADIR — sönümleme ~2 ms'de
-dekorele olur, hiçbir yönlendirici onu izleyemez; izlenebilir olan
-ortalamasıdır.
+Aralarındaki fark atlama sayısı ölçütünün bedelidir; gerçek protokolle
+`EnKisaYolKahin` arasındaki fark protokolün bilgi eksiğinin bedelidir.
+`EnKisaYolKahin` yalnız `ATLAMA_ESIGI`ni geçen bağlarda çalışır, kötü bağ
+seçemez; gerçek bir atlama sayısı protokolünün (AODV) böyle bir koruması yoktur
+(K-094).
 
-🔒 GİRİŞİM KASTEN DIŞARIDA — ve bu sefer gerekçe ÖLÇÜLDÜ. Girişimi katmak
-grafiği anlık trafikle titretirdi. Yükün gerçekten etkisiz olduğu sınandı:
-yük 8 kat düşürüldüğünde (40 → 5 pkt/s) PDR 0,511 → 0,511 ve onaysız oranı
-%68,5 → %68,4. Kayıp tıkanıklıktan değil, bağ kalitesinden.
-
-🔴 İKİ KÂHİN, İKİ AYRI SORU — ve farkları ÖLÇÜLEBİLİR OLSUN DİYE ikisi de var
-=============================================================================
-  · `EnKisaYolKahin`  — mükemmel topoloji bilgisi, **en az atlama** ölçütü.
-  · `EnGuvenilirKahin` — mükemmel topoloji bilgisi, **en az beklenen iletim**
-    (ETX) ölçütü. Gerçek tavan budur.
-
-Aradaki fark, atlama sayısı ölçütünün bedelidir: en az atlama, en uzun —
-yani en kötü — bağı seçer. Gerçek protokolle `EnKisaYolKahin` arasındaki
-fark ise protokolün körlüğünün bedelidir. Bugüne kadar ikisi tek bir sayıya
-karışmıştı.
-
-⚠️ AMA `EnKisaYolKahin` KORUMALIDIR — ve bu beyan edilmelidir.
-BFS, `ATLAMA_ESIGI`ni geçen bağlardan kurulu grafikte çalışır; yani **kötü
-bir bağ seçmesi zaten engellenmiştir**. Gerçek bir atlama-sayısı protokolünün
-(AODV) böyle bir koruması yoktur: komşu tablosu beacon'dan kurulur ve beacon,
-veriden daha uzağa gider (K-094). Dolayısıyla:
-
-    ETX-kâhin − atlama-kâhin  = ölçütün bedeli, İYİ BİR BAĞ KÜMESİ VERİLMİŞKEN
-    atlama-kâhin − protokol   = körlüğün bedeli (hayalet bağ + bayatlık)
-
-İkincisi, atlama ölçütünün gerçek dünyadaki asıl bedelini de içerir. Ayrı
-ayrı ölçmek isteyen, eşiği kaldırılmış üçüncü bir kâhin yazmalıdır — ama o
-zaman "kâhin" adı hak edilmez, çünkü kasten kötü seçim yapar.
-
-🔒 ÖLÇÜLDÜ (statik-yok, tohum 1000, 1 560 çift, 5 Eylül 2026):
-    ortalama atlama      : atlama-kâhin 2,17 ↔ ETX-kâhin 2,19
-    ortalama toplam ETX  : atlama-kâhin 2,605 ↔ ETX-kâhin **2,421**  (−%7,1)
-    aynı yolu seçtiği    : %63,7
-    ETX-kâhinin daha pahalı olduğu çift: 0   ← Dijkstra'nın doğruluk kapısı
-
-🔒 BU DOSYA `kalibrasyon/` ALTINDADIR ve öyle kalmalı: kâhin erişimi bir
-KIYAS ALETİdir. `protokoller/` altındaki hiçbir şey buradan içe aktarma
-yapmamalıdır — mimari denetimi (D7) kâhin sızıntısını zaten arıyor.
+Ölçüm (`statik-yok`, tohum 1000, 1 560 çift): ortalama atlama 2,17 (atlama
+kâhini) ve 2,19 (ETX kâhini); ortalama toplam ETX 2,605 ve 2,421; aynı yolu
+seçtikleri çift %63,7.
 """
 
 from __future__ import annotations
@@ -110,68 +60,44 @@ __all__ = ["KanalGrafigi", "EnKisaYolKahin", "EnGuvenilirKahin",
            "ATLAMA_ESIGI", "dilim_suresi_s", "SONUMLEME_ORNEGI",
            "SONUMLEME_ADIMI_S"]
 
-# Bir bağın "kullanılabilir" sayılması için gereken atlama başarısı.
-# `kalibrasyon/calisma_noktasi.py` ile AYNI EŞİK ve artık AYNI KESTİRİCİ:
-# ikisi de sönümlemeyi içerir. Ölçülen derece 7,20 (kâhin) ↔ 7,24
-# (kalibrasyon, aynı alan) — fark örnekleme gürültüsü mertebesinde.
-#
-# 🔴 Bu eşik YALNIZ `EnKisaYolKahin` içindir. `EnGuvenilirKahin` eşik
-# kullanmaz: zayıf bağ dışlanmaz, PAHALI olur. Eşik koymak ölçütün işini
-# elle yapmak olurdu.
+# Bağın "kullanılabilir" sayılması için gereken atlama başarısı; eşik ve
+# kestirici `kalibrasyon/calisma_noktasi.py` ile aynıdır. Yalnız
+# `EnKisaYolKahin` kullanır; `EnGuvenilirKahin`de zayıf bağ dışlanmaz, pahalı
+# olur.
 ATLAMA_ESIGI: float = 0.90
 
-# Hareketli kolda sönümleme ortalaması için örnek sayısı ve aralığı.
-# Aralık, sönümleme tutarlılık süresinden (~2 ms) BÜYÜK seçildi ki örnekler
-# bağımsız olsun; küçük seçilseydi aynı fade tekrar sayılırdı.
-# Donuk (statik) kolda tek örnek alınır — ölçüldü, K = 2…48 aynı sonucu
-# veriyor, çünkü sönümleme orada zamanla değişmiyor.
-# 🔴 K-214/K-215: 6 örnekte kâhin YAKINSAMAMIŞTI — ETX kâhininin PDR'si
-# 6 → 48 örnekte birincil hücrede +0,039, bağımsız-yokta +0,065 (plato 12 ve
-# 24). Koşu süresi örnek sayısından bağımsız → 48.
+# Hareketli kolda sönümleme ortalaması için örnek sayısı ve aralığı. Aralık
+# tutarlılık süresinden (~2 ms) büyüktür ki örnekler bağımsız olsun. 6 örnekte
+# kâhin yakınsamamıştı (ETX kâhininin PDR'si 48 örnekte birincil hücrede
+# +0,039; K-214, K-215). Statik kolda tek örnek alınır.
 SONUMLEME_ORNEGI: int = 48
 SONUMLEME_ADIMI_S: float = 0.005
 
 
 def dilim_suresi_s(konfig) -> float:
-    """Grafik ne sıklıkta yeniden kurulmalı — TÜRETİLİR, elle yazılmaz.
+    """Grafiğin yeniden kurulma aralığı.
 
-    🔒 Bağ kalitesini değiştiren şey konum değil, GÖLGELEME hücresinin
-    değişmesidir: gölgeleme `golgeleme_hucre_m` ölçeğinde korelasyonludur,
-    bir düğüm o mesafeyi kat edene kadar bağın yavaş kalitesi aynı kalır.
-    Bağıl hız en kötü hâlde iki düğümün azami hızının toplamıdır.
+    Bağın yavaş kalitesini değiştiren şey gölgeleme hücresinin değişmesidir;
+    bağıl hız en kötü hâlde iki düğümün azami hızının toplamıdır:
 
         dilim = golgeleme_hucre_m / (2 · gm_hiz_maks_ms)
 
-    ⚠️ ELLE 0,5 s YAZILMIŞTI ve bu, mobilite adımına bakarak seçilmişti —
-    yanlış büyüklük. Sönümleme örneklemesi eklenince grafik kurulumu
-    961 ms'ye çıktı; 0,5 s'de bir kurmak koşuya %53 eklerdi. Referans
-    dünyada 2,5 km / (2 · 33,3 m/s) ≈ 37,5 s → üst sınıra (10 s) kırpılır;
+    Referans dünyada ≈ 37,5 s çıkar ve üst sınıra (10 s) kırpılır;
     karıştırıcının açık/sessiz geçişi grafiği ayrıca yeniler (K-195).
-
-    🔒 Alt sınır çerçeve süresinden büyük, üst sınır ölçüm penceresinin
-    küçük bir payı olacak biçimde kelepçelenir: kâhinin bilgisi hiçbir
-    zaman ölçüm penceresiyle kıyaslanabilir ölçüde bayat olmamalı.
-
-    🔒 Y5b (`v2/07` §18 Y5): karıştırıcı da hareket edebilir. Düğüm ile
-    karıştırıcının bağıl hızı en kötü hâlde `gm_hiz_maks_ms + karıştırıcı
-    hızı`dır; payda iki düğümün ve düğüm–karıştırıcı çiftinin büyüğüdür.
-    Sabit karıştırıcıda ifade bugünküyle bit bit aynıdır.
+    Karıştırıcı hareketliyse paydada düğüm ile karıştırıcının bağıl hızı da
+    hesaba katılır (`v2/07` §18 Y5).
     """
     hiz = max(konfig.gm_hiz_maks_ms, 1e-6)
     bagil = max(2.0 * hiz, hiz + en_buyuk_hiz_ms(konfig))
     return min(max(konfig.golgeleme_hucre_m / bagil, 0.1), 10.0)
 
-# ETX'in üst sınırı — p = 0 olan bağlar için. Sonsuz yerine büyük bir sayı
-# kullanmak Dijkstra'yı basitleştirir; bu bağlar zaten hiç seçilmez.
+# p = 0 olan bağlar için ETX'in üst sınırı; bu bağlar hiç seçilmez.
 ETX_TAVANI: float = 1e9
 
 
 class KanalGrafigi:
-    """Bütün düğümlerin paylaştığı kâhin grafik — KANALDAN kurulur.
-
-    🔒 Hareketsiz topolojide bir kez kurulur ve donar: konumlar ve gölgeleme
-    değişmediğine göre bağ kalitesi de değişemez.
-    """
+    """Bütün düğümlerin paylaştığı, kanaldan kurulan kâhin grafiği. Hareketsiz
+    topolojide bir kez kurulur."""
 
     __slots__ = ("kur", "dilim_s", "_dilim", "_komsu", "_etx", "_donuk",
                  "_veri", "_onay", "_kesme_m", "_ornek", "_ed_w", "_imza")
@@ -186,56 +112,29 @@ class KanalGrafigi:
         self._etx: list[dict[int, float]] = []
         self._donuk = not kur.topoloji.hareketli
         k = kur.konfig
-        # 🔒 Faz 4.0 (K-183) · HIZ UYARLAMASI: bağ ARF'nin TABANINDA (en
-        # düşük hız) ölçülür — zayıf bağ gerçekte oraya iner ve ayakta kalır
-        # (K-181 ayrıştırması: MAC vazgeçmesi 135 → 0). Kâhin "her şeyi
-        # bilir"; bağın taşıyabileceği en güvenilir hızı da bilir.
+        # Hız uyarlaması açıksa bağ en düşük hızda ölçülür (K-183); zayıf bağ
+        # gerçekte oraya iner ve ayakta kalır (K-181).
         self._veri = cerceve_kur(k, "veri", hiz_bps=(
             min(HIZLAR_BPS) if k.hiz_uyarlamasi else None))
         self._onay = cerceve_kur(k, "onay")
-        # 🔒 Faz 4.0 (K-183) · ED SUSTURMASI (güç kipi, A3): karıştırıcıdan
-        # aldığı enerji ED eşiğini aşan verici kanalı ALAMAZ — i→j bağı yok.
-        # Onay kanal dinlemeden SIFS sonra gider; yalnız verici kilitlenir,
-        # grafik YÖNLÜ olur. Geometrik kipte `None` ve grafik birebir eski.
-        # ⚠️ Beyan: eski dünyada (geometrik kip) aldatıcının CSMA susturması
-        # da kâhinde yoktu; o dünya artık deneyde kullanılmıyor, değişmedi.
+        # ED susturması (güç kipi, K-183): karıştırıcıdan aldığı enerji ED
+        # eşiğini aşan verici kanalı alamaz, i→j bağı yoktur. Onay kanal
+        # dinlemeden SIFS sonra gittiği için yalnız verici kilitlenir ve grafik
+        # yönlü olur. Geometrik kipte `None`.
         self._ed_w = (dbm_to_w(k.ed_esigi_dbm)
                       if k.tasiyici_dinleme == "guc" else None)
-        # Bu mesafenin ötesinde SINR gürültü tabanının altında; bağ olamaz.
-        # Girişim menzili tam olarak o sınırdır ve konfigden TÜRETİLİR.
-        # 🔒 K-183: simülatörün DUYMA KÜMESİYLE aynı sınır — işlem kazancıyla
-        # ×çarpan^(1/α) genişler (referansta ~28 km; 1 Mb/s bağı ~7,4 km'ye
-        # uzanır, girişim menzili 5,97 km'de kesseydi kâhin onları atardı).
-        # Kazanç kapalıyken çarpan 1 → birebir eski sınır.
+        # Bu mesafenin ötesinde bağ olamaz. Sınır simülatörün duyma kümesiyle
+        # aynıdır (K-183).
         self._kesme_m = kur.duyanlar_menzili_m
         self._ornek = SONUMLEME_ORNEGI
 
-    # ------------------------------------------------------------ bağ kalitesi
+    # --- bağ kalitesi ---
     def _tek_deneme_basarisi(self, i: int, j: int, t_s: float) -> float:
-        """Bir atlamanın tek deneme başarısı — SÖNÜMLEME DÂHİL, girişim hariç.
+        """Bir atlamanın tek deneme başarısı; sönümleme dâhil, girişim hariç.
 
-        🔴 İLK YAZIMDA SÖNÜMLEME DIŞARIDAYDI ve kâhin kendi hayalet bağlarını
-        üretiyordu. Ölçüldü (statik-yok, t=1002): eşikli grafikteki bağların
-        **%26'sı** sönümleme hesaba katılınca %90 eşiğinin altındaydı; tek
-        deneme başarısının ortalaması 0,881 → 0,710, en kötü bağ 0,374 → 0,000.
-        Yani kâhin, komşu tablosundaki hayalet bağ tuzağının (K-094) aynısına
-        kendi düşmüştü.
-
-        ⚠️ STATİK KOLDA SÖNÜMLEME DONDURULMUŞTUR (`sonumleme.py`). Orada
-        "ortalama almak" diye bir şey yok: her bağın tek bir donmuş kazancı
-        var ve bağın kalıcı kalitesi odur. Bu yüzden donuk kolda TEK örnek
-        alınır — daha fazlası aynı sayıyı tekrar hesaplamaktan ibarettir.
-        Ölçüldü: K = 2, 4, 8, 16, 48 aynı sonucu veriyor.
-
-        ⚠️ Hareketli kolda sönümleme zamanla değişir ve doğru büyüklük
-        ORTALAMASIDIR: sönümleme ~2 ms'de dekorele olur, hiçbir yönlendirici
-        onu izleyemez; izlenebilir olan ortalamasıdır.
-
-        🔒 GİRİŞİM KASTEN DIŞARIDA. `alim_per` o anda havada olan iletimleri
-        de sayardı ve yönlendirme grafiği anlık trafikle titrerdi. Burada
-        ölçülen şey bağın kendi kalitesidir, yükün altındaki hâli değil.
-        Yükün etkisi ölçüldü ve bu grafiği değiştirmemesi gerektiğini
-        doğruladı: yük 8 kat düşürüldüğünde PDR kılını kıpırdatmadı.
+        Statik kolda sönümleme donmuştur, tek örnek yeter. Hareketli kolda
+        örneklerin ortalaması alınır. `alim_per` kullanılmaz, çünkü o anda
+        havada olan iletimleri de sayardı.
         """
         kanal = self.kur.kanal
         girisim = kanal.girisim
@@ -249,11 +148,7 @@ class KanalGrafigi:
             t2 = t + self._veri.sure_s
             if self._susturulmus_mu(i, t):
                 continue                    # K-183: verici kanalı alamaz
-            # 🔴 KARIŞTIRICI PAYDAYA GİRER — 8 Eylül 2026.
-            # Eskiden girmiyordu ve kâhin karıştırılan bölgeyi GÖRMÜYORDU:
-            # etrafından dolaşmıyor, içinden geçiyordu. Bir TAVAN aleti için
-            # bu eksikti — kâhinin tanımı "her şeyi bilir"dir ve karıştırıcı
-            # her şeyin içindedir.
+            # Karıştırıcı paydaya girer; kâhin karıştırılan bölgeyi görmelidir.
             n1 = gurultu + (0.0 if kar is None else
                             kar.alinan_guc_w(j, top.konum(j, t), t))
             n2 = gurultu + (0.0 if kar is None else
@@ -265,10 +160,13 @@ class KanalGrafigi:
         return toplam / ornek
 
     def _susturulmus_mu(self, i: int, t_s: float) -> bool:
-        """K-183 · Güç kipinde verici `i` karıştırıcı yüzünden kanalı
-        alamıyor mu — `Dugum._guc_mesgul_mu`nun karıştırıcı dalıyla aynı
-        kural: ED eşiği ya da görünür (aldatıcı) önbelge gürültünün üstünde.
-        Öteki iletimler sayılmaz (girişim kasten dışarıda, yukarıda)."""
+        """Güç kipinde verici `i` karıştırıcı yüzünden kanalı alamıyor mu
+        (K-183).
+
+        `Dugum._guc_mesgul_mu`nun karıştırıcı dalıyla aynı kural: ED eşiği
+        aşılmış ya da görünür (aldatıcı) önbelge gürültünün üstünde. Öteki
+        iletimler sayılmaz.
+        """
         if self._ed_w is None:
             return False
         kar = self.kur.kanal.karistirici
@@ -292,7 +190,7 @@ class KanalGrafigi:
                 if mesafe(konum[i], konum[j]) > self._kesme_m:
                     continue
                 if self._ed_w is not None:
-                    # K-183: YÖNLÜ — iki yön ayrı ölçülür (susturma asimetrik)
+                    # K-183: susturma asimetriktir, iki yön ayrı ölçülür
                     self._yon_ekle(i, j, self._tek_deneme_basarisi(i, j, t_s),
                                    deneme)
                     self._yon_ekle(j, i, self._tek_deneme_basarisi(j, i, t_s),
@@ -309,7 +207,7 @@ class KanalGrafigi:
                     self._komsu[j].append(i)
 
     def _yon_ekle(self, i: int, j: int, p: float, deneme: int) -> None:
-        """K-183: tek yönlü bağ i→j (veri i'den, onay j'den)."""
+        """Tek yönlü bağ i→j ekler (veri i'den, onay j'den; K-183)."""
         if p <= 0.0:
             return
         self._etx[i][j] = min(1.0 / p, ETX_TAVANI)
@@ -317,11 +215,8 @@ class KanalGrafigi:
             self._komsu[i].append(j)
 
     def _tazele(self, t_s: float) -> None:
-        # 🔴 "DONUK" KISAYOLU YALNIZ KARIŞTIRICISIZ KOLDA GEÇERLİ.
-        # Hareketsiz topolojide konumlar ve gölgeleme değişmez, ama
-        # karıştırıcı ZAMANLA DEĞİŞİR: bir açılma anı vardır ve sınıfına
-        # göre darbeli/reaktif olabilir. Grafiği bir kez kurup dondurmak,
-        # kâhinin karıştırıcıyı hiç görmemesi demek olurdu.
+        # Grafiği bir kez kurup dondurmak yalnız karıştırıcısız kolda
+        # geçerlidir; karıştırıcı zamanla değişir.
         if self._donuk and self.kur.kanal.karistirici is None:
             if self._dilim == 0:
                 return
@@ -337,30 +232,25 @@ class KanalGrafigi:
         self._kur(t_s)
 
     def _devrede_imzasi(self, t_s: float) -> tuple:
-        """🔴 K-195 · KARIŞTIRICININ ÇİZELGESİ GRAFİĞİ YENİLER.
+        """Karıştırıcı üyelerinin devrede olma durumu; değişince grafik yeniden
+        kurulur (K-195).
 
-        Dilim yalnız HAREKETTEN türüyordu (`dilim_suresi_s`); referans
-        dünyada 10 s'ye kırpılır. Karıştırıcının açılma anı ve yayın
-        çizelgesi (`derin_sizma`: 15 s açık · 15 s sessiz) dilimden bağımsız
-        değişir — kâhin geçişten sonra 10 s'ye kadar ESKİ karıştırma durumunu
-        görüyor, açık karıştırıcının içinden geçiyordu (birincil hücre
-        dumanında kâhin PDR 0,63; başarısız bağlarının %39'u o anda kötü).
-        Karıştırıcının `gecis_anlari`ı yalnız SINIF zamanlamasını (darbe,
-        tarama) verir, açılmayı ve çizelgeyi vermez; bu yüzden her üyenin
-        `devrede_mi` durumu okunur ve değişince grafik yeniden kurulur.
-        Karıştırıcısız kolda imza boştur — davranış birebir.
-        ⚠️ Sınıf içi hızlı zamanlama (darbe 2,7 s, tarama 0,1 s) bu imzaya
-        GİRMEZ; kâhin onları dilim anındaki anlık durumla görür (bugünkü
-        davranış, beyanlı)."""
+        Karıştırıcının açılma anı ve yayın çizelgesi dilimden bağımsız değişir;
+        yoksa kâhin geçişten sonra 10 s'ye kadar eski karıştırma durumunu
+        görürdü. `gecis_anlari` yalnız sınıf zamanlamasını (darbe, tarama)
+        verdiği için her üyenin `devrede_mi` durumu okunur. Sınıf içi hızlı
+        zamanlama (darbe 2,7 s, tarama 0,1 s) imzaya girmez; kâhin onu dilim
+        anındaki durumuyla görür.
+        """
         kar = self.kur.kanal.karistirici
         if kar is None:
             return ()
         return tuple(u.devrede_mi(t_s)
                      for u in getattr(kar, "uyeler", (kar,)))
 
-    # ------------------------------------------------------------- sorgular
+    # --- sorgular ---
     def en_kisa_yol_sonraki(self, kaynak: int, hedef: int) -> int | None:
-        """En AZ ATLAMA — kullanılabilir bağ grafiğinde BFS."""
+        """En az atlama: kullanılabilir bağ grafiğinde BFS."""
         self._tazele(self.kur.olaylar.simdi)
         if kaynak == hedef:
             return None
@@ -384,11 +274,8 @@ class KanalGrafigi:
         return dugum
 
     def en_guvenilir_sonraki(self, kaynak: int, hedef: int) -> int | None:
-        """En AZ BEKLENEN İLETİM — ETX ağırlıklı Dijkstra.
-
-        🔒 Eşik YOK: zayıf bağlar dışlanmaz, PAHALI olur. Eşik koymak,
-        ölçütün işini elle yapmak olurdu.
-        """
+        """En az beklenen iletim: ETX ağırlıklı Dijkstra. Eşik yoktur, zayıf
+        bağlar pahalı olur."""
         self._tazele(self.kur.olaylar.simdi)
         if kaynak == hedef:
             return None
@@ -420,9 +307,9 @@ class KanalGrafigi:
                 return None
         return dugum
 
-    # ------------------------------------------------------------- teşhis
+    # --- teşhis ---
     def ozet(self, t_s: float = 0.0) -> dict[str, float]:
-        """Grafiğin durumu — karara girmez, rapora girer."""
+        """Grafiğin durumu; karara girmez, rapora girer."""
         self._tazele(t_s)
         n = self.kur.dugum_sayisi
         derece = sum(len(k) for k in self._komsu) / n
@@ -444,20 +331,13 @@ class KanalGrafigi:
             if kaynak not in bilinen:
                 bilinen |= gorulen
                 bilesenler.append(len(gorulen))
-        # 🔴 BİLEŞEN YAPISI — "kaç çift ulaşılamaz" YETMEZ.
-        # Karıştırıcının dibinde boğulan TEK bir düğüm ile ağın İKİ BÜYÜK
-        # parçaya ayrılması aynı ulaşılabilirlik sayısını verebilir ama
-        # bilimsel olarak taban tabana zıttır: birincisi incelenen olgunun
-        # kendisi, ikincisi ölçümü geçersiz kılan bir confound.
+        # Bileşen yapısı: karıştırıcının dibinde kalan tek bir düğüm ile ağın
+        # iki büyük parçaya ayrılması aynı ulaşılamaz çift sayısını verebilir
+        # ama çok farklı durumlardır.
         cok_uyeli = sum(1 for b in bilesenler if b > 1)
-        # 🔴 K-186 — YÖNLÜ GRAFİKTE BFS KÜMELERİ BİLEŞEN DEĞİLDİR. Güç
-        # kipinde (ED susturması) susan düğümün yalnız GELEN bağı var; bir
-        # kaynaktan erişilen küme başkasınınkiyle üst üste biner ve
-        # `bilesenler` hem boyut hem sayı olarak yanıltır (en büyük %97,5
-        # iken "ikinci ≥ %10" okundu). Simetrik (eski dünya) grafikte ikisi
-        # birebir aynıdır. Doğru yapı GÜÇLÜ bağlı bileşenlerdir: iki yönlü
-        # haberleşebilen kümeler; susan düğüm tek başına bir bileşendir
-        # (boğulma).
+        # Yönlü grafikte (ED susturması) BFS kümeleri bileşen değildir, üst
+        # üste binebilir (K-186). Güçlü bağlı bileşenler kullanılır; susturulan
+        # düğüm tek başına bir bileşendir.
         atandi = [False] * n
         guclu: list[int] = []
         for u in range(n):
@@ -472,13 +352,13 @@ class KanalGrafigi:
                 "en_buyuk_bilesen": max(bilesenler) / n if bilesenler else 0.0,
                 "cok_uyeli_bilesen": float(cok_uyeli),
                 "yalniz_dugum": float(sum(1 for b in bilesenler if b == 1)),
-                # K-186: güçlü bağlı bileşenler — "büyük bölünme" ölçüsü
+                # K-186: güçlü bağlı bileşenler
                 "gb_en_buyuk": guclu[0] / n,
                 "gb_ikinci": guclu[1] / n if len(guclu) > 1 else 0.0}
 
 
 class _KahinTabani:
-    """Ortak yüzey — protokol arayüzünün kâhin karşılığı."""
+    """Protokol arayüzünün kâhin karşılığı."""
 
     __slots__ = ("kimlik", "_grafik")
 
@@ -497,12 +377,9 @@ class _KahinTabani:
 
 
 class EnKisaYolKahin(_KahinTabani):
-    """🔴 KÂHİN — mükemmel topoloji bilgisi, EN AZ ATLAMA ölçütü.
-
-    ⚠️ BU BİR TAVAN DEĞİLDİR. En az atlama, en uzun — yani en kötü — bağı
-    seçer; kâhin, atlama sayısıyla yönlendiren protokollere atfedilen
-    patolojinin tam içindedir. Tavan için `EnGuvenilirKahin`e bak.
-    """
+    """Kâhin: tam topoloji bilgisi, en az atlama ölçütü. En az atlama en uzun,
+    yani en zayıf bağları seçer; üst referans için `EnGuvenilirKahin`
+    kullanılır."""
 
     ad = "en_kisa_yol_kahin"
     __slots__ = ()
@@ -515,30 +392,14 @@ class EnKisaYolKahin(_KahinTabani):
 
 
 class EnGuvenilirKahin(_KahinTabani):
-    """🔴 KÂHİN — mükemmel topoloji bilgisi, EN AZ BEKLENEN İLETİM (ETX).
+    """Kâhin: tam topoloji bilgisi, en az beklenen iletim (ETX).
 
-    🔴 "TAVAN" DEĞİL — İDDİA 9 EYLÜL 2026'DA ÇÜRÜTÜLDÜ.
-    Burada şöyle yazıyordu: *"GERÇEK TAVAN BUDUR: hiçbir protokol, bağ
-    kalitelerini tam bilen ve beklenen iletim sayısını küçülten bir
-    yönlendiriciden daha iyisini yapamaz."* **Evrensel bir cümleydi ve tek
-    karşı örnek onu çürütür.** Ölçüldü (`python -u kalibrasyon/bag_kumesi.py
-    d`, `statik-surekli`, 15 tohum): `EnKisaYolKahin`, bağ eşiği 0,99 iken
-    15 tohumun **6'sında** bu kâhini GEÇİYOR; bugünkü eşikte (0,90) 2'sinde.
-
-    🔒 SEBEP FİZİKSEL: ETX **beklenen İLETİM sayısını** küçültür, **TESLİMİ**
-    değil. Yeniden deneme sınırı SONLU (5 deneme) olduğu için ikisi ayrışır:
-    toplam ETX'i düşük bir yol, içinde beş denemede de geçemeyen bir bağ
-    taşıyabilir. Karıştırma altında ayrışma büyüyor.
-
-    ⚠️ NE DEĞİŞMEDİ: kol ORTALAMASINDA bu kâhin her eşikte önde (ölçüt
-    bedeli hiçbir eşikte negatife dönmüyor). Yani "daha kötü" değil,
-    **ÜST SINIR DEĞİL**. Bir protokolün bu sayıyı geçmesi kusur işareti
-    DEĞİLDİR. Aynı düzeltme K-096'da `EnKisaYolKahin`e yapılmıştı — orada
-    sebep ölçütün kendi bedeliydi, burada sonlu yeniden deneme sınırı.
-
-    🔒 Karıştırıcı gücü yine de bu kolda kalibre edilir ve gerekçesi
-    DEĞİŞMEDİ: çalışma noktası hiçbir protokolün ölçütüne borçlu olmasın
-    diye. Kalibrasyon bir "tavan" iddiası taşımıyor, bir REFERANS taşıyor.
+    Kesin bir üst sınır değildir: ETX beklenen iletim sayısını küçültür,
+    teslimi değil. Yeniden deneme sınırı sonlu olduğu için ikisi ayrışır; bağ
+    eşiği 0,99 iken 15 tohumun 6'sında `EnKisaYolKahin` onu geçti
+    (`bag_kumesi.py d`, `statik-surekli`). Kol ortalamasında her eşikte
+    öndedir. Karıştırıcı gücü bu kolda kalibre edilir, çünkü böylece çalışma
+    noktası hiçbir protokolün ölçütüne bağlı olmaz.
     """
 
     ad = "en_guvenilir_kahin"

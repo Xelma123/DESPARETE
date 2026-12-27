@@ -1,10 +1,11 @@
-"""BÜTÜNCÜL MİMARİ DENETİMİ — `sim2/` MODELİ ve `kalibrasyon/` ALETLERİ.
+"""Mimari denetimi: `sim2/` modeli ve `kalibrasyon/` aletlerinin yapısal
+kuralları.
 
 Üretici:  PYTHONIOENCODING=utf-8 python kalibrasyon/mimari_denetimi.py
 
-Testlerin yakalamadığı YAPISAL şeyleri denetler. Testler davranışı ölçer;
-bu betik mimariyi ölçer. Hiçbir kontrol metin eşleşmesiyle yapılmaz — hepsi
-AST üzerinden, çünkü metin arayan bir denetim kendi yorumuna takılır.
+Testler davranışı ölçer, bu betik mimariyi: katman yönü, ölü kod, parametre
+kökenleri, içe aktarılabilirlik, tekrarlı tanım. Denetimler AST üzerinden
+yapılır, metin aramasıyla değil.
 """
 from __future__ import annotations
 
@@ -16,15 +17,14 @@ import sys
 KOK = pathlib.Path(__file__).resolve().parent.parent
 if str(KOK) not in sys.path:
     sys.path.insert(0, str(KOK))
-# Konfig alan taramasi testten ithal edilir (asagida, d5).
+# Konfig alan taraması testten içe aktarılır (d5).
 if str(KOK / "tests2") not in sys.path:
     sys.path.insert(0, str(KOK / "tests2"))
 
 SIM2 = KOK / "sim2"
 
-# 🔒 Katman sırası — tek yönlü. Bir katman YALNIZ kendinden ÖNCEKİLERİ
-# içe aktarabilir. Yön kırılırsa döngüsel bağımlılık ve "kim kimi bilir"
-# belirsizliği doğar; kâhin sızıntılarının yarısı bu belirsizlikten çıkar.
+# Katman sırası tek yönlüdür: bir katman yalnız kendinden öncekileri içe
+# aktarabilir.
 KATMANLAR = ("cekirdek", "yapilandirma", "dunya", "kanal", "mac", "ag",
              "gozlem", "olcum", "kosum")
 
@@ -50,7 +50,6 @@ def basliklar(baslik: str) -> None:
     print("=" * 74)
 
 
-# ==========================================================================
 def d1_katman_yonu() -> None:
     basliklar("1 - KATMAN YONU  (cekirdek -> yapilandirma -> dunya -> ...)")
     sira = {ad: i for i, ad in enumerate(KATMANLAR)}
@@ -117,37 +116,11 @@ def d3_hash_kullanimi() -> None:
 
 
 def d4_olu_kod() -> None:
-    """🔴 BU KAPI 29 CANLI ADI 'OLU' DIYE NOT DUSUYORDU — 9 Eylul 2026.
+    """`__all__`da olup hiç okunmayan adları listeler.
 
-    Eski esik `kullanim <= 2` idi ve yanindaki yorum sunu iddia ediyordu:
-    *"tanim + `__all__` girisi = 2; ustu kullanimdir."* **Ikisi de yanlis:**
-
-      · `__all__` girisi bir `ast.Constant` (dizgi) — sayaca HIC girmiyor.
-      · `def`/`class` adi `FunctionDef`/`ClassDef` — `ast.Name` DEGIL,
-        o da girmiyor.
-      · Yalnizca modul duzeyindeki ATAMALAR (sabitler) Store baglaminda
-        bir `ast.Name` uretiyor, yani 1 sayiliyor.
-
-    Sonuc: esik cagrilabilirler icin ~2, sabitler icin ~1 fazlaydi ve kapi
-    her kosumda **30 ad** bildiriyordu. Olculdu (9 Eylul 2026): bunlarin
-    **yalnizca 1'i** gercekten hic okunmuyor; `karistirici_kur`,
-    `veri_gonder`, `kapsam_bolumu`, `fiziksel_kopma_say` gibi 29 ad
-    fiilen CAGRILIYOR.
-
-    🔒 K-109'un kurali: *dogru calisan isi kirmiziya boyayan bir kapi,
-    kapisizliktan KOTUDUR* — insanlari notlari atlamaya alistirir. Bu kapi
-    denetimin 41 notunun 29'unu tek basina uretiyordu.
-
-    DUZELTME iki parcali:
-      1. Yalniz **LOAD** baglamindaki okumalar sayilir; esik `== 0`.
-      2. Kapsam `kalibrasyon/` ve `protokoller/`u de icerir — yalniz bir
-         olcum aleti tarafindan kullanilan bir ad OLU DEGILDIR.
-         (Tek ornegi cikti: `kokenler.duyarlilik_borcu`.)
-
-    ⚠️ GENISLEMENIN KOR NOKTASI ARANDI VE BULUNAMADI: kapsami genisletmek,
-    TERK EDILMIS bir betigin (`adim3_oncesi.py`) tek basina bir adi 'canli'
-    gostermesine yol acabilirdi. Olculdu (9 Eylul 2026): tarihsel betik
-    kapsamdan cikarildiginda HICBIR ad olulesmiyor — yani boyle bir ad yok.
+    Yalnız Load bağlamındaki okumalar sayılır; tanım ve `__all__` girişi
+    kullanım değildir. Kapsam `kalibrasyon/` ve `protokoller/`u da içerir,
+    çünkü yalnız bir ölçüm aletinin kullandığı ad ölü değildir.
     """
     basliklar("4 - OLU KOD  (`__all__`da olup HIC OKUNMAYAN ad)")
     kullanim: dict[str, int] = {}
@@ -158,7 +131,7 @@ def d4_olu_kod() -> None:
                 continue
             agac = ast.parse(yol.read_text(encoding="utf-8"))
             for n in ast.walk(agac):
-                # 🔒 Yalniz OKUMA sayilir. Tanim (Store) bir kullanim degildir.
+                # Yalnız okuma sayılır; tanım (Store) kullanım değildir.
                 if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load):
                     kullanim[n.id] = kullanim.get(n.id, 0) + 1
                 elif (isinstance(n, ast.Attribute)
@@ -179,7 +152,7 @@ def d4_olu_kod() -> None:
                 continue
             for e in n.value.elts:
                 if isinstance(e, ast.Constant) and isinstance(e.value, str):
-                    # 🔒 Esik SIFIR: bir kez bile OKUNMUSSA olu degildir.
+                    # Bir kez bile okunmuşsa ölü değildir.
                     if kullanim.get(e.value, 0) == 0:
                         olu.append(f"{yol.relative_to(KOK).as_posix()} "
                                    f"-> {e.value}")
@@ -193,10 +166,7 @@ def d4_olu_kod() -> None:
 
 def d5_konfig_alanlari() -> None:
     basliklar("5 - KONFIG ALANLARI  (bildirim != kullanim)")
-    # 🔴 TARAMA TESTTEN ITHAL EDILIYOR. Ilk yazimda burada AYRI bir (ve ada
-    # bakan, kaba) gerceklemesi vardi; test keskinlestirilince ikisi
-    # AYRISTI ve denetim `kuyruk_kapasitesi`ni yanlis okudu. Iki gerceklemeli
-    # bir kontrol, tam da bu projenin kacindigi seydir.
+    # Tarama testten içe aktarılır; iki ayrı gerçekleme ayrışabilirdi.
     from sim2.yapilandirma.konfig import HENUZ_OKUNMAYAN, Konfig
     from test_yapilandirma import _okunan_alanlar
     alanlar = {f.name for f in dataclasses.fields(Konfig)}
@@ -255,15 +225,14 @@ def d7_kahin_sizintisi() -> None:
             print(f"    . {m:22s} HENUZ YOK")
             continue
         beyan = "KÂHİN" in metin or "kâhin" in metin or "KAHIN" in metin
-        print(f"    . {m:22s} beyan {'VAR' if beyan else '🔴 YOK'}")
+        print(f"    . {m:22s} beyan {'VAR' if beyan else 'YOK'}")
         if not beyan:
             bulgular.append(f"kahin beyani yok: {m}")
 
 
 def d8_sayisal_saglik() -> None:
     basliklar("8 - SAYISAL SAGLIK  (turetilenler tutarli mi)")
-    # Denetim 2026-10-08 D-14: iki dünyada da (eski dünyanın maddeleri
-    # etiketiyle kalır; referans dünyada cw_max CANLIDIR ve kökeni KAYNAK).
+    # İki dünyada da denetlenir (D-14).
     from sim2.kanal.dunya import referans_2026
     from sim2.yapilandirma.konfig import Konfig
     from sim2.yapilandirma.kokenler import KOKENLER
@@ -288,7 +257,7 @@ def _d8_kontrol(k, dunya: str, kokenler: dict) -> None:
          < 1e-12),
         ("tepe telafisi: d=0,5 -> 3,0103 dB",
          abs(k.tepe_telafisi_db - 3.0103) < 1e-3),
-        # Eski dünyada güç ölçülmemiş (None); referansta taban güçten türer.
+        # Eski dünyada güç ölçülmemiştir (None); referansta taban güçten türer.
         ("karistirici gucu " + ("None (eski dunya, olculmedi)" if dunya == "eski"
                                 else f"{k.karistirici_guc_dbm} dBm (taban)"),
          (k.karistirici_guc_dbm is None) == (dunya == "eski")),
@@ -296,15 +265,10 @@ def _d8_kontrol(k, dunya: str, kokenler: dict) -> None:
          k.irtifa_maks_m > k.irtifa_min_m),
         ("sunulan yuk = akis x hiz",
          abs(k.sunulan_paket_hizi_hz - 40.0) < 1e-12),
-        # 🔴 KOSULLU ATALETIN KAPISI — 9 Eylul 2026, K-110.
-        # `cw_max` koken defterinde `TURETILMIS`: yeniden deneme siniri
-        # verildiginde ERISILEMEZ oldugu icin. Cekisme penceresi her
-        # basarisizlikta 2c+1 oluyor, yani `limit` katlanmadan sonra en cok
-        # 2^limit·(cw_min+1) − 1 olabiliyor. Bugun 2^4·32 − 1 = 511 < 1023.
-        # 🔒 Sinir yukselirse `cw_max` CANLI hale gelir ve o koken kaydi
-        # SESSIZCE yanlislasir. Bu satir onu sessiz birakmiyor.
-        # 🔒 Referans dünyada (sınır 7) cw_max'a erişilir: o zaman kökeni
-        # TÜRETİLMİŞ olamaz — sessiz yanlışlaşmayı bu satır yakalar.
+        # `cw_max` köken defterinde `TURETILMIS`tir, çünkü yeniden deneme
+        # sınırı 4'te erişilemez: 2^4·32 − 1 = 511 < 1023 (K-110). Sınır
+        # yükselirse erişilir hâle gelir ve o kayıt yanlış olur; referans
+        # dünyada (sınır 7) kökeni türetilmiş olamaz.
         ((f"cw_max erisilemez (en cok CW = {en_cok_cw} < {k.cw_max})"
           if en_cok_cw < k.cw_max else
           f"cw_max CANLI (en cok CW = {en_cok_cw} >= {k.cw_max}) -> koken "
@@ -312,7 +276,7 @@ def _d8_kontrol(k, dunya: str, kokenler: dict) -> None:
          en_cok_cw < k.cw_max or kokenler["cw_max"][0] != "TURETILMIS"),
     ]
     for ad, sonuc in kontroller:
-        print(f"    {'OK ' if sonuc else '🔴 '} {ad}")
+        print(f"    {'OK ' if sonuc else '!! '} {ad}")
         if not sonuc:
             bulgular.append(f"sayisal saglik ({dunya}): {ad}")
 
@@ -323,7 +287,7 @@ def d9_belirlenimcilik() -> None:
     from sim2.dunya.topoloji import topoloji_kur
     from sim2.yapilandirma.konfig import Konfig
     from sim2.kanal.dunya import referans_2026
-    # Denetim 2026-10-08 D-14: iki dünyada da.
+    # İki dünyada da (D-14).
     for dunya, kur in (("eski", Konfig), ("referans", referans_2026)):
         for senaryo in ("statik-yok", "bagimsiz-yok", "gorev-yok",
                         "formasyon-yok"):
@@ -333,13 +297,13 @@ def d9_belirlenimcilik() -> None:
                              Akislar(7))
             ayni = all(a.anlik(t).konumlar == b.anlik(t).konumlar
                        for t in (0.0, 111.1, 350.0))
-            print(f"    {'OK ' if ayni else '🔴 '} {dunya} {senaryo}")
+            print(f"    {'OK ' if ayni else '!! '} {dunya} {senaryo}")
             if not ayni:
                 bulgular.append(f"belirlenimcilik: {dunya} {senaryo}")
-    # farkli tohum farkli dunya
+    # Farklı tohum farklı dünya vermelidir.
     a = topoloji_kur(Konfig(kol="d", senaryo="bagimsiz-yok", tohum=7), Akislar(7))
     b = topoloji_kur(Konfig(kol="d", senaryo="bagimsiz-yok", tohum=8), Akislar(8))
-    print(f"    {'OK ' if a.anlik(0.0).konumlar != b.anlik(0.0).konumlar else '🔴 '}"
+    print(f"    {'OK ' if a.anlik(0.0).konumlar != b.anlik(0.0).konumlar else '!! '}"
           f" farkli tohum -> farkli dunya")
 
 
@@ -348,8 +312,8 @@ def d10_sabit_konum_bagimsizligi() -> None:
     from sim2.cekirdek.rng import Akislar
     from sim2.dunya.topoloji import topoloji_kur
     from sim2.yapilandirma.konfig import Konfig
-    # 🔴 Mobilite bir EKSEN. Iki kolun t=0 yerlesimi AYNI olmali, yoksa
-    # olculen fark hareketin degil yerlesimin farki olur.
+    # İki mobilite kolunun t = 0 yerleşimi aynı olmalıdır; yoksa ölçülen fark
+    # hareketin değil yerleşimin farkı olur.
     ayni = True
     for tohum in range(1, 11):
         s = topoloji_kur(Konfig(kol="d", senaryo="statik-yok", tohum=tohum),
@@ -359,7 +323,7 @@ def d10_sabit_konum_bagimsizligi() -> None:
         f = topoloji_kur(Konfig(kol="d", senaryo="formasyon-yok", tohum=tohum),
                          Akislar(tohum)).anlik(0.0).konumlar
         ayni = ayni and s == m == f
-    print(f"    {'OK ' if ayni else '🔴 '} statik, bagimsiz ve formasyon kolu "
+    print(f"    {'OK ' if ayni else '!! '} statik, bagimsiz ve formasyon kolu "
           f"AYNI t=0 yerlesiminden basliyor (10 tohum)")
     print("    NOT: gorev kolu paylasamaz — 'mufrezede' ile 'duzgun")
     print("         rastgele' farkli dagilimlardir. Kollari")
@@ -371,13 +335,8 @@ def d10_sabit_konum_bagimsizligi() -> None:
 
 
 def _skaler_sayi_mi(dugum: ast.expr) -> bool:
-    """Tek bir SAYI mı — işaretlisi dâhil.
-
-    🔴 `-15.0` AST'de bir `Constant` DEĞİLDİR: `UnaryOp(USub, Constant(15.0))`.
-    Yalnız `Constant` arayan bir tarayıcı bütün negatif sabitleri kaçırır ve
-    bu SESSİZ bir kaçıştır — kaçan sabit köken defterine hiç girmez, yani
-    "gerekçesiz parametre depoya giremez" kuralı onun için hiç işlemez.
-    """
+    """Tek bir sayı mı, işaretlisi dâhil. `-15.0` AST'de bir `Constant` değil,
+    `UnaryOp(USub, Constant(15.0))`tır."""
     if isinstance(dugum, ast.UnaryOp) and isinstance(dugum.op,
                                                      (ast.USub, ast.UAdd)):
         dugum = dugum.operand
@@ -387,11 +346,8 @@ def _skaler_sayi_mi(dugum: ast.expr) -> bool:
 
 
 def _sayi_tablosu_mu(dugum: ast.expr) -> bool:
-    """Sabit bir SAYI TABLOSU mu — dict/list/tuple/set, içinde en az bir sayı?
-
-    🔒 Bir güç tablosu, tek bir güç kadar davranış belirleyicidir. Ayrımı
-    "kaç sayı içerdiği" yapmaz; kökeni yazılmalıdır.
-    """
+    """Sabit bir sayı tablosu mu (içinde en az bir sayı olan dict, list, tuple
+    ya da set)."""
     if not isinstance(dugum, (ast.Dict, ast.List, ast.Tuple, ast.Set)):
         return False
     return any(isinstance(a, ast.Constant) and isinstance(a.value, (int, float))
@@ -400,21 +356,13 @@ def _sayi_tablosu_mu(dugum: ast.expr) -> bool:
 
 
 def d12_parametre_kokenleri() -> None:
-    """🔴 HER DAVRANIŞ BELİRLEYEN SAYININ KÖKENİ YAZILI MI?
+    """Davranış belirleyen her sayının kökeni yazılı mı.
 
-    8 Eylul 2026'da olculdu: davranis belirleyen parametrelerin cogunun
-    DEGERI gerekcesizdi. Yorumlar "bu parametre neden VAR" sorusunu
-    cevapliyordu, "neden BU DEGER" sorusunu degil. O gunun butun kusurlari
-    bu bosluktan cikti.
-
-    🔒 `Konfig` alanlari icin kapsama `konfig.py`de ICE AKTARMA aninda
-    denetlenir — eksik alan varsa modul hic yuklenmez. Bu kapi MODUL DUZEYI
-    sabitleri denetler ve kova dagilimini raporlar.
-
-    ⚠️ `SINANMAMIS` bir BULGU DEGILDIR, bir BORCTUR: beyan edilmis ve
-    sayilmistir. Bulgu olan sey, kovasi HIC YAZILMAMIS bir sabittir.
-
-        🔒 On-kayit muhurlenmeden once SINANMAMIS sayisi SIFIR olmalidir.
+    `Konfig` alanlarının kapsaması `konfig.py`de içe aktarma anında denetlenir.
+    Bu denetim modül düzeyi sabitlere bakar ve kova dağılımını raporlar.
+    `SINANMAMIS` beyan edilmiş bir borçtur, bulgu değildir; bulgu, kovası hiç
+    yazılmamış sabittir. Ön-kayıt mühürlenmeden önce `SINANMAMIS` sayısı sıfır
+    olmalıdır.
     """
     basliklar("D12 - PARAMETRE KOKENLERI  (her sayi bir kovada mi)")
     import re
@@ -439,24 +387,13 @@ def d12_parametre_kokenleri() -> None:
                 deger = ast.unparse(n.value)
             except Exception:            # noqa: BLE001
                 continue
-            # 🔴 KÖR NOKTA KAPATILDI — 8 Eylül 2026. Önce yalnız SKALER
-            # sabitler taranıyordu; sayı TABLOLARI (dict/list/tuple/set)
-            # köken defterinden tamamen kaçıyordu. `KARISTIRICI_GUCU_DBM`
-            # bunu ortaya çıkardı: tehdit modelinin en davranış belirleyici
-            # sabiti hiç görülmüyordu, ve kaydını yazınca "ölü kayıt" sayıldı.
+            # Skaler sabitlerin yanında sayı tabloları da taranır.
             if not (sayisal.match(deger) or _sayi_tablosu_mu(n.value)):
                 continue
             bulunan.append(f"{yol.relative_to(KOK).as_posix()}::{hedef}")
 
-    # 🔴 DEFTER ARTIK İKİ AĞACI KAPSIYOR — canlılık kontrolü de kapsamalı.
-    # 9 Eylül 2026: `kalibrasyon/` sabitleri deftere eklenince D12 onların
-    # 27'sini birden "ölü kayıt" ilan etti, çünkü yalnız `sim2/` tarıyordu.
-    # Bir denetimin kendi kapsamı, denetlediği defterin kapsamından dar
-    # olamaz — yoksa doğru kaydı kusur diye işaretler.
-    # 🔒 MUAFIYET TEK KAYNAKTAN: `TARIHSEL_FIZIK` beyanli moduller D14'un
-    # yonetiminde. Ayni kurali iki kapida ayri ayri yazmak, ikisinin
-    # ayrismasi demekti — nitekim ilk yazimda ayristilar ve D12, D13'un muaf
-    # tuttugu 14 sabiti "kokeni yazilmamis" ilan etti.
+    # Defter `kalibrasyon/` sabitlerini de kapsar, bu yüzden canlılık taraması
+    # onlara da bakar. `TARIHSEL_FIZIK` beyanlı modüller D14'ün kapsamındadır.
     _tarihsel = _tarihsel_moduller()
     for yol, ad, _ in _kalibrasyon_sabitleri():
         if yol.name in _tarihsel:
@@ -468,7 +405,7 @@ def d12_parametre_kokenleri() -> None:
     olu = sorted(kayitli - set(bulunan))
     for ad in eksik:
         if ad.startswith("kalibrasyon/"):
-            continue          # D13'un isi; iki yerde iki kez raporlanmasin
+            continue          # D13 raporlar
         bulgular.append(f"{ad} KOKENI YAZILMAMIS — "
                         f"sim2/yapilandirma/kokenler.py'ye eklenmeli")
     for ad in olu:
@@ -483,42 +420,31 @@ def d12_parametre_kokenleri() -> None:
     print(f"\n  KOVA DAGILIMI ({toplam} parametre — Konfig + modul sabitleri)")
     for kova in KOVALAR:
         n = sayim[kova]
-        isaret = "🔴" if kova == "SINANMAMIS" and n else "  "
+        isaret = "! " if kova == "SINANMAMIS" and n else "  "
         print(f"    {isaret} {kova:<12} {n:>3}  ({100 * n / toplam:.0f}%)")
     if sayim["SINANMAMIS"]:
         notlar.append(f"{sayim['SINANMAMIS']} parametre SINANMAMIS kovasinda "
                       f"— on-kayit muhurlenmeden once sifirlanmali")
 
-    # 🔴 IKINCI SAYAC — `SINANMAMIS`in kardesi. `KOL_TANIMI` kovasi hic
-    # bosalmaz (bir kolun tanimi silinmez), ama DUYARLILIK BORCU bosalir.
-    # Borcu duzyaziya birakmak, 8 Eylul 2026'da olcumsuz bir borc dususu
-    # uretmisti (50 -> 46); artik sayiliyor.
+    # `KOL_TANIMI` kovası boşalmaz ama duyarlılık borcu boşalmalıdır.
     borc = duyarlilik_borcu()
     print()
     print(f"  DUYARLILIK BORCU ({len(borc)} kol tanimi sabiti "
           f"acik)")
     for ad in borc:
-        print(f"    🔴 {ad}")
+        print(f"    {ad}")
     if borc:
         notlar.append(f"{len(borc)} kol tanimi sabitinin duyarlilik "
                       f"borcu ACIK — on-kayit muhurlenmeden once bosalmali")
-    # Olculmeden kapanan borc gizlenmez: kapsam ilani (K-204) ayrica basilir.
+    # Ölçülmeden kapanan borç ayrıca basılır: kapsam ilanı (K-204).
     print(f"  KAPSAM ILANI ({len(KAPSAM_ILANI)} kol tanimi sabiti, K-204 — "
           f"sonuc bu degerlere kosullu)")
     for ad in sorted(KAPSAM_ILANI):
         print(f"    · {ad}")
 
-    # 🔴 ÜÇÜNCÜ SAYAÇ — `DUYARSIZ` AKLAMASI SAYIYI TAŞIYOR MU? (16 Eylul 2026)
-    #
-    # `DUYARSIZ` kovasinin tanimi *"olcumle hak edilir"*. Hak edildigini
-    # gosteren sey olculen |Δ|dir; tasimayan bir kayit defterden yeniden
-    # DENETLENEMEZ. Bu sayi uc belgede (`DEVIR` §1 · `v2/12` §3 C7 · bu
-    # dosyanin basligi) duzyaziyla yaziliydi ve UCU DE YANLISTI: "15'in
-    # 7'sinde var" deniyordu, olculdu — 15'in 15'inde var. Duzyaziya birakilan
-    # her sayi bir gun bayatlar; artik her kosumda sayiliyor.
-    # `|Δ| = 0,0nn` ya da `|D| = 0,0nn` — defterde iki yazim da var (bazi
-    # kayitlar ASCII'ye dusuruldu). Ikisi de KABUL EDILIR; aranan sey bir
-    # SAYININ varligidir, harfin degil.
+    # `DUYARSIZ` kayıtları ölçülen sayıyı taşımalıdır; yoksa kayıt yeniden
+    # denetlenemez. Defterde iki yazım vardır, ikisi de kabul edilir: `|Δ| =
+    # 0,0nn` ve `|D| = 0,0nn`.
     delta = re.compile(r"\|\s*[ΔD]\s*\|\s*=\s*\d+[,.]\d+")
     kayitlar = [(ad, ger) for ad, (kova, ger) in KOKENLER.items()
                 if kova == "DUYARSIZ"]
@@ -533,28 +459,19 @@ def d12_parametre_kokenleri() -> None:
     print(f"    modul sabiti (ayri) : {len(modul_duyarsiz)} — "
           f"{', '.join(modul_duyarsiz) if modul_duyarsiz else 'yok'}")
     for ad in sayisiz:
-        print(f"    🔴 {ad} — aklamayi veren sayi YAZILI DEGIL")
+        print(f"    {ad} — aklamayi veren sayi YAZILI DEGIL")
     if sayisiz:
         notlar.append(f"{len(sayisiz)} `DUYARSIZ` kaydi olculen |Δ| "
                       f"tasimiyor — defterden denetlenemez")
 
 
 def d11_ice_aktarilabilirlik() -> None:
-    """🔴 HER MODUL ICE AKTARILABILIYOR MU?
+    """Her modül içe aktarılabiliyor mu.
 
-    5 Eylul 2026'da toplu bir metin degisimi (`_tavan` -> `_sinir`) istemeden
-    `pdr_tavani` modul adini da `pdr_siniri` yapti; icinde `_tavan` gecen bir
-    ad oldugu icin. Betik "5 degisim" yazdi, AST dogrulamasi yuvalari ve
-    rapor anahtarlarini kontrol etti ve GECTI — cunku kirilan sey bir ICE
-    AKTARIMDI. Test paketi de yakalamadi: o dosya testlerden cagrilmiyor.
-
-    🔒 Bu kapi ucuzdur ve o hata sinifinin tamamini kapatir. `kalibrasyon/`
-    ve `protokoller/` altindaki hicbir sey testlerden cagrilmadigi icin,
-    oradaki bir sozdizimi ya da ad hatasi bugune kadar SESSIZ kalirdi.
-
-    ⚠️ Modul duzeyinde kod calistiran bir dosya varsa bu kapi onu da
-    calistirir; o yuzden her betik `if __name__ == "__main__":` ile
-    korunmalidir. Korunmuyorsa burasi yavaslar ve bu bir bulgudur.
+    `kalibrasyon/` ve `protokoller/` altındaki dosyaların çoğu testlerden
+    çağrılmaz; oradaki bir sözdizimi ya da ad hatası yalnız burada görünür.
+    Modül düzeyinde kod çalıştıran bir dosya burada da çalışır, bu yüzden her
+    betik `if __name__ == "__main__":` ile korunmalıdır.
     """
     basliklar("D11 - ICE AKTARILABILIRLIK  (her modul import edilebiliyor mu)")
     import importlib
@@ -579,12 +496,11 @@ def d11_ice_aktarilabilirlik() -> None:
     print(f"  ice aktarilamayan: {kirik}")
 
 
-# ==========================================================================
 KALIBRASYON = KOK / "kalibrasyon"
 
 
 def _tarihsel_moduller() -> set[str]:
-    """`TARIHSEL_FIZIK` beyan eden kalibrasyon modulleri."""
+    """`TARIHSEL_FIZIK` beyan eden kalibrasyon modülleri."""
     cikti = set()
     for yol in sorted(KALIBRASYON.glob("*.py")):
         agac = ast.parse(yol.read_text(encoding="utf-8"))
@@ -598,11 +514,8 @@ def _tarihsel_moduller() -> set[str]:
 
 
 def _kalibrasyon_sabitleri():
-    """`kalibrasyon/` altındaki modül düzeyi SAYISAL sabitler.
-
-    🔒 D12 ile aynı tarama, farklı dizin. Ayrı yazılmasının sebebi kapsam:
-    D12 `sim2/`nin MODELİNİ denetler, bu kapı ÖLÇÜM ALETLERİNİ.
-    """
+    """`kalibrasyon/` altındaki modül düzeyi sayısal sabitler. D12 `sim2/`yi,
+    bu tarama ölçüm aletlerini denetler."""
     for yol in sorted(KALIBRASYON.glob("*.py")):
         if "__pycache__" in yol.parts:
             continue
@@ -616,17 +529,7 @@ def _kalibrasyon_sabitleri():
                 continue
             if deger is None:
                 continue
-            # 🔴 KURAL İKİ YERDE YAZILMIŞTI VE YİNE AYRIŞTI — 9 Eylül 2026.
-            # Burada tablo denetimi `deger.elts`e DOĞRUDAN bakıyordu; D12'nin
-            # `_sayi_tablosu_mu`su ise `ast.walk` ile İNİYOR. Fark NEGATİF
-            # sayılarda ortaya çıktı: `-15.0` AST'de bir `Constant` değil,
-            # `UnaryOp(USub, Constant)`tır. Yani yalnız negatif sayılardan
-            # oluşan bir tablo (`GUCLER = (-30.0, …)`) bu kapıdan SESSİZCE
-            # kaçıyordu — ve ancak köken kaydı YAZILDIĞINDA "ölü kayıt" diye
-            # görünür oldu. Kayıt yazılmasaydı hiç fark edilmeyecekti.
-            #
-            # 🔒 Aynı hata bu dosyada İKİNCİ KEZ: muafiyet kuralı da iki
-            # kapıda ayrı yazılmış ve ayrışmıştı. Kural artık TEK KAYNAKTAN.
+            # Tablo ve skaler kuralı D12 ile ortaktır.
             tablo = _sayi_tablosu_mu(deger)
             skaler = _skaler_sayi_mi(deger)
             if not (skaler or tablo):
@@ -637,33 +540,15 @@ def _kalibrasyon_sabitleri():
 
 
 def d13_kalibrasyon_kokenleri() -> None:
-    """🔴 ÖLÇÜM ALETLERİNİN SAYILARI DA KÖKENE BAĞLI MI?
-
-    9 Eylül 2026'da ölçüldü ve sebebi buydu: `sim2/` 52 dosya ve 12 kapıyla
-    korunuyordu, `kalibrasyon/` 24 dosya ve **tek** kapıyla ("import
-    edilebiliyor mu"). O oturumdaki kusurların HEPSİ korumasız yarıdaydı.
-
-    🔴 Ve tarandığında 41 davranış belirleyen sabit çıktı, hiçbiri köken
-    defterinde değildi. İçlerinden biri doğrudan çalışma noktasını
-    belirliyor: `kahin.py::ATLAMA_ESIGI`. ρ = 0,258, o eşikle tanımlanmış
-    bir grafikte ölçüldü — yani sonucu belirleyen bir sayı, hiçbir kovada
-    değildi.
-
-    🔒 KURAL AYNI: bir ölçüm aletinin sayısı da nereden geldiğini söylemek
-    zorunda. Bir aletin gerekçesiz sabiti, modelin gerekçesiz sabitinden
-    daha az tehlikeli değildir — ölçtüğü şeyi o belirliyor.
-    """
+    """Ölçüm aletlerinin sayılarının da kökeni yazılı mı. Bir aletin sabiti
+    ölçtüğü şeyi belirler (ör. `kahin.py::ATLAMA_ESIGI`), modelin sabitiyle
+    aynı kurala tabidir."""
     from sim2.yapilandirma.kokenler import MODUL_KOKENLERI
     basliklar("D13 - KALIBRASYON KOKENLERI  (olcum aletlerinin sayilari)")
 
-    # 🔒 `TARIHSEL_FIZIK` beyanli modul MUAF — ve sebebi kapsam:
-    # oradaki sayilar CANLI bir olcum parametresi degil, terk edilmis bir
-    # aday calisma noktasinin DONMUS anlik goruntusudur. Koken defteri
-    # "bu sayi bugunku davranisi neden boyle belirliyor" sorusunu cevaplar;
-    # donmus bir tarih icin o soru anlamsizdir. Onlari D14 yonetiyor:
-    # beyan + her kosumda bayatlik raporu.
-    # 🔴 AMA MUAFIYET BEDAVA DEGIL: boyle bir modul CANLI bir uretici olarak
-    # gosterilemez — D15 onu denetler.
+    # `TARIHSEL_FIZIK` beyanlı modül muaftır: oradaki sayılar terk edilmiş bir
+    # çalışma noktasının donmuş görüntüsüdür. Onları D14 yönetir; böyle bir
+    # modül canlı bir üretici olarak gösterilemez (D15).
     tarihsel = _tarihsel_moduller()
 
     eksik = []
@@ -680,44 +565,24 @@ def d13_kalibrasyon_kokenleri() -> None:
     print(f"  tarihsel (muaf)    : {muaf}  ({', '.join(sorted(tarihsel))})")
     print(f"  kokeni yazilmamis  : {len(eksik)}")
     for a in eksik:
-        print(f"    🔴 {a}")
-    # 🔴 DD-19 (K-242): eksik köken bir NOT değil BULGUDUR — yukarıdaki
-    # ilke "alet sabiti model sabitinden az tehlikeli değildir" diyor; not
-    # sayıldığında denetim yine "Yapisal ihlal YOK" basıyordu.
+        print(f"    {a}")
+    # Eksik köken bir bulgudur, not değil (DD-19, K-242).
     if eksik:
         bulgular.append(f"{len(eksik)} kalibrasyon sabiti koken defterinde "
                         f"YOK — olcum aletinin sayisi da gerekce ister")
 
 
 def d14_golge_fizik() -> None:
-    """🔴 KALIBRASYON KENDİ FİZİĞİNİ TAŞIYOR MU? — ikinci doğru kaynağı
+    """Kalibrasyon kendi fizik sabitlerini taşıyor mu.
 
-    9 Eylül 2026'da bulundu: `adim3_oncesi.py` fizik sabitlerinin KENDİ
-    kopyasını taşıyordu ve **dördü ayrışmıştı** — alan 1000 ↔ 1800 m, yol
-    kaybı üsteli 3,0 ↔ 2,0, SINR eşiği 10 ↔ 16 dB. Yani ölçek kapısının
-    eleyip attığı α = 3 orada hâlâ yaşıyordu.
+    Fiziğin kopyasını tutan bir modül bunu beyan etmek ve her koşumda
+    bayatlığını raporlamak zorundadır:
 
-    🔴 Ve o betik `sim2/` içinde ON YERDE "üretici" olarak gösteriliyordu —
-    köken defterinin kendisi dâhil. Bir sayıyı doğrulamak için onu koşturan
-    biri BAŞKA bir cevap alır ve nedenini bilemez.
+        TARIHSEL_FIZIK = True          modül düzeyinde beyan
+        def bayatlik_raporu(): ...     ve `__main__`den çağrılıyor
 
-    🔴 AMA BU KAPININ İLK HÂLİ YANLIŞ ALARM VERDİ — ve o da kayda geçer.
-    `adim3_oncesi.py` bu durumu ZATEN beyan ediyordu: sabitler "tarihsel"
-    diye işaretli ve modül her koşumda `bayatlik_raporu()` basarak hangi
-    sabitin güncel `Konfig`den ayrıştığını söylüyor. Yani doğru yapılmış bir
-    işi kusur diye işaretledim. Doğru çalışan işi kırmızıya boyayan bir kapı,
-    kapısızlıktan KÖTÜDÜR: insanları kapıyı görmezden gelmeye alıştırır.
-
-    🔒 DÜZELTİLMİŞ KURAL — yasak değil, SÖZLEŞME:
-        Fiziğin kopyasını tutan bir modül, bunu AÇIKÇA beyan etmek ve her
-        koşumda bayatlığını RAPORLAMAK zorundadır.
-
-            TARIHSEL_FIZIK = True          modül düzeyinde beyan
-            def bayatlik_raporu(): ...     ve `__main__`den çağrılıyor
-
-    Beyanı olan bir kopya NOT'tur (görünür kalır); beyanı olmayan BULGUDUR.
-    Kopyanın kendisi meşru olabilir — tarihsel bir ölçümü yeniden üretmek
-    için gerekir — ama sessiz kalması meşru değildir.
+    Beyanı olan kopya nottur, beyanı olmayan bulgudur. Kopya, tarihsel bir
+    ölçümü yeniden üretmek için gerekebilir.
     """
     from sim2.yapilandirma.konfig import Konfig
     basliklar("D14 - GOLGE FIZIK  (kalibrasyon kendi sabitini tasiyor mu)")
@@ -725,7 +590,7 @@ def d14_golge_fizik() -> None:
     alanlar = {f.name for f in dataclasses.fields(Konfig)}
 
     def _beyanli(yol) -> bool:
-        """Modül kopyayı BEYAN edip bayatlığını RAPORLUYOR mu? (AST ile)"""
+        """Modül kopyayı beyan edip bayatlığını raporluyor mu (AST ile)."""
         agac = ast.parse(yol.read_text(encoding="utf-8"))
         beyan = any(
             isinstance(d, (ast.Assign, ast.AnnAssign))
@@ -735,7 +600,7 @@ def d14_golge_fizik() -> None:
             for d in agac.body)
         raporlu = any(isinstance(d, ast.FunctionDef)
                       and d.name == "bayatlik_raporu" for d in agac.body)
-        # Rapor `__main__`den cagriliyor mu — beyan dekoratif olmasin.
+        # Rapor `__main__`den çağrılıyor mu.
         cagrili = any(
             isinstance(n, ast.Call) and isinstance(n.func, ast.Name)
             and n.func.id == "bayatlik_raporu"
@@ -752,7 +617,7 @@ def d14_golge_fizik() -> None:
         durum = "AYRISMIS" if deger.value != gercek else "ayni"
         if _beyanli(yol):
             beyanli += 1
-            isaret = "⚠️" if durum == "AYRISMIS" else "  "
+            isaret = "! " if durum == "AYRISMIS" else "  "
             if durum == "AYRISMIS":
                 notlar.append(f"{anahtar} = {deger.value} ↔ Konfig.{alan} = "
                               f"{gercek} — BEYANLI tarihsel kopya, ayrismis")
@@ -763,40 +628,29 @@ def d14_golge_fizik() -> None:
             bulgular.append(f"{anahtar} = {deger.value} SESSIZ golge fizik "
                             f"(Konfig.{alan} = {gercek}) -> `TARIHSEL_FIZIK` "
                             f"beyani ve `bayatlik_raporu()` sart")
-            print(f"    🔴 {anahtar:42s} {deger.value!s:>12} "
+            print(f"    {anahtar:42s} {deger.value!s:>12} "
                   f"{durum:<9} SESSIZ")
     print(f"  beyanli tarihsel kopya : {beyanli}")
-    print(f"  🔴 SESSIZ golge fizik  : {sessiz}")
+    print(f"  SESSIZ golge fizik  : {sessiz}")
     if sessiz == 0:
-        print("  🟢 Fiziginin kopyasini tutan her modul bunu BEYAN ediyor ve")
+        print("  Fiziginin kopyasini tutan her modul bunu BEYAN ediyor ve")
         print("     bayatligini her kosumda raporluyor.")
 
 
 def d15_bayat_uretici() -> None:
-    """🔴 TARİHSEL BİR BETİK, CANLI BİR SAYININ ÜRETİCİSİ OLARAK GÖSTERİLEMEZ.
+    """Tarihsel bir betik canlı bir sayının üreticisi olarak gösterilemez.
 
-    D13 `TARIHSEL_FIZIK` beyanlı modülleri köken defterinden muaf tutuyor —
-    çünkü oradaki sayılar donmuş bir anlık görüntü. Ama muafiyetin bedeli
-    var: o modül **terk edilmiş bir çalışma noktasında** hesaplıyor
-    (ölçüldü: yol kaybı üsteli 3,0 ↔ 2,0, SINR eşiği 10 ↔ 16 dB).
-
-    🔴 9 Eylül 2026'da bulundu: `adim3_oncesi.py` `sim2/` içinde ON YERDE
-    "Üretici" olarak gösteriliyordu — **köken defterinin kendisi dâhil**.
-    `golgeleme_sigma_db` `OLCULMUS` kovasındaydı ve üreticisi oydu. Yani
-    canlı bir kova iddiası, farklı bir fizikle hesaplayan bir betiğe
-    dayanıyordu. Sayıyı doğrulamak için onu koşturan biri BAŞKA bir cevap
-    alır ve nedenini bilemez.
-
-    🔒 KURAL: `OLCULMUS` bir kaydın gerekçesi, tarihsel bir modülü üretici
-    gösteremez. Modül başlıklarındaki TARİHSEL atıflar meşrudur (geçmişi
-    anlatıyorlar) ama NOT olarak görünür kalır.
+    `TARIHSEL_FIZIK` beyanlı modüller terk edilmiş bir çalışma noktasında
+    hesaplar; `OLCULMUS` bir kaydın gerekçesi onları üretici gösterirse sayıyı
+    doğrulamak isteyen başka bir sonuç alır. Modül başlıklarındaki tarihsel
+    atıflar not olarak listelenir.
     """
     from sim2.yapilandirma.kokenler import KOKENLER, MODUL_KOKENLERI
     basliklar("D15 - BAYAT URETICI  (tarihsel betik canli sayiya kaynak mi)")
     tarihsel = _tarihsel_moduller()
     print(f"  tarihsel modul: {', '.join(sorted(tarihsel)) or 'yok'}")
     if not tarihsel:
-        print("  🟢 Tarihsel modul yok — kontrol edilecek bir sey de yok.")
+        print("  Tarihsel modul yok — kontrol edilecek bir sey de yok.")
         return
 
     kirik = 0
@@ -807,11 +661,7 @@ def d15_bayat_uretici() -> None:
             for modul in tarihsel:
                 if modul not in gerekce:
                     continue
-                # 🔒 BAYAT OLDUĞU YAZILMIŞSA ATIF TARİHSELDİR, BULGU DEĞİL.
-                # İlk hâlim salt metin araması yapıyordu ve düzeltilmiş bir
-                # kaydı — "ESKİ ÜRETİCİ BAYATTI: …" diye açıkça işaretlenmiş
-                # olanı — hâlâ kusur sayıyordu. Bir kapının, düzeltilmiş işi
-                # kırmızıya boyaması onu işe yaramaz kılar.
+                # Bayat olduğu yazılmışsa atıf tarihseldir, bulgu değildir.
                 if "BAYAT" in gerekce.upper():
                     notlar.append(
                         f"{etiket} `{ad}` gerekcesinde `{modul}` geciyor ama "
@@ -823,8 +673,8 @@ def d15_bayat_uretici() -> None:
                     f"{etiket} `{ad}` OLCULMUS ama uretici `{modul}` "
                     f"TARIHSEL (terk edilmis calisma noktasi) -> ya "
                     f"yeniden olculmeli ya kova dusurulmeli")
-                print(f"    🔴 {ad}  (OLCULMUS ← {modul})")
-    # Modul basliklarindaki atiflar: NOT, bulgu degil.
+                print(f"    {ad}  (OLCULMUS ← {modul})")
+    # Modül başlıklarındaki atıflar nottur, bulgu değildir.
     atif = 0
     for yol in dosyalar():
         metin = yol.read_text(encoding="utf-8")
@@ -840,26 +690,14 @@ def d15_bayat_uretici() -> None:
                       f"okuyucu betigin terk edilmis bir calisma noktasinda "
                       f"kostugunu satirdan goremiyor")
     if kirik == 0:
-        print("  🟢 Hicbir OLCULMUS kaydi tarihsel bir ureticiye dayanmiyor.")
+        print("  Hicbir OLCULMUS kaydi tarihsel bir ureticiye dayanmiyor.")
 
 
-# ==========================================================================
 def d16_tekrarli_tanim() -> None:
-    """🔴 BU TARAMA BİR BULGUDAN SONRA YAZILDI — 16 Eylül 2026.
+    """Aynı ad uzayında iki kez tanımlanan işlev ya da sınıf var mı.
 
-    `sim2/gozlem/yuk.py` iki kez `yuku_dondur` tanımlıyordu; gövdeler birebir
-    aynıydı ve ikincisi birincisini sessizce gölgeliyordu. Bugün zararsızdı —
-    ama `v2/03` §B5'in kendi hata sınıfı budur: *"aynı kuralı iki yerde
-    yazmak; iki kopya bir gün ayrışır."* Ayrışsalardı Python İKİNCİSİNİ
-    seçerdi ve dosyayı yukarıdan okuyan biri BİRİNCİSİNİ okurdu.
-
-    🔒 Python bunu bir hata saymaz ve bu depoda linter yok; yani tek yapısal
-    panzehir bu taramadır. `sim2` DIŞINA da bakar: aynı kusur bir ölçüm
-    aletinde olsaydı sessiz bir yanlış sayı üretirdi ve yanlış sayı
-    çalışmayan koddan tehlikelidir (`v2/03` §B5).
-
-    ⚠️ Sınıf gövdeleri ayrı birer ad uzayıdır ve ayrı taranır; iki sınıfın
-    aynı adlı metodu taşıması normaldir, BİR sınıfın taşıması değildir.
+    Python ikinci tanımı sessizce geçerli sayar (`v2/03` §B5). Sınıf gövdeleri
+    ayrı ad uzaylarıdır; iki sınıfın aynı adlı metodu taşıması normaldir.
     """
     basliklar("16 - TEKRARLI TANIM  (ayni ad uzayinda iki def/class)")
     say = 0
@@ -891,30 +729,26 @@ def d16_tekrarli_tanim() -> None:
     print(f"  bulunan     : {say}")
 
 
-# Denetim 2026-10-08 D-16 · D-04: protokolün okuduğu ölçüm → köken kaydı.
-# Bir protokol bu alanlardan birini OKUMAYA başlarsa ilgili kayıt DUYARSIZ
-# kalamaz ("bugün okuyan yok" gerekçesi düşer) ve gürültü gözlemi bir ölçüm
-# modeline bağlanmadan okunamaz.
+# Protokolün okuduğu ölçüm → köken kaydı (D-16, D-04). Bir protokol bu
+# alanlardan birini okuyorsa ilgili kayıt DUYARSIZ kalamaz ve gürültü gözlemi
+# bir ölçüm modeline bağlanmadan okunamaz.
 GOZLEM_KOKENLERI: dict[str, tuple[str, ...]] = {
     "rssi_dbm": ("rssi_olcum_sigma_db",),
     "kendi_konum": ("gps_dikey_sigma_m",),
     "kendi_hiz": ("gps_hiz_sigma_ms",),
-    "olculen_gurultu_w": (),          # ölçüm modeli YOK (D-04) — okunamaz
+    "olculen_gurultu_w": (),          # ölçüm modeli yok (D-04), okunamaz
 }
 
-# K-273 (10 Aralık 2026): kural ANA DENEYİN protokollerine uygulanır — bu
-# modüller ve `protokoller/` içinden (geçişli) içe aktardıkları. Eski
-# protokollerin dosyaları yalnız eski regresyon vakaları için durur; yine
-# taranır, okumaları bilgi olarak basılır, bulgu sayılmaz. (Ekim'de K-233'ün
-# düşürdüğü iki hüküm, rakiplikten çıkmış bir protokolün okumasındandı.)
+# Kural ana deneyin protokollerine ve `protokoller/` içinden (geçişli) içe
+# aktardıklarına uygulanır (K-273). Eski protokollerin okumaları bilgi olarak
+# basılır, bulgu sayılmaz.
 ANA_DENEY_PROTOKOLLERI: tuple[str, ...] = ("aodv", "olsrv2", "babel",
                                            "desparete6")
 
 
 def _ana_deney_dosyalari() -> set[str]:
     """Ana deneyin protokol modülleri ve `protokoller/` içinden içe
-    aktardıkları, dosya adıyla. Ana modül bulunamazsa BULGU: ad değişince
-    kural sessizce boşa düşmesin."""
+    aktardıkları, dosya adıyla. Ana modül bulunamazsa bulgudur."""
     kok = KOK / "protokoller"
     bekleyen = [(f"{ad}.py", True) for ad in ANA_DENEY_PROTOKOLLERI]
     gorulen: set[str] = set()
@@ -984,7 +818,7 @@ def d17_okunan_gozlem_kokenleri() -> None:
 
 
 def main() -> int:
-    """Çıkış kodu = hüküm: bulgu varsa 1 (DD-19, K-242)."""
+    """Çıkış kodu hükümdür: bulgu varsa 1 (DD-19, K-242)."""
     d1_katman_yonu()
     d2_ciplak_assert()
     d3_hash_kullanimi()
@@ -1005,7 +839,7 @@ def main() -> int:
 
     basliklar("SONUC")
     if bulgular:
-        print(f"  🔴 {len(bulgular)} BULGU:")
+        print(f"  {len(bulgular)} BULGU:")
         for b in bulgular:
             print(f"    . {b}")
     else:

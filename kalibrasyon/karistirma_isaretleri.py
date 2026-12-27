@@ -1,56 +1,44 @@
-"""
-Karıştırmanın yerel işaretleri — Faz 5-2 teşhis (d), 16 Kasım 2026.
+r"""Karıştırmanın yerel işaretleri: karıştırılan düğümler ve bağlar kendi
+ölçümlerinden ayırt edilebiliyor mu.
 
-    PYTHONIOENCODING=utf-8 py -3.11 -u kalibrasyon/karistirma_isaretleri.py \\
-        --dunya referans_2026 --kol formasyon --sinif yok|surekli \\
-        --tohumlar 1003,1004 --isci 8 --protokoller babel[@farklar] \\
+    PYTHONIOENCODING=utf-8 py -3.11 -u kalibrasyon/karistirma_isaretleri.py \
+        --dunya referans_2026 --kol formasyon --sinif yok|surekli \
+        --tohumlar 1003,1004 --isci 8 --protokoller babel[@farklar] \
         --kayit yol.json [--kisa]
 
-🔒 SORULAR (`arsiv/teshis/faz5_2_isaretler_2026-11-16/beklenti.md`):
-    S1  protokolün görebildiği işaretler karıştırıcının ED ve girişim
-        bölgelerinde, karıştırılmayan düğümlerden ne kadar ayrışıyor
-        (`v2/17` T-5); bağ düzeyinde "düşük teslim + güçlü sinyal"
-        tutarlılığı karıştırılan bağı kötü bağdan ayırıyor mu;
-    S2  ardışık MAC vazgeçmelerinin dizileri karıştırılan ve karıştırılmayan
-        bağda ne uzunlukta, karıştırma başlayınca n'inci ardışık vazgeçme ne
-        kadar sürede geliyor (T-10);
-    S3  bağ kalitesi ne hızla değişiyor (selam aralığının üst sınırı, T-1).
+Sorular (`arsiv/teshis/faz5_2_isaretler_2026-11-16/beklenti.md`):
 
-🔒 PROTOKOLÜN GÖREBİLDİĞİ (`v2/05` §3), BİRİM BAŞINA:
-    düğüm × 1 s dilim — kanal meşgul süresi (`mesgul_sure_s`, 802.11k
-        sayacı) · bunun çözülen çerçevelerin hava süresiyle açıklanamayan
-        kısmı · CRC hatası (`phy_hata`) · çözülen çerçeve (`alinan_cerceve`)
-        · son çözülen çerçeveden beri geçen süre · son 4 s'de tanıdık
-        komşulardan beklenen selamların kaçırılan payı (Babel Hello'sunun
-        sıra numarası; "tanıdık": son 16 s'de selamı duyulmuş);
-    bağ (gönderen → alıcı) × 5 s dilim — deneme başarısı (MAC sonucu) ·
-        göndericinin aynı komşudan son 10 s'de duyduğu çerçevelerin RSSI'ı
-        (`cerceve_duyuldu`nun formülü: kilitlenilen güç + σ hatası);
-    bağ — art arda MAC vazgeçmesi dizileri ve çerçeve başına deneme.
-Çözülen çerçevenin hava süresini gerçek telsiz çerçevenin PLCP başlığından
-bilir; gözlem penceresinde bugün yok. Bu yüzden "açıklanamayan meşguliyet"
-protokolün kanıtına girmez (`v2/17` T-5; 5-2 denetimi E-1).
+  S1  İşaretler karıştırıcının ED ve girişim bölgelerinde, karıştırılmayan
+      düğümlerden ne kadar ayrışıyor (`v2/17` T-5); düşük teslim ve güçlü
+      sinyal birlikteliği karıştırılan bağı kötü bağdan ayırıyor mu.
+  S2  Ardışık MAC vazgeçmeleri ne uzunlukta ve karıştırma başlayınca n'inci
+      ardışık vazgeçme ne kadar sürede geliyor (T-10).
+  S3  Bağ kalitesi ne hızla değişiyor (selam aralığının üst sınırı, T-1).
 
-🔒 ETİKETLER YALNIZ DEĞERLENDİRMEDE (`05` §8): evre (önce · açık · sessiz;
-dilimin içinde geçiş varsa "gecis" ve dışarıda) · düğümün ETKİ ALANI
-(`kayip_anatomisi._etki_alani`: karıştırıcı açık olsaydı alınacak ortalama
-güç; ED ≥ −76 dBm · girişim ≥ gürültü tabanı · uzak). Bağ birimleri ALICININ
-alanıyla etiketlenir (SINR kaybı alıcıda). Karıştırıcısız kolda tek sınıf
-"ikiz". S3 kâhinin bağ ölçüsünden (`KanalGrafigi._tek_deneme_basarisi`),
-yalnız karıştırıcısız kolda.
+Protokolün görebildiği ölçüler (`v2/05` §3), birim başına:
 
-🔒 DAVRANIŞ AYNI: protokole kanca EKLENMEZ. Simülatörün `Dugum.mesgul_guncelle`
-(aynı integral, dilimlere bölünerek kaydedilir; düğümler `_doluluk` açık
-koşar — Babel `mesgul_sure_s` okumaz) · `Dugum.phy_hata_say` ·
-`AliciZinciri.cerceve_bitti` · `kontrol.iletim_sonucu` · `Dugum.sonraki_atlama`
-ve Babel'in `_hello_kur` · `_hello_al` yöntemleri bu işçi sürecinde SARILIR,
-koşu sonunda geri alınır. Kanıt iki katlı: (1) koşu içinde kaydedilen
-meşgul süresi düğümün kendi toplamına, çözülen çerçeve ve CRC hatası
-simülatörün sayaçlarına EŞİT olmak zorundadır, değilse araç patlar;
-(2) satırın PDR'si ve sayaçları teşhis (c)'nin aynı tohumdaki Babel
-satırına eşit olmalıdır (`sonuc_hesap.py` §0 denetler).
+  - düğüm × 1 s: kanal meşgul süresi (`mesgul_sure_s`), bunun çözülen
+    çerçevelerle açıklanamayan kısmı, CRC hatası (`phy_hata`), çözülen çerçeve
+    (`alinan_cerceve`), son çözülen çerçeveden beri geçen süre, son 4 s'de
+    tanıdık komşulardan beklenen selamların kaçırılan payı
+  - bağ × 5 s: deneme başarısı (MAC sonucu) ve göndericinin aynı komşudan son
+    10 s'de duyduğu çerçevelerin RSSI'ı
+  - bağ: art arda MAC vazgeçmeleri ve çerçeve başına deneme
 
-⚠️ Ana deney tohumları (2000–2039) KOŞULMAZ.
+Açıklanamayan meşguliyet protokolün kanıtına girmez, çünkü çerçevenin hava
+süresi gözlem penceresinde yoktur.
+
+Etiketler yalnız değerlendirmede kullanılır (`05` §8): evre (önce, açık,
+sessiz; geçiş içeren dilim dışarıda) ve düğümün etki alanı
+(`kayip_anatomisi._etki_alani`: ED ≥ −76 dBm, girişim ≥ gürültü tabanı, uzak).
+Bağ birimleri alıcının alanıyla etiketlenir. S3 kâhinin bağ ölçüsünden, yalnız
+karıştırıcısız kolda hesaplanır.
+
+Protokole kanca eklenmez. Simülatörün ve Babel'in birkaç yöntemi işçi sürecinde
+sarılır ve koşu sonunda geri alınır. Kaydedilen meşgul süresi, çözülen çerçeve
+ve CRC hatası simülatörün kendi toplamlarına eşit olmak zorundadır.
+
+Ana deney tohumları (2000-2039) koşulmaz.
 """
 
 from __future__ import annotations
@@ -75,7 +63,7 @@ DILIM_S = 1.0                 # düğüm-saniye birimi
 BAG_DILIM_S = 5.0             # bağ birimi (S1b)
 RSSI_PENCERE_S = 10.0         # göndericinin komşudan duyduğu RSSI penceresi
 SELAM_PENCERE_S = 4.0         # selam kaybı penceresi (Babel Hello aralığı)
-TANIDIK_S = 16.0              # komşu "tanıdık": son 16 s'de selamı duyulmuş
+TANIDIK_S = 16.0              # son 16 s'de selamı duyulmuş komşu
 BAG_EN_AZ_CERCEVE = 3         # bağ biriminin en az çerçevesi
 DIZI_TAVAN = 30               # vazgeçme dizisi uzunluğu tavanı
 DENEME_TAVAN = 8
@@ -86,7 +74,7 @@ S3_BAG_SAYISI = 80
 S3_EN_AZ_KARAR = 50
 SESSIZLIK_TAVAN_S = 30.0
 
-# İşaret → (alt, üst, kutu sayısı). Tamsayı sayaçlar birim genişlikte kutu.
+# İşaret → (alt, üst, kutu sayısı). Tamsayı sayaçlarda kutu genişliği 1'dir.
 KUTULAR: dict[str, tuple[float, float, int]] = {
     "mesgul": (0.0, 1.0, 50),
     "aciklanamayan": (0.0, 1.0, 50),
@@ -124,7 +112,7 @@ def dagit(tablo: dict, anahtar: int, bas: float, bitis: float) -> None:
 
 
 def vazgecme_dizileri(sonuclar: list[bool]) -> list[tuple[int, int]]:
-    """Art arda başarısız (False) dizileri: (başladığı sıra, uzunluk)."""
+    """Art arda başarısız (False) diziler: (başladığı sıra, uzunluk)."""
     diziler: list[tuple[int, int]] = []
     bas = None
     for i, b in enumerate(sonuclar):
@@ -140,7 +128,7 @@ def vazgecme_dizileri(sonuclar: list[bool]) -> list[tuple[int, int]]:
 
 def nci_vazgecme(olaylar: list[tuple[float, bool]], t_bas: float,
                  t_son: float, n: int) -> float | None:
-    """`t_bas`tan sonra n'inci ARDIŞIK vazgeçmenin anı − t_bas (yoksa None).
+    """`t_bas`tan sonra n'inci ardışık vazgeçmenin anı − t_bas (yoksa `None`).
     Başarı sayacı sıfırlar; `t_bas`tan önceki olaylar sayılmaz."""
     say = 0
     for t, b in olaylar:
@@ -165,7 +153,7 @@ def _is_guvenli(is_) -> dict:
 
 
 def _is(is_) -> dict:
-    """Havuz işçisi — bir (protokol, tohum) koşusu ve işaretleri."""
+    """Havuz işçisi: bir (protokol, tohum) koşusu ve işaretleri."""
     from kalibrasyon.aodv_uygunluk import _fabrika
     from kalibrasyon.kahin import KanalGrafigi
     from kalibrasyon.kayip_anatomisi import _etki_alani, _konfig_farklari
@@ -184,8 +172,7 @@ def _is(is_) -> dict:
     dogrula(protokol == "babel",
             f"kaydedici Babel'in Hello sırasını okur: {etiket!r}")
     t0 = time.perf_counter()
-    # 🔒 `kayip_anatomisi._is` ile AYNI konfig — teşhis (c)'nin Babel
-    # satırına birebirlik bu sayede denetlenebilir.
+    # `kayip_anatomisi._is` ile aynı konfigürasyon.
     pencere = (dict(karistirici_baslangic_s=5.0, isinma_s=10.0,
                     olcum_bitis_s=40.0, kosu_bitis_s=50.0) if kisa else {})
     ek = {} if sinif == "yok" else {"tehdit_senaryosu": aile}
@@ -199,7 +186,7 @@ def _is(is_) -> dict:
     bas_s, bitis_s = kfg.olcum_penceresi
     ed_w = dbm_to_w(kfg.ed_esigi_dbm)
 
-    # ---------------------------------------------------- kayıt tabloları
+    # --- kayıt tabloları ---
     mesgul: defaultdict = defaultdict(float)        # (düğüm, dilim) → s
     hava: defaultdict = defaultdict(float)          # çözülen hava süresi
     cozulen: Counter = Counter()                    # (düğüm, dilim)
@@ -222,8 +209,8 @@ def _is(is_) -> dict:
     asil_hello_al = Babel._hello_al
 
     def mesgul_sar(self, t_s):
-        """`Dugum.mesgul_guncelle`in AYNISI (aynı sınırlar, aynı orta nokta
-        okuması); meşgul parçalar dilimlere de yazılır."""
+        """`Dugum.mesgul_guncelle` ile aynı hesap; meşgul parçalar dilimlere de
+        yazılır."""
         if not self._doluluk:
             return
         bas = self._mesgul_son_s
@@ -317,7 +304,7 @@ def _is(is_) -> dict:
     m = satir["metrikler"]
     sayac = {k: v for k, v in kur.sayaclar.disa_ver().items()
              if isinstance(v, (int, float)) and not isinstance(v, bool)}
-    # --- (1) koşu içi eşitlikler ----------------------------------------
+    # --- koşu içi eşitlikler ---
     mesgul_dugum = sum(d._mesgul_toplam_s for d in kosu.dugumler)
     dogrula(abs(sum(mesgul.values()) - mesgul_dugum)
             <= 1e-6 * max(1.0, mesgul_dugum),
@@ -330,7 +317,7 @@ def _is(is_) -> dict:
             f"kaydedilen CRC hatası {sum(phy.values())} ≠ sayaç "
             f"{sayac.get('alim_red_per')}")
 
-    # --- etiketler (yalnız değerlendirme) -------------------------------
+    # --- etiketler (yalnız değerlendirme) ---
     alan_onbellek: dict[tuple[int, int], str] = {}
 
     def alan(n: int, dilim: int) -> str:
@@ -346,8 +333,8 @@ def _is(is_) -> dict:
         return any(u.devrede_mi(t_s) for u in uyeler)
 
     def evre(dilim: int) -> str:
-        """🔴 16 Kasım (duman): sürekli sınıfın `gecis_anlari`'ı boş döner;
-        geçiş, dilimin başı · ortası · sonu örneklenerek sezilir."""
+        """Dilimin evresi. Sürekli sınıfın `gecis_anlari` boş döndüğü için
+        geçiş, dilimin başı, ortası ve sonu örneklenerek bulunur."""
         e = evre_onbellek.get(dilim)
         if e is not None:
             return e
@@ -387,7 +374,7 @@ def _is(is_) -> dict:
     ilk = int(math.ceil(bas_s / DILIM_S - 1e-9))
     son = int(math.floor(bitis_s / DILIM_S + 1e-9))      # [ilk, son)
 
-    # --- S1a · düğüm-saniye ---------------------------------------------
+    # --- S1a: düğüm-saniye ---
     # Selam kaybı: tanıdık komşunun her selamı beklenir.
     for dizi in selam_duyma.values():
         dizi.sort()
@@ -440,13 +427,13 @@ def _is(is_) -> dict:
             else:
                 h["selam_kaybi"]["yok"] += 1
 
-    # --- MAC olayları: bağ başına zaman sırası --------------------------
+    # --- MAC olayları: bağ başına zaman sırası ---
     mac.sort(key=lambda x: x[4])
     bag_olay: defaultdict = defaultdict(list)            # (i, j) → [(t, b, d)]
     for i, j, b, d, t in mac:
         bag_olay[(i, j)].append((t, b, d))
 
-    # --- S1b · bağ × 5 s: deneme başarısı × RSSI ------------------------
+    # --- S1b: bağ × 5 s, deneme başarısı × RSSI ---
     oran = int(round(BAG_DILIM_S / DILIM_S))
     rssi_pencere = int(round(RSSI_PENCERE_S / DILIM_S))
     bag_hist: dict[str, Counter] = defaultdict(Counter)
@@ -475,7 +462,7 @@ def _is(is_) -> dict:
             bag_hist[s][f"{teslim}|{rssi_kutusu(top / say if say else None)}"
                         ] += 1
 
-    # --- S2 · vazgeçme dizileri, çerçeve başına deneme, tespit süresi ---
+    # --- S2: vazgeçme dizileri, çerçeve başına deneme, tespit süresi ---
     dizi_hist: dict[str, Counter] = defaultdict(Counter)
     cerceve_n: Counter = Counter()
     deneme_hist: dict[str, Counter] = defaultdict(Counter)
@@ -498,8 +485,7 @@ def _is(is_) -> dict:
             if s is not None:
                 dizi_hist[s][min(DIZI_TAVAN, uzunluk)] += 1
 
-    # Açık dönemler "açık" dilimlerden kurulur; uçlar ikiye bölmeyle tam
-    # bulunur (`gecis_anlari` sürekli sınıfta boş).
+    # Açık dönemler "açık" dilimlerden kurulur; uçları ikili aramayla bulunur.
     acik_donemler: list[tuple[float, float]] = []
     if kar is not None:
         k = ilk
@@ -534,7 +520,7 @@ def _is(is_) -> dict:
                 g = nci_vazgecme(ikili, a, b, n)
                 gecikme[al][str(n)].append(None if g is None else round(g, 2))
 
-    # --- S3 · bağ kalitesinin değişim hızı (kâhin; yalnız ikiz) ---------
+    # --- S3: bağ kalitesinin değişim hızı (kâhin; yalnız ikiz) ---
     s3 = None
     if kar is None:
         grafik = KanalGrafigi(kur)
@@ -621,7 +607,7 @@ def main() -> int:
     print("=" * 78)
     isler = [(p, t, kol, aile, kisa, sinif) for p in protokoller
              for t in tohumlar]
-    # K-198 gibi: her koşu biter bitmez ara kayda; kesintiden sonra sürer.
+    # Her koşu biter bitmez ara kayda yazılır; kesintiden sonra sürer.
     ara = Path(kayit_yolu + "l") if kayit_yolu.endswith(".json") else (
         Path(kayit_yolu + ".jsonl") if kayit_yolu else None)
     sonuc: list[dict] = []

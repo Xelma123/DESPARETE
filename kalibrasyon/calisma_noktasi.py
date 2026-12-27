@@ -1,81 +1,34 @@
-"""
-ÇALIŞMA NOKTASI — "menzil" tek bir sayı değil, ve alan bunun sonucudur.
+"""Çalışma noktası: dört yarıçapın ölçümü ve alan büyüklüğünün seçimi.
 
 Üretici:
     PYTHONIOENCODING=utf-8 python kalibrasyon/calisma_noktasi.py
 
-🔴 NEDEN BU ÖLÇÜM VAR
-=====================
-`nominal_bag_m` veri yolunda **hiçbir yeri kapamıyor**: kimin duyacağını
-girişim menzili, alınıp alınmadığını SINR belirliyor. O sayı yalnızca verici
-gücünün türetildiği bir ÇAPA ve kalibrasyon betiklerinin topoloji anlık
-görüntüsüdür. β yükseltildiğinde çapa ile fiilen kullanılabilen yarıçap
-AYRIŞTI ve Adım 3, kimsenin kullanmadığı bir grafiği kalibre etmiş oldu
-(K-096).
+`nominal_bag_m` veri yolunda kimseyi elemez: kimin duyacağını girişim menzili,
+alınıp alınmadığını SINR belirler. O yalnız verici gücünün türetildiği çapadır
+(K-096). Bu dosya dört yarıçapı ayrı ayrı ölçer ve alanı ilan edilmiş bir
+ölçütle seçer.
 
-Bu dosya dört yarıçapı ayrı ayrı ölçer ve alan büyüklüğünü **ilan edilmiş
-bir ölçütle** seçer.
+Ölçüt:
 
-🔒 FAZ 4 (K-183) — `--dunya referans_2026`: ölçüt AYNEN korunur; değişen
-dünya (1:1, `kanal/dunya.py`), alan ızgarası (km), uzak kesme (referansta
-yok) ve bağ çerçevesi — hız uyarlaması açıksa bağ ARF'nin
-TABANINDA (1 Mb/s) ölçülür, çünkü zayıf bağ gerçekte oraya iner (K-181).
-Argümansız koşu eski dünyada birebir eskisidir.
+    Kısıt : statik kolda 30 tohumun hiçbirinde ulaşılamaz çift yok.
+    Amaç  : bu kısıt altında atlama derinliğini en büyük yapmak.
 
-🔴 İLK İLAN EDİLEN ÖLÇÜT INFEASIBLE ÇIKTI — ve nedeni öğreticidir
-=================================================================
-5 Eylül 2026'da, tarama koşulmadan önce şu ölçüt ilan edilmişti:
+Serbest parametre yoktur; seçilen alan, kopukluğun sıfır kaldığı en büyük
+alandır. Derinlik amaçtır, çünkü çiftlerin çoğu bir ya da iki atlamadaysa
+protokoller arasında fark görünemez. Bağlantılılık kısıttır, çünkü kopuk bir
+çift PDR'ye yönlendirmeden bağımsız bir tavan koyar. Hareketli kolda aralıklı
+bölünme beklenir, kısıt yalnız statik kola uygulanır.
 
-    Alan, aşağıdaki üçünü BİRDEN sağlayan en küçük değerdir:
-      1. kaynak-hedef çiftlerinin ≥ %45'i 3 veya daha çok atlama
-      2. kopukluk %0 (her çift ulaşılabilir)
-      3. ortalama derece ≥ 7
+İlk ölçüt (çiftlerin ≥ %45'i 3+ atlama, kopukluk %0, derece ≥ 7) sağlanamaz:
+derece ≈ n·π/(L/r)² ve derinlik ≈ L/r olduğundan n sabitken ikisi birbirini
+sınırlar (derece 7'de derin çift payı en çok ~%44,5).
 
-**Bu ölçüt sağlanamaz, ve bu taramaya bakmadan da görülebilirdi.** İçinde
-hem bir fazlalık hem bir çelişki var:
+Kullanılabilir bağ: yeniden denemeler dâhil atlama başarısı ≥ 0,90. Gölgeleme
+ve sönümleme dâhildir ve sönümleme üzerinden ortalanır; girişim dâhil değildir.
 
-  · (2) ile (3) AYNI şeydir. Rastgele geometrik bir grafikte bağlantılılık,
-    ortalama dereceyi eşiğin üstünde tutmaktan başka bir şey değildir.
-  · (1) ile (2) BİRBİRİNİ DIŞLAR. Derece ≈ n·π/(L/r)² ve atlama derinliği
-    ≈ L/r olduğu için, n = 40 sabitken derece × derinlik² sabittir. Derecenin
-    7 olması L/r ≈ 4 demek, o da ortalama ~2,5 atlama demek — çiftlerin
-    %45'ini 3+ atlamaya çıkarmaya yetmez. Ölçülen sınır: derece 7'de derin
-    çift payı en çok ~%44,5.
-  · (3)'ün "7"si, K-096'nın GEÇERSİZ ilan ettiği Adım 3 kalibrasyonundan
-    (derece 7,45) miras kalmıştı. Yani otoritesini çürütülmüş bir sayıdan
-    alıyordu.
-  · (2)'nin "%0"ı ise HAREKETLİ kola hiç uygulanamaz: `senaryolar.py` mobil
-    kolda fasılalı bölünmeyi zaten belgeliyor ve *"mobil kolda PDR ≈ 1 tanım
-    gereği imkânsızdır"* diyor. Ölçüldü: 1700 m'de bile 10 tohumun 3'ü en az
-    bir anda kopuyor. Bağlantılılık koşulu STATİK kola aittir — U1 orada
-    koşar.
-
-🔒 YENİDEN FORMÜLASYON — eşik gevşetilmedi, INFEASIBLE KISIT AMACA TAŞINDI
-==========================================================================
-    Sert kısıt : statik kolda 30 tohumun HİÇBİRİNDE ulaşılamaz çift yok.
-    Amaç       : bu kısıt altında atlama derinliğini EN BÜYÜK yapmak.
-    Sonuç      : ölçütün SIFIR serbest parametresi var; alanı veri seçer.
-
-Bu bir eşik gevşetmesi değildir: sağlanamayan bir kısıt kısıt olmaktan çıkıp
-amaç olur, sağlanabilen kısıt aynen kalır. Seçilen sayı hâlâ elle konmuş
-değildir — kopukluğun sıfır kaldığı en büyük alandır.
-
-Neden derinlik amaç: proje çok atlamalı mesh yönlendirme hakkında. Çiftlerin
-çoğu bir ya da iki atlamadaysa yönlendirmenin ifade edebileceği fark yoktur
-ve tarama *"protokoller arasında fark yok"* der — oysa ölçülemeyen şey farkın
-yokluğu değil, başlığın yokluğudur.
-
-Neden bağlantılılık sert kısıt: kopuk bir çift, PDR'ye yönlendirmeyle hiç
-ilgisi olmayan bir tavan koyar. Statik kol referans noktasıdır; orada
-bölünme varsa karşılaştırmanın tabanı yoktur.
-
-⚠️ "KULLANILABİLİR BAĞ" TANIMI
-==============================
-Bir bağ, yeniden denemeler dâhil **atlama başarısı ≥ 0,90** ise sayılır.
-Başarı, gölgeleme ve sönümleme dâhil hesaplanır ve sönümleme üzerinden
-ortalanır — tek bir anlık örnek, kanalın o andaki derinliğini bağın kalıcı
-özelliği sanardı. Girişim dâhil DEĞİLDİR: burada ölçülen şey topolojinin
-taşıyabileceği bağ kümesidir, yükün altındaki hâli değil.
+`--dunya referans_2026` (K-183): ölçüt aynıdır; dünya, alan ızgarası, uzak
+kesme (referansta yok) ve bağ çerçevesi değişir. Hız uyarlaması açıksa bağ
+ARF'nin tabanında (1 Mb/s) ölçülür (K-181).
 """
 
 from __future__ import annotations
@@ -98,79 +51,37 @@ from sim2.kanal.kanal import Kanal  # noqa: E402
 from sim2.yapilandirma.konfig import HIZLAR_BPS, Konfig  # noqa: E402
 from kalibrasyon import dunya_secimi as DS  # noqa: E402
 
-BASARI_ESIGI = 0.90      # bir bağ "kullanılabilir" sayılır mı
-SONUMLEME_ORNEGI = 6     # sönümleme üzerinden ortalama için zaman örneği
-UZAK_KESME_M = 1200.0    # bunun ötesinde PER zaten 1; hesap israfı
-# 🔴 VARSAYILAN 6 İDİ ve ÖLÇÜTÜN KENDİSİYLE ÇELİŞİYORDU — 9 Eylül 2026.
-# `OLCUT` aşağıda *"statik kolda kopukluk %0 (**30 tohum**)"* diyor; betiğin
-# varsayılanı ise 6 tohumdu ve köken defterinin gösterdiği üretici komut
-# argümansız `python kalibrasyon/calisma_noktasi.py`. Yani **belgelenen
-# komut, belgelenen sayıyı üretmiyordu**:
-#
-#     6 tohum  → hiçbir alanda kopukluk görünmüyor → seçilen alan 2000 m
-#     30 tohum → 2000 m'de kopukluk %0,3 açılıyor  → seçilen alan **1800 m**
-#
-# Sebep istatistikseldir, kod değil: kopukluk NADİR bir olaydır ve 6 tohum
-# onu göremez. Bir ölçüt "30 tohum" diyorsa varsayılan da 30 olmalıdır;
-# aksi hâlde ölçütü okuyan ile betiği koşturan farklı sayılar görür.
-#
-# 🔒 30 TOHUMLA YENİDEN ÜRETİLDİ ve kayıt AYAKTA (9 Eylül 2026):
-#     1800 m → kopukluk %0,0 · derece **8,67** · derin çift payı %31,0
-#     2000 m → kopukluk %0,3 → kalır
-#   `konfig.py`de yazan derece de tam olarak 8,67. Yani sayı doğruymuş;
-#   yeniden üretilebilirliği kırılmıştı.
-# ⚠️ Bedeli: tam ızgara 30 tohumla BANT 10–15 dk (6 tohumla ~3 dk).
-TOHUMLAR = range(1000, 1030)   # --tohum N ile degistirilebilir
+BASARI_ESIGI = 0.90      # bağın "kullanılabilir" sayılma eşiği
+SONUMLEME_ORNEGI = 6     # sönümleme ortalaması için zaman örneği
+UZAK_KESME_M = 1200.0    # bunun ötesinde PER zaten 1
+# Ölçüt 30 tohum ister: kopukluk nadirdir, 6 tohumda görünmez ve 2000 m
+# seçilirdi. 30 tohumda 1800 m'de kopukluk %0,0, derece 8,67, derin çift payı
+# %31,0; 2000 m'de kopukluk %0,3. Tam ızgara 10-15 dk sürer.
+TOHUMLAR = range(1000, 1030)   # --tohum N ile değiştirilebilir
 ALANLAR = (1000.0, 1200.0, 1400.0, 1600.0, 1800.0, 2000.0)
-# Faz 4 (K-183): referans dünyanın ızgarası. `v2/14` §3'ün ~6–8 km'si 10 dB
-# paylı nominal bağa (2 Mb/s, 1,65 km) dayanıyordu; simülatörün kanalında
-# bağ 1 Mb/s'te ~7 km'ye uzanır (K-181: 7 km'de tek atlama PDR 0,99). Izgara
-# bu yüzden 30 km'ye kadar — seçilen nokta ızgaranın içinde kalmalı.
+# Referans dünyanın ızgarası (K-183). Bağ 1 Mb/s'te ~7 km'ye uzandığı için
+# (K-181) ızgara 30 km'ye kadardır; seçilen nokta ızgaranın içinde kalmalıdır.
 ALANLAR_REFERANS = (5000.0, 7000.0, 10000.0, 13000.0, 16000.0, 20000.0,
                     25000.0, 30000.0)
-# Görev kolu yarıçap ızgarası; referansta alan oranıyla (~×3,9) ölçeklenir.
+# Görev kolu yarıçap ızgarası.
 YARICAPLAR = (250.0, 350.0, 450.0, 550.0, 650.0, 750.0)
-# K-187: alan 35 km (K-185) → alan oranıyla ~12,6 km; ızgara onu kuşatır.
+# Referans dünyada alan 35 km'dir (K-185), alan oranıyla ~12,6 km (K-187);
+# ızgara onu kuşatır.
 YARICAPLAR_REFERANS = (6000.0, 8000.0, 10000.0, 12000.0, 14000.0, 16000.0)
-# Komut satirindan alan listesi verilebilir (ince izgara icin):
-#   python kalibrasyon/calisma_noktasi.py 1850 1900 1950
+# Alan listesi komut satırından da verilebilir:
+#     python kalibrasyon/calisma_noktasi.py 1850 1900 1950
 OLCUT = ("sert kisit: statik kolda kopukluk %0 (30 tohum) · "
          "amac: atlama derinligini en buyuk yapmak")
 
 
-# ==========================================================================
-# 🔴 BU BETİK 5 EYLÜL'DEN 9 EYLÜL'E KADAR KOŞMUYORDU — ve kayıtlar onu
-# `alan_en_m` · `alan_boy_m` · `gorev_grup_yaricapi_m` kayıtlarının ÜRETİCİSİ
-# gösteriyordu (üçü de `OLCULMUS`).
-# ==========================================================================
-# `Konfig` şunu istiyor: `2 × gorev_grup_yaricapi_m < min(alan_en, alan_boy)`.
-# K-097 yarıçapı 250 → **650 m** yaptı; taramanın ilk ızgara noktası ise
-# **1000 m**. 2 × 650 = 1300 > 1000 → `alan_taramasi()` İLK çağrısında
-# `DegismezHatasi` ile patlıyordu. Yani bölüm 2 ve 3 dört gündür hiç
-# koşmadı ve yukarıdaki üç sayı **yeniden üretilemiyordu**.
-#
-# 🔒 AYNI SINIF, İKİNCİ ÖRNEK. K-110 `adim3_kapanis.py`de tam bunu bulmuştu
-# *(üretici var, yazılı, ve koşmuyor)* ve orada onardı; bu dosyaya
-# bakılmadı. D11 betiğin **içe aktarılabildiğini** sınıyor (bu betik içe
-# aktarılabiliyor, hata koşarken çıkıyor), D15 ise **terk edilmiş**
-# üreticileri arıyor (bu terk edilmiş değil, KIRIK).
-#
-# 🔒 DÜZELTMENİN ÖLÇÜMÜ DEĞİŞTİRMEDİĞİ İKİ AYRI YOLDAN GÖSTERİLDİ:
-#   · YAPISAL — taranan kollar `statik` ve `bagimsiz`. `mobilite_kur`
-#     müfreze yarıçapını YALNIZ `gorev` kolunda okur; öbür ikisinde
-#     parametreye hiç dokunmaz ve `gorev_*` RNG akışlarından çekim yapmaz.
-#   · ÖLÇÜLDÜ — 6 tohum × 2 kol × 2 zamanda düğüm konumlarının parmak izi
-#     yarıçap 650 ↔ 400 m'de **BİREBİR AYNI**.
-#
-# ⚠️ Bölüm 4 (görev kolu kalibrasyonu) bu yardımcıyı KULLANMAZ: orada
-# yarıçap taranan büyüklüğün ta kendisidir ve alan varsayılan (1800 m).
+# `Konfig` `2 × gorev_grup_yaricapi_m < min(alan_en, alan_boy)` ister;
+# taramanın küçük alanlarında varsayılan yarıçap (650 m) bunu çiğner. Yarıçapı
+# kısmak ölçümü değiştirmez: taranan kollar `statik` ve `bagimsiz`dir, müfreze
+# yarıçapını yalnız `gorev` kolu okur. Bölüm 4 bu yardımcıyı kullanmaz, orada
+# yarıçap taranan büyüklüktür.
 def _tarama_yaricapi_m(alan_m: float) -> float:
-    """Taranan alanda `Konfig` değişmezini sağlayan müfreze yarıçapı.
-
-    Varsayılanı korur, yalnız değişmezi çiğneyen küçük alanlarda kelepçeler.
-    0,45 katsayısı bir ayar düğmesi değil, `2r < alan` değişmezinin altında
-    kalan en yakın yuvarlak paydır ve bu kollarda **etkisizdir**.
-    """
+    """Taranan alanda `Konfig` değişmezini sağlayan müfreze yarıçapı:
+    varsayılan, yalnız küçük alanlarda 0,45 × alan ile sınırlı."""
     varsayilan = (DS.konfig(kol="kalib").gorev_grup_yaricapi_m
                   if DS.referans_mi() else
                   Konfig.__dataclass_fields__["gorev_grup_yaricapi_m"].default)
@@ -178,15 +89,14 @@ def _tarama_yaricapi_m(alan_m: float) -> float:
 
 
 def _uzak_kesme_m(kfg) -> float:
-    """Eski dünyada 1200 m (PER zaten 1); referansta KESME YOK (K-183) —
-    1 Mb/s bağı girişim menzilinin (5,97 km) ötesine, ~7,4 km'ye uzanır;
-    40 düğümde bütün çiftleri hesaplamak ucuz, elle km yazılmaz."""
+    """Eski dünyada 1200 m (PER zaten 1); referansta kesme yoktur (K-183), 1
+    Mb/s bağı girişim menzilinin (5,97 km) ötesine, ~7,4 km'ye uzanır."""
     return math.inf if DS.referans_mi() else UZAK_KESME_M
 
 
 def _veri_cercevesi(kfg):
-    """Bağın ölçüldüğü veri çerçevesi — hız uyarlaması açıksa ARF'nin
-    tabanında (K-183); kapalıysa bugünkü çerçeve (birebir)."""
+    """Bağın ölçüldüğü veri çerçevesi; hız uyarlaması açıksa ARF'nin tabanında
+    (K-183)."""
     return cerceve_kur(kfg, "veri", hiz_bps=(
         min(HIZLAR_BPS) if kfg.hiz_uyarlamasi else None))
 
@@ -202,10 +112,9 @@ def _atlama_basarisi(kanal, kfg, veri, onay, i, j, t0) -> float:
 
 
 def _yaricap(kanal, kfg, cerceve, hedef: float) -> float:
-    """Alım hatasının `hedef`e eşit olduğu mesafe — ikili arama."""
+    """Alım hatasının `hedef`e eşit olduğu mesafe (ikili arama)."""
     def hata(d: float) -> float:
-        # K-183: alıcı anten kazancı (referansta dipol 2,15 dBi; eskide 0)
-        # K-259: alımdaki ek kayıp da (varsayılan 0) — yarıçaplar ayarla tutarlı
+        # alıcı anten kazancı (K-183) ve alımdaki ek kayıp (K-259)
         kayip = (kanal.yayilim.yol_kaybi_db(d) - kfg.alici_anten_kazanci_dbi
                  + kfg.ek_alim_kaybi_db)
         pr = kanal.yayilim.verici_gucu_w / (10.0 ** (kayip / 10.0))
@@ -240,7 +149,7 @@ def yaricaplar() -> None:
               f"{_yaricap(kanal, kfg, beacon, hedef):7.1f} m")
     print(f"  girisim / duyma menzili        : {kfg.girisim_menzili_m:7.1f} m")
     print(f"\n  yol kaybi usteli = {kfg.yol_kaybi_usteli}")
-    print("  🔴 Komsu tablosu beacon yaricapina kadar uzanir; veri o kadar")
+    print("  Komsu tablosu beacon yaricapina kadar uzanir; veri o kadar")
     print("     gitmez. Aradaki halka 'hayalet bag'dir (K-094, K-096).")
 
 
@@ -308,8 +217,8 @@ def alan_taramasi() -> None:
         derin = 100.0 * sum(v for k, v in dagilim.items() if k >= 3) / toplam
         kopuk_pay = 100.0 * kopuk / toplam
         derece = ist.mean(dereceler)
-        # 🔒 Sert kisit: kopukluk tam sifir. Amac: derinligi buyutmek.
-        # O yuzden GECEN alanlarin EN BUYUGU secilir, en kucugu degil.
+        # Kısıt: kopukluk tam sıfır. Amaç derinlik olduğu için geçen alanların
+        # en büyüğü seçilir.
         gecti = kopuk_pay == 0.0
         if gecti:
             secilen = (en, derin, derece)
@@ -320,36 +229,23 @@ def alan_taramasi() -> None:
               f"{'GECER' if gecti else 'kalir':>7}")
     print()
     if secilen is None:
-        print("  🔴 HICBIR ALAN SERT KISITI SAGLAMADI (kopukluk %0).")
+        print("  HICBIR ALAN SERT KISITI SAGLAMADI (kopukluk %0).")
         print("     Kisit gevsetilmez; tarama araligi KUCUK alanlara genisletilir.")
     else:
         en, derin, derece = secilen
-        print(f"  🟢 SECILEN ALAN: {en:.0f} m — kopuklugun sifir kaldigi EN BUYUK.")
+        print(f"  SECILEN ALAN: {en:.0f} m — kopuklugun sifir kaldigi EN BUYUK.")
         print(f"     derin cift payi {derin:.1f}%  ·  ortalama derece {derece:.2f}")
-        print("     ⚠️ Bu sayi ELLE KONMADI: sert kisit ile amacin kesistigi")
+        print("     Bu sayi ELLE KONMADI: sert kisit ile amacin kesistigi")
         print("        noktadir. Tarama araligindaki en buyuk gecen alan.")
 
 
-
-
 def zaman_ve_kol() -> None:
-    """🔴 Anlık görüntü yetmez: bağlantılılık ZAMANLA ve KOLA göre değişir.
+    """Bağlantılılığı zaman ve mobilite kolu boyunca ölçer.
 
-    Alan taraması tek bir anda (t = 100 s) ve tek bir kolda ölçer. Ölçüt
-    *"ağ kopmasın"* diyorsa, onu koşu boyunca ve hareketli kolda da ölçmek
-    zorunludur — yoksa ölçüm, iddia ettiği şeyi test etmiyordur.
-
-    ⚠️ `kopuk_tohum` sütunu ortalamadan daha bağlayıcıdır: koşunun HERHANGİ
-    bir anında kopan bir tohum, ortalamanın içinde görünmez.
-
-    🔴 BURADAKİ ESKİ CÜMLE 9 EYLÜL 2026'DA KALDIRILDI. Şöyle diyordu:
-    *"kopan bir tohum U1 sanity kolundan dışlanmak zorundadır
-    (`senaryolar.py`, 'bağlı' bir tohum süzgecidir)."* K-110 o beyanı
-    **çürüttü**: süzgeç beş dosyada *"ZORUNLU"* yazılıydı, kodda hiç
-    uygulanmamıştı ve veri taşıyan kanal grafiğinde **gerekli de değil**
-    (statik kol 270/270 anda tek parça). Beyanlar `sim2/` tarafında
-    kaldırıldı; bu dosya atlanmıştı ve işaret ettiği `senaryolar.py`
-    artık tam tersini söylüyor.
+    Alan taraması tek anda (t = 100 s) ve tek kolda yapılır; kısıtın koşu
+    boyunca ve hareketli kolda ne durumda olduğu burada görülür. `kopuk_tohum`,
+    koşunun herhangi bir anında kopan tohum sayısıdır; ortalamanın içinde
+    görünmez.
     """
     print()
     print("=" * 78)
@@ -409,25 +305,19 @@ def zaman_ve_kol() -> None:
                   f"{100.0 * derin_pay / derin_toplam:>6.1f}% "
                   f"{len(kotu_tohum):>7}/{len(tohumlar)}")
     print()
-    print("  🔴 'kopuk_tohum' = en az bir anda kopmus tohum sayisi. Anlik")
+    print("  'kopuk_tohum' = en az bir anda kopmus tohum sayisi. Anlik")
     print("     ortalama kucuk gorunse de, kosunun herhangi bir aninda kopan")
     print("     bir tohum U1 kolundan dislanmak zorundadir.")
 
 
 def gorev_kolu_kalibrasyonu() -> None:
-    """🔴 Görev kolu bağımsız kolla AYNI YOĞUNLUKTA olmak zorunda.
+    """Görev kolunun yoğunluğunu bağımsız kolla eşitler; eşit değilse ölçülen
+    fark koordinasyonun değil seyrekliğin farkı olur.
 
-    Değilse ölçülen fark koordinasyonun değil **seyrekliğin** farkı olur —
-    3B'ye geçerken yaşanan tuzağın aynısı.
-
-    ⚠️ EŞİTLEME KULLANILABİLİR BAĞ GRAFİĞİNDE YAPILIR, teşhis grafiğinde
-    değil. Eski kalibrasyon 280 m'lik diskte yapılmıştı; o disk veri yolunda
-    kullanılmıyor (K-096). Kümelenmiş bir yerleşimde iki yarıçap AYNI ORANDA
-    ölçeklenmez: müfreze içi bağlar küçük yarıçapta zaten doygundur, büyük
-    yarıçapta ise müfrezeler arası bağlar açılır. Yani 280 m'de eşitlemek,
-    530 m'de eşitlediğini garanti etmez.
-
-    Ölçüt: |görev derecesi − bağımsız derecesi| en küçük olan yarıçap.
+    Eşitleme kullanılabilir bağ grafiğinde yapılır (K-096). Kümelenmiş
+    yerleşimde iki yarıçap aynı oranda ölçeklenmez, bu yüzden 280 m'lik diskte
+    eşitlemek yetmez. Ölçüt: |görev derecesi − bağımsız derecesi| en küçük olan
+    yarıçap.
     """
     print()
     print("=" * 78)
@@ -463,17 +353,16 @@ def gorev_kolu_kalibrasyonu() -> None:
             en_iyi = (r, d, fark)
         print(f"  {r:>10.0f} {d:>13.3f} {fark:>8.3f} {d / taban:>7.3f}")
     r, d, fark = en_iyi
-    print(f"\n  🟢 SECILEN YARICAP: {r:.0f} m  "
+    print(f"\n  SECILEN YARICAP: {r:.0f} m  "
           f"(derece {d:.3f} ↔ {taban:.3f}, fark {fark:.3f})")
-    print("     ⚠️ Bu sayi elle secilmedi: farki en kucuk yapan izgara noktasi.")
+    print("     Bu sayi elle secilmedi: farki en kucuk yapan izgara noktasi.")
     print("     Izgara adimi 100 m; daha ince arama ancak fark tohum")
     print("     gurultusunun altina inerse anlamli olur.")
 
 
 if __name__ == "__main__":
-    DS.secimi_oku()                         # Faz 4 (K-183): --dunya
-    # K-259: --dugum N · --ek-kayip X da okunur; başlık onları da yazar
-    # (verilmezse eskisiyle aynı satır: "DUNYA: …").
+    DS.secimi_oku()                         # K-183
+    # K-259: `--dugum N` ve `--ek-kayip X` da okunur ve başlığa yazılır.
     print(f"  {DS.kapsam_ozeti()}")
     if DS.referans_mi():
         ALANLAR = ALANLAR_REFERANS
@@ -482,12 +371,8 @@ if __name__ == "__main__":
         i = argv.index("--tohum")
         TOHUMLAR = range(1000, 1000 + int(argv[i + 1]))
         argv = argv[:i] + argv[i + 2:]
-    # 🔒 BOLUM SECIMI — 15 Eylul 2026. Dosya dort bolumu de her seferinde
-    # kosturuyordu ve olculdu: 3 tohumla bile 15 dakikanin ustunde. Oysa
-    # bolumler AYRI ISLERE ait: C2 alan capasini `yaricaplar` +
-    # `alan_taramasi`dan okur, `gorev_kolu_kalibrasyonu` ise C5'in isidir
-    # (`12` §3: ~140 tohum, 1-3 saat, ogrenci karari). Hepsini birlikte
-    # kosturmak, C2'yi C5'in faturasiyla odetiyordu.
+    # Bölüm seçimi: dört bölüm birlikte uzun sürer. Alan çapası `yaricaplar` ve
+    # `alan_taramasi`ndan okunur.
     BOLUMLER = {"yaricaplar": yaricaplar, "alan_taramasi": alan_taramasi,
                 "zaman_ve_kol": zaman_ve_kol,
                 "gorev_kolu": gorev_kolu_kalibrasyonu}

@@ -1,38 +1,26 @@
-"""
-İSTATİSTİK — ön-kaydın analiz planının TEK gerçeklemesi (`v2/06` §0.4, §7).
+"""Ön-kaydın istatistik planı (`v2/06` §0.4, §7).
 
-🔒 NEYİ UYGULAR, NEREDEN
-========================
-  · Wilcoxon işaretli sıralar, EŞLEŞTİRİLMİŞ, ÇİFT YÖNLÜ (§7)
-  · Holm–Bonferroni, aile içinde, yalnız birincil testlere (§7)
-  · δ = 2 · SD_ref / √n — taban protokollerin en gürültülü çiftinden (§0.4.2)
-  · hüküm: üstün · fark var, mekanizmaya bağlanamadı · aşağı · ayırt
-    edilemedi (§0.4.6'nın birleşik tablosu: §0.4.2 + §0.4.5; K-264)
-  · yön hükmü: hükmün kapısız sayısal yarısı — fark-içinde-fark, H1.1 ve
-    dayanıklılık hücresi gibi kapı sorulmayan testler için
-  · güç: gürültü farklarından yeniden örnekleme, B = 2 000, ret p < α/m
-    (muhafazakâr), `MDE₈₀` (§0.4.3)
-  · güven aralığı: eşleştirilmiş ORTALAMA farkın yüzdelik bootstrap'ı —
-    §7 "etki büyüklüğü + güven aralığı" diyor, yöntemi söylemiyor; burada
-    seçildi ve beyan edilir (ajan, 26 Eylül 2026, K-184)
+  - Wilcoxon işaretli sıralar testi, eşleştirilmiş ve çift yönlü (§7)
+  - Holm-Bonferroni, aile içinde, yalnız birincil testlere (§7)
+  - δ = 2 · SD_ref / √n, taban protokollerin en gürültülü çiftinden (§0.4.2)
+  - Hüküm: üstün; fark var, mekanizmaya bağlanamadı; aşağı; ayırt edilemedi
+    (§0.4.6, K-264)
+  - Yön hükmü: kapı sorulmayan testler için hükmün sayısal yarısı
+  - Güç: gürültü farklarından yeniden örnekleme, B = 2 000, ret p < α/m,
+    `MDE₈₀` (§0.4.3)
+  - Güven aralığı: eşleştirilmiş ortalama farkın yüzdelik bootstrap'ı (§7
+    yöntemi söylemez, burada seçildi; K-184)
 
-🔴 NaN TUZAĞI (§7) KODDA KAPALI
-===============================
-`scipy.stats.wilcoxon` bütün farklar sıfırken NaN döndürür; Holm NaN'ı en
-büyük p gibi sıralamaz ve ailenin bütün p'lerini bozar. Burada iki kapı var:
-(1) bütün farklar sıfırsa test ÇAĞRILMAZ, `p = 1,0` ve `tum_sifir = True`
-yazılır — "fark yok" ölçülmüştür, tanımsız değildir; (2) Holm'a sonlu
-olmayan bir p girerse `DegismezHatasi`. Sessiz NaN yoktur.
+`scipy.stats.wilcoxon` bütün farklar sıfırken NaN döndürür ve Holm NaN'ı doğru
+sıralamaz. Bu yüzden bütün farklar sıfırsa test çağrılmaz, `p = 1,0` ve
+`tum_sifir = True` yazılır; Holm'a sonlu olmayan bir p girerse hata verilir.
 
-🔒 YÖNTEM AÇIKÇA SEÇİLİR, `auto`YA BIRAKILMAZ: scipy'nin `auto` kuralı
-sürümden sürüme değişti. Sıfır olmayan fark ≤ 50 ve bağ yoksa KESİN dağılım,
-değilse normal yaklaşım (süreklilik düzeltmesi yok, bağ düzeltmeli).
-Seçilen yöntem sonuca yazılır.
+Wilcoxon'un yöntemi `auto`ya bırakılmaz: sıfır olmayan fark ≤ 50 ve bağ yoksa
+kesin dağılım, değilse normal yaklaşım (süreklilik düzeltmesi yok, bağ
+düzeltmeli). Seçilen yöntem sonuca yazılır.
 
-🔒 `analiz/` simülatörden HİÇBİR ŞEY içe aktarmaz (`olcum/metrikler.py`
-başlığı; bir test bunu tarar) — hata sınıfı bile burada. Sonuç satırları
-JSONL'den okunur (`analiz/satir.py`). Arac özeti (`arac_hash`) `analiz/`i kapsamaz: bir
-analiz aracını değiştirmek simülatör sonuçlarını bayatlatmamalı.
+`analiz/` simülatörden hiçbir şey içe aktarmaz; hata sınıfı da burada
+tanımlıdır.
 """
 
 from __future__ import annotations
@@ -48,12 +36,12 @@ __all__ = ["AnalizHatasi", "ALFA", "WilcoxonSonucu", "wilcoxon_eslestirilmis", "
            "delta_esigi", "ortalama_fark_ga", "hukum", "yon_hukmu",
            "guc_egrisi", "mde80"]
 
-ALFA: float = 0.05          # `v2/06` §7 — tek α
+ALFA: float = 0.05          # `v2/06` §7: tek α
 KESIN_TAVAN: int = 50       # bu kadar sıfır olmayan farka kadar kesin dağılım
 
 
 class AnalizHatasi(ValueError):
-    """Analiz girdisi sözleşmeyi çiğnedi — sessiz NaN yerine patlar."""
+    """Analiz girdisi sözleşmeye uymuyor."""
 
 
 def dogrula(kosul: bool, mesaj: str) -> None:
@@ -67,7 +55,7 @@ class WilcoxonSonucu:
     n_sifir_disi: int        # teste giren (sıfır olmayan) fark sayısı
     istatistik: float | None
     p: float
-    yontem: str              # "kesin" · "yaklasik" · "tum_sifir"
+    yontem: str              # "kesin", "yaklasik", "tum_sifir"
     ort_fark: float          # ortalama(x − y)
     tum_sifir: bool
 
@@ -88,7 +76,7 @@ def wilcoxon_eslestirilmis(x: Sequence[float],
     ort = float(d.mean())
     sifir_disi = d[d != 0.0]
     if sifir_disi.size == 0:
-        # 🔴 NaN TUZAĞI — test çağrılmaz; "fark yok" ölçüldü.
+        # scipy burada NaN döndürürdü; test çağrılmaz, fark yoktur.
         return WilcoxonSonucu(n=int(d.size), n_sifir_disi=0, istatistik=None,
                               p=1.0, yontem="tum_sifir", ort_fark=ort,
                               tum_sifir=True)
@@ -108,9 +96,8 @@ def wilcoxon_eslestirilmis(x: Sequence[float],
 
 
 def holm(p_degerleri: Sequence[float]) -> list[float]:
-    """Holm–Bonferroni düzeltilmiş p'ler — adım adım aşağı, monoton, ≤ 1.
-
-    p_(k)' = max_{j ≤ k} min(1, (m − j + 1) · p_(j)), özgün sırada döner."""
+    """Holm-Bonferroni düzeltilmiş p'ler: p_(k)' = max_{j ≤ k} min(1, (m − j +
+    1) · p_(j)), özgün sırada döner."""
     m = len(p_degerleri)
     dogrula(m > 0, "Holm boş bir aile alamaz")
     for p in p_degerleri:
@@ -127,8 +114,8 @@ def holm(p_degerleri: Sequence[float]) -> list[float]:
 
 
 def delta_esigi(farklar: Mapping[str, Sequence[float]], n: int) -> float:
-    """§0.4.2: δ = 2 · SD_ref / √n, SD_ref = en gürültülü taban çiftinin
-    eşleştirilmiş fark standart sapması (örneklem SD, n − 1)."""
+    """δ = 2 · SD_ref / √n (§0.4.2). SD_ref, en gürültülü taban çiftinin
+    eşleştirilmiş fark standart sapmasıdır (örneklem SD, n − 1)."""
     dogrula(n > 0 and len(farklar) > 0, "δ en az bir çift ve n > 0 ister")
     sd = []
     for ad, d in farklar.items():
@@ -140,8 +127,8 @@ def delta_esigi(farklar: Mapping[str, Sequence[float]], n: int) -> float:
 def ortalama_fark_ga(x: Sequence[float], y: Sequence[float], *,
                      duzey: float = 0.95, b: int = 10_000,
                      tohum: int = 0) -> tuple[float, float, float]:
-    """Eşleştirilmiş ortalama fark ve yüzdelik bootstrap GA'sı —
-    `(ortalama, alt, üst)`. Tohum sabit: aynı veri aynı aralığı verir."""
+    """Eşleştirilmiş ortalama fark ve yüzdelik bootstrap GA'sı: `(ortalama,
+    alt, üst)`. Tohum sabittir."""
     d = _farklar(x, y)
     dogrula(0.0 < duzey < 1.0 and b > 0, "GA düzeyi (0, 1), b > 0")
     rng = np.random.default_rng(tohum)
@@ -153,20 +140,18 @@ def ortalama_fark_ga(x: Sequence[float], y: Sequence[float], *,
 
 def hukum(p_holm: float, ort_fark: float, delta: float,
           mekanizma_kapisi: bool) -> str:
-    """§0.4.6'nın birleşik tablosu (K-264): §0.4.2'nin üç satırı ve §0.4.5'in
-    kapı hükmü. `ort_fark` = özgün − rakip (büyük iyi, ör. PDR).
+    """§0.4.6'nın birleşik hüküm tablosu (K-264). `ort_fark` = özgün − rakip
+    (büyük iyi, ör. PDR).
 
-      üstün                            : p_holm < α ve fark ≥ δ ve
-                                         mekanizma kapısı geçer
-      fark var, mekanizmaya bağlanamadı: p_holm < α ve fark ≥ δ, kapı
-                                         geçmez (§0.4.5)
-      aşağı                            : p_holm < α ve fark ≤ −δ (kapı
+      üstün                              p_holm < α ve fark ≥ δ ve mekanizma
+                                         kapısı geçer
+      fark var, mekanizmaya bağlanamadı  p_holm < α ve fark ≥ δ, kapı geçmez
+                                         (§0.4.5)
+      aşağı                              p_holm < α ve fark ≤ −δ (kapı
                                          sorulmaz)
-      ayırt edilemedi                  : geri kalan her durum
+      ayırt edilemedi                    geri kalan her durum
 
-    Eşik δ'dır; tasarım hedefi (0,05) hükme girmez, ortalama farkın yanında
-    betimleyici yazılır (K-264). K-189'un ilk hâli §0.4.5'ten önce yazılmıştı
-    ve kapı geçmeyen sayısal üstünlüğü "ayırt edilemedi" sayıyordu.
+    Eşik δ'dır; tasarım hedefi (0,05) hükme girmez.
     """
     dogrula(math.isfinite(p_holm) and delta > 0.0, "geçersiz hüküm girdisi")
     if p_holm < ALFA and ort_fark >= delta:
@@ -177,18 +162,15 @@ def hukum(p_holm: float, ort_fark: float, delta: float,
 
 
 def yon_hukmu(p_holm: float, ort_fark: float, esik: float) -> str:
-    """Hükmün SAYISAL yarısı — mekanizma kapısı sorulmadan (ana deney
-    analizi, 10 Aralık 2026). `hukum`un ilk iki koşuluyla AYNI:
+    """Hükmün sayısal yarısı; mekanizma kapısı sorulmaz.
 
-      lehine          : p_holm < α ve fark ≥ eşik
-      aleyhine        : p_holm < α ve fark ≤ −eşik
-      ayirt_edilemedi : geri kalan her durum
+      lehine           p_holm < α ve fark ≥ eşik
+      aleyhine         p_holm < α ve fark ≤ −eşik
+      ayirt_edilemedi  geri kalan her durum
 
-    "lehine" ⇔ `hukum` ∈ {ustun, fark_var_mekanizmaya_baglanamadi};
-    "aleyhine" ⇔ `hukum` = asagi (test sınar). H2.x'in hükmü `hukum`dur;
-    bu işlev kapısız okunan testler içindir: fark-içinde-farkın "anlamlı
-    pozitif"i (eşik δ_DiD, §0.4.5), H1.1'in "farklı kayıp"ı (eşik δ_DiD,
-    §5.1) ve dayanıklılık hücresinin ikincil testi.
+    Kapısız okunan testler içindir: fark-içinde-fark (eşik δ_DiD, §0.4.5), H1.1
+    (eşik δ_DiD, §5.1) ve dayanıklılık hücresinin ikincil testi. H2.x'in hükmü
+    `hukum`dur.
     """
     dogrula(math.isfinite(p_holm) and esik > 0.0, "geçersiz hüküm girdisi")
     if p_holm < ALFA and ort_fark >= esik:
@@ -201,9 +183,8 @@ def yon_hukmu(p_holm: float, ort_fark: float, esik: float) -> str:
 def guc_egrisi(gurultu: Sequence[float], n: int,
                etkiler: Sequence[float], *, m: int = 3, b: int = 2_000,
                tohum: int = 0) -> dict[float, float]:
-    """§0.4.3: gürültüden yerine koyarak `n` fark + Δ, çift yönlü Wilcoxon,
-    ret `p < α/m`. Gürültü MERKEZLENMİŞ olmalı (her çift kendi
-    ortalamasından arındırılmış) — burada denetlenir."""
+    """Güç eğrisi (§0.4.3): gürültüden yerine koyarak `n` fark + Δ, çift yönlü
+    Wilcoxon, ret `p < α/m`. Gürültü merkezlenmiş olmalıdır (denetlenir)."""
     g = np.asarray(gurultu, dtype=float)
     dogrula(g.size >= 2 and abs(float(g.mean())) < 1e-9 * max(
         1.0, float(np.abs(g).max())) + 1e-12,
@@ -221,8 +202,8 @@ def guc_egrisi(gurultu: Sequence[float], n: int,
 
 
 def mde80(egri: Mapping[float, float]) -> float | None:
-    """Gücün 0,80'i ilk geçtiği etki — ızgara üzerinde doğrusal ara
-    değerleme. Hiçbir noktada geçilmiyorsa `None` (tohum kuralı, §0.4.3 (4))."""
+    """Gücün 0,80'i ilk geçtiği etki, ızgara üzerinde doğrusal ara değerlemeyle
+    (§0.4.3 (4)). Hiçbir noktada geçilmiyorsa `None`."""
     noktalar = sorted(egri.items())
     for (e0, g0), (e1, g1) in zip(noktalar, noktalar[1:]):
         if g0 < 0.80 <= g1:

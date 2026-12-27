@@ -1,22 +1,15 @@
-"""
-İKİ ÇİFT PROBU — uzamsal yeniden kullanımın SAF ölçümü.
+"""İki çift probu: uzamsal yeniden kullanımın ölçümü (`v2/09` §SONUÇ, K-108).
+Koşan betik `kalibrasyon/yeniden_kullanim.py`dir; burası kütüphanedir.
 
-K adet birbirinden uzak çift kurulur; her çift kendi doygun akışını koşar.
+K adet birbirinden uzak çift kurulur, her çift kendi doygun akışını koşar:
 
-    toplam verim ≈ K × tek çift  →  yeniden kullanım VAR
-    toplam verim ≈ tek çift      →  her şey SERİLEŞTİRİLİYOR
+    toplam verim ≈ K × tek çift  →  yeniden kullanım var
+    toplam verim ≈ tek çift      →  iletimler serileşiyor
 
-🔒 ZİNCİR YOK, YÖNLENDİRME YOK, ÇOK ATLAMA YOK — ve bu bilinçli. Zincir
-kuyruk, uçtan uca gecikme ve çok atlamalı etkileri de taşır; burada sorulan
-tek soru *"iki iletim ne kadar uzaktan itibaren aynı anda başarılı
-olabiliyor"*. Bu prob o soruyu saf hâlde sorar.
-
-Bağlam: `v2/09-LI-REPLIKASYONU.md` §SONUÇ · K-108. Koşan betik
-`kalibrasyon/yeniden_kullanim.py`; burası kütüphanedir.
-
-🔒 Kanal TEMİZ koşar (gölgeleme ve sönümleme kapalı) — `09` §03.1b'deki
-gerekçenin aynısı: statik kolda donmuş derin Rician çekimi bağların %2–6'sını
-öldürüyor ve ölçülen şey yeniden kullanım yerine bağ kesintisi olurdu.
+Zincir, yönlendirme ve çok atlama yoktur; böylece yalnız iki iletimin hangi
+uzaklıktan itibaren aynı anda başarılı olduğu ölçülür. Gölgeleme ve sönümleme
+kapalıdır: statik kolda donmuş derin Rician çekimi bağların %2-6'sını öldürür
+(`09` §03.1b).
 """
 
 from __future__ import annotations
@@ -58,7 +51,7 @@ TOHUMLAR = (1000, 1001, 1002)
 
 
 class TekAtlama:
-    """Hedef doğrudan komşudur; yönlendirme diye bir şey yok."""
+    """Hedef doğrudan komşudur; yönlendirme yoktur."""
 
     ad = "tek_atlama"
     __slots__ = ("kimlik",)
@@ -120,11 +113,9 @@ class CokAkis:
 def kos(cift: int, tohum: int, ayrim_m: float, bag_m: float = 280.0,
         alfa: float = 2.0, yuk_hz: float = 1200.0,
         bitis_s: float = 20.0) -> float:
-    """K çift, `ayrim_m` aralıklarla dizili → pencere içi toplam verim (pkt/s).
+    """K çift, `ayrim_m` aralıklarla dizili; pencere içi toplam verim (pkt/s).
 
-    🔒 Verici gücü `alfa`dan TÜRETİLİR (`yayilim.py`: hedef alınan güç
-    `nominal_bag_m`de eşiğe eşitlenir), dolayısıyla bağ her α'da çalışır
-    ve α'lar arası karşılaştırma adildir.
+    Verici gücü `alfa`dan türetilir (`yayilim.py`), bağ her α'da çalışır.
     """
     temiz = dict(golgeleme_acik=False, sonumleme_acik=False,
                  yol_kaybi_usteli=alfa)
@@ -173,8 +164,7 @@ def kos(cift: int, tohum: int, ayrim_m: float, bag_m: float = 280.0,
                              for _ in range(n)),
         veri_cercevesi=veri, onay_cercevesi=onay, beacon_cercevesi=beacon,
         zamanlar=DcfZamanlari.kur(kfg, veri, onay),
-        # 🔴 K-183: yere toplama (kayıp yeri), A5 ve C1'in alanları eksikti;
-        # araç KURULAMIYORDU. Türetim kurulumla TEK (`duyma_turetimi`).
+        # K-183: türetim kurulumla ortaktır (`duyma_turetimi`).
         **dict(zip(("duyanlar_menzili_m", "maks_gecikme_s"),
                    duyma_turetimi(kfg, beacon))),
         yayilim_gecikmeli=kfg.yayilim_gecikmesi,

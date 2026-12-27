@@ -1,5 +1,5 @@
-"""
-KAYIP ANATOMİSİ — Faz 5.0 (`v2/12`, plan) · K-189 · genişletme K-193.
+r"""Kayıp anatomisi: paketler nerede ve neden kayboluyor (`v2/12`; K-189,
+K-193).
 
 Üretici:
     PYTHONIOENCODING=utf-8 python -u kalibrasyon/kayip_anatomisi.py \
@@ -9,124 +9,56 @@ KAYIP ANATOMİSİ — Faz 5.0 (`v2/12`, plan) · K-189 · genişletme K-193.
         [--tohumlar 1003,1004,1005] [--kisa] [--isci 8] [--kayit <yol.json>] \
         [--hayalet 10:20]
 
-    Kol başına konfig farkı (K-198): `aodv@rota_tamponu_kapasitesi=256`,
-    birden çoğu `+` ile (`…=256+rota_tamponu_omru_s=60`); sonuç tam etiketle.
-    DESPARETE kolu (Faz 5-2): `desparete~hedefli_canlilik+onarim_edinimi` —
-    v0.4.1'in üstüne adı verilen bayrak ya da seçenek açılır.
+Kol başına konfig farkı: `aodv@rota_tamponu_kapasitesi=256`, birden çoğu `+`
+ile (K-198). DESPARETE kolu: `desparete~hedefli_canlilik+onarim_edinimi`,
+v0.4.1'in üstüne adı verilen bayrak ya da seçenek açılır.
 
-🔒 SORU: paket NEREDE ve NEDEN ölüyor? Her düşüş, karıştırıcının o düğüme
-ulaşan gücüne göre üç BÖLGEYE ayrılır:
+Her düşüş iki eksende sayılır: düşme sebebi (korunum defterinin kapalı kümesi)
+ve karıştırıcının o düğüme ulaşan gücüne göre bölge:
 
-    ed       ≥ ED eşiği (−76 dBm)  — verici kanalı alamaz: KANAL ERİŞİM KİLİDİ
-    girisim  ≥ gürültü tabanı       — alıcıda SINR kaybı
-    uzak     <  gürültü tabanı       — karıştırıcıdan bağımsız (rota, yük, bağ)
+    ed       ≥ ED eşiği (−76 dBm); verici kanalı alamaz
+    girisim  ≥ gürültü tabanı; alıcıda SINR kaybı
+    uzak     < gürültü tabanı; karıştırıcıdan bağımsız
 
-× düşme sebebi (korunum defterinin kapalı kümesi). Kâhin (ETX, aynı kanal)
-ile protokol arasındaki PDR farkı KÖRLÜĞÜN BEDELİDİR; DESPARETE'nin Faz 5
-hedefleri buradan çıkar.
+Raporun bölümleri:
 
-🔴 K-193 · BÖLGE KİMİN KONUMUNDA OKUNUR: `iletim_basarisiz`i gönderen
-düşürür, ama karıştırılan çoğu zaman ALICIDIR (SINR kaybı alıcıda). İlk
-sürüm her düşüşü düştüğü düğümde sınıflıyordu; alıcı tarafı karıştırma
-"uzak" görünebilirdi. Artık `iletim_basarisiz`in bölgesi DENENEN SONRAKİ
-ATLAMANIN konumunda okunur (gönderenin bölgesi ayrıca sayılır); öteki
-sebepler (kuyruk taşması = ED kilidinde susan verici, vb.) düştüğü düğümde.
+  - Bölge: `iletim_basarisiz` denenen sonraki atlamanın konumunda (karıştırılan
+    çoğu zaman alıcıdır), öteki sebepler düştüğü düğümde okunur (K-193).
+  - Bağ kalitesi: protokolün seçtiği ve başarısız olduğu bağlar kâhinin bağ
+    ölçüsüyle bantlanır, `p_atlama = 1 − (1 − p)^(deneme sınırı + 1)`: ≥ 0,90,
+    0,50-0,90, < 0,50. Kötü bağ seçmek ile iyi bağda başarısız olmak böyle
+    ayrılır.
+  - Karıştırıcı evresi: paketler doğum anına, düşüşler düştüğü ana göre `once`,
+    `acik`, `sessiz` diye ayrılır (K-197).
+  - Etki alanı: karıştırıcı o anda açık olsaydı düğümün alacağı ortalama güce
+    göre `ed`, `girisim`, `uzak`. Anlık güç sessiz evrede her düşüşü "uzak"
+    gösterirdi (K-200).
+  - DESPARETE onarım dönemleri: iletilebilir alan ardılını yitirince açılır,
+    yeniden iletilebilir olunca kapanır. Girişte protokolün kendi açlık tanımı
+    sorulur (`AlanTablosu.aclik_mi`; DD-11, K-242); sonu aynı turda ya da yeni
+    turla kurtuluş veya kurtulmamadır. Her `rota_gecersiz` düşüşünde alanın
+    durumu da sayılır.
+  - Doğum evresi: birincil ölçü `PDR_açık` paketin doğduğu evreye göredir
+    (K-222). Pencerede doğan her paketin akıbeti doğduğu evreye yazılır; evre
+    başına `doğan = teslim + Σ düşen + kalan`. Açık − önce farkı karıştırmaya
+    özgü kaybı sebeplere ayırır.
+  - Veri denemeleri: her denemenin adreslenen alıcıdaki sonucu sayılır
+    (başarılı, yarı çift, meşgul, önbelge, gövde, duymadı) ve girişimsiz
+    beklenen başarısızlıkla karşılaştırılır (deneme `Σ (1 − p)`, karar `Σ (1 −
+    p_atlama)`). Denemeler seçilen hıza göre de sayılır (K-177).
+  - İkincil metrikler: çizelgenin açık ve sessiz dönemlerinde doğan paketler
+    `analiz.satir.donem_sayim` ile sayılır, gecikme tavanlı teslim dâhil (3,5,
+    5, 10 s; K-243, K-246). Karıştırıcısız kolda aynı dilimler `--hayalet` ile
+    verilir.
 
-🔒 K-193 · BAĞ KALİTESİ: protokolün her veri kararında seçtiği bağ ve
-başarısız olduğu bağ, kâhinin AYNI bağ ölçüsüyle (tek deneme başarısı:
-sönümleme ve karıştırıcı dâhil, girişim hariç, ARF tabanında) bantlanır:
-`p_atlama = 1 − (1 − p)^(deneme sınırı + 1)` ≥ 0,90 · 0,50–0,90 · < 0,50.
-"Protokol kötü bağı SEÇİYOR" (mekanizma) ile "iyi bağda başarısız oluyor"
-(girişim, gizli uç, kusur) buradan ayrılır. Statik ve karıştırıcısız kolda
-bağ kalitesi sabittir; öteki kollarda karar anının 5 s'lik diliminde okunur.
+Simülatör değişmez: `Dugum` ve `AliciZinciri`nin birkaç yöntemi işçi sürecinde
+sarılır, davranış aynıdır. Kaydedilen düşüş, deneme ve alım sayıları
+simülatörün sayaçlarına eşit olmak zorundadır, değilse alet hata verir. Kod
+özetleri (`arac_hash`, `protokol_hash`, `evren_hash` vb.) ve ölçüm penceresi
+her koşunun kaydına yazılır.
 
-🔒 K-197 · KARIŞTIRICININ AÇIK / SESSİZ EVRESİ: çizelgeli karıştırıcıda
-(`derin_sizma`: 15 s açık · 15 s sessiz) paketler DOĞUM anına, düşüşler
-düştüğü ana göre `once` (açılmadan önce) · `acik` · `sessiz` diye ayrılır.
-Sessiz evrede PDR'nin temize dönüp dönmediği protokolün çizelgeye zamansal
-uyumudur — birincil hücrenin sınadığı şey (K-192 §4).
-
-🔒 29 Eylül · ETKİ ALANI (Faz 5.0; K-200'ün alet sınırı): yukarıdaki bölge
-ANLIK güçle okunur — sessiz evrede karıştırıcı 0 W yayar ve her düşüş "uzak"
-sayılır; bölge tablosu karıştırıcının etki alanını değil çoğunlukla sessizliği
-gösteriyordu. Etki alanı, karıştırıcı o anda AÇIK olsaydı düğümün alacağı
-ORTALAMA güçtür — yavaş kayıp (yol kaybı + gölgeleme + yer–hava), açık/sessiz
-kapısı ve hızlı sönümleme hariç — ve aynı eşiklerle `ed · girisim · uzak`
-diye ayrılır. Karıştırıcının o anki konumu kullanılır (sessizken taşınan
-araç). Evre × alan üç tabloda: paketlerin teslimi (paketin GEÇİT DIŞI ucunun
-doğumdaki alanı: telemetride kaynak, komutta hedef), veri kararlarının payı
-(seçilen sonraki atlamanın alanı) ve düşüşler (bölgeyle aynı düğüm kuralı).
-Açık evrede `ed` alanındaki PDR ile sessiz evredeki aynı alanın PDR'si,
-karıştırıcının o alandaki etkisini ve protokolün sessizlikte toparlanmasını
-birlikte gösterir.
-
-🔒 29 Eylül · DESPARETE ONARIM BÖLÜMLERİ (Faz 5.0): iletilebilir bir alan
-ardılını yitirip onarıma girdiği her an bir BÖLÜM açar; alan yeniden
-iletilebilir olunca kapanır. Girişte sorulan: protokolün KENDİ açlık
-tanımı (`AlanTablosu.aclik_mi`: aynı turdan geçerli, sonlu ilanı olan ACTIVE
-bir komşu var ve hiçbiri uygulanabilir değil, P ≥ FD) — "açlık"; değilse
-"adaysız". 🔴 DD-11 (K-242): alet önce kendi tanımını kullanıyordu (ardıl
-hariç, uygulanabilirliğe bakmadan); ölçümü olmayan uygulanabilir komşuyu
-açlık, potansiyeli yükselen ardılı adaysız sayıyordu. Faz 5.0'ın "%64
-açlık" payı o tanımla ölçülmüştü. Bölümün sonu: aynı turda kurtuldu · yeni turla (DFSN arttı)
-kurtuldu · koşu sonuna kadar kurtulmadı; arada ulaşılamaz olduysa `+U`.
-Karıştırıcının evresi bölümün başladığı an. Ayrıca her `rota_gecersiz`
-düşüşünde alanın durumu (onarımda: tampon kotası dolu · ulaşılamaz) × evre
-sayılır — kaybın bölümün UZUNLUĞUNDAN mı kotadan mı geldiğini ayırır.
-Yalnız sayar, davranış aynı.
-
-🔒 10 Ekim · DOĞUM EVRESİ (Faz 5.0): birincil metrik `PDR_açık` (K-222)
-paketin DOĞDUĞU evreye göredir; düşüş başka evrede olabilir (onarımda ya da
-tamponda bekleyen paket). Her düşüşün paketi bulunur (`_dusen_paket`) ve
-pencerede doğan paketin akıbeti doğduğu evreye yazılır: evre evre
-`doğan = teslim + Σ düşen + kalan`. Açık − önce farkı (aynı koşu; ikizde
-açık ≈ önce, G1ç) karıştırmaya özgü kaybı sebeplere TAM ayırır. Aynı paket
-iki kez akıbet bulursa (çelişki) ya da `dugum_kaybi` dışında paketi
-bulunamayan düşüş olursa rapor işaretler; açık evre PDR'si satırın
-`pdr_acik`ıyla çapraz denetlenir.
-
-🔒 K-193 · TOHUM BAŞINA: sonuçlar tohum başına da basılır; tohumlar tek
-çağrıda paralel koşar (eskiden ayrı ayrı koşuluyordu çünkü toplanıyordu).
-
-🔒 15 Kasım · VERİ DENEMESİNİN SONUCU (Faz 5-2): her veri denemesinin
-ADRESLENEN alıcıdaki alım sonucu sayılır (alıcı zincirinin kapalı kümesi:
-başarılı · yarı çift · meşgul · önbelge · gövde; hiçbiri yoksa alıcı duyma
-kümesinin dışındaydı). Başarılı sayısı simülatörün `veri_alim_hedefte`
-sayacına, deneme sayısı `mac_deneme`ye EŞİT olmak zorundadır; değilse araç
-patlar. Aynı denemelerin ve veri kararlarının GİRİŞİMSİZ beklenen
-başarısızlığı kâhinin bağ ölçüsünden toplanır (deneme: `Σ (1 − p)`, veri ve
-onay birlikte · karar: `Σ (1 − p_atlama)`); gerçekleşen − beklenen, bağın
-kendi kalitesinin açıklamadığı kısımdır (ağın öteki iletimleri). Her deneme
-ayrıca hız uyarlamasının (ARF, K-177) o komşu için seçtiği HIZA göre sayılır:
-kâhinin ölçüsü ARF tabanındadır, tabanın üstündeki denemenin başarısını
-göstermez. Simülatörün kendi sayaçları (MAC, alım, kontrol ve veri kanal
-süresi) kayda girer.
-
-🔒 15 Kasım · İKİNCİL METRİKLER (Faz 5-2): satırın `ham`ından, ön-kayıtlı
-ikincil metriğin kendi hesabıyla (`analiz.satir.donem_sayim`, K-243 · K-246)
-çizelgenin açık ve sessiz dönemlerinde DOĞAN paketler sayılır: doğan · teslim
-· gecikmesi tavanı (3,5 · 5 · 10 s) aşmayan teslim; ayrıca bütün pencere ve
-açılmadan önceki dilim. Çizelgeli karıştırıcıda koşunun kendi çizelgesi;
-karıştırıcısız kolda aynı zaman dilimleri HAYALET çizelgeyle okunur
-(konfigdeki çizelge ve `--hayalet açık:sessiz,…` ile verilenler) —
-fark-içinde-farkın ikiz tarafı. Çizelgeli kolda bu sayım aletin kendi evre
-sayımına (`karistirici_evresi`) EŞİT olmak zorundadır; değilse araç patlar.
-
-🔒 SİMÜLATÖR DEĞİŞMEZ: düğümün `_kayip_yeri`, `sonraki_atlama`,
-`ucustan_indir` ve `iletim_kaydet` yöntemleri ile alıcı zincirinin üç sonuç
-üreticisi bu işçi sürecinde SARILIR (davranış aynı; yalnız
-kayıt). Kaydedilen düşüş sayısı korunum defterinin toplamına EŞİT olmak
-zorundadır; değilse bir yol kancayı atlıyordur ve araç patlar. OLSR'da §13
-bildirimi ve §14.3'ün onu geri alışı da sarılarak ölçülür (davranış aynı).
-
-🔒 29 Kasım · KOD ÖZETLERİ (Faz 5-3 büyük ölçümü, beklentinin K0'ı): her
-koşunun kaydına satırın kod özetleri (`arac_hash`, `kurulum_hash`,
-`tedavi_hash`, `protokol_hash`, `evren_hash`, sayaç şeması ve akış listesi)
-ve ölçüm penceresi yazılır; aynı simülatör kodu, aynı kurulum ve aynı paket
-evreni kollar arasında kayıttan denetlenir. Yalnız kayda yazar, davranış aynı.
-
-⚠️ Ana deney tohumları (2000–2039) KOŞULMAZ — varsayılan geliştirme
-tohumları 1003–1005 (`v2/12` Faz 5).
+Ana deney tohumları (2000-2039) koşulmaz; varsayılan geliştirme tohumları
+1003-1005'tir.
 """
 
 from __future__ import annotations
@@ -147,11 +79,11 @@ from kalibrasyon import dunya_secimi as DS  # noqa: E402  (K-183)
 from sim2.cekirdek.degismezler import dogrula  # noqa: E402
 
 BOLGELER = ("ed", "girisim", "uzak")
-# Bağ kalitesi bantları — kâhinin `ATLAMA_ESIGI`yle (0,90) aynı üst sınır.
+# Bağ kalitesi bantları; üst sınır kâhinin `ATLAMA_ESIGI`yle (0,90) aynı.
 BANTLAR = ("iyi", "orta", "kotu")
 # Karar bağlarının hareketli/karıştırıcılı kolda örneklendiği dilim (s).
 BAG_DILIMI_S = 5.0
-# 29 Kasım · kayda geçen kod özetleri (`sim2/kosum/sonuc.py`, `kimlik`).
+# Kayda geçen kod özetleri (`sim2/kosum/sonuc.py`, `kimlik`).
 KIMLIK_OZETLERI = ("arac_hash", "kurulum_hash", "tedavi_hash",
                    "protokol_hash", "evren_hash", "sayac_semasi_hash",
                    "akis_listesi_hash")
@@ -170,8 +102,8 @@ def _bolge(kur, dugum: int, t_s: float, ed_w: float) -> str:
 
 
 def _etki_alani(kur, dugum: int, t_s: float, ed_w: float) -> str:
-    """Karıştırıcı `t`de AÇIK olsaydı düğümün alacağı ORTALAMA güce göre
-    bölge — yavaş kayıp, kapı ve hızlı sönümleme hariç (29 Eylül)."""
+    """Karıştırıcı `t`de açık olsaydı düğümün alacağı ortalama güce göre bölge;
+    yavaş kayıp dâhil, açık/sessiz çizelgesi ve hızlı sönümleme hariç."""
     kar = kur.kanal.karistirici
     if kar is None:
         return "uzak"
@@ -191,13 +123,14 @@ def _bant(p_atlama: float) -> str:
 
 
 def _rota_bosalmasi(olsr, gozlem, kayit: dict) -> None:
-    """K-193 · OLSR geçide rotasızken (`rota_gecersiz`) düğümün KENDİ
-    bilgisinde yol var mı? Düz genişlik-öncelikli arama: ben → simetrik
-    komşular · 2-atlama kümesi (simetrik komşunun HELLO'su) · topoloji
-    kümesi (TC). RFC §10 topoloji girdisini ancak son atlaması ≥ 2 atlamada
-    olan hedefe uygular (h = 2'den başlar); düz arama bu kısıtı tanımaz —
-    fark, rotasızlığın RFC'nin kuralından mı bilgi yokluğundan mı geldiğini
-    ayırır. Yalnız ölçüm; karar değişmez."""
+    """OLSR geçide rotasızken (`rota_gecersiz`) düğümün kendi bilgisinde yol
+    var mı (K-193).
+
+    Düz genişlik öncelikli arama: simetrik komşular, 2-atlama kümesi, topoloji
+    kümesi. RFC §10 topoloji girdisini ancak son atlaması ≥ 2 atlamada olan
+    hedefe uygular, düz arama bu kısıtı tanımaz; fark, rotasızlığın RFC'nin
+    kuralından mı bilgi yokluğundan mı geldiğini gösterir.
+    """
     simdi = float(gozlem.saat_s)
     hedef = gozlem.paket.hedef
     sym = olsr._simetrik_komsular(simdi)
@@ -229,10 +162,9 @@ def _rota_bosalmasi(olsr, gozlem, kayit: dict) -> None:
 def _olsr_s13_sar(kayit: dict):
     """OLSR'ın §13 bildirimini ve §14.3'ün onu geri alışını sayar.
 
-    Döner: geri alma fonksiyonu (asıl yöntemleri geri koyar).
-    Ölçülen: §13 anı → aynı bağın `L_LOST_LINK_time`ının süresi dolmadan
-    SIFIRLANDIĞI an (kalite eşiği aştı); sıfırlamanın süpürmede mi (yeni
-    paket gelmeden) yoksa paket alımında mı olduğu.
+    Ölçülen: §13 anından, aynı bağın `L_LOST_LINK_time`ının süresi dolmadan
+    sıfırlandığı ana kadar geçen süre ve sıfırlamanın süpürmede mi paket
+    alımında mı olduğu. Döner: asıl yöntemleri geri koyan işlev.
     """
     from protokoller import olsr as O
     sinif = O.OLSR
@@ -244,7 +176,7 @@ def _olsr_s13_sar(kayit: dict):
     bekleyen: dict[tuple[int, int], float] = {}
 
     def sonraki_atlama(self, gozlem):
-        # K-146 K1 · BAYAT ROTA: seçilen sonraki atlama o anda simetrik mi?
+        # K-146: seçilen sonraki atlama o anda simetrik mi (bayat rota).
         karar = asil_karar(self, gozlem)
         if gozlem.paket is not None and karar.sonraki is not None:
             kayit["karar"] += 1
@@ -257,7 +189,7 @@ def _olsr_s13_sar(kayit: dict):
 
     def iletim_basarisiz(self, gozlem, hedef, tur):
         sonuc = asil_bas(self, gozlem, hedef, tur)
-        # K-196: §13 kapalıysa (varsayılan) bildirim yok, sayılmaz
+        # K-196: §13 kapalıysa (varsayılan) bildirim yoktur
         if getattr(self, "_s13", True) and hedef is not None                 and hedef in self._bag:
             simdi = float(gozlem.saat_s)
             bekleyen[(self.kimlik, hedef)] = simdi
@@ -299,11 +231,11 @@ def _olsr_s13_sar(kayit: dict):
 
 def _desparete_onarim_sar(kur, bolumler: list, rg: Counter | None = None,
                           evre_adi=None, pencere=(0.0, float("inf"))):
-    """DESPARETE alanlarının onarım bölümlerini `bolumler`e, verildiyse
+    """DESPARETE alanlarının onarım dönemlerini `bolumler`e, verildiyse
     `rota_gecersiz` düşüşlerini `rg`ye (`evre|alan durumu`) yazar.
 
-    Döner: geri alma fonksiyonu. Zaman simülatörün saatidir (düğüm saati
-    ofsetli). Düğüm kimliği tablonun `_aktif_mi` bağlı yönteminden.
+    Zaman simülatörün saatidir. Düğüm kimliği tablonun `_aktif_mi` bağlı
+    yönteminden okunur. Döner: geri alma işlevi.
     """
     from protokoller.desparete_alan import (FORWARDABLE, REPAIRING,
                                             UNREACHABLE, AlanTablosu)
@@ -377,8 +309,8 @@ def _desparete_onarim_sar(kur, bolumler: list, rg: Counter | None = None,
 
 def _onarim_ozeti(bolumler: list, bas: float, bitis: float, kosu_sonu: float,
                   evre_adi) -> dict:
-    """Ölçüm penceresinde BAŞLAYAN bölümler: `evre|giriş|son` sayımı ve
-    `evre|son` süreleri (p50 · p90 · toplam düğüm-saniye)."""
+    """Ölçüm penceresinde başlayan dönemler: `evre|giriş|son` sayımı ve
+    `evre|son` süreleri (p50, p90, toplam düğüm-saniye)."""
     sayim: Counter = Counter()
     sure: dict[str, list[float]] = {}
     for b in bolumler:
@@ -396,9 +328,8 @@ def _onarim_ozeti(bolumler: list, bas: float, bitis: float, kosu_sonu: float,
 
 
 def _olsr_s13():
-    """🔒 YALNIZ TEŞHİS KOLU (K-196): §13 AÇIK OLSR — `OLSR-b`, K-147'nin
-    istisnası. K-196'dan beri taban OLSR §13'süz; bu kol K-193'ün
-    karşılaştırmasını yeniden üretmek içindir."""
+    """Teşhis kolu: §13 açık OLSR (`OLSR-b`, K-147). Taban OLSR K-196'dan beri
+    §13'süzdür; bu kol K-193'ün karşılaştırmasını yeniden üretir."""
     from functools import partial
 
     from protokoller.olsr import OLSR
@@ -406,11 +337,8 @@ def _olsr_s13():
 
 
 def _olsr_s13siz():
-    """🔒 YALNIZ TEŞHİS KOLU (K-146 N1'in tersi): §13 bağ katmanı bildirimi
-    KAPALI OLSR — `OLSR-a`nın davranışı. Taban protokol değildir; §13'ün
-    referans dünyadaki nedensel payını ölçmek içindir. K-196'dan beri taban
-    `olsr` ile AYNI davranış (K-193 komutları yeniden üretilebilsin diye
-    duruyor)."""
+    """Teşhis kolu: §13 bildirimi kapalı OLSR (`OLSR-a`). K-196'dan beri taban
+    `olsr` ile aynı davranır, K-193 komutları için durur."""
     from protokoller.olsr import OLSR
 
     class OLSRS13siz(OLSR):
@@ -420,13 +348,9 @@ def _olsr_s13siz():
 
 
 def _olsr_2atlama_lsym():
-    """🔒 YALNIZ TEŞHİS KOLU (K-193): 2-atlama kümesi (§8.2.1) RFC'nin
-    HARFİYEN koşuluyla güncellenir — HELLO'nun göndereniyle bağ demetinin
-    `L_SYM_time`ı dolmamışsa. §14.2 histerezisli simetri tanımını yalnız
-    komşu durumu, MPR ve rota hesabının ilk adımı için ister ve *"Apart from
-    the above, what has been described previously does not interfere"* der.
-    K-223'ten (`OLSR-d`) beri taban `olsr` ile AYNI davranış — K-193
-    komutları yeniden üretilebilsin diye duruyor."""
+    """Teşhis kolu: 2-atlama kümesi (§8.2.1) RFC'nin yazılı koşuluyla,
+    HELLO'nun göndereniyle bağ demetinin `L_SYM_time`ı dolmamışsa güncellenir
+    (K-193). K-223'ten beri taban `olsr` ile aynı davranır."""
     from protokoller.olsr import OLSR
 
     class OLSR2AtlamaLsym(OLSR):
@@ -447,10 +371,10 @@ def _olsr_2atlama_lsym():
 
 
 def _desparete_kolu(acilan: str, kfg):
-    """Faz 5-2 · v0.4.1'in üstüne adı verilen bayrak/seçenek AÇILIR.
+    """v0.4.1'in üstüne adı verilen bayrak ya da seçenek açılır.
 
-    `hedefli_canlilik+onarim_edinimi` → `PROFIL_V02` ve `SECENEK_V041`ın o
-    alanları `True`; ötekiler v0.4.1'deki gibi. Bilinmeyen ad hatadır.
+    `hedefli_canlilik+onarim_edinimi`: `PROFIL_V02` ve `SECENEK_V041`ın o
+    alanları `True` olur, ötekiler v0.4.1'deki gibidir. Bilinmeyen ad hatadır.
     """
     from dataclasses import replace
 
@@ -471,7 +395,7 @@ def _desparete_kolu(acilan: str, kfg):
 
 
 def _cizelge_oku(metin: str) -> tuple[tuple[float, float], ...]:
-    """`10:20,15:15` → ((10.0, 20.0), (15.0, 15.0)) — açık:sessiz, saniye."""
+    """`10:20,15:15` → ((10.0, 20.0), (15.0, 15.0)); açık:sessiz, saniye."""
     cikti = []
     for parca in filter(None, metin.split(",")):
         acik, _, sessiz = parca.partition(":")
@@ -483,9 +407,11 @@ def _cizelge_oku(metin: str) -> tuple[tuple[float, float], ...]:
 
 def _ikincil(satir: dict, hayalet: tuple[tuple[float, float], ...]) -> dict:
     """Doğum anına göre sayım, satırın `ham`ından: bütün pencere, açılmadan
-    önceki dilim ve çizelge başına açık / sessiz dönem. Her birinde doğan,
-    teslim ve gecikmesi tavanı aşmayan teslim (`analiz.satir`in tavanları).
-    Satırın kendi çizelgesi varsa o; yoksa `hayalet` çizelgeler."""
+    önceki dilim ve çizelge başına açık ve sessiz dönem.
+
+    Her birinde doğan, teslim ve gecikmesi tavanı aşmayan teslim sayılır.
+    Satırın kendi çizelgesi varsa o, yoksa `hayalet` çizelgeler kullanılır.
+    """
     from analiz.satir import (GECIKME_TAVANI_DUYARLILIK_S, GECIKME_TAVANI_S,
                               donem_sayim)
 
@@ -514,8 +440,8 @@ def _ikincil(satir: dict, hayalet: tuple[tuple[float, float], ...]) -> dict:
                      "teslim_tavan": {
                          f"{s:g}": donem_sayim(satir, acik, c, s)[0]
                          for s in tavanlar}}
-            # KR-2 (K-257): birincil ve gecikme tavanlı ikincil metrik yalnız
-            # telemetri — yön ayrımlı satırda bütün trafiğin yanında verilir.
+            # K-257: birincil ve gecikme tavanlı ikincil metrik yalnız
+            # telemetridir; yön ayrımlı satırda bütün trafiğin yanında verilir.
             if h.get("akis_siniflari") and "telemetri" in h["akis_siniflari"]:
                 t_teslim, t_dogan = donem_sayim(satir, acik, c,
                                                 sinif="telemetri")
@@ -531,8 +457,7 @@ def _ikincil(satir: dict, hayalet: tuple[tuple[float, float], ...]) -> dict:
 
 
 def _is_guvenli(is_) -> dict:
-    """`_is`in hatası yalnız o koşuyu düşürür (K-198) — uzun partide tek
-    bir işçinin istisnası bütün sonuçları kaybettirmesin."""
+    """`_is`in hatası yalnız o koşuyu düşürür (K-198)."""
     import traceback
     try:
         return _is(is_)
@@ -563,8 +488,8 @@ def _konfig_farklari(metin: str) -> dict:
     return cikti
 
 
-# DOĞUM EVRESİ (10 Ekim, baştaki açıklama): simülatör düşen paketi
-# `_kayip_yeri`ne vermez — davranışa dokunmadan yol yol bulunur.
+# Doğum evresi: simülatör düşen paketi `_kayip_yeri`ne vermez, paket düşme
+# yoluna göre bulunur.
 _KARAR_DUSUSU = ("rota_gecersiz", "hedef_yok", "politika")
 
 
@@ -572,18 +497,15 @@ def _dusen_paket(sebep: str, dugum: int, cagiran, son_karar: dict,
                  son_ucus: dict):
     """`_kayip_yeri`ni doğuran düşüşün paketi; bulunamazsa `None`.
 
-      kuyruk_tasmasi       `kuyruga_al`ın `paket`i (`cagiran`)
-      rota_gecersiz · hedef_yok · politika
-                           düğümün son `sonraki_atlama` paketi: gönderim
-                           döngüsü kararı baş pakete sorar, onu kuyruktan
-                           alıp düşürür (`kosum/gonderim.py`)
-      iletim_basarisiz     düğümün son uçuştan indirilen paketi: `vazgec`
-                           önce indirir, sonra düşürür
-      tampon_asimi         `beklemeye_al`ın `eski`si (taşma) ya da `paket`i
-                           (süresi dolmuş) · süre olayında `p`
-      ttl                  `_yerlestir`in `paket`i
-      dugum_kaybi          bulunmaz (kuyruk boşaltılırken paket bağlanmıyor;
-                           birincil hücrede düğüm kaybı yok) → atfsız
+      kuyruk_tasmasi    `kuyruga_al`ın `paket`i (`cagiran`)
+      rota_gecersiz, hedef_yok, politika
+                        düğümün son `sonraki_atlama` paketi
+                        (`kosum/gonderim.py`)
+      iletim_basarisiz  düğümün son uçuştan indirilen paketi
+      tampon_asimi      `beklemeye_al`ın `eski`si (taşma) ya da `paket`i
+                        (süresi dolmuş); süre olayında `p`
+      ttl               `_yerlestir`in `paket`i
+      dugum_kaybi       bulunmaz, atıfsız kalır
     """
     if sebep == "kuyruk_tasmasi":
         return cagiran.f_locals.get("paket")
@@ -601,18 +523,15 @@ def _dusen_paket(sebep: str, dugum: int, cagiran, son_karar: dict,
 
 def _dogum_evresi(kayit, teslim_kimlik: set, bas: float, bitis: float,
                   evre_adi, alan) -> tuple[Counter, Counter, int]:
-    """Düşüşleri paketin DOĞUM evresine atfeder.
+    """Düşüşleri paketin doğum evresine atfeder.
 
-    Dönüş: `sebep|doğum evresi|etki alanı` → adet (yalnız pencerede doğan
-    paketler; alan düşüş anında, bölgeyle aynı düğüm kuralıyla) · atfsız
-    düşüşler (sebep → adet) · çelişki: aynı eş iki kez düştü ya da (kopyasız
-    koşuda) paket hem teslim edildi hem düştü. Çelişki > 0 düşen paketin
-    yanlış bulunduğunu gösterir; o koşunun doğum evresi tablosu kullanılamaz.
+    Döner: `sebep|doğum evresi|etki alanı` → adet (yalnız pencerede doğan
+    paketler); atıfsız düşüşler (sebep → adet); çelişki sayısı (aynı kopya iki
+    kez düştü ya da kopyasız koşuda paket hem teslim edildi hem düştü). Çelişki
+    > 0 ise o koşunun tablosu kullanılamaz.
 
-    🔒 D-23 · K-231 — kopyalı koşuda bir paketin birden çok eşi düşebilir:
-    teslim edilmiş paketin düşen eşleri kayıp DEĞİLDİR (atlanır), teslim
-    edilmemiş paketin kaybı SON düşen eşine atfedilir. Kopyasız koşuda her
-    paketin en çok bir düşüşü vardır; sonuç eskisinin aynısıdır.
+    Kopyalı koşuda (K-231) teslim edilmiş paketin düşen kopyaları kayıp
+    sayılmaz; teslim edilmemiş paketin kaybı son düşen kopyasına yazılır.
     """
     atfsiz: Counter = Counter()
     goruldu: set[tuple[int, int]] = set()
@@ -643,7 +562,7 @@ def _dogum_evresi(kayit, teslim_kimlik: set, bas: float, bitis: float,
 
 
 def _is(is_) -> dict:
-    """Havuz işçisi — bir (protokol, tohum) koşusu ve anatomisi."""
+    """Havuz işçisi: bir (protokol, tohum) koşusu ve anatomisi."""
     from kalibrasyon.aodv_uygunluk import _fabrika
     from kalibrasyon.kahin import EnGuvenilirKahin, KanalGrafigi
     from sim2.kanal.yayilim import dbm_to_w
@@ -655,23 +574,23 @@ def _is(is_) -> dict:
 
     etiket, tohum, kol, aile, kisa, sinif, *kalan = is_
     hayalet = kalan[0] if kalan else ()
-    # K-198 · kol başına konfig farkı: `aodv@rota_tamponu_kapasitesi=256`
-    # (birden çoğu `+` ile). Etiket sonuçta TAM haliyle durur.
+    # K-198: kol başına konfig farkı, `aodv@rota_tamponu_kapasitesi=256`.
+    # Etiket sonuçta tam hâliyle durur.
     protokol, _, farklar = etiket.partition("@")
-    # Faz 5-2 · DESPARETE kolu: `desparete~bayrak+seçenek` (`_desparete_kolu`)
+    # DESPARETE kolu: `desparete~bayrak+seçenek` (`_desparete_kolu`).
     protokol, _, acilan = protokol.partition("~")
     dogrula(not acilan or protokol == "desparete",
             f"`~` yalnız DESPARETE kollarında: {etiket!r}")
     t0 = time.perf_counter()
     pencere = (dict(karistirici_baslangic_s=5.0, isinma_s=10.0,
                     olcum_bitis_s=40.0, kosu_bitis_s=50.0) if kisa else {})
-    # `--sinif yok`: karıştırıcısız (U1-B düşük hücrelerinin anatomisi)
+    # `--sinif yok`: karıştırıcısız (U1-B düşük hücrelerinin anatomisi).
     ek = {} if sinif == "yok" else {"tehdit_senaryosu": aile}
     kfg = DS.konfig(kol="anatomi", senaryo=f"{kol}-{sinif}", tohum=tohum,
                     trafik_deseni="yere_toplama", **ek, **pencere,
                     **_konfig_farklari(farklar))
     kur = kurulum_yap(kfg)
-    # --- karıştırıcının AÇIK / SESSİZ evresi (`derin_sizma`: 15 s · 15 s) --
+    # --- karıştırıcının açık ve sessiz evresi ---
     kar = kur.kanal.karistirici
     acilma = kfg.karistirici_baslangic_s
     uyeler = getattr(kar, "uyeler", (kar,)) if kar is not None else ()
@@ -687,14 +606,14 @@ def _is(is_) -> dict:
     son_hedef: dict[int, int | None] = {}
     kararlar: Counter = Counter()
     donuk = (not kur.topoloji.hareketli) and kur.kanal.karistirici is None
-    # Doğum evresi (`_dusen_paket`): düğüm başına son karar ve son uçuş paketi.
+    # Doğum evresi için düğüm başına son karar ve son uçuş paketi.
     son_karar: dict[int, object] = {}
     son_ucus: dict[int, object] = {}
 
     asil_yer = Dugum._kayip_yeri
     asil_indir = Dugum.ucustan_indir
     asil_karar = Dugum.sonraki_atlama
-    # Faz 5-2 · veri denemesinin adreslenen alıcıdaki sonucu
+    # Veri denemesinin adreslenen alıcıdaki sonucu.
     asil_kaydet = Dugum.iletim_kaydet
     asil_geldi = AliciZinciri.cerceve_geldi
     asil_bitti = AliciZinciri.cerceve_bitti
@@ -825,7 +744,7 @@ def _is(is_) -> dict:
             f"kanca adreslenen alıcıda {hedefte['alim_basarili']} başarılı "
             f"alım gördü, sayaç {sayac_ham.get('veri_alim_hedefte')}")
 
-    # --- bağ kalitesi: kâhinin aynı ölçüsü (girişim hariç) --------------
+    # --- bağ kalitesi: kâhinin aynı ölçüsü (girişim hariç) ---
     deneme = kfg.yeniden_deneme_siniri + 1
     onbellek: dict[tuple[int, int, int], float] = {}
 
@@ -843,15 +762,15 @@ def _is(is_) -> dict:
         return kur.topoloji.mesafe(i, j, t_s) / 1e3
 
     karar_bant: Counter = Counter()
-    # Denetim 2026-10-08 D-02: yayın (HELLO · TC) TEK denemeyle gider; yeniden
-    # denemeli bant onu göremez (tek deneme başarısı 0,25 olan bağ "iyi"dir).
+    # D-02: yayın (HELLO, TC) tek denemeyle gider; yeniden denemeli bant onu
+    # göstermez.
     karar_bant_tek: Counter = Counter()
     karar_mesafe: list[tuple[float, int]] = []
     ed_w = dbm_to_w(kfg.ed_esigi_dbm)
     alan_onbellek: dict[tuple[int, int], str] = {}
 
     def alan(dugum: int, t_s: float) -> str:
-        """Etki alanı, 1 s'lik dilimin ortasında (hareket 1 s'de ≤ 33 m)."""
+        """Etki alanı, 1 s'lik dilimin ortasında."""
         anahtar = (dugum, int(t_s))
         a = alan_onbellek.get(anahtar)
         if a is None:
@@ -871,13 +790,13 @@ def _is(is_) -> dict:
             karar_alan[f"{evre}|{alan(j, t_orta)}"] += n
 
     # Σ (1 − p): veri denemesinin girişimsiz beklenen başarısızlığı (veri ve
-    # onay birlikte; kâhinin ölçüsü ARF tabanındadır).
+    # onay birlikte).
     deneme_beklenen = sum(
         n * (1.0 - p_tek(i, j, dilim,
                          0.0 if donuk else (dilim + 0.5) * BAG_DILIMI_S))
         for (i, j, dilim), n in deneme_bag.items())
 
-    isinmada: Counter = Counter()          # ölçüm penceresinden ÖNCE düşen
+    isinmada: Counter = Counter()          # ölçüm penceresinden önce düşen
     for _n, sebep, t, _j, _p in kayit:
         if t < kfg.olcum_penceresi[0]:
             isinmada[sebep] += 1
@@ -901,8 +820,8 @@ def _is(is_) -> dict:
         else:
             tablo[(sebep, _bolge(kur, n, t, ed_w))] += 1
 
-    # Düşüşün yoğunlaştığı düğümler — sebep başına en çok beş (düğüm, adet,
-    # geçide mesafe km, t = 0'da).
+    # Düşüşün yoğunlaştığı düğümler: sebep başına en çok beş (düğüm, adet,
+    # geçide mesafe (km), t = 0'da).
     dugum_dusen: dict[str, Counter] = {}
     for n, sebep, _t, _j, _p in kayit:
         dugum_dusen.setdefault(sebep, Counter())[n] += 1
@@ -911,16 +830,14 @@ def _is(is_) -> dict:
                  for n, v in c.most_common(5)]
              for s, c in dugum_dusen.items()}
 
-    # --- AÇIK / SESSİZ evre: düşüş ve paket (DOĞUM anına göre, `pdr_pencere`
-    # gibi) evreye ayrılır — sessiz evrede PDR'nin temize dönüp dönmediği,
-    # protokolün çizelgeye zamansal uyumudur (K-192 §4).
+    # --- evre: düşüşler düştüğü ana, paketler doğum anına göre ---
     evre_dusen: Counter = Counter()
     for _n, sebep, t, _j, _p in kayit:
         evre_dusen[f"{sebep}|{evre_adi(t)}"] += 1
     bas, bitis = kfg.olcum_penceresi
     evre_dogan: Counter = Counter()
     evre_teslim: Counter = Counter()
-    # Paketin GEÇİT DIŞI ucu: telemetride kaynak, komutta hedef; eşler
+    # Paketin geçit dışındaki ucu: telemetride kaynak, komutta hedef; eşler
     # arası desende kaynak.
     uc = {a.kimlik: (a.hedef if a.kaynak == kfg.gecit else a.kaynak)
           for a in kur.trafik.akislar}
@@ -943,7 +860,7 @@ def _is(is_) -> dict:
             "pdr": (evre_teslim[e] / evre_dogan[e] if evre_dogan[e]
                     else None)}
         for e in ("once", "acik", "sessiz")}
-    # Faz 5-2 · ikincil metrikler; çizelgeli kolda aletin evre sayımıyla EŞİT
+    # İkincil metrikler; çizelgeli kolda aletin evre sayımıyla eşit olmalıdır.
     kendi = (kfg.tehdit_acik_s, kfg.tehdit_sessiz_s)
     ikincil = _ikincil(satir, (kendi, *(c for c in hayalet if c != kendi)))
     for c_ in ikincil["cizelge"].values():
@@ -959,8 +876,8 @@ def _is(is_) -> dict:
                 == (evre_dogan["once"], evre_teslim["once"]),
                 "ikincil sayım açılmadan önceki dilimde aletin evre "
                 "sayımından farklı")
-    # Doğum evresi: evre evre `doğan = teslim + Σ düşen + kalan` (kalan:
-    # koşu sonunda kuyrukta, tamponda ya da uçuşta).
+    # Doğum evresi: evre başına `doğan = teslim + Σ düşen + kalan` (kalan: koşu
+    # sonunda kuyrukta, tamponda ya da uçuşta).
     dogum_dusen, atfsiz, celiski = _dogum_evresi(
         kayit, {kd.kimlik for kd in kur.paket_defteri.kayitlar()}, bas,
         bitis, evre_adi, alan if kar is not None else (lambda _d, _t: "uzak"))
@@ -971,7 +888,7 @@ def _is(is_) -> dict:
             if isinstance(v, (int, float)) and not isinstance(v, bool):
                 teshis[k] += v
             elif k.endswith("_sayac") and isinstance(v, (tuple, list)):
-                # DESPARETE: sayaç grupları ad + değer demeti (`teshis`)
+                # DESPARETE: sayaç grupları ad ve değer demeti (`teshis`)
                 grup = k[:-len("_sayac")]
                 for ad, deger in zip(dt.get(f"{grup}_adlari") or (), v):
                     if (isinstance(deger, (int, float))
@@ -990,7 +907,7 @@ def _is(is_) -> dict:
             "isinmada": dict(isinmada),
             "karar_bant": dict(karar_bant),
             "karar_bant_tek": dict(karar_bant_tek),
-            # Faz 5-2 · iletim başarısızlığının ayrımı
+            # İletim başarısızlığının ayrımı.
             "karar_sayisi": sum(karar_bant.values()),
             "karar_beklenen_basarisiz": round(karar_beklenen, 3),
             "veri_deneme": sum(deneme_bag.values()),
@@ -1013,9 +930,9 @@ def _is(is_) -> dict:
             "iletim_basarisiz_verici_bolge": dict(verici_bolge),
             "teshis_toplam": dict(teshis),
             "yogun_dugumler": yogun,
-            # 🔒 `08` G1'in M4 maddesi GERÇEK protokolle (K-194): açılma anı
+            # `08` G1'in M4 maddesi gerçek protokolle (K-194): açılma anı
             # karıştırıcısız kolda da konfigden gelir; boş kolda tespit
-            # gecikmesi SANSÜRLÜ (`None`) olmalı, şok derinliği ~0.
+            # gecikmesi `None`, şok derinliği ~0 olmalıdır.
             "evre": {a: m.get(a) for a in (
                 "sok_derinligi", "sok_derinligi_se", "toparlanma_suresi_s",
                 "tespit_gecikmesi_s", "beyan_etmiyor",
@@ -1038,14 +955,14 @@ def _is(is_) -> dict:
                 onarim_bolumleri, bas, bitis, kfg.kosu_bitis_s, evre_adi),
                 rota_gecersiz_durum=dict(rg_durum))
                 if geri_desparete is not None else None),
-            # 29 Kasım · beklentinin K0'ı: kod özetleri ve ölçüm penceresi
+            # Kod özetleri ve ölçüm penceresi.
             "kimlik": {a: satir["kimlik"][a] for a in KIMLIK_OZETLERI},
             "olcum_penceresi_s": list(satir["kapsam"]["olcum_penceresi_s"]),
             "sure_s": round(time.perf_counter() - t0, 1)}
 
 
 def _yuzdelik(agirlikli: list[tuple[float, int]]) -> dict | None:
-    """Ağırlıklı (değer, adet) listesinin p10 · p50 · p90'ı."""
+    """Ağırlıklı (değer, adet) listesinin p10, p50 ve p90'ı."""
     if not agirlikli:
         return None
     sirali = sorted(agirlikli)
@@ -1072,8 +989,8 @@ EVRELER = ("once", "acik", "sessiz")
 
 
 def _evre_alan_raporu(rs: list[dict], sebepler: list[str]) -> None:
-    """Evre × etki alanı — tohumlar toplanmış: paket PDR'si (doğan), veri
-    kararlarının alan payı ve düşüşler (üretilene oran)."""
+    """Evre × etki alanı, tohumlar toplanmış: paket PDR'si, veri kararlarının
+    alan payı ve düşüşler (üretilene oran)."""
     paket: Counter = Counter()
     karar: Counter = Counter()
     dusen: Counter = Counter()
@@ -1108,8 +1025,8 @@ def _evre_alan_raporu(rs: list[dict], sebepler: list[str]) -> None:
 
 
 def _dogum_sayimi(rs: list[dict]) -> tuple[Counter, Counter, Counter]:
-    """Doğum evresine göre sayımlar, tohumlar toplanmış: evre → doğan ·
-    evre → teslim · `sebep|evre|alan` → düşen."""
+    """Doğum evresine göre sayımlar, tohumlar toplanmış: evre → doğan, evre →
+    teslim, `sebep|evre|alan` → düşen."""
     dogan: Counter = Counter()
     teslim: Counter = Counter()
     dusen: Counter = Counter()
@@ -1123,8 +1040,8 @@ def _dogum_sayimi(rs: list[dict]) -> tuple[Counter, Counter, Counter]:
 
 def _evre_orani(dogan: Counter, teslim: Counter, dusen: Counter,
                 e: str) -> dict[str, float]:
-    """Bir evrede doğanların akıbeti, doğana oran: sebep başına düşen ·
-    `teslim` (= o evrenin PDR'si) · `kalan` (koşu sonunda yolda)."""
+    """Bir evrede doğanların akıbeti, doğana oran: sebep başına düşen, `teslim`
+    (o evrenin PDR'si), `kalan` (koşu sonunda yolda)."""
     sebep: Counter = Counter()
     for k, v in dusen.items():
         s, ee, _a = k.split("|")
@@ -1137,10 +1054,12 @@ def _evre_orani(dogan: Counter, teslim: Counter, dusen: Counter,
 
 
 def _dogum_evre_raporu(rs: list[dict]) -> dict | None:
-    """Doğum evresine göre akıbet — tohumlar toplanmış (Faz 5.0). Dönüş:
-    açık − önce farkları; toplamları sıfır (Δteslim = −Σ Δsebep − Δkalan),
-    yani karıştırmaya özgü kayıp sebeplere TAM ayrılır. Önce ya da açık
-    evrede doğan yoksa (kısa pencere) `None`."""
+    """Doğum evresine göre akıbet, tohumlar toplanmış.
+
+    Döner: açık − önce farkları; toplamları sıfırdır (Δteslim = −Σ Δsebep −
+    Δkalan), yani karıştırmaya özgü kayıp sebeplere tam ayrılır. Önce ya da
+    açık evrede doğan yoksa `None`.
+    """
     for r in rs:
         uyari = []
         if r["dogum_celiski"]:
@@ -1149,7 +1068,7 @@ def _dogum_evre_raporu(rs: list[dict]) -> dict | None:
         if r["dogum_atfsiz"]:
             uyari.append(f"atfsız {r['dogum_atfsiz']}")
         if uyari:
-            print(f"    🔴 tohum {r['tohum']} doğum evresi: "
+            print(f"    tohum {r['tohum']} doğum evresi: "
                   + " · ".join(uyari))
     dogan, teslim, dusen = _dogum_sayimi(rs)
     oran = {e: _evre_orani(dogan, teslim, dusen, e)
@@ -1185,8 +1104,8 @@ def _dogum_evre_raporu(rs: list[dict]) -> dict | None:
 
 
 def _ozel_kayip_tablosu(ozel: dict[str, dict]) -> None:
-    """KARIŞTIRMAYA ÖZGÜ KAYIP — doğum evresine göre açık − önce, doğana
-    oran; satır toplamı sıfır. DESPARETE varsa öteki kollarla farkı da."""
+    """Karıştırmaya özgü kayıp: doğum evresine göre açık − önce, doğana oran;
+    satır toplamı sıfır. DESPARETE varsa öteki kollarla farkı da basılır."""
     adlar = sorted({a for f in ozel.values() for a in f} - {"teslim", "kalan"})
     sutun = ["teslim", *adlar, "kalan"]
     print("\n  KARIŞTIRMAYA ÖZGÜ KAYIP — doğum evresine göre açık − önce "
@@ -1241,10 +1160,8 @@ def main() -> int:
     isler = [(p, t, kol, aile, kisa, sinif, hayalet) for p in protokoller
              for t in tohumlar]
     t0 = time.perf_counter()
-    # 🔒 K-198 · UZUN KOŞU GÜVENCESİ: her koşu biter bitmez ara kayda
-    # (`<kayit>.jsonl`) yazılır ve bir ilerleme satırı basılır; bir koşunun
-    # hatası yalnız onu düşürür. Ara kayıtta olan (etiket, tohum) yeniden
-    # koşulmaz — kesintiden sonra aynı komut kaldığı yerden sürer.
+    # Her koşu biter bitmez ara kayda (`<kayit>.jsonl`) yazılır; ara kayıtta
+    # olan (etiket, tohum) yeniden koşulmaz (K-198).
     ara = Path(kayit_yolu + "l") if kayit_yolu.endswith(".json") else (
         Path(kayit_yolu + ".jsonl") if kayit_yolu else None)
     sonuc: list[dict] = []
@@ -1268,7 +1185,7 @@ def main() -> int:
                         f.write(json.dumps(r, ensure_ascii=False) + "\n")
                 if "hata" in r:
                     hatalar.append(r)
-                    print(f"  🔴 {n}/{len(isler)} {r['protokol']} "
+                    print(f"  HATA {n}/{len(isler)} {r['protokol']} "
                           f"{r['tohum']}: {r['hata']}", flush=True)
                     continue
                 sonuc.append(r)
@@ -1276,7 +1193,7 @@ def main() -> int:
                       f"{r['tohum']} · PDR(pencere) {r['pdr_pencere']:.4f} · "
                       f"{r['sure_s']:.0f} s", flush=True)
     if hatalar:
-        print(f"\n  🔴 {len(hatalar)} koşu HATA verdi — özetten çıkarıldı")
+        print(f"\n  {len(hatalar)} koşu HATA verdi — özetten çıkarıldı")
     protokoller = [p for p in protokoller
                    if any(r["protokol"] == p for r in sonuc)]
     if kayit_yolu:
@@ -1335,7 +1252,7 @@ def main() -> int:
                 if b is not None:
                     print("      açık PDR, satırın `pdr_acik`ıyla: "
                           + ("birebir" if a is not None and abs(a - b) < 1e-12
-                             else f"🔴 UYUŞMUYOR ({a} ↔ {b})"))
+                             else f"UYUŞMUYOR ({a} ↔ {b})"))
                 ed = r["evre_dusen"]
                 print("      düşen evreye göre (açık/sessiz/önce): " + " · ".join(
                     f"{s} {ed.get(s + '|acik', 0)}/{ed.get(s + '|sessiz', 0)}"

@@ -1,31 +1,23 @@
-"""
-ÖRNEKLEME DENETİMİ — "dokuz an mı, bir an mı" sorusunun ÖLÇÜLMÜŞ cevabı.
+"""Örnekleme denetimi: karıştırılmış derece dokuz anda mı, tek anda mı
+ölçülmeli.
 
 Üretici:
     PYTHONIOENCODING=utf-8 python kalibrasyon/denetim_ornekleme.py
 
-🔴 NEDEN VAR
-============
-`karistirici_gucu.py`de ρ, dokuz anda örneklenen karıştırılmış dereceyi TEK
-anda örneklenen temiz dereceye bölüyor. 8 Eylül devrinde bu bir ASİMETRİ
-şüphesi olarak düşüldü: *"payda sönümleme gürültüsü taşıyor, pay taşımıyor."*
+`karistirici_gucu.py`de ρ, dokuz anda örneklenen karıştırılmış dereceyi tek
+anda örneklenen temiz dereceye böler. Bu betik iki soruyu ölçer: payda ile pay
+arasındaki örnekleme farkı sonucu etkiler mi ve `surekli` sınıfı zamanla
+değişir mi.
 
-Aynı devirde ikinci bir iddia daha vardı: *"`surekli` zamanla değişmez,
-dolayısıyla an sayısı sonucu değiştirmez."* O da ÖLÇÜLMEMİŞTİ.
+Ölçülen şey ortalama derece değil, kenar kümesidir: derece eşit çıkıp kenarlar
+yer değiştirmiş olabilir (K-096, Jaccard 0,53). Beklenti, `statik-yok` ve
+`statik-surekli` grafiklerinin açılma anından sonra zamandan bağımsız
+olmasıdır, çünkü
 
-🔒 Bu betik ikisini de iddia olmaktan çıkarır. Ölçtüğü şey ORTALAMA değil,
-**BİREBİR KENAR KÜMESİ**: iki an aynı grafiği veriyorsa kenar kümeleri
-aynıdır. Ortalama derece eşit çıkıp kenarların yer değiştirmesi mümkündür
-(K-096'daki Jaccard 0,53 tuzağı) — o yüzden derece değil, küme sınanır.
-
-⚠️ SINANAN ŞEY BİR YAPISAL BEKLENTİDİR:
-    · statik kolda sönümleme dondurulmuş  (`sonumleme.py`: `_donuk` → k=0, M=1)
-    · karıştırıcı gücü YAVAŞ kayıptan geçer (`karistirici.py::_yayilim_kaybi_w`
-      yalnız `yavas_kayip_db` çağırır — hızlı sönümleme yok)
-    · `Surekli.acik_mi` her t'de True
-Üçü birden doğruysa `statik-yok` ve `statik-surekli` grafikleri t ≥ açılma
-anı için zamandan BAĞIMSIZDIR. Beklenti bu; ölçüm onu sınar. Beklentiyi
-doğrulamak için değil, YANLIŞLAMA ŞANSI VERMEK için koşulur.
+  - statik kolda sönümleme dondurulmuştur (`sonumleme.py`),
+  - karıştırıcı gücü yalnız yavaş kayıptan geçer
+    (`karistirici.py::_yayilim_kaybi_w`),
+  - `Surekli.acik_mi` her t'de True'dur.
 """
 
 from __future__ import annotations
@@ -51,7 +43,7 @@ SINIFLAR = tuple(s for s in KARISTIRICI_SINIFLARI if s != "yok")
 def _graf(senaryo: str, tohum: int, t_s: float) -> KanalGrafigi:
     kfg = DS.konfig(kol="rho", senaryo=senaryo, tohum=tohum)
     g = KanalGrafigi(kurulum_yap(kfg))
-    g.ozet(t_s)                       # `_tazele` bu an için kurar
+    g.ozet(t_s)                       # `_tazele` grafiği bu an için kurar
     return g
 
 
@@ -69,14 +61,11 @@ def _ozet_ve_kenar(senaryo: str, tohum: int, t_s: float,
     return g.ozet(t_s), _kenarlar(g)
 
 
-# ==========================================================================
 def a_zaman_degismezligi(senaryolar=("statik-yok", "statik-surekli",
                                      "statik-aldatici")) -> bool:
-    """Dokuz anın kenar kümeleri BİREBİR aynı mı — 30 tohum.
+    """Dokuz anın kenar kümeleri birebir aynı mı (30 tohum).
 
-    🔒 KAPI (16 Eylül 2026): her senaryoda 30/30 tohum **ve** en küçük
-    Jaccard = 1,0000. Aşağıdaki cümle zaten bir ölçüt ilan ediyordu, ama
-    verdikt yalnız ekrana basılıyor, süreç her hâlükârda 0 ile çıkıyordu.
+    Ölçüt: her senaryoda 30/30 tohum ve en küçük Jaccard = 1,0000.
     """
     print("=" * 78)
     print("A · ZAMAN DEGISMEZLIGI — dokuz anin KENAR KUMELERI")
@@ -105,16 +94,15 @@ def a_zaman_degismezligi(senaryolar=("statik-yok", "statik-surekli",
         hepsi &= gecti
         print(f"  {sen:>18} {ayni:>13}/{len(list(TOHUMLAR))} tohum "
               f"{min(dereceler):>10.3f}..{max(dereceler):<10.3f} "
-              f"{en_kucuk_j:>17.4f} {'GECTI' if gecti else '🔴 KALDI':>9}")
+              f"{en_kucuk_j:>17.4f} {'GECTI' if gecti else 'KALDI':>9}")
     print()
-    print("  🔒 '30/30 tohum' + 'Jaccard 1,0000' = grafik zamandan BAGIMSIZ.")
+    print("  '30/30 tohum' + 'Jaccard 1,0000' = grafik zamandan BAGIMSIZ.")
     print("     O zaman an sayisi rho'yu DEGISTIREMEZ; iddia olcume dondu.")
     return hepsi
 
 
-# ==========================================================================
 def b_paydanin_duyarliligi() -> None:
-    """ρ'nun paydası tek anda mı dokuz anda mı — fark ne? (§3.3)"""
+    """ρ'nun paydası tek anda ya da dokuz anda alınınca fark ne kadar."""
     print()
     print("=" * 78)
     print("B · RHO'NUN PAYDASI — tek an mi, dokuz an mi")
@@ -148,20 +136,18 @@ def b_paydanin_duyarliligi() -> None:
         print(f"  {sinif:>17} {a:>20.6f} {b:>22.6f} {abs(a - b):>10.2e}")
 
 
-# ==========================================================================
 def c_aldatici_acik_mi() -> bool:
-    """`aldatici` DOKUZ ÖRNEK ANININ HEPSİNDE açık mı? (§3.4)
+    """`aldatici` dokuz örnek anının hepsinde açık mı.
 
-    🔒 KAPI (16 Eylül 2026): `aldatici` ile `surekli` kenar kümeleri
-    270/270'te birebir aynı olmalı. *"Tek fark CSMA görünürlüğü"*
-    eşleştirilmiş kontrastı bu eşitliğe dayanıyor (bölüm F onun ARTIĞINI
-    ölçer); eşitlik bozulursa kontrast iddiası dayanaksız kalır.
+    Ölçüt: `aldatici` ile `surekli` kenar kümeleri 270/270'te birebir aynı.
+    "Tek fark CSMA görünürlüğü" karşılaştırması bu eşitliğe dayanır (bölüm F
+    kalan farkı ölçer).
     """
     print()
     print("=" * 78)
     print("C · SINIFLARIN ORNEK ANLARINDAKI DURUMU")
     print("=" * 78)
-    print("  🔒 `_acik_orani` SUREKLI bir tarama yapar (150→350 s, 10 ms).")
+    print("  `_acik_orani` SUREKLI bir tarama yapar (150→350 s, 10 ms).")
     print("     Ama rho SADECE dokuz anda okunur. Iki soru AYRIDIR:")
     print("     'sinif ne kadar acik' ile 'orneklendigi anda acik miydi'.\n")
     print(f"  {'sinif':>17} {'ornek anlarinda ACIK':>22} {'desen':>12}")
@@ -174,12 +160,10 @@ def c_aldatici_acik_mi() -> bool:
               f"{desen:>12}")
     print()
     print("  Ayrica: `aldatici` ile `surekli` KENAR KUMELERI birebir ayni mi?")
-    # 🔒 Faz 4.5 (8 Ekim 2026): güç kipinde (referans dünya) kâhin grafiği
-    # ED susturmasını içerir (K-183) ve aldatıcı tanım gereği ED'yi tetikler
-    # — yani CSMA görünürlüğü grafiğin İÇİNDEDİR ve kenar kümeleri ayrışır.
-    # "Tek fark CSMA" önermesi o zaman ED DIŞARIDA bırakılarak sınanır;
-    # ED dâhil sayı bilgi olarak basılır. Geometrik kipte (eski dünya)
-    # ED yoktur ve kapı birebir eskisidir.
+    # Güç kipinde (referans dünya) kâhin grafiği ED susturmasını içerir (K-183)
+    # ve aldatıcı ED'yi tetikler, yani kenar kümeleri ayrışır. Eşitlik bu
+    # yüzden ED dışarıda bırakılarak sınanır; ED dâhil sayı bilgi olarak
+    # basılır.
     guc_kipi = DS.konfig(kol="rho", senaryo="statik-surekli",
                          tohum=TOHUMLAR[0]).tasiyici_dinleme == "guc"
     ayni = ayni_ed = 0
@@ -199,21 +183,15 @@ def c_aldatici_acik_mi() -> bool:
         print("    kapi ED DISARIDA birakilarak:")
     gecti = ayni == toplam
     print(f"    birebir ayni: {ayni}/{toplam} (tohum x an) "
-          f"{'GECTI' if gecti else '🔴 KALDI'}")
+          f"{'GECTI' if gecti else 'KALDI'}")
     return gecti
 
 
-# ==========================================================================
 def d_temiz_grafik_butunlugu() -> bool:
-    """Temiz grafik DOKUZ ANIN HEPSİNDE tek parça mı? (§3.6 sıkılaştırma)
+    """Temiz grafik dokuz anın hepsinde tek parça mı.
 
-    🔒 KAPI (16 Eylül 2026): 270/270. K-103'ün sert kısıtının ilk dayanağı
-    budur ve bölüm G'nin kanıtı buna yaslanır.
-
-    ⚠️ Kapı 30 tohumda okunuyor. C1 (K-125) 120 tohumla kopukluk olasılığını
-    %0,8 ölçtü — yani bu kapı bir gün MEŞRU olarak kırmızı yanabilir ve o
-    zaman cevap kapıyı gevşetmek değil, çalışma noktasını yeniden
-    tartışmaktır.
+    Ölçüt 270/270'tir (30 tohum). 120 tohumda kopukluk olasılığı %0,8 ölçüldüğü
+    için (K-125) bu ölçüt nadiren kusur olmadan da tutmayabilir.
     """
     print()
     print("=" * 78)
@@ -228,16 +206,15 @@ def d_temiz_grafik_butunlugu() -> bool:
                               o["yalniz_dugum"]))
     n = len(list(TOHUMLAR)) * len(ORNEK_ANLARI)
     print(f"  tek parca (cok uyeli bilesen = 1, yalniz dugum = 0): "
-          f"{n - len(kirik)}/{n} {'GECTI' if not kirik else '🔴 KALDI'}")
+          f"{n - len(kirik)}/{n} {'GECTI' if not kirik else 'KALDI'}")
     for k in kirik[:10]:
-        print(f"    🔴 tohum {k[0]} t={k[1]:.1f}: bilesen {k[2]} "
+        print(f"    tohum {k[0]} t={k[1]:.1f}: bilesen {k[2]} "
               f"yalniz {k[3]}")
     return not kirik
 
 
-# ==========================================================================
 def e_darbe_fazi() -> None:
-    """Dokuz an darbe fazını gerçekten düzgün örtüyor mu? (sayı teorisi iddiası)"""
+    """Dokuz an darbe fazını düzgün örtüyor mu."""
     print()
     print("=" * 78)
     print("E · DARBE FAZININ ORTULMESI")
@@ -260,22 +237,16 @@ def e_darbe_fazi() -> None:
           f"{1.0 / len(fazlar):.4f})")
 
 
-# ==========================================================================
 def f_aldatici_artik_farki() -> None:
-    """`aldatici` ↔ `surekli` kontrastı ÇERÇEVE düzeyinde de eşleşiyor mu?
+    """`aldatici` ile `surekli` çerçeve düzeyinde de eşleşiyor mu.
 
-    🔴 A ve C bölümleri kanal grafiğinde BİREBİR eşitlik buldu. Ama o prob
-    TRAFİKSİZDİR ve yalnız dokuz ANI örnekler. Aldatıcı zamanın %97,8'inde
-    açıktır — kalan %2,2 (DIFS boşlukları) dokuz anın hiçbirine düşmedi.
+    A ve C bölümleri kanal grafiğinde birebir eşitlik bulur, ama o ölçüm
+    trafiksizdir ve yalnız dokuz anı örnekler. Aldatıcı zamanın %97,8'inde
+    açıktır; kapalı geçen parçalar (DIFS boşlukları) çerçeveye verdiği hasarı
+    azaltır.
 
-    ⚠️ Çerçeve düzeyinde durum farklı: `alim_per` çerçeveyi parça parça
-    integre eder, yani kapalı geçen her parça aldatıcının hasarını AZALTIR.
-    "Eşleştirilmiş kontrast" iddiası (*"tek fark CSMA"*) bu artığın büyüklüğü
-    ölçülmeden tam olarak doğru değildir.
-
-    🔒 Ölçüm, PER'i ARA BANTTA (0,02–0,98) olan bağlarda yapılır: doymuş
-    bağlarda (PER 0 ya da 1) hiçbir görev çevrimi farkı görünmez, yani orada
-    ölçmek farkı yapay olarak sıfır gösterirdi.
+    Ölçüm PER'i 0,02-0,98 arasında olan bağlarda yapılır; doymuş bağlarda (PER
+    0 ya da 1) fark görünmez.
     """
     print()
     print("=" * 78)
@@ -314,41 +285,29 @@ def f_aldatici_artik_farki() -> None:
                 en_buyuk = (abs(ps - pa), (i, j, ps, pa))
     print(f"  ara bantta (0,02 < PER < 0,98) bag sayisi : {len(ara)}")
     if not ara:
-        print("  🔴 ara bantta bag yok — olcum bir sey soylemiyor")
+        print("  ara bantta bag yok — olcum bir sey soylemiyor")
         return
     print(f"  surekli − aldatici PER farki, ortalama    : {ist.mean(ara):+.6f}")
     print(f"  ayni fark, EN BUYUK mutlak deger          : {en_buyuk[0]:.6f}")
     i, j, ps, pa = en_buyuk[1]
     print(f"    (bag {i}-{j}: surekli {ps:.6f} ↔ aldatici {pa:.6f})")
     print()
-    print("  🔒 Fark POZITIF bekleniyor: aldatici zamanin %2,2'sinde kapali,")
+    print("  Fark POZITIF bekleniyor: aldatici zamanin %2,2'sinde kapali,")
     print("     yani biraz DAHA AZ hasar verir. Isaret negatifse model yanlis.")
-    print("  ⚠️ 'Eslestirilmis kontrast' iddiasi bu artikla birlikte okunur:")
+    print("  'Eslestirilmis kontrast' iddiasi bu artikla birlikte okunur:")
     print("     bag hasari kanal grafiginde BIREBIR ayni, cerceve duzeyinde")
     print("     ise bu kadar sapiyor. Fark saf CSMA degil, CSMA + bu artik.")
 
 
-# ==========================================================================
 def g_darbe_kapali_evre() -> bool:
-    """Darbeli karıştırıcının KAPALI evresi gerçekten temiz grafik mi?
+    """Darbeli karıştırıcının kapalı evresinde grafik gerçekten temiz mi
+    (K-103).
 
-    🔴 NEDEN ÖNEMLİ — K-103'ün en zayıf halkası burası.
-    Sert kısıtın zaman anlamı şöyle netleştirildi: *"bölünme, en hızlı taban
-    çizgisinin rota geçersizleme süresinden (AODV 3 s) uzun sürmeyecek"*.
-    Dayanağı iki gözlemdi: (1) temiz grafik 30/30 tohumda tek parça,
-    (2) ayrılan tohumun **dört örneğinin dördü de** darbenin AÇIK evresinde.
-
-    ⚠️ (2) bir ÇIKARIMDIR, kanıt değil: dört örnek, bölünmenin açık evreyle
-    ÇAKIŞTIĞINI gösterir, kapanınca BİTTİĞİNİ değil. Sınır 1,35 s ancak
-    kapalı evrede ağın bütün olduğu KANITLANIRSA geçerlidir.
-
-    🔒 Yapısal iddia şudur: `acik_mi` yanlışken `alinan_guc_w` **sıfır**
-    döner, yani kanal karıştırıcısız kanalın ta kendisidir. Doğruysa kapalı
-    evre grafiği `statik-yok` ile BİREBİR aynı olmalı — ve `statik-yok`
-    270/270 noktada tek parça (bölüm D). O zaman bölünme yapısal olarak
-    açık evreyle sınırlıdır ve süresi ≤ açık süre (1,35 s) olur.
-
-    Bu bölüm o iddiayı ölçer: çıkarımı kanıta çevirir ya da çürütür.
+    Bölünmenin en hızlı taban protokolün rota geçersizleme süresinden (AODV 3
+    s) uzun sürmemesi istenir. Kapalı evrede `acik_mi` yanlıştır ve
+    `alinan_guc_w` sıfır döner; öyleyse grafik `statik-yok` ile birebir aynı
+    olmalı ve bölünme açık süreyle (1,35 s) sınırlı kalmalıdır. Bu bölüm bunu
+    ölçer.
     """
     print()
     print("=" * 78)
@@ -358,7 +317,7 @@ def g_darbe_kapali_evre() -> bool:
     kar = kurulum_yap(kfg).kanal.karistirici
     periyot = kfg.darbe_periyodu_s
     acik_sure = periyot * kfg.darbe_gorev_cevrimi
-    # Kapalı evrenin ortasına düşen dokuz an — açılmadan SONRA.
+    # Kapalı evrenin ortasına düşen, açılmadan sonraki dokuz an.
     kapali = tuple(200.0 + k * periyot + acik_sure + 0.5 * (periyot - acik_sure)
                    for k in range(9))
     print(f"  periyot {periyot} s · acik sure {acik_sure} s")
@@ -378,24 +337,20 @@ def g_darbe_kapali_evre() -> bool:
     print(f"\n  kapali evre grafigi == temiz grafik : {ayni}/{toplam}")
     print(f"  kapali evrede tek parca             : {tek_parca}/{toplam}")
     if ayni == toplam:
-        print("\n  🟢 KANIT TAMAM: kapali evrede ag, karistiricisiz agin")
+        print("\n  KANIT TAMAM: kapali evrede ag, karistiricisiz agin")
         print("     BIREBIR aynisi. Bolunme yapisal olarak ACIK evreyle")
         print(f"     sinirli, yani suresi <= {acik_sure} s. AODV'nin 3 s'lik")
         print("     rota gecersizleme suresinin altinda — K-103 ayakta.")
     else:
-        print("\n  🔴 IDDIA COKTU: kapali evre temiz grafik DEGIL. K-103'un")
+        print("\n  IDDIA COKTU: kapali evre temiz grafik DEGIL. K-103'un")
         print("     1,35 s siniri dayanaksiz kalir ve taban gucu yeniden")
         print("     bakilmalidir.")
     return ayni == toplam
 
 
 if __name__ == "__main__":
-    # 🔒 DÖRDÜ KAPI, ÜÇÜ ÖLÇÜM (16 Eylül 2026).
-    # Kapı olanlar (a · c · d · g) ilan edilmiş bir ölçüte karşı verdikt
-    # üretir ve verdikt artık ÇIKIŞ KODUNA bağlıdır. Ölçüm olanların
-    # (b · e · f) bir ölçütü YOKTUR: `b` paydanın duyarlılığını, `e` faz
-    # örtmesini, `f` aldatıcı artığını RAPORLAR. Bir ölçümü kapıya çevirmek,
-    # sayının kendisini sonradan uydurulmuş bir eşik gibi okumak olurdu.
+    # a, c, d ve g ilan edilmiş bir ölçüte karşı sonuç üretir ve çıkış kodunu
+    # belirler. b, e ve f yalnız ölçüm raporlar.
     BOLUMLER = {"a": a_zaman_degismezligi, "b": b_paydanin_duyarliligi,
                 "c": c_aldatici_acik_mi, "d": d_temiz_grafik_butunlugu,
                 "e": e_darbe_fazi, "f": f_aldatici_artik_farki,
@@ -404,6 +359,6 @@ if __name__ == "__main__":
                    for s in (sys.argv[1:] or ["e", "c", "a", "d", "b", "f", "g"])]
     _kapilar = [v for v in _verdiktler if isinstance(v, bool)]
     print()
-    print(f"  🔒 KAPI OZETI: {sum(_kapilar)}/{len(_kapilar)} GECTI")
+    print(f"  KAPI OZETI: {sum(_kapilar)}/{len(_kapilar)} GECTI")
     if _kapilar and not all(_kapilar):
-        raise SystemExit("🔴 KAPI KALDI — yukaridaki kirmizi satir okunmali")
+        raise SystemExit("KAPI KALDI — yukaridaki kirmizi satir okunmali")

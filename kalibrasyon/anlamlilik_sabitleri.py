@@ -1,43 +1,29 @@
-"""
-EVRE METRİKLERİNİN ANLAMLILIK SABİTLERİ — çok pencereli taramada gerçek yanlış alarm ne?
+"""Evre metriklerinin anlamlılık sabitleri: çok pencereli taramada gerçek
+yanlış alarm oranı (`v2/08` §05.3, K-113).
 
 Üretici:
     PYTHONIOENCODING=utf-8 python -u kalibrasyon/anlamlilik_sabitleri.py
 
-Bağlam: `v2/08-EVRE-METRIKLERI.md` §05.3 · K-113 — öğrenci kararı: *"sen
-ölçerek en mantıklısını yap."*
-
-🔴 NE ÖLÇÜLÜYOR — simülatörsüz, sentetik boş hipotez
-===================================================
 M4 (tespit gecikmesi) açılma anından ölçüm penceresinin sonuna kadar 1 s'lik
-pencereleri TEK TEK tarar ve eşiği aşan İLK pencereyi alır. Pencere başına α
-küçük olsa bile ~170 pencere taranınca "en az bir yanlış tespit" olasılığı
-çok büyüyebilir — `08` §05.3 bunu HESAPLA gösterdi, ölçmedi.
-
-Bu betik onu ÖLÇER. Beyanlar sabit hızlı bir Poisson sürecidir ve açılma
-anında HİÇBİR değişiklik yoktur; yani bulunan her "tespit" yanlış alarmdır.
-Çağrılan fonksiyon gerçek `Evreler.tespit_gecikmesi`dir — ikinci bir
-gerçekleme yazılmaz. Eşik kuralı modül sabiti geçici olarak değiştirilerek
-oynatılır; `sim2/` dosyalarına dokunulmaz.
+pencereleri tek tek tarar ve eşiği aşan ilk pencereyi alır. Yaklaşık 170
+pencere taranınca en az bir yanlış tespit olasılığı büyüyebilir; bu betik onu
+ölçer. Beyanlar sabit hızlı bir Poisson sürecidir ve açılma anında değişiklik
+yoktur, yani bulunan her tespit yanlış alarmdır. Çağrılan fonksiyon gerçek
+`Evreler.tespit_gecikmesi`dir.
 
 Karşılaştırılan iki eşik kuralı:
-  · ESKİ (Y10 öncesi) — pencere başına sabit 0,01
-  · BUGÜNKÜ (Y10)     — pencere başına `ALFA / taranan pencere` (Bonferroni)
 
-🔒 BU ARTIK BİR KAPIDIR (Y10, `07` §18 Y10): bugünkü kuralın ölçülen aile
-düzeyi yanlış alarmı `ALFA`yı aşarsa çıkış kodu 1 olur. Eski kural yalnız
-karşılaştırma için koşuyor ve aynı gövdeden geçiyor — ikinci bir eşik
-gerçeklemesi yazılmadı: aile düzeyi α `0,01 × taranan pencere` verilerek
-pencere başına 0,01'e geri çevriliyor.
+  - eski: pencere başına sabit 0,01
+  - bugünkü (`07` §18 Y10): pencere başına `ALFA / taranan pencere`
+    (Bonferroni)
 
-⚠️ SINIRLAR — beyan edilir
-==========================
-  · Süreç HOMOJEN Poisson. Gerçek kopma beyanları kümelenebilir (aşırı
-    dağılım); o durumda bugünkü kuralın yanlış alarmı DAHA DA yüksek olur.
-    Aşama 2'de gerçek bir protokolle yeniden ölçülür.
-  · Yalnız M4 ölçülür. M3'ün (toparlanma süresi) 2·SE bandı da ilk başarılı
-    pencereyi aldığı için erken toparlanmaya yanlıdır; onun sentetik sınavı
-    paket doğum/teslim süreci ister ve ayrı yapılır.
+Bugünkü kuralın ölçülen aile düzeyi yanlış alarmı `ALFA`yı aşarsa çıkış kodu
+1'dir. Eski kural aynı gövdeden, aile düzeyi α `0,01 × taranan pencere`
+verilerek koşulur.
+
+Sınırlar: süreç homojen Poisson'dur; gerçek kopma beyanları kümelenirse yanlış
+alarm daha yüksek olur. Yalnız M4 ölçülür, M3'ün (toparlanma süresi) bandı
+burada sınanmaz.
 """
 
 from __future__ import annotations
@@ -55,7 +41,7 @@ import sim2.olcum.evre as evre  # noqa: E402
 
 
 class _BosPaketDefteri:
-    """`Evreler` kurucusu için boş defter — M4 paket defterini okumaz."""
+    """`Evreler` kurucusu için boş defter; M4 paket defterini okumaz."""
 
     def dogumlar(self):
         return ()
@@ -65,7 +51,8 @@ class _BosPaketDefteri:
 
 
 class _SentetikBeyanlar:
-    """`RotaDefteri`nin M4'ün okuduğu iki yüzü: beyan anları ve beyan var mı."""
+    """`RotaDefteri`nin M4'ün okuduğu iki yüzü: beyan anları ve beyanın
+    varlığı."""
 
     def __init__(self, anlar: tuple[float, ...]) -> None:
         self._anlar = anlar
@@ -77,7 +64,7 @@ class _SentetikBeyanlar:
 
 def _poisson_anlari(r: random.Random, hiz: float, bas_s: float,
                     bitis_s: float) -> tuple[float, ...]:
-    """Homojen Poisson süreci — üstel ara süreler."""
+    """Homojen Poisson süreci, üstel ara sürelerle."""
     anlar: list[float] = []
     t = bas_s
     while True:
@@ -90,12 +77,8 @@ def _poisson_anlari(r: random.Random, hiz: float, bas_s: float,
 def _yanlis_alarm_orani(hiz: float, deneme: int, aile_alfa: float, tohum: int,
                         bas_s: float, acilma_s: float,
                         bitis_s: float) -> tuple[float, float, int]:
-    """(yanlış alarm oranı, 2·SE, taranan pencere sayısı).
-
-    🔒 `aile_alfa` AİLE düzeyindedir; modül onu Bonferroni ile pencere
-    başına böler. Eski kuralı yeniden üretmek için
-    `aile_alfa = 0,01 × taranan pencere` verilir.
-    """
+    """(yanlış alarm oranı, 2·SE, taranan pencere sayısı). `aile_alfa` aile
+    düzeyindedir, modül onu Bonferroni ile pencere başına böler."""
     r = random.Random(tohum)
     eski = evre.ALFA
     evre.ALFA = aile_alfa
@@ -115,13 +98,13 @@ def _yanlis_alarm_orani(hiz: float, deneme: int, aile_alfa: float, tohum: int,
 
 
 def main() -> int:
-    # Varsayılan evre kafesi: ölçüm penceresi [50; 320) · açılma 150 s.
+    # Varsayılan evre kafesi: ölçüm penceresi [50; 320) s, açılma 150 s.
     bas_s, acilma_s, bitis_s = 50.0, 150.0, 320.0
-    # Ağ genelinde saniye başına kopma beyanı — bilinmediği için geniş bir
-    # aralık taranır (TARAMA EKSENİ, bir değer iddiası değil).
+    # Ağ genelinde saniye başına kopma beyanı; bilinmediği için geniş bir
+    # aralık taranır.
     hizlar = (0.1, 0.5, 2.0, 10.0)
-    deneme = 4000            # 2·SE ≤ 0,016 — sonuç ölçeğine göre yeterli
-    # Y10 ÖNCESİ kuralın pencere başına α'sı; yalnız karşılaştırma için.
+    deneme = 4000            # 2·SE ≤ 0,016
+    # Eski kuralın pencere başına α'sı; yalnız karşılaştırma için.
     eski_pencere_alfa = 0.01
     print("=" * 88)
     print("M4 · TESPIT GECIKMESI — sentetik bos hipotezde yanlis alarm")
@@ -147,10 +130,10 @@ def main() -> int:
           f"1 - (1 - {eski_pencere_alfa})^170 = "
           f"{1.0 - (1.0 - eski_pencere_alfa) ** 170:.3f}")
     if kapi_kirildi:
-        print(f"  🔴 KAPI KIRILDI: bugunku kuralin yanlis alarmi aile "
+        print(f"  KAPI KIRILDI: bugunku kuralin yanlis alarmi aile "
               f"hedefini (ALFA = {evre.ALFA}) asiyor.")
         return 1
-    print(f"  🟢 KAPI GECTI: bugunku kuralin olculen yanlis alarmi aile "
+    print(f"  KAPI GECTI: bugunku kuralin olculen yanlis alarmi aile "
           f"hedefinin (ALFA = {evre.ALFA}) ALTINDA, 2SE marjiyla.")
     return 0
 

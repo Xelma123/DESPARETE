@@ -1,37 +1,24 @@
-"""
-Lİ vd. REPLİKASYONU — aletin TEK dış çapası.
+"""Li vd. replikasyonu: simülatörün dış doğrulaması.
 
 Üretici:
     PYTHONIOENCODING=utf-8 python -u kalibrasyon/li_replikasyonu.py
 
-Ön-kayıt: `v2/09-LI-REPLIKASYONU.md` — ÖLÇÜMDEN ÖNCE yazıldı.
-Kaynak: `02-DOGRULANMIS-KAYNAKLAR.md` A5b ✅
-Şartname: `07-SIMULATOR-TASARIMI.md` §10, seviye 3.
+Ön-kayıt `v2/09-LI-REPLIKASYONU.md`, kaynak `v2/02` A5b, şartname `v2/07` §10
+seviye 3.
 
-🔴 NEDEN BU ÖLÇÜM HER ŞEYDEN ÖNEMLİ
-===================================
-Bugüne kadarki bütün doğrulama İÇ TUTARLILIKTIR. Bianchi doğrulaması MAC'i
-**tek çarpışma alanında** sınıyor; bu projenin ölçtüğü şey ise **çok
-atlamalı** teslim. Aradaki boşluk — uzamsal yeniden kullanım, kendi kendine
-girişim, zincir boyunca çarpışma — hiç sınanmadı. Bir alet kendi içinde
-tutarlı ve tamamen yanlış olabilir.
+Bianchi doğrulaması MAC'i tek çarpışma alanında sınar; bu projenin ölçtüğü ise
+çok atlamalı teslimdir. Replikasyon aradaki boşluğu (uzamsal yeniden kullanım,
+akışın kendi kendine girişimi, zincir boyunca çarpışma) sınar.
 
-🔒 REPLİKE EDİLEN: uzun bir zincirde uçtan uca verim, tek atlamanın **1/7**'si
-(802.11 temel erişim). İdeal MAC'te 1/4 olurdu; aradaki fark 802.11'in kendi
-verimsizliğidir.
+Replike edilen sonuç: uzun bir zincirde uçtan uca verim tek atlamanın 1/7'sidir
+(802.11 temel erişim); ideal MAC'te 1/4 olurdu.
 
-🔒 ZİNCİR BİR DENEY KOLU DEĞİL, ÖLÇÜM ALETİDİR — kâhinlerle aynı gerekçe.
-`senaryolar.py` büyümez, ön-kayıtta bir aile değildir. Kendi dünyasını
-burada kurar.
+Zincir bir deney kolu değil, ölçüm aletidir; kendi dünyasını burada kurar.
+Yayılım, MAC ve girişim simülatörünkidir, zincir için ayrıca ayarlanmaz.
 
-🔒 FAZ 4 (K-183) — `--dunya referans_2026`: aynı düzenek referans dünyanın
-telsiziyle (1:1, işlem kazancı, güç kipi taşıyıcı dinleme, ARF, yayılım
-gecikmesi). Aralık yine `nominal_bag_m` (referansta 10 dB paylı nominal
-bağ, 1664 m); duyma kümesi kurulumla TEK türetimden (`duyma_turetimi`).
-
-🔴 KANALDA HİÇBİR ŞEY DEĞİŞMEZ. Aynı yayılım, aynı MAC, aynı girişim, aynı
-gölgeleme ve sönümleme. Zincir için ayarlanmış bir kanal hiçbir şey
-doğrulamaz — sınanan şey, deneyde kullanılan aletin ta kendisidir.
+`--dunya referans_2026`: aynı düzenek referans dünyanın telsiziyle (K-183).
+Aralık yine `nominal_bag_m`dir (referansta 1664 m); duyma kümesi kurulumla
+ortak türetimden gelir (`duyma_turetimi`).
 """
 
 from __future__ import annotations
@@ -71,32 +58,23 @@ from sim2.olcum.rota_olaylari import RotaDefteri  # noqa: E402
 from sim2.yapilandirma.konfig import Konfig  # noqa: E402
 from kalibrasyon import dunya_secimi as DS  # noqa: E402
 
-# 🔒 ÖN-KAYITLI BAND — `09-LI-REPLIKASYONU.md` §04, ölçümden ÖNCE ilan
-# edildi ve sonradan genişletilmeyecek.
+# Ön-kayıtlı band (`v2/09` §04); ölçümden önce ilan edildi.
 HEDEF_ORAN = 1.0 / 7.0
 BAND = (0.10, 0.20)
-IDEAL_MAC_TAVANI = 0.25          # Li L2 — uzamsal yeniden kullanım tavanı
+IDEAL_MAC_TAVANI = 0.25          # Li L2: uzamsal yeniden kullanım tavanı
 
 TOHUMLAR = (1000, 1001, 1002, 1003, 1004)
 
-# 🔒 TEMİZ KANAL — gerekçesi `09` §03.1b, ölçülerek varıldı.
-# Li'nin kurulumunda ne gölgeleme ne sönümleme var. Açık bırakıldığında
-# statik koldaki DONMUŞ Rician çekimi bağların %2-6'sını tamamen öldürüyor
-# ve zincirin beşte biri tek bir ölü bağ yüzünden SIFIR teslim ediyor —
-# yani ölçülen şey MAC verimliliği değil, bağ kesintisi olurdu.
-# ⚠️ Bedeli: replikasyon kanalın TAMAMINI değil, MAC + girişim + uzamsal
-# yeniden kullanımı doğrular. Bu beyan edilir.
+# Temiz kanal (`09` §03.1b): Li'nin kurulumunda gölgeleme ve sönümleme yoktur.
+# Açık bırakılınca statik kolda donmuş Rician çekimi bağların %2-6'sını öldürür
+# ve ölçülen şey bağ kesintisi olur. Replikasyon bu yüzden kanalın tamamını
+# değil MAC, girişim ve uzamsal yeniden kullanımı doğrular.
 TEMIZ_KANAL = dict(golgeleme_acik=False, sonumleme_acik=False)
 
 
-# ==========================================================================
 class ZincirYonlendirici:
-    """Sonraki atlama = hedefe doğru KOMŞU. Kâhin değil, DOĞRU rota.
-
-    🔒 Zincirde yönlendirme diye bir sorun yoktur: tek bir rota vardır ve
-    hepsi onu bilir. Bu yüzden burada ölçülen şey yönlendirmenin değil,
-    MAC + girişim + uzamsal yeniden kullanımın davranışıdır.
-    """
+    """Sonraki atlama, hedefe doğru komşudur. Zincirde tek bir rota vardır;
+    ölçülen şey yönlendirme değildir."""
 
     ad = "zincir"
     __slots__ = ("kimlik",)
@@ -124,11 +102,8 @@ class ZincirYonlendirici:
 
 @dataclass(frozen=True, slots=True)
 class ZincirTrafik:
-    """Tek akış, `0 → N−1`, doygun. `TrafikUreteci`nin yerine geçer.
-
-    🔒 Aynı yüzey: `cizelge` · `toplam_dogum` · `akis(kimlik)`. Kalıtım yok —
-    `sim2/`ye bir "zincir" kavramı sızmasın diye.
-    """
+    """Tek doygun akış, `0 → N−1`. `TrafikUreteci`nin yerine geçer ve aynı
+    yüzeyi verir (`cizelge`, `toplam_dogum`, `akis(kimlik)`)."""
 
     _cizelge: tuple[Dogum, ...]
     _akis: Akis
@@ -170,9 +145,8 @@ def zincir_kurulumu(n: int, aralik_m: float, tohum: int, yuk_hz: float,
     """N düğümlü düz zincir; tek doygun akış `0 → N−1`."""
     kfg = DS.konfig(kol="li", senaryo="statik-yok", tohum=tohum,
                  dugum_sayisi=n, akis_sayisi=1,
-                 # 🔒 Mufreze sayisi dugum sayisini asamaz (Konfig kapisi).
-                 # Statik zincirde mobilite yok, deger davranisa girmiyor —
-                 # ama gecerli olmak ZORUNDA ve bu kapi haklidir.
+                 # Müfreze sayısı düğüm sayısını aşamaz (Konfig denetimi);
+                 # statik zincirde değer davranışa girmez.
                  gorev_grup_sayisi=min(10, n),
                  isinma_s=0.2 * bitis_s, olcum_bitis_s=0.8 * bitis_s,
                  kosu_bitis_s=bitis_s, **ek)
@@ -183,7 +157,7 @@ def zincir_kurulumu(n: int, aralik_m: float, tohum: int, yuk_hz: float,
                         dugum_sayisi=n)
     kanal = Kanal(kfg, topoloji)
 
-    # Doygun CBR: kaynak her zaman gönderecek paket bulmalı.
+    # Doygun CBR: kaynak her zaman gönderecek paket bulmalıdır.
     periyot = 1.0 / yuk_hz
     adet = int(kfg.olcum_bitis_s / periyot)
     akis = Akis(kimlik=0, kaynak=0, hedef=n - 1)
@@ -213,31 +187,22 @@ def zincir_kurulumu(n: int, aralik_m: float, tohum: int, yuk_hz: float,
                              for _ in range(n)),
         veri_cercevesi=veri, onay_cercevesi=onay, beacon_cercevesi=beacon,
         zamanlar=DcfZamanlari.kur(kfg, veri, onay),
-        # 🔴 KİM KİMİ DUYAR — varsayılan `girisim_menzili_m`dir ve BU BİR
-        # TASARIM KARARIDIR, fizik değil: taşıyıcı dinleme eşiği GÜRÜLTÜ
-        # TABANI seçilmiş. `duyma_m` bunu taramak için var (bölüm D).
-        # 🔴 26 Eylül 2026 (K-183) — AYNI KUSUR İKİNCİ KEZ: A5/C1'in alanları
-        # eksikti, zincir yine KURULAMIYORDU. Aşağıdaki "ifade aynı tutulur"
-        # notu yetmedi, çünkü formül KOPYAYDI. Artık türetim kurulumla TEK
-        # (`duyma_turetimi`) ve bir duman testi aracı her takımda kurar.
+        # Kimin kimi duyduğu varsayılan olarak `girisim_menzili_m`den gelir
+        # (taşıyıcı dinleme eşiği gürültü tabanıdır). `duyma_m` bunu taramak
+        # içindir (bölüm D). Türetim kurulumla ortaktır (`duyma_turetimi`,
+        # K-183).
         **dict(zip(("duyanlar_menzili_m", "maks_gecikme_s"),
                    duyma_turetimi(kfg, beacon, duyma_m))),
         yayilim_gecikmeli=kfg.yayilim_gecikmesi,
         olum_anlari=olum_anlari(kfg),
-        # 🔴 15 Eylül 2026'da EKLENDİ — bu alet bunsuz ÇÖKÜYORDU.
-        # `Kurulum`a `kayip_yeri` bir yapı adımında eklendi; bu dosya
-        # zincir topolojisini KENDİ kurduğu için imza değişikliğini
-        # almadı ve 10 Eylül'den beri hiç koşulmadığı için kimse
-        # görmedi. D1 doğrulama listesinin var oluş sebebi budur.
-        # 🔒 İfade `kosum/kurulum.py`dekiyle AYNI tutulur; iki yerde
-        # iki farklı kural yazmak, ayrışmayı davet etmek olurdu.
+        # `kosum/kurulum.py`dekiyle aynı ifade.
         kayip_yeri=(KayipYeri(kfg.nominal_bag_m)
                     if kfg.yere_toplama else None))
 
 
 def _kos(n: int, aralik_m: float, tohum: int, yuk_hz: float,
          bitis_s: float = 30.0, duyma_m: float | None = None, **ek):
-    """Bir zincir koşusu → (verim pkt/s, PDR, kuyruk doluluk kanıtı)."""
+    """Bir zincir koşusu: (verim (pkt/s), PDR, kuyruk doluluk kanıtı)."""
     kur = zincir_kurulumu(n, aralik_m, tohum, yuk_hz, bitis_s,
                           duyma_m=duyma_m, **{**TEMIZ_KANAL, **ek})
     Kosu(kur, ZincirYonlendirici).kostur()
@@ -268,22 +233,16 @@ def _baslik(metin: str) -> None:
     print("=" * 88)
 
 
-# ==========================================================================
 def a_aralik(isci: int = 8) -> float:
-    """Düğüm aralığı — TÜRETİLİR, ve bir KAPIDAN geçer.
+    """Düğüm aralığı: `nominal_bag_m`den türetilir ve bir ölçütten geçer.
 
-    🔒 Aralık = `nominal_bag_m`, yani VERİCİ GÜCÜNÜN ÇAPASI. O mesafede
-    girişimsiz SINR tam olarak eşiğe eşittir; böylece *"bir atlama = bir
-    iletim menzili"* yapı gereği doğrudur ve zincir geometrisi Li'nin
-    varsayımıyla (duyma menzili ≈ 2 × iletim menzili) örtüşür.
+    `nominal_bag_m` verici gücünün çapasıdır; o mesafede girişimsiz SINR tam
+    eşiktedir, yani bir atlama bir iletim menzilidir ve geometri Li'nin
+    varsayımıyla örtüşür. Aralığı büyütmek i±2/i±3 girişimini, yani ölçülen
+    mekanizmayı zayıflatırdı (`09` §03.1).
 
-    🔴 İLK ÖLÇÜTÜM *"PDR ≥ 0,99 olan EN BÜYÜK aralık"* idi ve fiziği
-    yanlıştı: i±2/i±3 girişimi bir artefakt değil, Li'nin ölçtüğü
-    MEKANİZMADIR. Aralığı büyütmek onu zayıflatır ve oranı yapay olarak
-    yükseltir. Ayrıntı `09` §03.1.
-
-    🔒 Eski ölçüt KAPI olarak kalır: seçilen aralıkta zincirin HER bağı
-    atlama başarısı ≥ 0,99 vermek zorunda. Kapı burada koşar.
+    Ölçüt: seçilen aralıkta zincirin her bağı atlama başarısı ≥ 0,99
+    vermelidir.
     """
     from sim2.kanal.cerceve import cerceve_kur as _cer
     _baslik("A - DUGUM ARALIGI  (turetilmis: guc capasi; kapi: her bag >= 0,99)")
@@ -314,49 +273,45 @@ def a_aralik(isci: int = 8) -> float:
               f"{'GECER' if ok else 'kalir':>8}")
     print()
     if not gecti:
-        print("  🔴 TEMIZ KANALDA BILE KAPI GECILMEDI — replikasyon kosulamaz")
+        print("  TEMIZ KANALDA BILE KAPI GECILMEDI — replikasyon kosulamaz")
         return None
-    print("  🟢 Kapi TEMIZ kanalda geciliyor; verdikt orada verilir.")
-    print("  ⚠️ Acik kanaldaki en kotu bag ~0 — donmus derin Rician cekimi.")
+    print("  Kapi TEMIZ kanalda geciliyor; verdikt orada verilir.")
+    print("  Acik kanaldaki en kotu bag ~0 — donmus derin Rician cekimi.")
     print("     Aletin bilinen ozelligi (K-096); Li'nin kurulumunda YOK.")
     return aralik
 
 
 def b_zincir(aralik_m: float, isci: int = 8) -> dict:
-    """Zincir uzunluğu taraması — TEK SAYI DEĞİL, EĞRİ.
+    """Zincir uzunluğu taraması. Li'nin iddiası bir eğridir: kullanım N ile
+    düşer ve N ≳ 7'de düzleşir.
 
-    🔴 Tek bir N'de tek bir oran zayıf bir sınavdır; bir sayı tesadüfen
-    tutabilir. Li'nin asıl iddiası bir ŞEKİLDİR: kullanım N ile düşer ve
-    N ≳ 7'de düzleşir. Eğrinin kendisi raporlanır.
-
-    🔒 DOYGUNLUK ÖLÇÜLEREK KURULUR: önce tek atlama kapasitesi çok yüksek
-    bir yükle ölçülür, sonra bütün zincirler onun İKİ KATI yükle koşar.
-    Kaynağın hiç boş kalmadığının kanıtı `kuyruk_tasmasi > 0`dır ve
-    raporlanır — doygunluk bir varsayım değil, bir gözlemdir.
+    Doygunluk ölçülerek kurulur: önce tek atlama kapasitesi ölçülür, bütün
+    zincirler onun iki katı yükle koşar. Kaynağın hiç boş kalmadığının kanıtı
+    `kuyruk_tasmasi > 0`dır.
     """
     _baslik(f"B - ZINCIR UZUNLUGU  (aralik {aralik_m:.0f} m · "
             f"{len(TOHUMLAR)} tohum)")
 
-    # --- doygunluk: once tek atlama kapasitesi -------------------------
+    # Doygunluk: önce tek atlama kapasitesi
     gorevler = [(2, aralik_m, t, 1200.0, 30.0) for t in TOHUMLAR]
     with Pool(isci) as havuz:
         ham = havuz.map(_is, gorevler, chunksize=1)
     tek = [s["verim_hz"] for s, h in ham if h is None]
     tasma = [s["kuyruk_tasmasi"] for s, h in ham if h is None]
     if not tek:
-        print("  🔴 tek atlama kosumu basarisiz:", ham[0][1])
+        print("  tek atlama kosumu basarisiz:", ham[0][1])
         return {}
     kapasite = ist.mean(tek)
     yuk = 2.0 * kapasite
     print(f"  tek atlama kapasitesi : {kapasite:.1f} pkt/s "
           f"(1200 Hz sunulan yukte)")
     print(f"  kuyruk tasmasi        : {ist.mean(tasma):.0f} — "
-          f"{'DOYGUN' if min(tasma) > 0 else '🔴 DOYGUN DEGIL'}")
+          f"{'DOYGUN' if min(tasma) > 0 else 'DOYGUN DEGIL'}")
     print(f"  zincir taramasinda sunulan yuk: {yuk:.0f} pkt/s "
           f"(kapasitenin 2 kati)")
     print()
 
-    # --- egri ----------------------------------------------------------
+    # Eğri
     uzunluklar = tuple(range(2, 12))
     gorevler = [(n, aralik_m, t, yuk, 30.0)
                 for n in uzunluklar for t in TOHUMLAR]
@@ -383,44 +338,44 @@ def b_zincir(aralik_m: float, isci: int = 8) -> dict:
         egri[n] = ort
         print(f"  {n:>6} {n - 1:>7} {ort:>10.2f} {se:>8.2f} "
               f"{ort / taban:>18.4f} "
-              f"{'evet' if min(t_) > 0 else '🔴 HAYIR':>8}")
+              f"{'evet' if min(t_) > 0 else 'HAYIR':>8}")
     return {"egri": egri, "kapasite": taban, "yuk": yuk}
 
 
 def c_karar(sonuc: dict) -> bool:
-    """🔴 ÖN-KAYITLI HİPOTEZLERE KARŞI KARAR — band SONRADAN genişletilmez."""
+    """Ön-kayıtlı hipotezlere göre karar."""
     _baslik("C - ON-KAYITLI HIPOTEZLER  (09-LI-REPLIKASYONU.md §04)")
     egri = sonuc.get("egri") or {}
     if len(egri) < 8:
-        print("  🔴 egri eksik — karar verilemez")
+        print("  egri eksik — karar verilemez")
         return False
     taban = egri[2]
-    # Uzun zincir = N >= 8 (Li'nin duzlestigini soyledigi bolge).
+    # Uzun zincir: N ≥ 8 (Li'nin düzleştiğini söylediği bölge).
     uzun = [egri[n] / taban for n in egri if n >= 8]
     oran = ist.mean(uzun)
     print(f"  H1 · uzun zincir / tek atlama : {oran:.4f}   "
           f"(hedef {HEDEF_ORAN:.4f} · band {BAND})")
     h1 = BAND[0] <= oran <= BAND[1]
-    print(f"       {'🟢 TUTTU' if h1 else '🔴 TUTMADI'}")
+    print(f"       {'TUTTU' if h1 else 'TUTMADI'}")
 
     oranlar = [egri[n] / taban for n in sorted(egri)]
     dususler = all(b <= a * 1.02 for a, b in zip(oranlar, oranlar[1:]))
     son_uc = oranlar[-3:]
     duz = (max(son_uc) - min(son_uc)) <= 0.05
     print(f"  H2 · egri dusuyor mu           : "
-          f"{'🟢 EVET' if dususler else '🔴 HAYIR'}")
+          f"{'EVET' if dususler else 'HAYIR'}")
     print(f"       N >= 9'da duzlesiyor mu   : "
-          f"{'🟢 EVET' if duz else '🔴 HAYIR'}  "
+          f"{'EVET' if duz else 'HAYIR'}  "
           f"(son uc oran {', '.join(f'{o:.3f}' for o in son_uc)})")
     h3 = oran < IDEAL_MAC_TAVANI
     print(f"  H3 · ideal MAC tavaninin (1/4) altinda mi : "
-          f"{'🟢 EVET' if h3 else '🔴 HAYIR — uzamsal yeniden kullanim FAZLA iyimser'}")
+          f"{'EVET' if h3 else 'HAYIR — uzamsal yeniden kullanim FAZLA iyimser'}")
 
     hepsi = h1 and dususler and duz and h3
     print()
-    print(f"  REPLIKASYON : {'🟢 TUTTU' if hepsi else '🔴 TUTMADI'}")
+    print(f"  REPLIKASYON : {'TUTTU' if hepsi else 'TUTMADI'}")
     if not hepsi:
-        print("  🔴 Sartname §10: 'Tutmazsa MAC ya da girisim modelinde bir")
+        print("  Sartname §10: 'Tutmazsa MAC ya da girisim modelinde bir")
         print("     sey yanlistir ve BULMADAN DEVAM EDILMEZ.' Once")
         print("     `09` §04.1'deki ilan edilmis model farklarinin buyuklugu")
         print("     OLCULUR; hicbiri aciklamiyorsa kusur alettedir.")
@@ -428,26 +383,21 @@ def c_karar(sonuc: dict) -> bool:
 
 
 def d_duyma_menzili(aralik_m: float, isci: int = 8) -> None:
-    """🔴 H1 NEDEN TUTMADI — hipotez kuruluyor ve SINANIYOR.
+    """H1'in tutmama sebebini sınar.
 
-    Ölçülen eğri şunu söylüyor: `oran × atlama ≈ 0,7` ve N ≥ 5'ten sonra
-    SABİT. Yani verim atlama sayısıyla TERS ORANTILI — **uzamsal yeniden
-    kullanım YOK**. Li'nin 1/4'ü ise tam olarak uzamsal yeniden kullanımdan
-    geliyor: 4 atlama ötedeki düğüm aynı anda konuşabilmeli.
+    Ölçülen eğride `oran × atlama ≈ 0,7` ve N ≥ 5'ten sonra sabittir: verim
+    atlama sayısıyla ters orantılıdır, yani uzamsal yeniden kullanım yoktur.
+    `duyanlar_menzili_m` = `girisim_menzili_m` = 1 767 m, iletim menzilinin 6,3
+    katıdır; Li yaklaşık 2 kat varsayar. 280 m aralıkla 11 düğümlük zincir (2
+    800 m) neredeyse tek bir çarpışma alanıdır.
 
-    🔴 ŞÜPHE: `duyanlar_menzili_m` = `girisim_menzili_m` = 1 767 m, iletim
-    menzilinin **6,3 katı**. Li'nin (ve tipik 802.11'in) varsayımı ~2 kat.
-    280 m aralıkla 11 düğümlük zincir 2 800 m; yani neredeyse HER DÜĞÜM HER
-    DÜĞÜMÜ DUYUYOR ve zincir tek bir çarpışma alanı hâline geliyor.
-
-    🔒 SINAV: duyma menzili taranır. Şüphe doğruysa, oran 2 kata inince
-    ölçülen değer 1/7 bandına GİRMELİ. Girmezse şüphe düşer ve başka bir
-    sebep aranır.
+    Sınama: duyma menzili taranır; oran 2 kata inince ölçülen değer 1/7 bandına
+    girmelidir.
     """
     _baslik("D - DUYMA MENZILI  (H1'in tutmama sebebi sinaniyor)")
-    print("  🔒 Olculen egri: oran x atlama ~ 0,7 SABIT → verim atlamayla")
+    print("  Olculen egri: oran x atlama ~ 0,7 SABIT → verim atlamayla")
     print("     ters orantili → UZAMSAL YENIDEN KULLANIM YOK.")
-    print("  🔴 Supheli: duyma menzili / iletim menzili = 6,3 (Li ~2 varsayar)")
+    print("  Supheli: duyma menzili / iletim menzili = 6,3 (Li ~2 varsayar)")
     print()
     kfg = DS.konfig(kol="li")
     catlar = (1.0, 1.5, 2.0, 3.0, 4.5, 6.31)
@@ -475,20 +425,20 @@ def d_duyma_menzili(aralik_m: float, isci: int = 8) -> None:
         icinde = BAND[0] <= oran <= BAND[1]
         print(f"  {c:>13.2f} {c * kfg.nominal_bag_m:>9.0f} {a:>11.1f} "
               f"{b:>10.2f} {oran:>8.4f} "
-              f"{'🟢 EVET' if icinde else 'hayir':>13}")
+              f"{'EVET' if icinde else 'hayir':>13}")
     print()
-    print(f"  🔒 Li'nin varsayimi ~2,0. Orada oran {BAND} bandina giriyorsa")
+    print(f"  Li'nin varsayimi ~2,0. Orada oran {BAND} bandina giriyorsa")
     print("     supher DOGRULANIR: kusur tasiyici dinleme esiginde.")
 
 
 if __name__ == "__main__":
-    # 🔒 Windows `spawn` korumasi — calisma kurali 11.
-    DS.secimi_oku()                         # Faz 4 (K-183): --dunya
+    # Windows `spawn` için: havuz bu blok dışında açılmaz.
+    DS.secimi_oku()                         # K-183
     print(f"  DUNYA: {DS.secili()}")
     aralik = a_aralik()
     if aralik is None:
         raise SystemExit(1)
     sonuc = b_zincir(aralik)
     if not c_karar(sonuc):
-        # 🔴 Sartname §10: tutmazsa BULMADAN DEVAM EDILMEZ.
+        # Şartname §10: tutmazsa sebebi bulunmadan devam edilmez.
         d_duyma_menzili(aralik)

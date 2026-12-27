@@ -1,8 +1,5 @@
-"""
-ANA DENEY — plan, satırların saklanma biçimi, geçerlik denetimi ve analiz
-tabloları (`v2/06` §0.4, §1–§3, §5, §7; `v2/12` §3). K-272'nin "görülen
-teknik eksik"i: `analiz/` tam satırla çalışır, ölçüm aracı kayda yalnız özet
-yazıyordu; ana deneyin verisini analiz tablolarına bağlayan hat budur.
+r"""Ana deney: plan, satırların saklanma biçimi, geçerlik denetimi ve analiz
+tabloları (`v2/06` §0.4, §1-§3, §5, §7; `v2/12` §3).
 
     PYTHONIOENCODING=utf-8 py -3.11 -I analiz/ana_deney.py denetim \
         --dizin <koşum dizini> --tohumlar <tohumlar>
@@ -10,52 +7,43 @@ yazıyordu; ana deneyin verisini analiz tablolarına bağlayan hat budur.
         --dizin <koşum dizini> --tohumlar <tohumlar> [--cikti <yol.md>] \
         [--b-guc 2000]
 
-Koşum (simülasyon) `kalibrasyon/ana_deney_kosum.py`dedir. Bu modül
-simülatörden hiçbir şey içe aktarmaz (`tests2/test_analiz.py` tarar).
+Koşum (simülasyon) `kalibrasyon/ana_deney_kosum.py`dedir; bu modül simülatörden
+hiçbir şey içe aktarmaz.
 
-🔒 PLAN TEK YERDE — hücreler, kollar ve ana deney tohumları burada yazılı;
-koşum onları buradan alır, denetim ve analiz aynı listeyle tamlığı sınar.
-Kaynak `v2/06` §1 ve `v2/12` §3: birincil 5 kol (dört protokol ve kâhin) ·
-ikiz 4 · dayanıklılık 4 · Aile 3'te yalnız kapı kolu, birincilde (K-267) =
-14 (hücre, kol) × 40 tohum = 560 koşu. Kâhin (`en_guvenilir_kahin`, ETX)
-yalnız birincil hücrede koşulur (K-275): betimleyici referanstır, hiçbir
-teste girmez.
+Plan: hücreler, kollar ve ana deney tohumları burada tanımlıdır; koşum, denetim
+ve analiz aynı listeyi kullanır. Birincil 5 kol (dört protokol ve kâhin), ikiz
+4, dayanıklılık 4, Aile 3'te kapı kolu 1 (K-267): 14 (hücre, kol) × 40 tohum =
+560 koşu. Kâhin (`en_guvenilir_kahin`, ETX) yalnız birincil hücrede koşulur ve
+hiçbir teste girmez (K-275).
 
-🔒 SAKLAMA BİÇİMİ — koşu başına bir dosya, `<dizin>/<hücre>/<kol>/
-<tohum>.json.gz`: gzip'li TEK bir JSON nesnesi `{"kosum": …, "satir": …}`.
-`satir` simülatörün TAM sonuç satırıdır (`sim2/kosum/sonuc.py`, ham bölümü
-dâhil); `kosum` koşumun kaydıdır (hücre, kol, tohum, mod, dünya, onay
-çerçevesinin süresi, kod özetleri, duvar süresi, boyut). Yazım atomiktir
-(geçici dosya, fsync, yeniden adlandırma): dosya ya tamdır ya yoktur, yarım
-satır olmaz; biten koşu dosyanın varlığından bilinir. Hata veren koşu
-`<tohum>.hata.json` bırakır ve kendiliğinden yeniden koşulmaz (§7:
-geçersiz koşu yeniden koşulmaz, sebebi aranır). Dizin kökündeki
-`kosum.json` dizinin modunu ve dünyasını taşır; başka modla yazılamaz.
+Saklama biçimi: koşu başına bir dosya, `<dizin>/<hücre>/<kol>/<tohum>.json.gz`;
+gzip'li tek JSON nesnesi `{"kosum": …, "satir": …}`. `satir` simülatörün tam
+sonuç satırı (`sim2/kosum/sonuc.py`), `kosum` koşumun kaydıdır (hücre, kol,
+tohum, mod, dünya, onay çerçevesinin süresi, kod özetleri, duvar süresi,
+boyut). Yazım atomiktir; biten koşu dosyanın varlığından bilinir. Hata veren
+koşu `<tohum>.hata.json` bırakır ve kendiliğinden yeniden koşulmaz (§7). Dizin
+kökündeki `kosum.json` dizinin modunu ve dünyasını taşır.
 
-🔒 EŞLİ FARKLAR KESİRLE (10 Aralık 2026) — birincil ölçünün bütün
-testlerinde (H2.x, mekanizma kapısı, dayanıklılık, fark-içinde-fark, H1.1)
-tohum başına fark teslim ve doğum sayılarından kesirle üretilir ve bir kez
-ondalığa çevrilir (`analiz/hucre.py::acik_oran_kesri`; fark-içinde-farkta
-DD-08'den beri): matematikte eşit farklar ve tam sıfırlar Wilcoxon'a aynı
-değer olarak gider. Ortalama fark, GA ve güç aynı işlevlerle hesaplanır.
+Eşli farklar: birincil ölçünün bütün testlerinde tohum başına fark teslim ve
+doğum sayılarından kesirle üretilir ve bir kez ondalığa çevrilir
+(`analiz/hucre.py::acik_oran_kesri`). Böylece eşit farklar ve tam sıfırlar
+Wilcoxon'a aynı değer olarak gider.
 
-🔒 DURDURMA KURALI (§7, K-270) — `denetim` hipotezlerin hiçbir ölçüsünü
-okumaz ya da basmaz: yalnız hata, korunum ve kimlik (parçalar arasında
-yapılabilen tek denetim). `analiz` ana deney tohumlarıyla ancak 40 tohumun
-tamamı ve planın bütün koşuları (bitmiş ya da hata kaydı bırakmış) varken
-çalışır: ara analiz yapılmaz. Geliştirme tohumlarıyla (duman) eksik planla
-da çalışır ve raporun başına DUMAN yazar.
+Durdurma kuralı (§7, K-270): `denetim` hipotezlerin hiçbir ölçüsünü okumaz ya
+da basmaz. `analiz` ana deney tohumlarıyla ancak 40 tohumun tamamı ve planın
+bütün koşuları (bitmiş ya da hata kaydı bırakmış) varken çalışır; ara analiz
+yapılmaz. Geliştirme tohumlarıyla (duman) eksik planla da çalışır ve raporun
+başına bunu yazar.
 
-🔒 ÖN-KAYDIN AYRINTI VERMEDİĞİ DÖRT YER (`v2/06` §0.4.7, K-276; mühürden
-ve ana deneyden önce yazıldı) — gerçeklemesi burada:
+Ön-kaydın ayrıntı verdiği dört ek kural (`v2/06` §0.4.7, K-276):
+
   1. Mekanizma kapısının "anlamlı düşer"i: p < α ve ort(tam − kapalı) > 0;
-     büyüklük eşiği yok (`analiz/hucre.py::mekanizma_kapisi`).
-  2. Dayanıklılık hücresinin ikincil testi: H2.x'in hesabı aynen (eşleştirilmiş
-     Wilcoxon, Holm üç rakiplik ailede) ve sayısal koşulu (δ), kapı sorulmaz.
-  3. "Ulaşılan güç" (§0.4.2'nin "ayırt edilemedi" satırı): §0.4.3'ün yöntemi
-     (B örneklem, ret p < α/m), gürültü karşılaştırmanın KENDİ eşli
-     farklarının merkezlenmişi; güç δ'da ve 0,05'te — fark-içinde-farkta
-     ve H1.1'de δ_DiD'de. Gözlenen farkta güç hesaplanmaz.
+     büyüklük eşiği yoktur (`analiz/hucre.py::mekanizma_kapisi`).
+  2. Dayanıklılık hücresinin ikincil testi H2.x'in hesabı ve sayısal koşuludur
+     (δ); kapı sorulmaz.
+  3. Ulaşılan güç §0.4.3'ün yöntemiyle, karşılaştırmanın kendi eşli farklarının
+     merkezlenmişinden hesaplanır: δ'da ve 0,05'te, fark-içinde-farkta ve
+     H1.1'de δ_DiD'de. Gözlenen farkta güç hesaplanmaz.
   4. Gecikmenin kesişim oranı (§3): ortak teslim / iki kolun teslimlerinin
      birleşimi, tohum başına.
 """
@@ -99,7 +87,7 @@ __all__ = ["Hucre", "Kol", "HUCRELER", "KOLLAR", "PLAN", "OZGUN", "KAPI_KOLU",
            "analiz_et", "rapor_metni", "MUAFIYET"]
 
 
-# ============================================================== PLAN
+# --- plan ---
 @dataclass(frozen=True)
 class Hucre:
     ad: str
@@ -109,12 +97,11 @@ class Hucre:
     tanim: str
 
 
-# 🔒 Hücreler (`v2/06` §0.4.4–§0.4.5; ölçüm aracının hücreleri, büyük
-# geliştirme ölçümünün `kosu.sh`'ı): birincil `formasyon-surekli` +
-# `derin_sizma`, çizelgesi dünyanın 15/15'i (DÜNYA TANIMI, değiştirilmez,
-# yalnız denetlenir) · ikiz karıştırıcısız (`formasyon-yok`), açık dönemleri
-# birincilin hayalet çizelgesi (DD-08) · dayanıklılık birincilin aynısı,
-# 10 s açık · 20 s sessiz (ortalama güç korunur; denetim D-08).
+# Hücreler (`v2/06` §0.4.4-§0.4.5): birincil `formasyon-surekli` +
+# `derin_sizma`, 15 s açık, 15 s sessiz (dünya tanımı, yalnız denetlenir). İkiz
+# karıştırıcısızdır (`formasyon-yok`), açık dönemleri birincilin çizelgesinden
+# alınır (DD-08). Dayanıklılık birincilin 10 s açık, 20 s sessiz hâlidir;
+# ortalama güç korunur (D-08).
 HUCRELER: dict[str, Hucre] = {
     "birincil": Hucre(
         "birincil", "formasyon-surekli", (("tehdit_senaryosu", "derin_sizma"),),
@@ -135,9 +122,9 @@ HUCRELER: dict[str, Hucre] = {
 
 @dataclass(frozen=True)
 class Kol:
-    ad: str          # protokol fabrikasının adı (`kalibrasyon/aodv_uygunluk.py`)
+    ad: str  # protokol fabrikasının adı (`kalibrasyon/aodv_uygunluk.py`)
     etiket: str
-    rol: str         # "rakip" · "ozgun" · "kapi" · "kahin"
+    rol: str         # "rakip", "ozgun", "kapi" ya da "kahin"
 
 
 KOLLAR: dict[str, Kol] = {k.ad: k for k in (
@@ -153,26 +140,25 @@ OZGUN = "desparete6"
 KAPI_KOLU = "desparete6_katmansiz"
 RAKIPLER: tuple[str, ...] = ("aodv", "olsrv2", "babel")
 KAHIN = "en_guvenilir_kahin"
-# Kâhin yalnız birincilde (K-275); kapı kolu yalnız birincilde (K-267).
+# Kâhin (K-275) ve kapı kolu (K-267) yalnız birincilde.
 PLAN: dict[str, tuple[str, ...]] = {
     "birincil": (*RAKIPLER, OZGUN, KAPI_KOLU, KAHIN),
     "ikiz": (*RAKIPLER, OZGUN),
     "dayaniklilik": (*RAKIPLER, OZGUN),
 }
-# `v2/06` §2: ana deney tohumları (10 Eylül); mühürden önce koşulmaz.
+# Ana deney tohumları (`v2/06` §2).
 ANA_DENEY_TOHUMLARI = range(2000, 2040)
 
-# 🔒 Eşikler — ölçülmüş, ön-kayıtlı; burada yeniden hesaplanmaz:
-#   δ     = 0,0326 (§0.4.2'nin formülü, taban protokoller, 1100–1119; K-261)
-#   δ_DiD = 0,0461 = √2 · δ (§0.4.5; K-261) — fark-içinde-fark ve H1.1
-#   0,05  tasarım hedefi: hükme girmez, farkın yanında betimleyici (K-264,
-#         K-266)
+# Ön-kayıtlı eşikler; burada yeniden hesaplanmaz:
+#   - δ = 0,0326 (§0.4.2, taban protokoller, 1100-1119; K-261)
+#   - δ_DiD = √2 · δ = 0,0461 (§0.4.5; K-261): fark-içinde-fark ve H1.1
+#   - 0,05 tasarım hedefidir, hükme girmez (K-264, K-266)
 DELTA = 0.0326
 DELTA_DID = 0.0461
 DELTA_HEDEF = 0.05
 
-# Koşumun modları: `standart` ana deneyin penceresi; `kisa` ve `test`
-# yalnız geliştirme tohumlarıyla hattın denemesi (koşum betiğinde tanımlı).
+# Koşumun modları: `standart` ana deneyin penceresi; `kisa` ve `test` yalnız
+# geliştirme tohumlarıyla hattı denemek içindir.
 MODLAR: tuple[str, ...] = ("standart", "kisa", "test")
 
 _TAVANLAR = tuple(sorted((GECIKME_TAVANI_S, *GECIKME_TAVANI_DUYARLILIK_S)))
@@ -183,7 +169,8 @@ _HAM_DIZILERI = {"dogum_s": "d", "teslim_dogum_s": "d",
 
 
 def tohumlari_oku(metin: str) -> list[int]:
-    """`1003,1004` · `2000-2039` · ikisi birlikte; sıralı, tekrarsız."""
+    """`1003,1004`, `2000-2039` ya da ikisi birlikte; sıralı ve tekrarsız liste
+    döner."""
     cikti: set[int] = set()
     for parca in filter(None, (p.strip() for p in metin.split(","))):
         alt, tire, ust = parca.partition("-")
@@ -203,8 +190,8 @@ def _ana_deney_tohumu_mu(tohum: int) -> bool:
 
 def secim(hucreler: Iterable[str] | None = None,
           kollar: Iterable[str] | None = None) -> list[tuple[str, str]]:
-    """Planın (hücre, kol) kesiti, planın sırasıyla. Planda olmayan bir
-    (hücre, kol) çifti seçilemez — plan ön-kayıtlıdır."""
+    """Planın (hücre, kol) kesiti, planın sırasıyla. Planda olmayan bir çift
+    seçilemez."""
     h = list(HUCRELER) if hucreler is None else list(hucreler)
     k = list(KOLLAR) if kollar is None else list(kollar)
     for ad in h:
@@ -215,7 +202,7 @@ def secim(hucreler: Iterable[str] | None = None,
             for kl in PLAN[hc] if kl in k]
 
 
-# ============================================================ SAKLAMA
+# --- saklama ---
 def kosu_yolu(dizin: str | Path, hucre: str, kol: str, tohum: int) -> Path:
     return Path(dizin) / hucre / kol / f"{tohum}.json.gz"
 
@@ -225,7 +212,8 @@ def hata_yolu(dizin: str | Path, hucre: str, kol: str, tohum: int) -> Path:
 
 
 def _atomik_yaz(yol: Path, veri: bytes) -> None:
-    """Geçici dosyaya yaz, diske indir, yerine koy: dosya ya tam ya yok."""
+    """Geçici dosyaya yazar, diske indirir, yerine koyar; dosya ya tamdır ya
+    yoktur."""
     yol.parent.mkdir(parents=True, exist_ok=True)
     gecici = yol.with_name(yol.name + ".yazim")
     with open(gecici, "wb") as f:
@@ -248,12 +236,11 @@ def json_yaz(yol: str | Path, nesne: object) -> None:
 
 
 def kayit_oku(yol: str | Path, ince: bool = True) -> dict:
-    """Bir koşunun satırı; koşumun kaydı `satir["kosum"]`da.
+    """Bir koşunun satırı; koşumun kaydı `satir["kosum"]`dadır.
 
     `ince`: analizde kullanılmayan `teshis` ve `ortam` bölümleri atılır, ham
-    listeler `array`e çevrilir (sayı başına 8 bayt) — planın 560 satırı
-    bellekte yaklaşık 0,35 GB tutar (hesap); listeyle birkaç katı. Değerler birebir aynıdır
-    (JSON'un ondalığı çifte duyarlıklı sayıya tam döner)."""
+    listeler bellek için `array`e çevrilir. Değerler birebir aynıdır.
+    """
     with gzip.open(yol, "rt", encoding="utf-8") as f:
         kayit = json.load(f)
     dogrula(set(kayit) == {"kosum", "satir"},
@@ -271,8 +258,8 @@ def kayit_oku(yol: str | Path, ince: bool = True) -> dict:
 
 
 def tohum_turu(tohumlar: Sequence[int]) -> str:
-    """"ana_deney" (hepsi 2000–2039) · "gelistirme" (hiçbiri). İkisi bir
-    seçimde karışamaz: geliştirme satırı ana deneyin dizinine girmesin."""
+    """Tohum türü: "ana_deney" (hepsi 2000-2039) ya da "gelistirme" (hiçbiri).
+    İkisi bir seçimde karışamaz."""
     ana = sum(1 for t in tohumlar if _ana_deney_tohumu_mu(t))
     dogrula(ana in (0, len(tohumlar)),
             "ana deney tohumları geliştirme tohumlarıyla aynı seçimde "
@@ -281,9 +268,10 @@ def tohum_turu(tohumlar: Sequence[int]) -> str:
 
 
 def varsayilan_dizin(mod: str, tohumlar: Sequence[int]) -> Path:
-    """Varsayılan dizin: ana deney `ciktilar2/ana_deney/`; geliştirme
-    tohumları standart modda `ciktilar2/ana_deney_gelistirme/`; kısa ve test
-    modu `ciktilar2/ana_deney_<mod>/`. Hepsi koşulan kodun kökünde."""
+    """Varsayılan dizin, koşulan kodun kökünde: ana deney
+    `ciktilar2/ana_deney/`; geliştirme tohumları standart modda
+    `ciktilar2/ana_deney_gelistirme/`; kısa ve test modu
+    `ciktilar2/ana_deney_<mod>/`."""
     dogrula(mod in MODLAR, f"bilinmeyen mod: {mod!r}")
     if mod != "standart":
         return KOK / "ciktilar2" / f"ana_deney_{mod}"
@@ -293,9 +281,9 @@ def varsayilan_dizin(mod: str, tohumlar: Sequence[int]) -> Path:
 
 def dizin_kimligi(dizin: str | Path, mod: str, dunya: str, tur: str,
                   yaz: bool = True) -> dict:
-    """Dizinin modu, dünyası ve tohum türü (`kosum.json`). Başka modla,
-    dünyayla ya da tohum türüyle yazılmış dizine yazılmaz: iki tür satır
-    (ör. ana deney ve geliştirme) tek dizinde karışmaz."""
+    """Dizinin modunu, dünyasını ve tohum türünü yazar ya da denetler
+    (`kosum.json`). Başka modla, dünyayla ya da tohum türüyle yazılmış dizine
+    yazılmaz."""
     dogrula(mod in MODLAR, f"bilinmeyen mod: {mod!r}")
     dogrula(tur in ("ana_deney", "gelistirme"), f"bilinmeyen tohum türü: {tur!r}")
     yol = Path(dizin) / "kosum.json"
@@ -312,7 +300,8 @@ def dizin_kimligi(dizin: str | Path, mod: str, dunya: str, tur: str,
 
 
 def durum(dizin: str | Path, hucre: str, kol: str, tohum: int) -> str:
-    """"bitti" (satır var) · "hata" (hata kaydı var) · "bekliyor"."""
+    """Koşunun durumu: "bitti" (satır var), "hata" (hata kaydı var) ya da
+    "bekliyor"."""
     if kosu_yolu(dizin, hucre, kol, tohum).exists():
         return "bitti"
     if hata_yolu(dizin, hucre, kol, tohum).exists():
@@ -329,25 +318,25 @@ def envanter(dizin: str | Path, tohumlar: Sequence[int],
             for h, k in secim(hucreler, kollar) for t in tohumlar]
 
 
-# ========================================================== TÜRETİLEN
+# --- türetilen ---
 def _hayalet(hucre: str) -> tuple[float, float] | None:
-    """İkizde açık dönemler birincilin çizelgesidir (§0.4.5, DD-08);
-    çizelgeli hücrede satırın kendi çizelgesi (`None`)."""
+    """İkizde açık dönemler birincilin çizelgesidir (§0.4.5, DD-08); çizelgeli
+    hücrede satırın kendi çizelgesi (`None`)."""
     return HUCRELER["birincil"].cizelge_s if hucre == "ikiz" else None
 
 
 def turet(satir: dict, hucre: str) -> dict:
-    """Analizin satır başına değerleri — `satir["turetilen"]`. Hepsi
-    `analiz/satir.py`nin işlevleriyle, satırın `ham`ından.
+    """Analizin satır başına değerleri (`satir["turetilen"]`). Hepsi
+    `analiz/satir.py`nin işlevleriyle, satırın `ham`ından hesaplanır.
 
       pdr_acik            birincil ölçü (telemetri; K-257)
       pdr_sessiz          sessiz dönemler (telemetri), betimleyici
-      pdr_acik_butun      bütün trafik — ön-kayıtlı ikincil (K-257)
-      pdr_acik_komut      komutlar — betimleyici (K-257)
+      pdr_acik_butun      bütün trafik, ön-kayıtlı ikincil (K-257)
+      pdr_acik_komut      komutlar, betimleyici (K-257)
       pdr_acik_tavan_<T>  gecikme tavanlı, telemetri (K-242, K-246)
       temas_<T>_*         temas kaybı (K-272)
-      kontrol_*           kontrol yükü payları (K-269); beacon gönderen
-                          kolda (kâhin) tanımsız
+      kontrol_*           kontrol yükü payları (K-269); beacon gönderen kolda
+                          (kâhin) tanımsız
       gecikme_tel         penceredeki telemetri teslimleri: (kimlik, gecikme)
     """
     c = _hayalet(hucre)
@@ -385,24 +374,21 @@ def turet(satir: dict, hucre: str) -> dict:
     return t
 
 
-# ============================================================ DENETİM
+# --- denetim ---
 def _kisa(h: object) -> str:
     return "—" if h is None else str(h)[:12]
 
 
-# Sorunların türleri: "hata" ve "gecersiz" koşunun kendisidir (§7: yeniden
-# koşulmaz, tohum eşleriyle dışlanır, sebebi aranır); "butunluk" verinin
-# kendisidir (kimlik, plan, ham denetimi) — analiz onunla yapılmaz; "uyari"
-# bilgi içindir, denetimi ve analizi durdurmaz.
+# Sorun türleri: "hata" ve "gecersiz" koşunun kendisidir (§7: yeniden koşulmaz,
+# tohum eşleriyle dışlanır). "butunluk" verinin kendisidir (kimlik, plan, ham
+# denetimi); analiz onunla yapılmaz. "uyari" bilgi içindir, denetimi ve analizi
+# durdurmaz.
 SORUN_TURLERI: tuple[str, ...] = ("hata", "gecersiz", "butunluk", "uyari")
 
-# 🔒 KOD ÖZETİ KAPISI (`v2/06` §8 koşul 3–4): ön-kayıt simülatörün ve
-# protokollerin kodunun tek olmasını ister — bütünlük kapısı `arac_hash`
-# (simülatör) ve kol başına `protokol_hash`tır. Ölçüm aletlerinin
-# (`kalibrasyon/`) ve analizin kodunun özeti bilgi olarak yazılır; tek
-# değilse uyarı verir, durdurmaz. Dünyanın ve pencerenin kimliği (mod, dünya,
-# ölçüm penceresi, açılma anı, hücre başına kurulum, tohum başına paket
-# evreni) ve hücre/kol/tohum/çizelge denetimleri bütünlük kapısıdır.
+# Kod özeti kapısı (`v2/06` §8 koşul 3-4): simülatörün (`arac_hash`) ve kol
+# başına protokolün (`protokol_hash`) kodu tek olmalıdır. Ölçüm aletlerinin
+# (`kalibrasyon/`) ve analizin kod özeti bilgidir; tek değilse uyarı verir,
+# durdurmaz.
 _TEKIL_BUTUNLUK = ("arac_hash", "mod", "dunya", "olcum_penceresi_s",
                    "karistirici_baslangic_s")
 _TEKIL_BILGI = ("kalibrasyon_hash", "analiz_hash")
@@ -416,14 +402,11 @@ def denetim(dizin: str | Path, tohumlar: Sequence[int],
     kimlik. Hipotezlerin hiçbir ölçüsü okunmaz ve basılmaz.
 
     Döner: `(rapor satırları, sorunlar)`; sorun `(tür, metin)`, tür
-    `SORUN_TURLERI`nden. Bütünlük sorunu: kaydın yeriyle kimliğinin
-    ayrışması, planın hücre tanımından sapma (senaryo, Konfig farkı,
-    çizelge), ham denetiminin tutmaması, tek olması gereken bir özetin
-    (simülatör kodu, kol başına protokol kodu, mod, dünya, ölçüm penceresi,
-    açılma anı, hücre başına kurulum, tohum başına paket evreni) birden çok
-    değer taşıması, ana deney tohumunun standart dışı modla koşulması.
-    Uyarı: ölçüm aletlerinin ya da analizin kod özetinin tek olmaması
-    (`_TEKIL_BILGI`; bilgi, durdurmaz)."""
+    `SORUN_TURLERI`nden. Bütünlük sorunları: kaydın yeriyle kimliğinin
+    ayrışması, planın hücre tanımından sapma (senaryo, Konfig farkı, çizelge),
+    ham denetiminin tutmaması, tek olması gereken bir özetin birden çok değer
+    taşıması, ana deney tohumunun standart dışı modla koşulması.
+    """
     env = envanter(dizin, tohumlar, hucreler, kollar)
     satirlar: list[str] = []
     sorunlar: list[tuple[str, str]] = []
@@ -475,7 +458,7 @@ def denetim(dizin: str | Path, tohumlar: Sequence[int],
                                          f"yeriyle ayrışıyor {yer}"))
         hc = HUCRELER[h]
         konfig = s["konfig"]
-        # Test dünyası hareketliliği durağana çevirir (koşum betiği).
+        # Test dünyasında hareketlilik durağandır.
         if konfig.get("senaryo") != hc.senaryo and ks.get("mod") != "test":
             sorunlar.append(("butunluk", f"{h}/{k}/{t}: senaryo "
                              f"{konfig.get('senaryo')!r}, plan {hc.senaryo!r}"))
@@ -589,7 +572,7 @@ def denetim(dizin: str | Path, tohumlar: Sequence[int],
 
 
 def _tohum_metni(tohumlar: Sequence[int]) -> str:
-    """`2000–2039` gibi ardışık aralıkları kısaltır."""
+    """Ardışık aralıkları kısaltır, ör. `2000–2039`."""
     ts = sorted(set(tohumlar))
     if not ts:
         return ""
@@ -604,11 +587,11 @@ def _tohum_metni(tohumlar: Sequence[int]) -> str:
     return ", ".join(parca)
 
 
-# ============================================================= ANALİZ
+# --- analiz ---
 def _tek(satirlar: Sequence[dict], deger: Callable[[dict], object]) -> dict:
     """Bir kolun geçerli satırlarında bir değerin ortalaması ve %95 GA'sı
-    (tohum birimdir; ortalamanın bootstrap'ı, K-268). Tanımsız (`None`)
-    değer sayılır ve yazılır, ortalamaya girmez."""
+    (tohum birimdir, bootstrap; K-268). Tanımsız (`None`) değer sayılır,
+    ortalamaya girmez."""
     gecerli = gecerli_suz(satirlar)[0]
     v = [deger(s) for s in gecerli]
     tanimli = [float(x) for x in v if x is not None]
@@ -621,9 +604,10 @@ def _tek(satirlar: Sequence[dict], deger: Callable[[dict], object]) -> dict:
 
 def _esli(a: Sequence[dict], b: Sequence[dict], deger: Callable[[dict], object]
           ) -> dict:
-    """İki kolun tohum başına farkı `a − b`: ortalama, %95 GA, eşleştirilmiş
+    """İki kolun tohum başına farkı `a − b`: ortalama, %95 GA ve eşleştirilmiş
     Wilcoxon'un düzeltmesiz p'si (betimleyici). Kimlik denetimi birincil
-    ölçüyle `eslestir`den; bir kolda tanımsız olan tohum sayılır, girmez."""
+    ölçüyle `eslestir`dedir; bir kolda tanımsız olan tohum sayılır, teste
+    girmez."""
     ga, gb = gecerli_suz(a)[0], gecerli_suz(b)[0]
     tohum, _, _, dusen = eslestir(ga, gb, "turetilen.pdr_acik")
     ia = {alan(s, "kimlik.tohum"): s for s in ga}
@@ -647,10 +631,12 @@ def _esli(a: Sequence[dict], b: Sequence[dict], deger: Callable[[dict], object]
 
 def _guc(farklar: Sequence[float], m: int, etkiler: Sequence[float],
          b: int) -> dict | None:
-    """Ulaşılan güç: §0.4.3'ün yöntemi (her Δ için `b` örneklem, gürültüden
-    yerine koyarak n fark + Δ, çift yönlü Wilcoxon, ret p < α/m); gürültü
-    karşılaştırmanın kendi eşli farklarının merkezlenmişi. İki farktan azsa
-    ya da farkların hepsi aynıysa tanımsız."""
+    """Ulaşılan güç (§0.4.3): her Δ için `b` örneklem, gürültüden yerine
+    koyarak n fark + Δ, çift yönlü Wilcoxon, ret p < α/m.
+
+    Gürültü karşılaştırmanın kendi eşli farklarının merkezlenmişidir. İki
+    farktan azsa ya da farkların hepsi aynıysa tanımsız.
+    """
     if b <= 0 or len(farklar) < 2:
         return None
     ort = sum(farklar) / len(farklar)
@@ -662,10 +648,13 @@ def _guc(farklar: Sequence[float], m: int, etkiler: Sequence[float],
 
 
 def _gecikme_esli(a: Sequence[dict], b: Sequence[dict]) -> dict:
-    """Gecikme, ORTAK ALT KÜME üzerinden (§3): tohum başına iki kolun da
-    teslim ettiği, penceredeki telemetri paketleri; her kolun p50 · p95 · p99'u
-    o kümede (`analiz/satir.py::yuzdelik`), fark `a − b`. Kesişim oranı =
-    ortak / birleşim, tohum başına (hayatta kalan yanlılığı)."""
+    """Ortak alt küme üzerinden gecikme (§3).
+
+    Tohum başına iki kolun da teslim ettiği, penceredeki telemetri paketleri
+    alınır; her kolun p50, p95, p99'u o kümede hesaplanır
+    (`analiz/satir.py::yuzdelik`), fark `a − b`dir. Kesişim oranı = ortak /
+    birleşim, tohum başına (hayatta kalan yanlılığı).
+    """
     ga, gb = gecerli_suz(a)[0], gecerli_suz(b)[0]
     tohum, _, _, dusen = eslestir(ga, gb, "turetilen.pdr_acik")
     ia = {alan(s, "kimlik.tohum"): s for s in ga}
@@ -699,8 +688,8 @@ def _gecikme_esli(a: Sequence[dict], b: Sequence[dict]) -> dict:
 
 
 def _kendi_gecikme(s: dict, p: int) -> float | None:
-    """Kolun KENDİ penceredeki telemetri teslimlerinin yüzdeliği —
-    hayatta kalan yanlılığı taşır, yalnız betimleyici."""
+    """Kolun kendi telemetri teslimlerinin gecikme yüzdeliği; hayatta kalan
+    yanlılığı taşır, betimleyicidir."""
     return yuzdelik(list(s["turetilen"]["gecikme_tel"][1]), p)
 
 
@@ -727,12 +716,10 @@ _BETIMLEYICILER: tuple[tuple[str, Callable[[dict], object]], ...] = (
     ("Δ p50 (s)", _m("rota_kurtarma_delta_p50_s")),
 )
 
-# 🔒 KAYITLI MUAFİYET (`v2/08` §08, K-239): kaydın kendisi ölçüm aracındadır
-# (`kalibrasyon/evre_metrikleri_kapilari.py::EVRE_YORUMLANAMAZ`, protokol
-# kodunun özetine bağlı); `analiz/` onu içe aktarmaz, test ikisini eşler.
-# DESPARETE 6, G1-P'nin M4 maddesi (K-256, 1 Aralık 2026): tespit gecikmesi
-# "yorumlanamaz"; öteki evre ölçüleri ve `PDR_açık` bu kayıttan etkilenmez.
-# Etiket yalnız kayıtlı kolun hücresine basılır.
+# Kayıtlı muafiyet (`v2/08` §08, K-239, K-256): DESPARETE 6'nın tespit
+# gecikmesi "yorumlanamaz"; öteki evre ölçüleri ve `PDR_açık` etkilenmez. Kayıt
+# `kalibrasyon/evre_metrikleri_kapilari.py::EVRE_YORUMLANAMAZ`dadır; `analiz/`
+# onu içe aktarmaz, test ikisini eşler.
 MUAFIYET: dict[str, dict[str, str]] = {
     OZGUN: {"tespit gecikmesi (s)": "yorumlanamaz — G1-P'nin M4 maddesinde "
                                     "kayıtlı muafiyet (K-256, `v2/08` §08)"},
@@ -757,7 +744,7 @@ def _dislanan(liste: Sequence[dict]) -> list:
 
 def _hata_kayitlari(dizin: str | Path,
                     env: Sequence[tuple[str, str, int, str]]) -> list[dict]:
-    """Hata kaydı bırakan koşular — raporda tek tek listelenir."""
+    """Hata kaydı bırakan koşular; raporda tek tek listelenir."""
     cikti = []
     for h, k, t, d in env:
         if d == "hata":
@@ -770,21 +757,19 @@ def _hata_kayitlari(dizin: str | Path,
 
 def analiz_et(dizin: str | Path, tohumlar: Sequence[int], b_guc: int = 2000,
               hatalari_kabul: bool = False) -> dict:
-    """Ana deneyin bütün ön-kayıtlı testleri ve betimleyicileri — JSON'a
-    yazılabilir bir sözlük; raporu `rapor_metni` kurar.
+    """Ana deneyin bütün ön-kayıtlı testleri ve betimleyicileri, JSON'a
+    yazılabilir bir sözlük olarak. Raporu `rapor_metni` kurar.
 
-    Ana deney tohumlarıyla plan tam olmalıdır (durdurma kuralı, başlıkta);
-    hata kaydı bırakmış koşu varsa analiz ancak `hatalari_kabul` ile yapılır
-    (komut satırında `--hatalari-kabul`) ve rapor kayıtları listeler.
-    Geliştirme tohumlarıyla (duman) planın bir kesiti de yeter: kolları
-    eksik olan bölüm `None` yazılır ve raporda "bu kesitte veri yok" der.
-    Bütünlük sorunu (denetim) varsa analiz yapılmaz.
+    Ana deney tohumlarıyla plan tam olmalıdır; hata kaydı bırakmış koşu varsa
+    analiz ancak `hatalari_kabul` ile yapılır ve rapor kayıtları listeler.
+    Geliştirme tohumlarıyla planın bir kesiti de yeter; kolları eksik olan
+    bölüm `None` yazılır. Bütünlük sorunu varsa analiz yapılmaz.
 
-    🔒 DIŞLAMA KARŞILAŞTIRMA BAŞINADIR (§7): geçersiz ya da hata veren bir
-    koşunun tohumu yalnız o koşunun girdiği karşılaştırmalardan düşer
-    (eşleştirme bozulmasın diye eşiyle birlikte); başka karşılaştırmalar o
-    tohumu kullanmaya devam eder. Her karşılaştırmanın `n`'i ve düşen
-    tohumları (`esi_dusen`) sonuçta ve raporda yazılır."""
+    Dışlama karşılaştırma başınadır (§7): geçersiz ya da hata veren bir koşunun
+    tohumu yalnız o koşunun girdiği karşılaştırmalardan, eşiyle birlikte düşer.
+    Her karşılaştırmanın `n`i ve düşen tohumları (`esi_dusen`) sonuçta ve
+    raporda yazılır.
+    """
     tohumlar = sorted(set(tohumlar))
     env = envanter(dizin, tohumlar)
     ana = [t for t in tohumlar if _ana_deney_tohumu_mu(t)]
@@ -822,7 +807,7 @@ def analiz_et(dizin: str | Path, tohumlar: Sequence[int], b_guc: int = 2000,
                    "dunya": sorted({str(s["kosum"].get("dunya")) for s in tum}),
                    "arac_hash": sorted({alan(s, "kimlik.arac_hash")
                                         for s in tum}),
-                   # Bilgi (kapı değil): ölçüm aletlerinin ve analizin kodu.
+                   # Bilgi: ölçüm aletlerinin ve analizin kodu.
                    "kalibrasyon_hash": sorted({str(s["kosum"].get(
                        "kalibrasyon_hash")) for s in tum}),
                    "analiz_hash": sorted({str(s["kosum"].get("analiz_hash"))
@@ -852,7 +837,7 @@ def analiz_et(dizin: str | Path, tohumlar: Sequence[int], b_guc: int = 2000,
     cizelge = HUCRELER["birincil"].cizelge_s
     rak_b = [r for r in RAKIPLER if B[r]]
 
-    # --- Aile 3: mekanizma kapısı (H2.x'in "üstün"ü için şart) ----------
+    # --- Aile 3: mekanizma kapısı (H2.x'in "üstün"ü için şart) ---
     kapi = None
     sonuc["aile3"] = None
     if var("birincil", OZGUN, KAPI_KOLU):
@@ -864,7 +849,7 @@ def analiz_et(dizin: str | Path, tohumlar: Sequence[int], b_guc: int = 2000,
                           "dislanan": _dislanan(kapi.dislanan),
                           "esi_dusen": list(kapi.esi_dusen)}
 
-    # --- Aile 2: H2.a–c ve fark-içinde-fark ------------------------------
+    # --- Aile 2: H2.a-c ve fark-içinde-fark ---
     sonuc["aile2"] = sonuc["fark_icinde_fark"] = None
     if B[OZGUN] and rak_b:
         h2 = aile2_tablosu(B[OZGUN], {r: B[r] for r in rak_b}, metrik, DELTA,
@@ -908,12 +893,12 @@ def analiz_et(dizin: str | Path, tohumlar: Sequence[int], b_guc: int = 2000,
                 "iddia_dili": iddia, "dislanan": _dislanan(s.dislanan),
                 "esi_dusen": list(s.esi_dusen)})
 
-    # Tablolar H2.a–c'nin sırasıyla (aile tabloları rakipleri adla dizer).
+    # Tablolar H2.a-c'nin sırasıyla (aile tabloları rakipleri ada göre dizer).
     for bolum in ("aile2", "fark_icinde_fark"):
         if sonuc[bolum] is not None:
             sonuc[bolum].sort(key=lambda s: RAKIPLER.index(s["rakip"]))
 
-    # --- dayanıklılık hücresi: ön-kayıtlı ikincil test ---------------------
+    # --- dayanıklılık hücresi: ön-kayıtlı ikincil test ---
     sonuc["dayaniklilik"] = None
     rak_y = [r for r in RAKIPLER if Y[r]]
     if Y[OZGUN] and rak_y:
@@ -930,7 +915,7 @@ def analiz_et(dizin: str | Path, tohumlar: Sequence[int], b_guc: int = 2000,
                                           kesir=acik_oran_kesri),
                             key=lambda s: RAKIPLER.index(s.rakip))]
 
-    # --- Aile 1: H1.1 ----------------------------------------------------
+    # --- Aile 1: H1.1 ---
     sonuc["aile1"] = None
     if var("birincil", *RAKIPLER) and var("ikiz", *RAKIPLER):
         a1 = aile1_tablosu({r: B[r] for r in RAKIPLER},
@@ -950,7 +935,7 @@ def analiz_et(dizin: str | Path, tohumlar: Sequence[int], b_guc: int = 2000,
                                           "ga": [alt, ust],
                                           "esi_dusen": list(dusen)}
 
-    # --- ikincil ve betimleyici teslim ölçüleri, birincil hücre -----------
+    # --- ikincil ve betimleyici teslim ölçüleri, birincil hücre ---
     ikincil = [("PDR_açık, bütün trafik (ikincil)", "pdr_acik_butun")]
     ikincil += [(f"PDR_açık, gecikme tavanı {t:g} s (ikincil"
                  f"{', ana tavan' if t == GECIKME_TAVANI_S else ''})",
@@ -994,7 +979,7 @@ def analiz_et(dizin: str | Path, tohumlar: Sequence[int], b_guc: int = 2000,
     return sonuc
 
 
-# ============================================================== RAPOR
+# --- rapor ---
 def _f(x: float | None, n: int = 4) -> str:
     return "—" if x is None else f"{x:.{n}f}"
 
@@ -1029,7 +1014,7 @@ def _e(d: dict | None, n: int = 4) -> str:
 
 
 def _dusen(tohumlar: Sequence[int] | None) -> str:
-    """Karşılaştırmadan düşen tohumlar (§7: dışlama karşılaştırma başına)."""
+    """Karşılaştırmadan düşen tohumlar (§7)."""
     return _tohum_metni(tohumlar) if tohumlar else "—"
 
 
@@ -1046,7 +1031,7 @@ _HARF = {"aodv": "a", "olsrv2": "b", "babel": "c"}
 
 
 def rapor_metni(sonuc: dict) -> list[str]:
-    """`analiz_et`in sözlüğünden Markdown raporu."""
+    """`analiz_et`in sözlüğünden Markdown raporu kurar."""
     k = sonuc["kapsam"]
     r: list[str] = ["# Ana deneyin analizi", ""]
     if k["duman"]:
@@ -1284,16 +1269,16 @@ def _json_uyumlu(nesne):
     return nesne
 
 
-# ================================================================ CLI
+# --- komut satırı ---
 def main(argv: list[str] | None = None) -> int:
-    """Komut satırı; sözleşme ihlali (ör. ana deneyde eksik plan) tek
-    satırlık mesajla ve çıkış 2 ile döner."""
+    """Komut satırı. Sözleşme ihlali (ör. ana deneyde eksik plan) tek satırlık
+    mesajla ve çıkış 2 ile döner."""
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     try:
         return _main(argv)
     except AnalizHatasi as hata:
-        print(f"🔴 {hata}")
+        print(f"HATA: {hata}")
         return 2
 
 
@@ -1322,7 +1307,7 @@ def _main(argv: list[str] | None) -> int:
     if a.komut == "denetim":
         satirlar, sorunlar = denetim(a.dizin, tohumlar, hucreler, kollar)
         print("\n".join(satirlar))
-        # Uyarı (ölçüm aletlerinin ya da analizin kodu) çıkışı bozmaz.
+        # Uyarı (ölçüm aletlerinin ya da analizin kodu) çıkış kodunu bozmaz.
         return 1 if any(t != "uyari" for t, _ in sorunlar) else 0
     dogrula(hucreler is None and kollar is None,
             "analiz planın tamamıyla yapılır; --hucreler/--kollar yalnız "

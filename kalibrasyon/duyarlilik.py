@@ -1,130 +1,41 @@
-"""
-DUYARLILIK DENETİMİ — hangi sayılar sonucu belirliyor?
+"""Duyarlılık denetimi: hangi parametreler sonucu belirliyor (`v2/07` §11.3).
 
 Üretici:
     PYTHONIOENCODING=utf-8 python -u kalibrasyon/duyarlilik.py statik
     PYTHONIOENCODING=utf-8 python -u kalibrasyon/duyarlilik.py hareketli
 
-Şartname karşılığı: `v2/07-SIMULATOR-TASARIMI.md` §11.3.
+Köken defterindeki gerekçesiz parametreler ikiye ayrılır: sonucu etkileyenler
+gerekçelendirilir, etkilemeyenler (`DUYARSIZ`) beyan edilir. `DUYARSIZ` yalnız
+ölçümle yazılır.
 
-🔴 NEDEN
-========
-Köken defterinde **48 parametre `SINANMAMIS`** ve **5'i duyarlılık borcu**.
-Hepsini gerekçelendirmek imkânsız; gerekmiyor da. Gereken şey ikiye
-ayırmaktır:
+Her koşuda iki kâhin ölçülür:
 
-    duyarlı  + gerekçesiz → 🔴 ENGEL, çözülmeden ilerlenmez
-    duyarsız + gerekçesiz → beyan et, geç
+    y1 = PDR(`en_guvenilir_kahin`)
+    y2 = PDR(`en_kisa_yol_kahin`)
+    y3 = y1 − y2   (ölçütün bedeli)
 
-🔒 `DUYARSIZ` kovası **ölçümle hak edilir, iddiayla değil.**
+İki kâhin aynı dünyayı, trafiği ve kanalı görür, yalnız yönlendirme ölçütleri
+farklıdır; bu yüzden y3 protokol sıralamasının duyarlılığı için bir vekildir.
+Protokol sıralamasının kendisi burada ölçülmez.
 
-🔴 NE ÖLÇÜLÜYOR — ve NE ÖLÇÜLMÜYOR
-==================================
-Ölçülen: bir parametreyi oynatmak **çalışma noktasının çıktısını** ve
-**yönlendirme ölçütünün bedelini** ne kadar oynatıyor.
+Karşılaştırma eşleştirilmiştir: tohum başına fark alınır, band farkların kendi
+2 SE'sidir. Tohumlar arası yayılım kullanılsaydı band 0,13-0,20 olur ve hiçbir
+parametre duyarlı çıkmazdı.
 
-⚠️ ÖLÇÜLMEYEN: **protokol SIRALAMASININ** duyarlılığı. Bir parametre mutlak
-PDR'yi hiç oynatmadan hangi protokolün kazandığını değiştirebilir. O ölçüm
-gerçek protokoller gerektirir ve **Faz 3'e aittir**. Bu yüzden buradan çıkan
-etiket `DUYARSIZ (çalışma noktası çıktılarına)`dır; daha fazlası değil.
+    parmak izi aynı               → `OLCULEMEDI` (bu kolda etkisiz)
+    farklı, band içinde, |Δ| < R  → `DUYARSIZ`
+    band dışında ya da |Δ| ≥ R    → `DUYARLI`
 
-🔒 İKİ ALET, ÜÇ ÇIKTI — ve üçüncüsü asıl olan
-=============================================
-    y1 = PDR(`en_guvenilir_kahin`)   mükemmel yönlendirme — TAVAN
-    y2 = PDR(`en_kisa_yol_kahin`)    BAŞKA bir yönlendirme ölçütü
-    y3 = y1 − y2                     ÖLÇÜTÜN BEDELİ
+Parmak izi "duyarsız" ile "ölçülemedi"yi ayırır: simülasyon belirlenimci olduğu
+için hesaba giren her parametre çıktının bir yerini değiştirir. R
+(`R_ESLESTIRILMIS`) deneyin çözünürlüğüdür; yayılımı büyük bir çıktıdaki büyük
+etki band testini geçebildiği için ikinci koşul gerekir (`cozunurluk.py`,
+K-132).
 
-`y3` sıralama duyarlılığının bugün ölçülebilen en iyi VEKİLİDİR: iki kâhin
-aynı dünyayı, aynı trafiği, aynı kanalı görür ve **yalnız yönlendirme
-ölçütleri** farklıdır. Bir parametre `y3`ü oynatıyorsa, yönlendirme
-stratejileri arasındaki dengeyi oynatıyor demektir — yani protokol
-sıralamasını da oynatabilir.
-
-Tek bir çıktıya bakmak yetmezdi: `y1` ve `y2` birlikte hareket edip `y3`ü
-sabit bırakabilir *(dünya zorlaştı, ikisi de düştü — ama denge değişmedi)*.
-
-🔒 KARŞILAŞTIRMA EŞLEŞTİRİLMİŞTİR — ilk yazımda DEĞİLDİ ve neredeyse
-   taramayı işe yaramaz hâle getiriyordu
-=========================================================================
-İlk hâli, bozulmamış koşumun tohumlar arası yayılımını gürültü bandı olarak
-kullanıyordu. Ölçüldü: o band `pdr_atlama` için **0,134**, ölçüt bedeli için
-**0,196** — yani hiçbir parametre duyarlı çıkamazdı ve tarama *"her şey
-duyarsız"* diye makul görünen, tamamen gürültüden ibaret bir cevap üretirdi.
-
-🔒 Oysa bu simülatörün RNG mimarisi zaten eşleştirmeyi YAPISAL kılıyor: aynı
-tohumda iki kol aynı dünyayı, aynı trafiği, aynı kanalı görür. Dolayısıyla
-doğru istatistik **tohum başına FARK**tır; tohumlar arası varyans ortak-mod
-olarak düşer. Bandı ortalamaların yayılımından değil, **farkların** kendi
-yayılımından hesaplamak gerekir.
-
-⚠️ Bu, oturumda üçüncü kez tekrarlanan bir hata sınıfıdır: ölçütü ölçümün
-YAPISINA bakmadan yazmak.
-
-🔒 EŞİK YOK — GÜRÜLTÜ BANDI VAR
-===============================
-*"Ne kadar oynarsa duyarlıdır"* bir serbest parametredir ve serbest bir
-parametre sonuçlar görüldükten sonra seçilir. Onun yerine: bir parametre,
-eşleştirilmiş farkın ortalamasını **kendi 2 SE bandından** dışarı çıkarıyorsa
-duyarlıdır. Band, koşumun kendi tohumlarından hesaplanır.
-
-🔴 ÖLÇÜT KASTEN ASİMETRİKTİR — ve yönü seçilmiştir
-==================================================
-Beş tohumla `2 SE`, katı bir anlamda %95'lik bir test DEĞİLDİR *(o t-çarpanı
-2,78 isterdi)*. Yani ölçüt **duyarlılığı fazla çağırmaya** meyillidir. Bu bir
-kusur değil, seçilmiş bir yön:
-
-    yanlışlıkla `DUYARLI` demek  → parametre gerekçelendirme yığınında kalır
-    yanlışlıkla `DUYARSIZ` demek → gerekçesiz bir sayı AKLANIR
-
-İkinci hata bu projede pahalıdır — `DUYARSIZ` bir **iddiadır** ve iddia
-edilen şey hak edilmelidir. Dolayısıyla ucuz hatayı seçiyoruz: eleyici
-davranmak yerine kuşkucu davranmak.
-
-⚠️ Sonucu: `DUYARLI` listesi **fazla geniş** olacaktır ve bu beyan edilir.
-Listeyi daraltmanın yolu eşiği gevşetmek değil, tohum sayısını artırmaktır.
-
-🔴 "DUYARSIZ" İLE "ÖLÇÜLEMEDİ" AYRI ŞEYLERDİR — en tehlikeli tuzak
-==================================================================
-Bir parametre bu kolda **hiç devrede değilse** çıktıyı oynatmaz — ve saf bir
-tarama onu `DUYARSIZ` diye işaretler. `darbe_periyodu_s`i karıştırıcısız bir
-kolda taramak tam olarak bunu yapardı: 20 parametre haksız yere aklanırdı.
-
-🔒 AYIRAN ŞEY PARMAK İZİ: simülasyon konfigüre edilmiş dünyada tamamen
-belirlenimlidir, dolayısıyla hesaba GERÇEKTEN giren bir parametre çıktının
-**bir yerini** değiştirir — 15. ondalığı bile olsa. Çıktı parmak izi
-**birebir aynı** kalıyorsa parametre o koşuma hiç girmemiştir.
-
-    parmak izi aynı        → `OLCULEMEDI (bu kolda etkisiz)`
-    farklı ama band içinde **ve** |Δ| < R → `DUYARSIZ`
-    band dışında **ya da** |Δ| ≥ R        → `DUYARLI`
-
-🔴 İKİNCİ AYAK 16 EYLÜL 2026'DA EKLENDİ — kural YARIM uygulanıyordu.
-`cozunurluk.py` kuralı iki ayaklı yazmıştı: *"Bir parametre, ETKİSİ R'DEN
-KÜÇÜK **ve** kendi hata payı içindeyse `DUYARSIZ` olur. İkisinden biri
-yetmez."* Bu alet yalnız BAND ayağını uyguluyordu; R yalnız köken defterinin
-DÜZYAZISINDA vardı, yani ikinci ayak insan hafızasına bağlıydı.
-
-Ölçüldü ve tam o boşluğa düşüldü (`golgeleme_hucre_m`, 20 tohum):
-`d_atlama = −0,0605` — **6 PDR puanı**, eşleştirilmiş çözünürlüğün 2,6 katı —
-ama tohumlar arası yayılım büyük olduğu için band testini geçiyor ve alet
-*"duyarsiz"* basıyordu. `cozunurluk.py`nin başlığı bu senaryoyu kelimesi
-kelimesine tarif ediyor ve *"aklamanın en kötü hâli"* diyor.
-
-Bu ayrım el yazımı bir "hangi parametre hangi koldadır" listesi gerektirmez —
-öyle bir liste bayatlardı.
-
-⚠️ OAT TARAMASIDIR — birlikte etkiler görülmez
-==============================================
-Her parametre TEK BAŞINA oynatılıyor (one-at-a-time). İki parametrenin
-birlikte oynadığında yaptığı şey görülmez. Bu, tarama taramalarının bilinen
-sınırıdır ve beyan edilir: buradan çıkan `DUYARSIZ`, *"tek başına oynatınca
-duyarsız"* demektir.
-
-🔒 OYNATMA MİKTARI ×2 ve ×0,5 — ÖLÇEKTEN BAĞIMSIZ
-=================================================
-Süre, sayı, mesafe, oran — hepsinde aynı anlama gelen tek çarpan budur.
-Mutlak bir ±X seçmek her parametre için ayrı bir gerekçe isterdi. Tam sayılar
-yuvarlanır, geçersiz değerler `GECERSIZ` diye raporlanır (bastırılmaz).
+Beş tohumla 2 SE katı bir %95 testi değildir, ölçüt `DUYARLI` demeye yatkındır;
+yanlışlıkla `DUYARSIZ` demek daha pahalı bir hatadır. Her parametre tek başına
+oynatılır, birlikte etkiler görülmez. Oynatma ×2 ve ×0,5'tir; tam sayılar
+yuvarlanır, geçersiz değerler `GECERSIZ` diye raporlanır.
 """
 
 from __future__ import annotations
@@ -154,57 +65,37 @@ from kalibrasyon.kahin import (EnGuvenilirKahin,  # noqa: E402
 TOHUMLAR = (1000, 1001, 1002, 1003, 1004)
 CARPANLAR = (0.5, 2.0)
 
-# 🔒 DENEYİN ÇÖZÜNÜRLÜĞÜ — TEK KAYNAK (16 Eylül 2026, K-132).
-# Bu sayı düzyazıda dolaşıyordu (köken defteri başlığı, karar kayıtları,
-# `12` §1) ve bu alet ona HİÇ bakmıyordu. Artık bir sabittir ve karar
-# mantığında KULLANILIR.
-#     Üretici : `py -3.11 -u kalibrasyon/cozunurluk.py --dunya referans_2026
-#               --hucre birincil --tohum 40`
-#     Ölçüldü : 9 Ekim 2026 (K-223 kodu: en çok 7 iletim denemesi, `OLSR-d`;
-#               `arsiv/teshis/denetim_duzeltme_2026-10-09/A2_cozunurluk.txt`)
-#               · referans dünya, BİRİNCİL hücre (formasyon-sürekli ·
-#               yere_toplama · derin_sizma) · eşleştirilmiş `olcut_bedeli` ·
-#               yakınsamış kâhin (48 örnek, K-215), PDR 0,8675 (taban değil).
-#     Önceki değerler arşivde: 0,0142 (6 Ekim, 8 deneme, K-216) · 0,0188
-#               (2 Ekim, 6 örnekli kâhin, K-213) · eski dünyanın 0,0230'u
-#               (15 Eylül, K-128) — `arsiv/teshis/faz4_4_2026-09-30/beklenti.md`.
-# ⚠️ EŞLEŞTİRİLMİŞ olan seçildi, en gevşek olan değil: ön-kayıttaki birincil
-# test de (Wilcoxon, `06` §7), bu aletin kendi farkı da (`_esli_fark`)
-# eşleştirilmiştir. Tek kol çözünürlüğü (0,0316) buraya YAZILSAYDI aklamalar
-# deneyin gerçekte görebileceğinden gevşek bir eşiğe karşı yapılırdı —
-# K-128'in düzelttiği hatanın daha küçük hâli.
-# 🔒 BAYATLIK KAPISI `cozunurluk.py`dedir: o alet R'yi yeniden ölçer ve bu
-# sabitle karşılaştırır; ayrışırsa kırmızı yanar. Sabit burada durur çünkü
-# `cozunurluk.py` bu modülü içe aktarıyor — ters yön bir döngü olurdu.
+# Deneyin eşleştirilmiş çözünürlüğü (K-132). Karar mantığında kullanılır.
+# Üretici: `py -3.11 -u kalibrasyon/cozunurluk.py --dunya referans_2026 --hucre
+# birincil --tohum 40`
+# Referans dünya, birincil hücre (formasyon-surekli, yere_toplama,
+# derin_sizma), 48 örnekli kâhin (K-215, K-223;
+# `arsiv/teshis/denetim_duzeltme_2026-10-09/A2_cozunurluk.txt`). Eşleştirilmiş
+# değer seçildi, çünkü birincil test (`06` §7) ve bu aletin farkı da
+# eşleştirilmiştir. `cozunurluk.py` R'yi yeniden ölçüp bu sabitle
+# karşılaştırır.
 R_ESLESTIRILMIS: float = 0.0126
 
-# 🔒 KISA PENCERE, TAMAMEN KARIŞTIRILMIŞ EVREDE. Sorulan şey çalışma
-# noktasındaki bir DEĞER değil, bir parametrenin çıktıyı oynatıp
-# oynatmadığı. Karıştırıcı pencere açılmadan devrede olduğu için her koşu
-# karıştırıcılı bir dünyayı ölçer — karıştırıcı parametreleri de canlıdır.
+# Kısa pencere, tamamen karıştırılmış evrede: sorulan şey bir değer değil, bir
+# parametrenin çıktıyı etkileyip etkilemediğidir.
 PENCERE = dict(karistirici_baslangic_s=5.0, isinma_s=10.0,
                olcum_bitis_s=40.0, kosu_bitis_s=50.0)
 
-# 🔒 Adlandırılmış hücreler — senaryo adının taşımadığı TEDAVİ alanlarıyla
-# (30 Eylül 2026, Faz 4.4): birincil hücre `formasyon · yere_toplama ·
-# derin_sizma · sürekli` (K-186). Taban ve bozuk koşular aynı ekleri alır.
+# Senaryo adının taşımadığı tedavi alanlarıyla adlandırılmış hücreler (K-186).
 HUCRE_EKLERI: dict[str, dict] = {
     "birincil": {"trafik_deseni": "yere_toplama",
                  "tehdit_senaryosu": "derin_sizma"},
 }
 
-# Kova `TEDAVI` olanlar deneyin EKSENİDİR, taranmaz.
+# `TEDAVI` kovasındakiler deneyin eksenidir, taranmaz.
 ADAYLAR: tuple[str, ...] = tuple(sorted(
     ad for ad, (kova, _) in KOKENLER.items()
     if kova in ("SINANMAMIS", "KOL_TANIMI") and "::" not in ad))
 
 _ALANLAR = {f.name: f for f in dataclasses.fields(Konfig)}
 
-# 🔴 K-198 · OYNATMANIN TABANI SEÇİLİ DÜNYANIN DEĞERİ. Eskiden taban dataclass
-# varsayılanıydı — yani ESKİ dünyanın değeri. Referans dünyada (`referans_2026`
-# pek çok alanı ezer: irtifa, frekans, yeniden deneme, karıştırıcı gücü…)
-# "×0,5" referans değerin yarısı değil, eski değerin yarısı olurdu. Eski
-# dünyada davranış birebir aynı kalır (taban yine dataclass varsayılanı).
+# Oynatmanın tabanı seçili dünyanın değeridir (K-198). Referans dünya pek çok
+# alanı değiştirdiği için dataclass varsayılanı taban alınamaz.
 _TABAN_KONFIG: list = []
 
 
@@ -218,17 +109,13 @@ def _taban_degeri(ad: str, varsayilan):
     return getattr(_TABAN_KONFIG[0], ad)
 
 
-# 🔴 OLASILIK EŞİKLERİ (2 Ekim 2026, K-213). `ATLAMA_ESIGI = 0,90` düz
-# çarpılınca ×2 → 1,8 olur: hiçbir bağ eşiği geçmez, kâhin boş grafikte
-# koşar ve "etki" bir yapay sıfırdan ölçülür. Çarpılan, TOLERE EDİLEN KAYIP
-# payıdır (1 − p): ×0,5 → 0,95 · ×2 → 0,80.
+# Olasılık eşikleri (K-213): 0,90 düz çarpılınca ×2'de 1,8 olurdu. Çarpılan,
+# tolere edilen kayıp payıdır (1 − p): ×0,5 → 0,95, ×2 → 0,80.
 OLASILIK_SABITLERI: frozenset[str] = frozenset({
     "kalibrasyon/kahin.py::ATLAMA_ESIGI",
 })
-# 🔴 KORELASYON KATSAYILARI — zaman sabiti üzerinden oynatılır (K-224, 10
-# Ekim 2026). α = exp(−adım/τ) ve [0, 1)'e bağlı; α'yı çarpmak τ'yu ×0,5'te
-# 29 s'den 0,7 s'ye indiriyor (40 kat), ×2'de α'yı aralık dışına taşıyordu
-# (GEÇERSİZ). τ×c ⇔ α^(1/c): "×0,5" τ'nun yarısı, "×2" iki katı.
+# Korelasyon katsayıları zaman sabiti üzerinden oynatılır (K-224): α =
+# exp(−adım/τ), τ×c ⇔ α^(1/c).
 KORELASYON_KATSAYILARI: frozenset[str] = frozenset({"gm_alfa"})
 
 
@@ -242,11 +129,8 @@ def _modul_sabiti(ad: str):
 def _oynat(ad: str, carpan: float):
     """Parametrenin oynatılmış değeri; oynatılamıyorsa `None`.
 
-    🔒 Tür KONFİGDEN okunur, elle eşlenmez: yeni bir alan eklendiğinde bu
-    fonksiyon onu kendiliğinden doğru oynatır.
-    🔒 Faz 4.4 (2 Ekim 2026): `yol::AD` bir MODÜL SABİTİDİR (köken
-    defterindeki adıyla); türü değerinden okunur, işçide koşudan önce
-    yamalanır ve sonra geri alınır (`_kos`).
+    Tür konfigden okunur. `yol::AD` bir modül sabitidir; türü değerinden
+    okunur, işçide koşudan önce değiştirilir ve sonra geri alınır (`_kos`).
     """
     if "::" in ad:
         _m, _a, deger = _modul_sabiti(ad)
@@ -261,9 +145,8 @@ def _oynat(ad: str, carpan: float):
     alan = _ALANLAR.get(ad)
     if alan is None:
         return None
-    # 🔴 OYNATMA, TARAMANIN KULLANDIĞI DEĞERE GÖRE — dataclass
-    # varsayılanına göre DEĞİL. `PENCERE` üç zaman alanını eziyor; onları
-    # varsayılana göre oynatmak "x0,5" etiketiyle 2,5 kat büyütmek demekti.
+    # Oynatma, taramanın kullandığı değere göredir; `PENCERE` üç zaman alanını
+    # değiştirir.
     varsayilan = PENCERE.get(ad, _taban_degeri(ad, alan.default))
     if ad in KORELASYON_KATSAYILARI:
         return varsayilan ** (1.0 / carpan)
@@ -276,24 +159,19 @@ def _oynat(ad: str, carpan: float):
     if tip == "float":
         return varsayilan * carpan
     if ad == "modulasyon":
-        # 🔴 İLK TARAMADA HİÇ OYNATILMAMIŞTI: `str` hiçbir dala girmiyordu ve
-        # parametre "OLCULEMEDI" diye raporlandı — yani ölçülmediği hâlde
-        # "bu kolda etkisiz" gibi göründü. Tam da mekanizmanın engellemek
-        # için var olduğu hata.
+        # `str` alan için öteki modülasyon denenir.
         from sim2.kanal.kanal import MODULASYONLAR
         digeri = [m for m in MODULASYONLAR if m != varsayilan]
         return digeri[0] if digeri else None
     if ad == "karistirici_guc_override_dbm":
-        # 🔴 dBm LOGARİTMİKTİR — çarpmak anlamsız. Taban güç eski dünyada
-        # −15,0 dBm, referans dünyada o dünyanın ETKİN gücü (K-198);
-        # ±3 dB (yani güçte iki kat) oynatılır.
+        # dBm logaritmiktir, çarpılmaz: taban güç (eski dünyada −15,0 dBm,
+        # referansta o dünyanın etkin gücü; K-198) ±3 dB oynatılır.
         taban = (_taban_degeri("karistirici_guc_dbm", -15.0)
                  if DS.referans_mi() else -15.0)
         return taban + (3.0 if carpan > 1.0 else -3.0)
     if ad == "karistirici_konum":
-        # Varsayılan `None` = alan merkezi. Oynatma = köşeye taşı — alanın
-        # ÇEYREĞİ (eski dünyanın 450 / 1350 m'si 1800 m'lik alanın ¼ ve ¾'ü;
-        # referans dünyada aynı oran, K-198).
+        # Varsayılan `None` alan merkezidir. Oynatma, karıştırıcıyı alanın ¼ ya
+        # da ¾'üne taşır (K-198).
         en = (_taban_degeri("alan_en_m", 1800.0) if DS.referans_mi()
               else 1800.0)
         return (0.25 * en, 0.25 * en) if carpan > 1.0 else (0.75 * en,
@@ -302,10 +180,7 @@ def _oynat(ad: str, carpan: float):
 
 
 def _kos(senaryo: str, tohum: int, alet: str, ek: dict):
-    # 🔴 `ek`, PENCERE alanlarını EZEBİLMELİ. İlk yazımda ikisi de ayrı ayrı
-    # geçiyordu ve `isinma_s` gibi bir pencere alanı oynatıldığında koşum
-    # `TypeError` ile patlıyordu — üstelik hata "GECERSIZ" diye düşülüp
-    # parametre "OLCULEMEDI" kovasına girdiği için SESSİZCE AKLANIYORDU.
+    # `ek`, `PENCERE` alanlarını değiştirebilir.
     modul_ek = {a: d for a, d in ek.items() if "::" in a}
     ek = {a: d for a, d in ek.items() if "::" not in a}
     eskiler = []
@@ -330,9 +205,7 @@ def _kos(senaryo: str, tohum: int, alet: str, ek: dict):
     s = metrik_sozlugu(kur.sayaclar.disa_ver(), kur.paket_defteri,
                        kur.rota_defteri)
     say = kur.sayaclar
-    # 🔒 PARMAK İZİ — "duyarsız" ile "ölçülemedi"yi ayıran şey.
-    # Belirlenimli bir simülasyonda hesaba giren her parametre burada bir
-    # şeyi değiştirir; hiçbirini değiştirmiyorsa hiç girmemiştir.
+    # Parmak izi: "duyarsız" ile "ölçülemedi"yi ayırır.
     izi = (int(say.oku("teslim_paket")), int(say.oku("mac_deneme")),
            int(say.oku("kontrol_cerceve")),
            repr(s["gecikme_ort_s_pencere"]))
@@ -340,8 +213,7 @@ def _kos(senaryo: str, tohum: int, alet: str, ek: dict):
 
 
 def _is(gorev):
-    """Havuz işçisi. 🔒 Modül düzeyinde — Windows `spawn` başka türlü
-    seçemez (çalışma kuralı 11)."""
+    """Havuz işçisi; Windows `spawn` için modül düzeyinde."""
     senaryo, tohum, alet, ek = gorev
     try:
         return _kos(senaryo, tohum, alet, ek), None
@@ -353,13 +225,8 @@ CIKTILAR = ("pdr_etx", "pdr_atlama", "olcut_bedeli")
 
 
 def _esli_fark(bozuk: dict, taban: dict) -> dict[str, tuple[float, float]]:
-    """🔒 TOHUM BAŞINA fark; ortalama ve 2 SE.
-
-    Eşleştirme yapısaldır: aynı tohumda iki koşu aynı dünyayı görür,
-    dolayısıyla tohumlar arası varyans ortak-mod olarak DÜŞER. Ortalamaların
-    farkını almak o varyansı bandın içinde bırakırdı — ve band, ölçülmek
-    istenen etkiden büyük olurdu.
-    """
+    """Tohum başına fark; ortalama ve 2 SE. Aynı tohumda iki koşu aynı dünyayı
+    görür, tohumlar arası varyans farkta düşer."""
     cikti: dict[str, tuple[float, float]] = {}
     for ad in CIKTILAR:
         farklar = [bozuk[t][ad] - taban[t][ad]
@@ -386,7 +253,7 @@ def tarama(senaryo: str, isci: int = 8, adaylar=None,
     print("    band : etki KENDI hata payindan buyuk mu (istatistiksel)")
     print(f"    R    : |D| >= {R_ESLESTIRILMIS:.4f} mi — deneyin gorebilecegi")
     print("           en kucuk ESLESTIRILMIS fark (pratik)")
-    print("  🔴 parmak izi BIREBIR ayniysa 'DUYARSIZ' DEGIL 'OLCULEMEDI'")
+    print("  parmak izi BIREBIR ayniysa 'DUYARSIZ' DEGIL 'OLCULEMEDI'")
     print()
 
     gorevler, etiketler = [], []
@@ -411,7 +278,7 @@ def tarama(senaryo: str, isci: int = 8, adaylar=None,
         ham = havuz.map(_is, gorevler, chunksize=1)
     print(f"  kosum suresi: {(time.perf_counter() - t0) / 60:.1f} dk\n")
 
-    # --- topla: (parametre, carpan, alet, tohum) -----------------------
+    # Topla: (parametre, çarpan, alet, tohum)
     pdr: dict[tuple, float] = {}
     izler: dict[tuple, tuple] = {}
     hatalar: dict[tuple, str] = {}
@@ -423,7 +290,7 @@ def tarama(senaryo: str, isci: int = 8, adaylar=None,
         izler[(ad, carpan, alet, tohum)] = sonuc[1]
 
     def _tohumlar(ad, carpan):
-        """`{tohum: {cikti: deger}}` — tohum başına üç çıktı."""
+        """`{tohum: {cikti: deger}}`: tohum başına üç çıktı."""
         cikti = {}
         for tohum in TOHUMLAR:
             a = pdr.get((ad, carpan, "en_guvenilir_kahin", tohum))
@@ -442,7 +309,7 @@ def tarama(senaryo: str, isci: int = 8, adaylar=None,
 
     print(f"  TABAN: " + " · ".join(f"{k} {v:.4f}"
                                     for k, v in ort_taban.items()))
-    print("  🔒 Band artik TOHUM BASINA FARKLARIN yayilimindan; ortalamalarin")
+    print("  Band artik TOHUM BASINA FARKLARIN yayilimindan; ortalamalarin")
     print("     yayilimindan DEGIL. Esleştirme yapisal oldugu icin tohumlar")
     print("     arasi varyans ortak-mod olarak dusuyor.")
     print()
@@ -450,11 +317,8 @@ def tarama(senaryo: str, isci: int = 8, adaylar=None,
           f"{'d_atlama':>10} {'d_bedel':>10} {'|D|/band':>10} "
           f"{'|D|/R':>8} {'karar':>12}")
 
-    # 🔴 `GECERSIZ` EN YÜKSEK ÖNCELİK — ve sebebi ilk taramada görüldü:
-    # üç pencere alanı `TypeError` verdi, hata düşüldü ama karar
-    # `OLCULEMEDI` kaldı. Yani ÖLÇÜLEMEYEN bir şey "bu kolda etkisiz" diye
-    # raporlandı. Bir ölçüm aracının kendi arızasını, ölçtüğü şeyin özelliği
-    # gibi göstermesi bu projedeki en pahalı hata sınıfıdır.
+    # `GECERSIZ` en yüksek önceliktir: koşulamayan bir parametre "bu kolda
+    # etkisiz" diye raporlanmamalıdır.
     ONCELIK = {"OLCULEMEDI": 0, "duyarsiz": 1, "DUYARLI": 2, "GECERSIZ": 3}
     kararlar: dict[str, str] = {}
     satirlar = []
@@ -467,8 +331,8 @@ def tarama(senaryo: str, isci: int = 8, adaylar=None,
                 continue
             bozuk = _tohumlar(ad, carpan)
             if not bozuk:
-                # 🔴 Oynatma üretilemediyse parametre HİÇ SINANMADI —
-                # "etkisiz" değil. İkisi ayrı kovaya gider.
+                # Oynatma üretilemediyse parametre sınanmamıştır, etkisiz
+                # sayılmaz.
                 satirlar.append((ad, carpan, None, "OYNATILAMADI"))
                 en = "GECERSIZ"
                 continue
@@ -477,9 +341,8 @@ def tarama(senaryo: str, isci: int = 8, adaylar=None,
                 izler.get((ad, carpan, alet, tohum)) == taban_izi[(alet, tohum)]
                 for (alet, tohum) in taban_izi
                 if (ad, carpan, alet, tohum) in izler)
-            # 🔒 En büyük "band kaç katı" oranı — hangi çıktının konuştuğunu
-            # da gösterir. Band sıfırsa (üç tohumda tam aynı fark) sıfırdan
-            # farklı her etki duyarlıdır.
+            # En büyük etki/band oranı. Band sıfırsa sıfırdan farklı her etki
+            # duyarlıdır.
             oran = 0.0
             en_buyuk = 0.0
             for k, (fark, band) in farklar.items():
@@ -491,11 +354,8 @@ def tarama(senaryo: str, isci: int = 8, adaylar=None,
             if ayni:
                 karar = "OLCULEMEDI"
             elif oran > 1.0 or en_buyuk >= R_ESLESTIRILMIS:
-                # 🔒 İKİ AYAK, BİRİ YETERSE `DUYARLI` (`cozunurluk.py`):
-                #   band — etki KENDİ hata payından büyük mü (istatistiksel)
-                #   R    — etki DENEYİN görebileceğinden büyük mü (pratik)
-                # R ayağı olmadan, yayılımı büyük bir çıktıdaki 6 puanlık bir
-                # etki "duyarsız" diye aklanıyordu.
+                # İki koşuldan biri yeterse `DUYARLI`: etki kendi hata payından
+                # büyük (band) ya da deneyin çözünürlüğünden büyük (R).
                 karar = "DUYARLI"
             else:
                 karar = "duyarsiz"
@@ -505,7 +365,7 @@ def tarama(senaryo: str, isci: int = 8, adaylar=None,
         kararlar[ad] = en
 
     for ad, carpan, veri, karar in satirlar:
-        isaret = "🔴 " if karar == "DUYARLI" else ""
+        isaret = "* " if karar == "DUYARLI" else ""
         if veri is None:
             print(f"  {ad:<30} {carpan:>7.2f} {'—':>10} {'—':>10} "
                   f"{'—':>10} {'—':>15} {isaret + karar:>12}")
@@ -525,7 +385,7 @@ def tarama(senaryo: str, isci: int = 8, adaylar=None,
     print("=" * 100)
     for etiket in ("GECERSIZ", "DUYARLI", "duyarsiz", "OLCULEMEDI"):
         adlar = sorted(a for a, k in kararlar.items() if k == etiket)
-        isaret = "🔴 " if etiket in ("DUYARLI", "GECERSIZ") else ""
+        isaret = "* " if etiket in ("DUYARLI", "GECERSIZ") else ""
         print()
         print(f"  {isaret}{etiket}  ({len(adlar)})")
         for a in adlar:
@@ -536,22 +396,19 @@ def tarama(senaryo: str, isci: int = 8, adaylar=None,
         for (ad, carpan), h in sorted(hatalar.items()):
             print(f"    · {ad} x{carpan}: {h[:90]}")
     print()
-    print("  🔴 'OLCULEMEDI' AKLAMA DEGILDIR: o parametre bu kolda hesaba")
+    print("  'OLCULEMEDI' AKLAMA DEGILDIR: o parametre bu kolda hesaba")
     print("     hic girmedi. Canli oldugu bir kolda YENIDEN taranmali.")
-    print("  ⚠️ 'duyarsiz' = TEK BASINA oynatinca duyarsiz (OAT sinirlamasi)")
+    print("  'duyarsiz' = TEK BASINA oynatinca duyarsiz (OAT sinirlamasi)")
     print("     ve YALNIZ calisma noktasi ciktilarina. Protokol SIRALAMASININ")
     print("     duyarliligi gercek protokoller gerektirir — Faz 3.")
 
 
 if __name__ == "__main__":
-    # 30 Eylül 2026 (Faz 4 kapanışı B7): `--dunya` okunur ve basılır;
-    # `_kos` dünyayı seçimden kurar (K-183), işçilere ortam değişkeniyle.
+    # `_kos` dünyayı seçimden kurar (K-183); işçilere ortam değişkeniyle geçer.
     DS.secimi_oku()
     print(f"  DUNYA: {DS.secili()}")
-    # 🔒 Windows `spawn` bu korumasiz havuzu kilitler — calisma kurali 11.
-    # 🔒 HER PARAMETRE, CANLI OLDUĞU KOLDA TARANIR. `statik-surekli`de
-    # darbeli/taramalı/reaktif sabitleri hesaba hiç girmez ve "OLCULEMEDI"
-    # çıkar — bu bir aklama DEĞİL, "yanlış kolda baktın" demektir.
+    # Her parametre, etkin olduğu kolda taranır; `statik-surekli`de darbeli,
+    # taramalı ve reaktif sabitleri hesaba girmez ve `OLCULEMEDI` çıkar.
     SENARYOLAR = {"statik": "statik-surekli",
                   "darbeli": "statik-surekli_darbeli",
                   "taramali": "statik-taramali",
@@ -560,11 +417,8 @@ if __name__ == "__main__":
                   "gorev": "gorev-surekli",
                   "birincil": "formasyon-surekli"}
     argv = sys.argv[1:] or ["statik"]
-    # 🔒 `--tohum N` — 16 Eylül 2026 (B5). Beş tohum, bir |Δ| KESTİRİMİ verir
-    # ve o kestirimin kendi hata payı vardır. Eşik eşleştirilmiş çözünürlüğe
-    # bağlandıktan sonra (K-132) eşiğin KIYISINDAKİ kayıtların daha çok
-    # tohumla yeniden ölçülmesi gerekti; sayıyı sabit tutmak o ölçümü
-    # imkânsız kılıyordu. İlk tohum DEĞİŞMEZ, yalnız sayı büyür.
+    # `--tohum N`: eşiğe yakın kayıtlar daha çok tohumla yeniden ölçülebilir.
+    # İlk tohum aynı kalır.
     if "--tohum" in argv:
         i = argv.index("--tohum")
         TOHUMLAR = tuple(range(TOHUMLAR[0], TOHUMLAR[0] + int(argv[i + 1])))

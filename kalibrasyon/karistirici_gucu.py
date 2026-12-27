@@ -1,228 +1,66 @@
-"""
-KARIŞTIRICI ŞİDDETİ — dBm ile değil, ρ (ENGELLENEN BAĞ ORANI) ile.
+"""Karıştırıcı şiddeti: çalışma noktası dBm ile değil ρ (engellenen bağ oranı)
+ile seçilir.
 
 Üretici:
     PYTHONIOENCODING=utf-8 python kalibrasyon/karistirici_gucu.py
 
-🔒 FAZ 4 (K-183) — `--dunya referans_2026`: ölçüt AYNEN korunur (sert kısıt:
-30 tohumda birden fazla çok üyeli bileşen yok · amaç: ρ en büyük). Değişen:
-  · dünya (1:1) ve güç ızgarası — EIRP olarak, `karistirici_taban_dbm` ile
-    (son güç override'ı darbeli sınıfta tepe telafisini atlardı);
-  · ρ kâhin grafiğinde ED SUSTURMASI dâhil (`kahin.py`, K-183): verici
-    kanalı alamıyorsa bağı yok — referans dünyanın baskın etkisi (K-181);
-  · `mesafe` bölümü: güç kaynak bandında SABİT (`v2/14` §4, İHA taşıyıcılı
-    1–5 W), rejim karıştırıcının merkezden uzaklığıyla seçilir;
-  · tohumlar 8 işçili havuzda (yönlü grafik iki kat pahalı).
-Argümansız koşu eski dünyada birebir eskisidir (havuz sırayı değiştirmez:
-tohum sonuçları tohum sırasıyla toplanır).
+    ρ = 1 − (karıştırıcı açıkken kullanılabilir bağ) / (karıştırıcı yokken)
 
-🔴 NEDEN GÜÇLE DEĞİL
-====================
-`senaryolar.KARISTIRICI_GUCU_DBM` sözlüğündeki beş değerin beşi de `None`
-ve bu **bilinçli**: sessiz bir varsayılan, çalışma noktasını ölçmeden
-seçmek olurdu.
+Bir gücün ne kadar bağ yok ettiği alana, yoğunluğa ve yayılım üsteline
+bağlıdır; dBm tek başına bir şey söylemez. ρ kâhin grafiğinde ölçülür
+(`kalibrasyon/kahin.py`: gölgeleme, sönümleme ve karıştırıcı dâhil).
 
-Ama dBm'in kendisi de yanlış birimdir — ÇALIŞMA NOKTASI SEÇERKEN. Bir gücün
-ne kadar ağ yok ettiği alan, yoğunluk ve yayılım üstelinin hepsine bağlıdır;
-−15 dBm tek başına hiçbir şey ifade etmez. Bu yüzden nokta ρ ile seçilir.
+Ölçüt:
 
-🔴 AMA SINIFLARI ρ İLE EŞİTLEMEK DÖNGÜSELDİR — ilk beyanım yanlıştı
-====================================================================
-Bu başlıkta önce *"sınıflar aynı ETKİDE eşitlenmelidir"* yazıyordu. Yanlış:
-ρ bir ETKİDİR, yani bağımlı değişken — deneyin ölçmek istediği şeyin ta
-kendisi. Her sınıfa aynı ρ'yu verdirmek, aramaya çıktığımız mekanizma
-farkını kalibrasyonla SİLMEK olurdu.
+    Kısıt : 30 tohumun hiçbirinde birden fazla çok üyeli bileşen yok (tek tek
+    boğulmuş düğümler serbest)
+    Amaç  : bu kısıt altında ρ'yu en büyük yapmak
 
-🔒 DOĞRU İLKE: eşitleme, karıştırıcının HARCADIĞI şey üzerinden yapılır
-(yayılan **ortalama güç** — bir verici özelliği, bir girdi), BAŞARDIĞI şey
-üzerinden değil. `karistirici.py` bunu zaten böyle yapıyor:
-`surekli_darbeli` görev çevrimini `tepe_telafisi_db` ile telafi eder.
+Karıştırıcının dibinde bağlantısını kaybeden düğüm incelenen olgunun
+kendisidir; ağın iki büyük parçaya ayrılması ise karşılaştırmayı bozar. İlk
+ölçüt ("ulaşılamaz çift yok") ikisini de yasaklıyor ve ρ = 0,058'e, etkisiz bir
+karıştırıcıya götürüyordu. Eski dünyada ayrılma −6 dBm'de başlar:
 
-⚠️ BEYAN EDİLMİŞ TEK ASİMETRİ: `taramali` TEPE gücü eşit tutar, ortalaması
-konak sayısına bölünür (≈ −4,8 dB). Bu bilinçli ve `karistirici.py`de
-gerekçeli — ama bir ŞİDDET farkıdır ve *"taramalı daha zayıf çıktı"*
-bulgusu mekanizmaya tek başına yazılamaz. Ön-kayıtta böyle geçer.
-
-🔒 ρ — ENGELLENEN BAĞ ORANI
-===========================
-    ρ = 1 − (karıştırıcı açıkken kullanılabilir bağ sayısı)
-            ────────────────────────────────────────────
-            (karıştırıcı yokken kullanılabilir bağ sayısı)
-
-Yani *"ağın kaçta kaçı yok edildi"*. Yönlendirmenin karşılaştığı şey budur;
-dBm bir çıktıdır, girdi değil.
-
-⚠️ Ölçüm KÂHİN GRAFİĞİNDE yapılır (`kalibrasyon/kahin.py`): gölgeleme,
-sönümleme ve karıştırıcı dâhil, yeniden denemelerle atlama başarısı
-`ATLAMA_ESIGI`ni geçen bağlar. Kâhinin karıştırıcıyı görmesi 8 Eylül
-2026'da eklendi — öncesinde karıştırılan bölgenin etrafından dolaşmıyordu.
-
-🔴 İLK İLAN EDİLEN ÖLÇÜT YANLIŞ TANIMLIYDI — ve nedeni öğreticidir
-==================================================================
-İlk hâli şuydu: *"statik kolda 30 tohumun hiçbirinde ulaşılamaz çift yok."*
-Tarama onu −24 dBm'e, yani **ρ = 0,058**'e götürdü — bağların %6'sı. O
-karıştırıcı hiçbir şey yapmıyor ve deney yine *"fark yok"* derdi.
-
-Sorun eşikte değil, TANIMDA: *"ulaşılamaz çift"* iki farklı olguyu tek
-kovaya koyuyordu.
-
-  1. Karıştırıcının dibinde kalıp **boğulan bir düğüm** — bu, incelediğimiz
-     olgunun ta kendisi. Gerçek bir İHA da karıştırıcının yanında bağlantısını
-     kaybeder ve yönlendirme onu kurtaramaz.
-  2. Ağın **iki büyük parçaya ayrılması** — asıl confound. O zaman bütün
-     protokoller eşit çöker ve ölçülen şey yönlendirme değil bölünme olur.
-
-Ölçüt ikisini de yasaklıyordu; oysa yalnız (2) confound. Yani ölçüt,
-İNCELEDİĞİMİZ OLGUYU yasaklıyordu — bu bir şartname hatasıdır, hoşa gitmeyen
-bir sonucu gevşetmek değil. Testi sonuçtan bağımsızdır ve taramaya bakmadan
-da sorulabilirdi.
-
-🔒 ÖLÇÜLDÜ (bileşen yapısı, açılmadan sonra):
-
-    güç    ulaşılabilirlik  en büyük bileşen  ÇOK ÜYELİ bileşen  yalnız düğüm
+    güç    ulaşılabilirlik  en büyük bileşen  çok üyeli bileşen  yalnız düğüm
     −15         1,000            1,000                1              0,0
-    −12         0,942            0,970                1              1,2   ← boğulma
-     −9         0,876            0,935                1              2,6   ← boğulma
-     −6         0,647            0,760              **2**            3,2   ← AYRILMA
+    −12         0,942            0,970                1              1,2
+     −9         0,876            0,935                1              2,6
+     −6         0,647            0,760                2              3,2
 
-Ayrılma ancak −6 dBm'de başlıyor; öncesinde ağ bölünmüyor, yalnız birkaç
-düğüm boğuluyor.
+Sınıflar ρ ile eşitlenmez, çünkü ρ ölçülen etkidir. Eşitlenen, karıştırıcının
+yaydığı ortalama güçtür; `surekli_darbeli` görev çevrimini `tepe_telafisi_db`
+ile telafi eder. Tek istisna `taramali`dır: tepe gücü eşit tutar, ortalaması
+konak sayısına bölünür (≈ −4,8 dB).
 
-🔒 YENİDEN FORMÜLASYON — SIFIR SERBEST PARAMETRE
-================================================
-    Sert kısıt : 30 tohumun hiçbirinde BİRDEN FAZLA ÇOK ÜYELİ bileşen yok
-                 (tek tek boğulmuş düğümler SERBEST — olgunun kendisi)
-    Amaç       : bu kısıt altında ρ'yu EN BÜYÜK yapmak
+Sınıf başına ρ (−15 dBm taban, 30 tohum × 9 an; eski dünya):
 
-Eşik gevşetilmedi: yanlış tanımlanmış bir kısıt DOĞRU TANIMLANDI. Yeni
-ölçütün de sıfır serbest parametresi var — "birden fazla çok üyeli bileşen"
-bir sayı değil, bir yapı sorusudur.
-
-**Neden ρ amaç:** yönlendirmenin zorlanması gerekir. ρ küçükse karıştırıcı
-etkisiz kalır ve yine ölçülecek bir şey olmaz.
-
-🔒 Bu ölçüt, alan büyüklüğü seçiminde kullanılanın AYNISIDIR
-(`calisma_noktasi.py`) ve aynı sebeple: sert kısıt bağlantılılık, amaç
-zorluk. Aynı mantığı iki yerde farklı uygulamak, ikisinin ayrışması demek
-olurdu.
-
-⚠️ ÇAPRAZ KONTROL YAPILDI — ve iki şeyi karıştırdığımı gösterdi
-===============================================================
-Beklenti şuydu: *"harp altında ilk şokta %50'nin altına düşer, mesh tepki
-verince %70–80'e çıkabilmeli."*
-
-⚠️ ÖLÇÜM 3 TOHUMLUK — GEÇİCİ, SONUÇ SATIRI DEĞİL (8 Eylül 2026 denetimi):
-    kâhin PDR: temiz 0,998  →  karıştırılmış **0,959**
-    tohumlar arası yayılım: 0,989 · 0,994 · **0,894** — büyük.
-
-🔴 Kural 8 sonuç için ≥30 tohum istiyor; bu sayı bir ÇAPRAZ KONTROLDÜR ve
-sonuç satırına giremez. Yayılım ortalamanın kendisiyle kıyaslanabilir
-mertebede olduğu için "%95,9" tek başına okunmamalıdır.
-
-🔴 VE 8 EYLÜL'E KADAR ÜRETİCİSİ YOKTU — kural 7 çiğnenmişti. `pdr_tavani.py`
-üç bölümünde de yalnız `-yok` kolunu koşuyordu; bu sayıyı üreten hiçbir
-betik depoda yoktu. Artık var:
-    Üretici: `python kalibrasyon/pdr_tavani.py 4`      (3 tohum, geçici)
-    Sonuç için: `python kalibrasyon/pdr_tavani.py 4x30`
-
-🔒 YENİ ÜRETİCİ ESKİ SAYIYI DOĞRULUYOR (tohum 1000): temiz 1,000 →
-karıştırılmış **0,988**; eski kayıttaki ilk tohum 0,989 idi. Yani kurulum
-eşleşiyor ve 0,959'luk ORTALAMA tek bir aykırı tohumun (0,894) eseri.
-Bu, "3 tohum yetmez" uyarısını güçlendiriyor — sayı değil, YAYILIM sorun.
-
-🔴 Yani bağların **dörtte birini** yok etmek, mükemmel yönlendirmeyle
-yalnız **4 puana** mal oluyor. Ağın yedekliliği yetiyor: kâhin deliğin
-etrafından dolaşıyor. *Bağ yok etmek ≠ teslim kaybı.*
-
-🔒 Bu bir çelişki DEĞİL — karşılaştırılan şeyler yanlıştı. Beklenen %70–80
-bir PROTOKOLÜN performansını tarif ediyor, ulaşılabilir tavanı değil. Tavan
-0,96 iken bir protokol 0,75'e ulaşıyorsa aradaki 21 puan **protokolün
-körlüğüdür** — ve ölçmek istediğimiz şey tam olarak odur.
-
-⭐ Ayırt etme için geniş manevra alanı var: farklı güçlerde kâhin tavanı
-0,44 ile 0,96 arasında geziyor, protokoller o aralıkta ayrışacak.
-
-🔴 AMA ÖLÇÜLMÜŞ BİR GERGİNLİK VAR ve kayda geçer:
-Tavanı %70–80'e indirmek karıştırıcıyı ~−9 dBm'e çıkarmayı gerektirir; orada
-30 tohumun **9'unda ağ AYRILIYOR**. Yani *"tavan %70–80 olsun"* ile *"ağ
-bölünmesin"* **aynı anda sağlanamaz**. Bu bir tercih değil, bu ağın
-yedekliliğinin ölçülmüş bir sonucudur. Sert kısıt bağlantılılık olduğu için
-tavan yüksek kalır ve fark protokollerden gelir.
-
-🔴 ρ HER SINIFTA OKUNAMAZ — kodu okuyarak doğrulandı, varsayılmadı
-==================================================================
-ρ, TRAFİKSİZ bir kanal grafiği probunda ölçülür. Beş sınıfın dördünün zaman
-yapısı var ve prob onları eşit görmüyor:
-
-| sınıf | `acik_mi` neye bakar | probda ρ |
-|---|---|---|
-| `surekli` | hep açık | ✔ temiz — çalışma noktası BUNUNLA seçildi |
-| `surekli_darbeli` | 2,7 s periyot · %50 | ⚠️ sabit anlar periyotla ÖRTÜŞÜR |
-| `reaktif` | `ortam.aktif(t)` | 🔴 **yapısal olarak 0** — probda iletim yok |
-| `aldatici` | çerçeve+DIFS ≈ %98 | ⚠️ yanlış şeyi ölçer (zararı CSMA'da) |
-| `taramali` | hash'li konak · 1/3 | ✔ istatistiksel |
-
-🔒 ÖLÇÜLDÜ — beş sınıf, hepsi −15,0 dBm TABAN gücünde, 30 tohum × 9 an:
-
-    sınıf              açık   ort_dBm     ρ    boğulan  AYRILAN
+    sınıf              açık   ort_dBm     ρ    boğulan  ayrılan
     surekli           1,000     −15,0  0,258     0,13     0/30
-    surekli_darbeli   0,499     −15,0  0,169     0,21     1/30  🔴
+    surekli_darbeli   0,499     −15,0  0,169     0,21     1/30
     reaktif           0,000        −∞  0,000     0,00     0/30
     aldatici          0,978     −15,1  0,258     0,13     0/30
     taramali          0,325     −19,9  0,081     0,04     0/30
 
-⭐ `aldatici` ile `surekli` KANAL GRAFİĞİNDE TIPATIP AYNI. Bu bir kusur
-değil, EŞLEŞTİRİLMİŞ KARŞITLIK: bağ hasarı sabit tutulmuş, tek fark CSMA
-görünürlüğü. İkisinin farkı saf kanal-erişim etkisidir ve bu, tehdit
-modelindeki en temiz kontrastır.
+ρ trafiksiz bir kanal grafiğinde ölçülür ve her sınıfta aynı şeyi söylemez:
+`reaktif` yalnız birileri iletirken yayar, ρ'su tanım gereği 0'dır;
+`aldatici`nın asıl etkisi CSMA'dadır, kanal grafiğinde `surekli` ile aynıdır.
 
-🔴 DARBELİ KOL SERT KISITI 1/30 TOHUMDA ÇİĞNEDİ — ve nedeni fiziktir
-====================================================================
-Eşit ORTALAMA güç, eşit TEPE güç demek değildir: darbeli %50 görev
-çevriminde tepesini +3,01 dB yükseltir. Açıkken yok ettiği bağ oranı
-0,169 × 9/4 = **0,380** (sürekli 0,258). Yani eşit ortalama güçle eşitlemek,
-sert kısıtın her sınıfta sağlanacağını GARANTİ ETMİYOR.
+Darbeli sınıf 1/30 tohumda kısıtı çiğner, çünkü tepe gücü +3,01 dB daha
+yüksektir. Ayrılma yalnız açık evrededir ve en çok 1,35 s sürer; en hızlı taban
+protokolün rota geçersizleme süresinden (AODV 3 s, RFC 3561) kısa olduğu için
+kabul edilir. Darbe süresi 3 s'yi aşarsa bu gerekçe geçersizdir.
 
-⚠️ ÖLÇÜT SONUCA GÖRE EĞİLMEDİ — ZAMAN ANLAMI NETLEŞTİRİLDİ, ve iki ölçüm
-bunu iddia değil OLGU yaptı:
+Kâhin PDR'si karıştırma altında 0,998'den 0,959'a iner (3 tohum, çapraz
+kontrol; `python kalibrasyon/pdr_tavani.py 4`): ağın yedekliliği bağ kaybının
+çoğunu karşılar.
 
-  1. Temiz grafik **30 tohumun 30'unda tek parça**. Karıştırıcı kapanınca
-     ağın bütünleşmesi garanti, şans değil.
-  2. Ayrılan tek tohum 1028 ve dört örneğinin dördü de darbe fazı < 1,35 —
-     yani HEPSİ AÇIK EVREDE. Kapalı evrede hiç ayrılma yok.
+Örnek anları 15,6 s aralıklıdır; 15,6 mod 2,7 = 2,1 = 7 × 0,3 ve gcd(7, 9) = 1
+olduğundan dokuz an darbe fazını düzgün örter.
 
-Dolayısıyla ayrılmanın süresi yapısal olarak **en çok 1,35 s**dir. AODV'nin
-`ACTIVE_ROUTE_TIMEOUT`u 3 s (RFC 3561) — en hızlı taban çizgisinin rota
-geçersizleme zamanı. Ayrılma o zamandan kısa olduğu için hiçbir protokol
-KARARLI bir bölünmüş topoloji göremez; gördüğü şey bir bağ arızası salvosudur.
-
-🔒 KISITIN NETLEŞMİŞ HÂLİ (sıfır serbest parametre, dış çıpası RFC 3561):
-    Hiçbir kolda, bölünmüş topoloji EN HIZLI TABAN ÇİZGİSİNİN ROTA
-    GEÇERSİZLEME SÜRESİNDEN uzun sürmeyecek.
-
-Sürekli karıştırıcı için bu, eski hâliyle AYNI şeydir (orada bir ayrılma
-sonsuza kadar sürer). Fark yalnız zamanla değişen sınıflarda ortaya çıkar —
-eski hâli onlar için hiç tanımlanmamıştı, tıpkı "ulaşılamaz çift"in boğulma
-ile bölünmeyi ayırmaması gibi.
-
-⚠️ NE ZAMAN YAZILDIĞI: bu netleştirme 1/30 sonucu GÖRÜLDÜKTEN SONRA yazıldı
-ve bu kayda geçer. Yapıdan önce de sorulabilirdi — dört sınıfın zaman yapısı
-olduğunu kod okumasıyla ZATEN saptamıştım, *"karıştırıcı kapanıyorsa
-'ayrılma yok' ne demek"* sorusunu o an sormayı atladım.
-
-🔴 YANLIŞLAMA KOŞULU: darbe süresi AODV'nin 3 s'sini aşarsa bu gerekçe
-ÇÖKER ve taban gücü düşürülmek zorundadır. `darbe_periyodu_s` ya da
-`darbe_gorev_cevrimi` duyarlılık denetiminde oynatılırken bu SINANIR.
-
-🔴 REAKTİF'İN ρ'SI SIFIR ÇIKARSA BU BİR KUSUR DEĞİL, TANIMDIR: reaktif
-karıştırıcı yalnız birileri iletirken vardır. Zararı ancak protokol koşarken
-görülür — bu yüzden onun şiddeti Faz 2'de trafikli ölçümle raporlanır.
-
-⚠️ ÖRTÜŞME (aliasing) DÜZELTİLDİ: örnek anları 15,6 s aralıklı seçildi.
-15,6 mod 2,7 = 2,1 = 7×0,3 ve gcd(7, 9) = 1 olduğundan dokuz an, darbe
-fazını [0; 2,7) aralığına DÜZGÜN dağıtır — şansa değil sayı teorisine
-dayanır. Eski üç sabit an darbeliyi %50 yerine %67 açık yakalıyordu.
-Ölçütü değil, ÖLÇÜM ARACINI düzeltiyor.
+`--dunya referans_2026` (K-183): ölçüt aynıdır. Dünya, güç ızgarası (EIRP,
+`karistirici_taban_dbm`) ve ED susturması (`kahin.py`) değişir; `mesafe`
+bölümünde güç kaynak bandında sabittir (`v2/14` §4), rejim karıştırıcının
+merkezden uzaklığıyla seçilir. Tohumlar 8 işçili havuzda koşar.
 """
 
 from __future__ import annotations
@@ -246,36 +84,26 @@ from kalibrasyon.kahin import KanalGrafigi  # noqa: E402
 from kalibrasyon import dunya_secimi as DS  # noqa: E402
 
 ISCI = 8
-# 🔒 K-186 — BÜYÜK BÖLÜNME: ikinci bileşen ≥ bir MÜFREZE (N/10 = 4 İHA;
-# `gorev_grup_sayisi` 10 × 4 üye). Sert kısıtın gerekçesi "ağın İKİ BÜYÜK
-# parçaya ayrılması"ydı; operasyon tanımı ("birden fazla çok üyeli
-# bileşen") seyrek referans ağında kenardan kopan 2–3 düğümlük grubu da
-# bölünme sayıyordu (35 km, yer aileleri: ulaşılabilirlik 0,97–0,99 iken
-# 15–19/30 "ayrılma"). Küçük kopuk grup boğulmadır — olgunun kendisi.
-# Eski sütun (`AYRILAN`) yanında basılmaya devam eder, gizlenmez — ama
-# referans dünyada (yönlü grafik) BFS kümeleriyle sayıldığı için
-# güvenilmezdir; büyük bölünme GÜÇLÜ bağlı bileşenlerden (`kahin.ozet`).
+# Büyük bölünme (K-186): ikinci bileşen en az bir müfreze (N/10 = 4 İHA).
+# Seyrek referans ağında kenardan kopan 2-3 düğümlük grup bölünme sayılmaz.
+# Eski sütun (`AYRILAN`) da basılır ama yönlü grafikte BFS kümelerinden
+# sayıldığı için güvenilmezdir; büyük bölünme güçlü bağlı bileşenlerden okunur
+# (`kahin.ozet`).
 BUYUK_BOLUNME_ORANI = 0.10
-# Faz 4 (K-183): referans güç ızgarası (EIRP, dBm) — 100 mW … 50 W; `v2/14`
-# §4'ün kaynak bandının tamamı: İHA taşıyıcılı 1–5 W (30–37) · taşınabilir
-# 10 W (40) · araç 50 W (47).
+# Referans güç ızgarası (EIRP, dBm), 100 mW - 50 W (`v2/14` §4): İHA taşıyıcılı
+# 1-5 W (30-37), taşınabilir 10 W (40), araç 50 W (47).
 GUCLER_REFERANS = (20.0, 25.0, 30.0, 33.0, 37.0, 40.0, 44.0, 47.0)
-# Mesafe ızgarası: karıştırıcının alan merkezinden +x yönünde uzaklığı, ALAN
-# KENARININ YARISI cinsinden (0 = merkez, 1 = kenar, >1 = alan dışı).
+# Mesafe ızgarası: karıştırıcının alan merkezinden +x yönünde uzaklığı, alan
+# kenarının yarısı cinsinden (0 merkez, 1 kenar, >1 alan dışı).
 MESAFE_ORANLARI = (0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5)
 
-TOHUMLAR = range(1000, 1030)          # 30 tohum — ölçütün gerektirdiği
+TOHUMLAR = range(1000, 1030)          # ölçütün gerektirdiği 30 tohum
 
-# 🔒 ÖRTÜŞMEYİ KIRAN ANLAR — adım 15,6 s. 15,6 mod 2,7 = 2,1 = 7×0,3 ve
-# gcd(7, 9) = 1 olduğu için dokuz an, darbe fazını 0,3'ün dokuz katına —
-# yani [0; 2,7) aralığına DÜZGÜN — oturtur. Şansa değil, sayı teorisine
-# dayanır. Sabit aralıklı üç an (200/260/310) darbeliyi %50 yerine %67
-# açık yakalıyordu; 15,7'lik ilk denemem ise %33'e düşürüyordu.
-ORNEK_ANLARI = tuple(200.0 + k * 15.6 for k in range(9))   # 200,0 … 324,8 s
+# Dokuz an, 15,6 s aralıkla: darbe fazını (2,7 s periyot) düzgün örter (modül
+# başlığı).
+ORNEK_ANLARI = tuple(200.0 + k * 15.6 for k in range(9))   # 200,0 - 324,8 s
 
-# 🔒 Sınıf listesi KAYNAĞINDAN türetilir, elle yazılmaz. Elle yazılmıştı ve
-# ayrışmıştı: burada `darbeli`, tabloda `surekli_darbeli`. Yalnız `surekli`
-# koştuğum için hiç ateşlenmedi — sıra o sınıfa gelseydi KeyError verirdi.
+# Sınıf listesi kaynağından türetilir.
 SINIFLAR = tuple(s for s in KARISTIRICI_SINIFLARI if s != "yok")
 
 
@@ -285,7 +113,7 @@ def _graf_ozeti(senaryo: str, tohum: int, guc_dbm: float | None,
                 ) -> dict[str, float]:
     ek: dict[str, object] = {}
     if guc_dbm is not None:
-        # K-183: referansta TABAN güç (tepe telafisi korunur)
+        # K-183: referansta taban güç (tepe telafisi korunur)
         ek["karistirici_taban_dbm" if DS.referans_mi()
            else "karistirici_guc_override_dbm"] = guc_dbm
     if aile is not None:
@@ -299,8 +127,8 @@ def _graf_ozeti(senaryo: str, tohum: int, guc_dbm: float | None,
 
 
 def _tohum_olcusu(is_) -> tuple[list, list, list, bool, bool, float]:
-    """Havuz işçisi (K-183) — bir tohumun dokuz anı. 🔒 Modül düzeyinde
-    (Windows `spawn`); dünya seçimi ortamdan devralınır."""
+    """Havuz işçisi: bir tohumun dokuz anı (K-183). Windows `spawn` için modül
+    düzeyindedir; dünya seçimi ortamdan devralınır."""
     senaryo, tohum, guc_dbm, aile, konum, anlar = is_
     temiz = _graf_ozeti("statik-yok", tohum, None, anlar[0])
     rho, ulas, yalniz = [], [], []
@@ -315,8 +143,8 @@ def _tohum_olcusu(is_) -> tuple[list, list, list, bool, bool, float]:
                    if temiz["derece"] else 0.0)
         ulas.append(o["ulasilabilirlik"])
         yalniz.append(o["yalniz_dugum"])
-        # 🔴 SERT KISIT: birden fazla ÇOK ÜYELİ bileşen = AYRILMA.
-        # Tek tek boğulmuş düğümler ayrılma DEĞİLDİR.
+        # Birden fazla çok üyeli bileşen ayrılmadır; tek tek boğulmuş düğümler
+        # değildir.
         if o["cok_uyeli_bilesen"] > 1.0:
             ayrildi = True
     return rho, ulas, yalniz, ayrildi, buyuk, en_buyuk_min
@@ -325,8 +153,7 @@ def _tohum_olcusu(is_) -> tuple[list, list, list, bool, bool, float]:
 def _olc_tohumlar(senaryo: str, guc_dbm: float | None, aile: str | None,
                   konum: tuple[float, float] | None = None
                   ) -> dict[str, float]:
-    """Tohumlar havuzda; sonuçlar TOHUM SIRASIYLA toplanır (`map`), yani
-    ortalama sırayla birebir tek işçili koşuyla aynı."""
+    """Tohumlar havuzda koşar, sonuçlar tohum sırasıyla toplanır."""
     isler = [(senaryo, tohum, guc_dbm, aile, konum, ORNEK_ANLARI)
              for tohum in TOHUMLAR]
     with Pool(ISCI) as havuz:
@@ -337,25 +164,22 @@ def _olc_tohumlar(senaryo: str, guc_dbm: float | None, aile: str | None,
     return {"rho": ist.mean(rho), "ulasilabilirlik": ist.mean(ulas),
             "yalniz_dugum": ist.mean(yalniz),
             "ayrilan_tohum": float(sum(s[3] for s in sonuc)),
-            # K-186: büyük bölünmeli tohum ve en kötü anın en büyük bileşeni
+            # K-186: büyük bölünmeli tohum sayısı ve en kötü anın en büyük
+            # bileşeni
             "buyuk_ayrilan_tohum": float(sum(s[4] for s in sonuc)),
             "en_buyuk_min": min(s[5] for s in sonuc)}
 
 
 def olc(sinif: str, guc_dbm: float | None,
         konum: tuple[float, float] | None = None) -> dict[str, float]:
-    """Bir sınıf ve güçte ρ, bağlantılılık ve BİLEŞEN YAPISI."""
+    """Bir sınıf ve güçte ρ, bağlantılılık ve bileşen yapısı."""
     return _olc_tohumlar(f"statik-{sinif}", guc_dbm, None, konum)
 
 
-# 🔒 K-259 (2 Aralık 2026) · iki kapsam duyarlılığı — TEK bir ailenin ρ'su
-# güç ızgarasında. Ölçü ve sütunlar `arsiv/teshis/faz4_2026-09-26/
-# b_aile_guc.py`nin aynısıdır (`_olc_tohumlar`, statik kol, sürekli sınıf,
-# 30 tohum × 9 an); referansın derin sızma ρ'su 0,173 o betiğin 40 dBm
-# satırıdır (`b2_aile_guc_33km.txt`). Alan, düğüm sayısı ve ek kayıp
-# `--alan`, `--dugum`, `--ek-kayip` ile verilir (`dunya_secimi`, havuz
-# işçileri ortamdan devralır); ızgara `--gucler a,b,c` ile değişir. Güç,
-# referans dünyada TABAN güçtür (`_graf_ozeti`), koşular da onu kullanır.
+# K-259: kapsam duyarlılığı için tek bir ailenin ρ'su güç ızgarasında (statik
+# kol, sürekli sınıf, 30 tohum × 9 an). Alan, düğüm sayısı ve ek kayıp
+# `--alan`, `--dugum`, `--ek-kayip` ile, ızgara `--gucler a,b,c` ile verilir.
+# Güç referans dünyada taban güçtür.
 TARAMA_AILESI = "derin_sizma"
 
 
@@ -403,20 +227,17 @@ def tarama(sinif: str = "surekli", gucler=None) -> None:
               f"{'GECER' if gecti else 'kalir':>8}")
     print()
     if secilen is None:
-        print("  🔴 HICBIR GUC OLCUTU SAGLAMADI — tarama araligi zayif")
+        print("  HICBIR GUC OLCUTU SAGLAMADI — tarama araligi zayif")
         print("     guclere dogru genisletilmeli.")
     else:
         guc, rho = secilen
-        print(f"  🟢 SECILEN: {guc:.1f} dBm  ·  rho = {rho:.3f}")
+        print(f"  SECILEN: {guc:.1f} dBm  ·  rho = {rho:.3f}")
         print("     Agin AYRILMADIGI EN GUCLU karistirici.")
-        print("     ⚠️ Sayi ELLE KONMADI: sert kisit ile amacin kesistigi nokta.")
+        print("     Sayi ELLE KONMADI: sert kisit ile amacin kesistigi nokta.")
 
 
 def _taban_dbm(sinif: str) -> float:
-    """Rapor başlığının taban gücü — SEÇİLİ dünyadan (K-186). Eskiden
-    `senaryolar.KARISTIRICI_GUCU_DBM`den okunuyordu ve referans dünyada
-    ölçülen 30 dBm yerine −15 dBm yazıyordu (ölçüm doğruydu, başlık
-    yanlıştı)."""
+    """Rapor başlığının taban gücü, seçili dünyadan (K-186)."""
     if DS.referans_mi():
         return DS.konfig(kol="rho", senaryo=f"statik-{sinif}",
                          tohum=1000).karistirici_taban_dbm
@@ -424,18 +245,14 @@ def _taban_dbm(sinif: str) -> float:
 
 
 def _acik_orani(sinif: str) -> tuple[float, float]:
-    """Sınıfın örnek anlarında AÇIK kalma oranı ve yayılan ortalama güç.
-
-    🔒 ρ'nun okunabilir olup olmadığını söyleyen tanıdır. Açık oranı ~0 ise
-    ölçülen ρ o sınıfın şiddetini DEĞİL, yalnız prob koşullarını yansıtır.
-    """
-    # 🔒 OVERRIDE YOK — güç `senaryolar.KARISTIRICI_GUCU_DBM`den okunur.
-    # Zorunlu: override darbeli sınıfta tepe telafisini atlar ve "aynı
-    # ortalama güç" eşitlemesini kırar; `Konfig` bunu zaten yasaklıyor.
+    """Sınıfın örnek anlarında açık kalma oranı ve yayılan ortalama güç. Açık
+    oranı ~0 ise ρ o sınıfın şiddetini göstermez."""
+    # Güç `senaryolar.KARISTIRICI_GUCU_DBM`den okunur; override darbeli sınıfta
+    # tepe telafisini atlardı.
     kfg = DS.konfig(kol="rho", senaryo=f"statik-{sinif}", tohum=1000)
     kar = kurulum_yap(kfg).kanal.karistirici
     dogrula(kar is not None, f"'{sinif}' icin karistirici kurulmadi")
-    # İnce ızgara — açık oranı, örnek anlarından değil sürekli taramadan.
+    # İnce ızgara: açık oranı örnek anlarından değil sürekli taramadan.
     izgara = [150.0 + k * 0.01 for k in range(20_000)]      # 150 → 350 s
     acik = sum(kar.acik_mi(t) for t in izgara) / len(izgara)
     import math
@@ -445,17 +262,14 @@ def _acik_orani(sinif: str) -> tuple[float, float]:
 
 
 def sinif_raporu() -> None:
-    """🔒 ρ'yu SONUÇ olarak raporlar — hedef olarak DEĞİL.
-
-    Güç beş sınıfta da aynıdır (`senaryolar.KARISTIRICI_GUCU_DBM`); burada
-    okunanlar o tek gücün sınıf mekanizmasına göre ne yaptığıdır.
-    """
+    """Sınıf başına ρ'yu raporlar. Taban güç beş sınıfta da aynıdır
+    (`senaryolar.KARISTIRICI_GUCU_DBM`); fark sınıf mekanizmasındandır."""
     print("=" * 78)
     taban = _taban_dbm("surekli")
     print(f"SINIF RAPORU — hepsi {taban:.1f} dBm TABAN gucunde "
           f"(senaryolar.KARISTIRICI_GUCU_DBM)")
     print("=" * 78)
-    print("  🔒 rho bir SONUCTUR, hedef degil. Siniflar YAYILAN ORTALAMA")
+    print("  rho bir SONUCTUR, hedef degil. Siniflar YAYILAN ORTALAMA")
     print("     GUC uzerinden esitlenir; etkiyi esitlemek dongusel olurdu.")
     print(f"  {len(list(TOHUMLAR))} tohum x {len(ORNEK_ANLARI)} an "
           f"(darbe fazi duzgun ortulu)\n")
@@ -465,9 +279,9 @@ def sinif_raporu() -> None:
         acik, ort = _acik_orani(sinif)
         s = olc(sinif, None)
         if acik < 0.01:
-            yorum = "🔴 HAYIR"
+            yorum = "HAYIR"
         elif sinif == "aldatici":
-            yorum = "⚠️ eksik"
+            yorum = "eksik"
         else:
             yorum = "evet"
         ort_yazi = "—∞" if ort == float("-inf") else f"{ort:>9.1f}"
@@ -476,20 +290,17 @@ def sinif_raporu() -> None:
               f"{int(s['ayrilan_tohum']):>6}/{len(list(TOHUMLAR))} "
               f"{yorum:>15}")
     print()
-    print("  🔴 'reaktif' icin acik orani 0 BEKLENIR: trafiksiz probda")
+    print("  'reaktif' icin acik orani 0 BEKLENIR: trafiksiz probda")
     print("     patlayacagi bir iletim yoktur. Kusur degil, TANIM.")
-    print("  ⚠️ 'aldatici' icin rho eksiktir: zarari CSMA'yi mesgul etmek,")
+    print("  'aldatici' icin rho eksiktir: zarari CSMA'yi mesgul etmek,")
     print("     ve o kanal grafiginde gorunmez.")
 
 
-
 def _aile_gucu(aile: str) -> tuple[int, float]:
-    """Ailenin üye sayısı ve TOPLAM ORTALAMA güç payı.
+    """Ailenin üye sayısı ve toplam ortalama güç payı.
 
-    🔒 Eşitleme burada DOĞRULANIR, varsayılmaz: `tehdit.py::_guc_payi`
-    1/(K × açık oranı) verdiği için toplam ortalama payın her ailede 1,0
-    çıkması gerekir. Çıkmazsa aileler farklı ŞİDDETTE demektir ve
-    "aile X daha kötü" bulgusu mekanizmaya yazılamaz.
+    `tehdit.py::_guc_payi` 1/(K × açık oranı) verdiği için toplam pay her
+    ailede 1,0 olmalıdır; değilse aileler farklı şiddettedir.
     """
     kfg = DS.konfig(kol="rho", senaryo="statik-surekli", tohum=1000,
                     tehdit_senaryosu=aile)
@@ -506,46 +317,32 @@ def _aile_gucu(aile: str) -> tuple[int, float]:
 
 
 def olc_aile(aile: str, sinif: str = "surekli") -> dict[str, float]:
-    """Bir ailede ρ, bağlantılılık ve BİLEŞEN YAPISI.
+    """Bir ailede ρ, bağlantılılık ve bileşen yapısı.
 
-    `olc` ile aynı gövde; tek fark karıştırıcı kümesinin biçimi. Temiz
-    referans grafiği aileden BAĞIMSIZDIR (karıştırıcı yok), bu yüzden
-    aileler arası ρ karşılaştırması aynı paydayı kullanır.
+    `olc` ile aynı gövde; yalnız karıştırıcı kümesinin biçimi değişir. Temiz
+    referans grafiği aileden bağımsızdır, payda ortaktır.
     """
     return _olc_tohumlar(f"statik-{sinif}", None, aile)
 
 
 def aile_raporu(sinif: str = "surekli") -> bool:
-    """🔒 C2'nin YENİ parçası — tehdit AİLELERİ sert kısıtta sınanır.
+    """Tehdit ailelerini aynı kısıtta sınar; sonuç çıkış kodunu belirler.
 
-    Ölçüt DEĞİŞMEDİ (`karistirici_gucu.py` yeniden formülasyonu):
-        Sert kısıt : 30 tohumun hiçbirinde BİRDEN FAZLA ÇOK ÜYELİ bileşen yok
-        Amaç       : bu kısıt altında ρ en büyük
-
-    ⚠️ Ailelerde kısıt DAHA SERTTİR ve sebebi zaman yapısıdır: keskinleşmiş
-    hâl *"bölünme en hızlı tabanın rota geçersizleme süresinden (3 s, RFC
-    3561) uzun sürmesin"* diyor. `cephe_hatti` sürekli yayar — orada bir
-    bölünme KALICIDIR. Çevrimli ailelerde açık evre 15 s, yine 3 s'in çok
-    üstünde. Yani bu ailelerde tek bir örnek anında görülen bölünme bile
-    kısıtı çiğner.
-
-    🔒 `surekli` sınıfı seçilir: ρ yalnız onda temiz okunur (sınıf raporu).
-
-    🔒 VERDİKT DÖNER — 16 Eylül 2026. Bu bölüm bir KAPIDIR (doğrulama listesi
-    #5b) ama verdikti yalnız ekrana basıyordu ve süreç her hâlükârda 0 ile
-    çıkıyordu. Kırmızı yanan bir kapı "geçti" gibi okunuyordu; 8–12 dakikalık
-    bir çıktının içindeki tek satırlık `KALIR` eninde sonunda kaçırılır.
-    Projenin kendi dersinin ikizi: *okunmayan kapı da kapı değildir.*
+    Ailelerde kısıt daha serttir: `cephe_hatti` sürekli yayar, çevrimli
+    ailelerde açık evre 15 s'dir; ikisi de en hızlı tabanın rota geçersizleme
+    süresinden (3 s) uzundur. Bu yüzden tek bir örnek anında görülen bölünme
+    kısıtı çiğner. ρ yalnız `surekli` sınıfında temiz okunduğu için o
+    kullanılır.
     """
     print("=" * 78)
     taban = _taban_dbm(sinif)
     print(f"AILE RAPORU — bes tehdit ailesi, hepsi {taban:.1f} dBm TABAN "
           f"toplam gucunde")
     print("=" * 78)
-    print("  🔒 SERT KISIT: 30 tohumun hicbirinde BIRDEN FAZLA COK UYELI")
+    print("  SERT KISIT: 30 tohumun hicbirinde BIRDEN FAZLA COK UYELI")
     print("     bilesen YOK. Ailelerde bolunme 3 s'den (RFC 3561) uzun")
     print("     surer, cunku acik evre 15 s ya da sureklidir.")
-    print("  🔒 rho bir SONUCTUR, hedef degil: aileler YAYILAN ORTALAMA GUC")
+    print("  rho bir SONUCTUR, hedef degil: aileler YAYILAN ORTALAMA GUC")
     print("     uzerinden esitlenir. Asagidaki 'pay' sutunu bunu DOGRULAR.")
     print(f"  {len(list(TOHUMLAR))} tohum x {len(ORNEK_ANLARI)} an")
     print()
@@ -561,43 +358,33 @@ def aile_raporu(sinif: str = "surekli") -> bool:
         print(f"  {aile:>14} {k:>3} {pay:>11.3f} {s['rho']:>7.3f} "
               f"{s['ulasilabilirlik']:>7.3f} {s['yalniz_dugum']:>8.2f} "
               f"{int(s['ayrilan_tohum']):>6}/{len(list(TOHUMLAR))} "
-              f"{'GECER' if gecti else '🔴 KALIR':>8}")
+              f"{'GECER' if gecti else 'KALIR':>8}")
     print()
     print("  'toplam pay' her ailede 1,000 olmali — esitleme dogrulamasi.")
     if bozan:
-        print(f"  🔴 SERT KISITI CIGNEYEN AILE(LER): {', '.join(bozan)}")
+        print(f"  SERT KISITI CIGNEYEN AILE(LER): {', '.join(bozan)}")
         print("     Bu bir BULGUDUR: o ailede ag boluniyor ve olculen sey")
         print("     yonlendirme degil bolunme olur. Karar ogrenciye gider.")
     else:
-        print("  🟢 BES AILE DE SERT KISITI GECIYOR — calisma noktasi,")
+        print("  BES AILE DE SERT KISITI GECIYOR — calisma noktasi,")
         print("     tehdit kumesi eklendikten SONRA da gecerli.")
     return not bozan
 
 
-
-# 🔒 AÇIK EVREYE KİLİTLENMİŞ ANLAR — `ORNEK_ANLARI` darbeli SINIFIN 2,7 s
-# periyoduyla örtüşmeyi kırmak için seçilmişti; çevrimli AİLELERİN periyodu
-# 30 s ve o ızgarada 9 anın yalnız 4'ü açık evreye düşüyor. Bölünme yalnız
-# açık evrede olabilir (kapalıyken karıştırıcı hiç yok), dolayısıyla karma
-# ızgarada okunan "ayrılan tohum" bir ALT SINIRDIR. Burada dokuzu da açık:
-# üç AYRI çevrim × evre başı/ortası/sonu.
+# Çevrimli ailelerin periyodu 30 s'dir ve `ORNEK_ANLARI`nın yalnız 4'ü açık
+# evreye düşer; bölünme yalnız açık evrede olabilir. Burada dokuz anın hepsi
+# açıktır: üç çevrim × evre başı, ortası, sonu.
 ACIK_EVRE_ANLARI = tuple(150.0 + 30.0 * m + u
                          for m in (2, 3, 4) for u in (1.0, 7.0, 13.0))
-# Teşhis varyantının batıya kaydırılmış x'i — 0,75 yerine.
+# Teşhis varyantının batıya kaydırılmış x'i (0,75 yerine).
 TESHIS_X = 0.60
 CEVRIMLI_AILELER = ("hedef_koruma", "derin_sizma")
 
 
 def acik_evre_raporu() -> bool:
-    """🔒 Çevrimli aileler, örneklem AÇIK EVREYE kilitlenmiş hâliyle.
-
-    Ölçüt DEĞİŞMEZ (birden fazla çok üyeli bileşen yok); değişen tek şey
-    ölçümün ONU GÖREBİLECEĞİ yerde yapılmasıdır. ⚠️ Buradaki ρ AÇIK EVRE
-    ρ'sudur ve karma ızgaradaki değerle doğrudan kıyaslanamaz — o, sessiz
-    anları da ortalıyordu (karma × 9/4 ≈ açık evre).
-
-    🔒 VERDİKT DÖNER (16 Eylül 2026) — `aile_raporu` ile aynı gerekçe.
-    """
+    """Çevrimli aileler, örneklem açık evreye kilitlenmiş. Ölçüt aynıdır;
+    buradaki ρ açık evre ρ'sudur ve karma ızgaradaki değerle kıyaslanamaz
+    (karma × 9/4 ≈ açık evre). Sonuç çıkış kodunu belirler."""
     global ORNEK_ANLARI
     print("=" * 78)
     print("CEVRIMLI AILELER — dokuz anin dokuzu da ACIK EVREDE")
@@ -616,29 +403,20 @@ def acik_evre_raporu() -> bool:
             print(f"  {aile:>14} {s['rho']:>14.3f} {s['ulasilabilirlik']:>7.3f} "
                   f"{s['yalniz_dugum']:>8.2f} "
                   f"{int(s['ayrilan_tohum']):>6}/{len(list(TOHUMLAR))} "
-                  f"{'GECER' if gecti else '🔴 KALIR':>8}")
+                  f"{'GECER' if gecti else 'KALIR':>8}")
     finally:
         ORNEK_ANLARI = onceki
     return hepsi
 
 
 def hedef_teshisi() -> None:
-    """🔴 `hedef_koruma` sert kısıtı NEDEN çiğniyordu — TEŞHİS, seçim değil.
+    """`hedef_koruma` ailesinin kısıtı neden çiğnediğini araştırır (K-127).
 
-    Aile iki şeyde birden `tekli_merkez`den ayrılıyordu ve hangisinin
-    bölünmeyi ürettiği ölçülmeden bilinemezdi:
-      (a) ÇEVRİM — %50 görev çevrimi, pay 1/(2×0,5) = 1,0, açıkken toplam
-          TEPE güç tabanın iki katı
-      (b) KONUM  — iki üye x = 0,75'te, doğu çeyreğini kesecek yerde
-
-    Ölçüldü (30 tohum): V1 sürekli yayında 0/30 · V2 çevrim kalırken x =
-    0,60'ta yine 2/30. Yani konumu kaydırmak kurtarmıyor, tepe gücünü
-    tabana indirmek kurtarıyor (K-127).
-
-    ⚠️ BU BÖLÜM `sim2.kanal.kanal.tehdit_tanimlari`yı GEÇİCİ olarak
-    değiştirir. Bir ölçüm aletinde bu ancak teşhis için kabul edilebilir:
-    ölçülen şey depodaki tanım değil, ONUN İKİ VARYANTIDIR. `finally` ile
-    geri alınır ve başka hiçbir bölüm bu yoldan geçmez.
+    Aile `tekli_merkez`den iki şeyde ayrılır: çevrim (açıkken toplam tepe güç
+    tabanın iki katı) ve konum (iki üye x = 0,75'te). Sürekli yayında 0/30,
+    çevrim kalıp x = 0,60 olunca 2/30 tohum çiğner; belirleyici olan tepe
+    güçtür. Bölüm `sim2.kanal.kanal.tehdit_tanimlari`yı geçici olarak
+    değiştirir ve `finally` ile geri alır.
     """
     import sim2.kanal.kanal as kanal_mod
     from sim2.kanal.karistirici import KaristiriciTanimi, Yayin, Yorunge
@@ -664,7 +442,7 @@ def hedef_teshisi() -> None:
     print("=" * 78)
     print("hedef_koruma TESHISI — sert kisiti ne cigniyordu?")
     print("=" * 78)
-    print("  🔒 V0 KALDIRILAN TASARIMDIR (cevrim, x=0,75) ve burada YASIYOR:")
+    print("  V0 KALDIRILAN TASARIMDIR (cevrim, x=0,75) ve burada YASIYOR:")
     print("     depodan silinen bir sayinin ureticisi de silinmis olurdu.")
     print("  Iki izgara: 'karma' = ORNEK_ANLARI (9 anin 4'u acik evrede),")
     print("              'acik'  = ACIK_EVRE_ANLARI (dokuzu da acik evrede).")
@@ -690,17 +468,16 @@ def hedef_teshisi() -> None:
     finally:
         kanal_mod.tehdit_tanimlari = ozgun
         ORNEK_ANLARI = onceki
-    print("  🔒 Surekli varyantta iki izgara AYNI sayiyi vermeli: hep acik")
+    print("  Surekli varyantta iki izgara AYNI sayiyi vermeli: hep acik")
     print("     olan bir karistiricida 'acik evre' diye ayri bir evre yoktur.")
 
 
 def mesafe_taramasi(sinif: str = "surekli") -> None:
-    """🔒 Faz 4.1 (K-183) — güç KAYNAKTAN, rejim MESAFEDEN (`v2/14` §4).
+    """Güç kaynaktan, rejim mesafeden (`v2/14` §4, K-183).
 
-    Güç seçili dünyanın taban gücünde sabit (referansta 30 dBm, İHA
-    taşıyıcılı bandın alt ucu); karıştırıcı alan merkezinden +x yönünde
-    uzaklaşır. Ölçüt `tarama` ile AYNI: sert kısıt ayrılma yok, amaç ρ en
-    büyük → kısıtı sağlayan EN YAKIN mesafe seçilir.
+    Güç seçili dünyanın taban gücünde sabittir (referansta 30 dBm); karıştırıcı
+    alan merkezinden +x yönünde uzaklaşır. Ölçüt aynıdır: kısıtı sağlayan en
+    yakın mesafe seçilir.
     """
     kfg = DS.konfig(kol="rho", senaryo=f"statik-{sinif}", tohum=1000)
     cx, cy = kfg.alan_en_m / 2.0, kfg.alan_boy_m / 2.0
@@ -723,19 +500,17 @@ def mesafe_taramasi(sinif: str = "surekli") -> None:
               f"{'GECER' if gecti else 'kalir':>8}")
     print()
     if secilen is None:
-        print("  🔴 HICBIR MESAFE OLCUTU SAGLAMADI — izgara uzaga genisletilmeli.")
+        print("  HICBIR MESAFE OLCUTU SAGLAMADI — izgara uzaga genisletilmeli.")
     else:
-        print(f"  🟢 SECILEN: merkezden {secilen[0]:.0f} m · rho = "
+        print(f"  SECILEN: merkezden {secilen[0]:.0f} m · rho = "
               f"{secilen[1]:.3f} — ayrilmanin olmadigi EN YAKIN konum.")
 
 
 if __name__ == "__main__":
-    DS.secimi_oku()                         # Faz 4 (K-183): --dunya
-    # 🔒 KAPI OLAN BÖLÜM VERDİKT DÖNER, ÖLÇÜM OLAN BÖLÜM `None` (16 Eylül 2026).
-    # `tarama`, `sinif` ve `hedef_teshis` birer ÖLÇÜMDÜR: bir ölçütü yoktur,
-    # dolayısıyla "kalabilecekleri" bir kapı da yoktur. `aile` ve `acik_evre`
-    # sert kısıtı sınar ve verdikti artık ÇIKIŞ KODUNA bağlıdır.
-    # K-259: `--gucler a,b,c` yalnız `aile_tarama` bölümünün ızgarasıdır.
+    DS.secimi_oku()                         # K-183
+    # `tarama`, `sinif` ve `hedef_teshis` ölçümdür, `None` döner. `aile` ve
+    # `acik_evre` kısıtı sınar ve çıkış kodunu belirler. `--gucler a,b,c`
+    # yalnız `aile_tarama` bölümünün ızgarasıdır (K-259).
     _gucler = None
     if "--gucler" in sys.argv:
         _i = sys.argv.index("--gucler")
@@ -750,4 +525,4 @@ if __name__ == "__main__":
     _verdiktler = [BOLUMLER[s]() for s in (sys.argv[1:] or ["sinif"])]
     _kapilar = [v for v in _verdiktler if isinstance(v, bool)]
     if _kapilar and not all(_kapilar):
-        raise SystemExit("🔴 KAPI KALDI — yukarıdaki sert kısıt ihlali okunmalı")
+        raise SystemExit("KAPI KALDI — yukarıdaki sert kısıt ihlali okunmalı")

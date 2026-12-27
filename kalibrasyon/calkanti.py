@@ -1,66 +1,30 @@
-"""
-ÇALKANTI SAYISI Θ — mobilite m/s ile değil, PROTOKOLÜN ZAMANIYLA tanımlanır.
+"""Çalkantı sayısı Θ: mobilite m/s ile değil, protokolün zamanıyla tanımlanır.
 
 Üretici:
     PYTHONIOENCODING=utf-8 python kalibrasyon/calkanti.py
 
-🔴 NEDEN BU ÖLÇÜM VAR
-=====================
-Mobilite bugüne kadar `gm_hiz_min/maks_ms` ile tanımlıydı ve o sayıların
-hiçbir gerekçesi yoktu. Ölçüldü: bağıl hız **26,4 m/s**, rota ömrü **2,6 s**.
+    Θ = ortalama rota ömrü / en yavaş taban protokolün topoloji zamanı
+      = τ_rota / 15 s   (OLSR `TOP_HOLD_TIME`, RFC 3626)
 
-OLSR'ın `TOP_HOLD_TIME`ı **15 s**tir (RFC 3626). Yani topoloji bilgisi
-**kullanılmadan bayatlıyor**: OLSR bir rotayı öğrenip kullanamadan o rota
-çoktan yok olmuş oluyor. Bu, OLSR'ın tasarımının değil **bizim kurulumumuzun**
-sonucudur — yani kurulum yüzünden zayıflatılmış bir taban çizgisi, straw-man.
+    Θ = ∞    durgun, referans nokta
+    Θ ≈ 10   protokol bilgisi çoğu zaman taze
+    Θ ≈ 3    bilgi zamanın üçte birinde bayat; zorlayıcı ama adil
+    Θ < 1    topoloji bilgisi kullanılmadan bayatlar; kurulum hatası
 
-🔒 ÇALKANTI SAYISI
-==================
-    Θ = ortalama rota ömrü / en yavaş taban çizgisinin topoloji zamanı
-      = τ_rota / 15 s
+Hızlar Θ'dan türetilir. Seçilen Θ'ya karşılık gelen hızlar, `olcek` uygulanınca
+doğrulanmış İHA hız aralığına (30-400 km/h, kaynak A5a) düşmelidir.
 
-    Θ = ∞    durgun — topoloji değişmez, referans nokta
-    Θ ≈ 10   protokol bilgisi çoğu zaman TAZE — gerçekçi seyir
-    Θ ≈ 3    bilgi zamanın üçte birinde bayat — zorlayıcı ama ADİL
-    Θ < 1    🔴 protokoller çalışamaz; karşılaştırma değil, kurulum hatası
+Bu betik hızlı tarama içindir, karar üretmez. Disk yaklaşımı sıralama için
+yeterlidir ama gölgelemeyi görmediği için rota ömrünü yaklaşık iki kat uzun
+gösterir (89 s, yavaş SINR ile 43 s); ayrıca soldan kesme ve sağdan sansür
+yanlılığı taşır. Karar `bag_kumesi.py` §H'den gelir (yavaş SINR, Kaplan-Meier):
 
-**Hızlar Θ'dan TÜRETİLİR.** Ölçüt doğrulanmamış bir menzil ya da hız
-sayısına değil, **RFC'nin kendi tablosuna** dayanır — ve taban çizgilerinin
-zayıflatılmadığını garanti eden tek şey onların kendi zaman sabitleridir.
+    disk (bu betik)               çekirdek kol Θ = 5,93
+    yavaş SINR + Kaplan-Meier                  Θ = 3,25
+    eşik                                       Θ ≥ 3
 
-⚠️ ÇAPRAZ KONTROL — ölçek
-=========================
-Seçilen Θ'ya karşılık gelen hızlar, `olcek` uygulanınca doğrulanmış İHA hız
-aralığına (30–400 km/h, kaynak A5a) düşmelidir. Düşmezse ya Θ ya ölçek
-yanlıştır ve ikisi de kayda geçer.
-
-🔴 BU BETİK ARTIK KARAR ÜRETMİYOR — 9 Eylül 2026
-================================================
-Başlığı şunu taahhüt ediyordu: *"TARAMA sert diskle yapılır; SEÇİLEN nokta
-sonra kanal tabanlı grafikle DOĞRULANIR."* **O doğrulama depoda YOKTU.**
-Yazıldı (`kalibrasyon/bag_kumesi.py` §F–§H) ve iki şey ortaya çıktı:
-
-  1. 🔒 Disk yaklaşımı SIRALAMA için tutuyor: sönümlemesiz kanal grafiği
-     Θ = 5,21, disk 5,93 — %14 fark.
-  2. 🔴 Ama DEĞER için tutmuyor: disk gölgelemeyi hiç görmediği için rota
-     ömrünü **iki kat uzun** gösteriyor (89 s ↔ 43 s). Fiziksel olarak doğru
-     tanım YAVAŞ SINR'dir — `kopma_fiziksel` için zaten ilan edilmiş olan.
-
-⚠️ VE İKİ KESTİRİCİ YANLILIĞI VARDI, ikisi de Θ'yı DÜŞÜK gösteriyor:
-soldan kesme (t = 0'da var olan rotanın yaşı bilinmiyor) ve sağdan sansür
-(koşu bitince yaşayan rota "ölmüş" sayılıyor — burada, `rota_omurleri`nin
-sonundaki *"kırpılmış (sansürlü)"* satırı). Düzeltilmiş türetme
-`bag_kumesi.py §H`de: ilk ömür atılır, sansür Kaplan–Meier ile giderilir.
-
-🔒 HIZLAR ORADAN GELİR. Bu betik bir HIZLI TARAMA aleti olarak kalıyor —
-sıralama doğru, mutlak değer iyimser. Ürettiği Θ değerleri bir TEŞHİSTİR.
-
-    disk (bu betik)          çekirdek kol Θ = 5,93  ← iyimser
-    yavaş SINR + Kaplan-Meier             Θ = 3,25  ← KARAR bundan
-    kapı                                  Θ ≥ 3
-
-⚠️ MARJ DAR: %8. Çalışma noktasını değiştiren her şey (alan, güç, gölgeleme
-σ'sı) bu marjı yeniden sınamayı gerektirir.
+Marj %8'dir; çalışma noktasını değiştiren her şey (alan, güç, gölgeleme σ'sı)
+yeniden sınanmasını gerektirir.
 """
 
 from __future__ import annotations
@@ -81,12 +45,12 @@ from sim2.dunya.topoloji import topoloji_kur  # noqa: E402
 from sim2.yapilandirma.konfig import Konfig  # noqa: E402
 from kalibrasyon import dunya_secimi as DS  # noqa: E402  (K-183)
 
-# 🔒 OLSR RFC 3626 varsayılanı. Θ'nın paydası budur ve ELLE SEÇİLMEDİ:
-# en yavaş taban çizgisinin kendi zaman sabitidir.
+# OLSR'ın RFC 3626 varsayılanı; en yavaş taban protokolün zaman sabiti olduğu
+# için Θ'nın paydasıdır.
 OLSR_TOP_HOLD_S: float = 15.0
 
-# Etkin bağ yarıçapı — `kalibrasyon/calisma_noktasi.py`de ölçülen kanal
-# tabanlı dereceyi veren eşdeğer disk. Tarama için yeterli yaklaşım.
+# Etkin bağ yarıçapı: `kalibrasyon/calisma_noktasi.py`de ölçülen kanal tabanlı
+# dereceyi veren eşdeğer disk.
 ETKIN_YARICAP_M: float = 400.0
 
 ADIM_S: float = 1.0          # rota ömrü örnekleme adımı
@@ -127,7 +91,7 @@ def _yol(kom, kaynak, hedef):
 
 def olc(hiz_min: float, hiz_maks: float, senaryo: str = "bagimsiz-yok",
         yaricap_m: float = ETKIN_YARICAP_M, **ek) -> dict[str, float]:
-    """Bir hız ayarında bağıl hız, bağ ömrü ve ROTA ÖMRÜ."""
+    """Bir hız ayarında bağıl hız, bağ ömrü ve rota ömrü."""
     bagil, rota_omurleri, atlamalar = [], [], []
     for tohum in TOHUMLAR:
         kfg = DS.konfig(kol="calkanti", senaryo=senaryo, tohum=tohum,
@@ -141,7 +105,7 @@ def olc(hiz_min: float, hiz_maks: float, senaryo: str = "bagimsiz-yok",
                  for k in range(adet)]
         kom = [_komsuluk(konum[k], yaricap_m) for k in range(adet)]
 
-        # --- bağıl hız (komşu çiftler) --------------------------------
+        # Bağıl hız (komşu çiftler)
         for k in range(0, adet - 1, 10):
             for i in range(n):
                 for j in kom[k][i]:
@@ -155,7 +119,7 @@ def olc(hiz_min: float, hiz_maks: float, senaryo: str = "bagimsiz-yok",
                           - (konum[k + 1][j].z - konum[k][j].z)) / ADIM_S]
                     bagil.append(sum(x * x for x in d) ** 0.5)
 
-        # --- rota ömrü ------------------------------------------------
+        # Rota ömrü
         rnd = random.Random(tohum)
         for _ in range(CIFT_SAYISI):
             kaynak, hedef = rnd.sample(range(n), 2)
@@ -174,7 +138,7 @@ def olc(hiz_min: float, hiz_maks: float, senaryo: str = "bagimsiz-yok",
                     rota_omurleri.append(sure)
                     yol = None
             if yol is not None and sure > 0.0:
-                rota_omurleri.append(sure)   # ⚠️ kırpılmış (sansürlü)
+                rota_omurleri.append(sure)   # kırpılmış (sansürlü)
     tau = ist.mean(rota_omurleri) if rota_omurleri else float("nan")
     return {"bagil_hiz_ms": ist.mean(bagil) if bagil else 0.0,
             "rota_omru_s": tau,
@@ -202,28 +166,29 @@ def tarama() -> None:
     for hmin, hmaks in adaylar:
         s = olc(hmin, hmaks)
         theta = s["theta"]
-        rejim = ("🔴 YASAK" if theta < 1.0
+        rejim = ("YASAK" if theta < 1.0
                  else "zorlayici" if theta < 6.0
                  else "gercekci" if theta < 20.0 else "neredeyse durgun")
         print(f"  {f'{hmin}-{hmaks}':>14} {s['bagil_hiz_ms']:>8.2f} "
               f"{s['rota_omru_s']:>10.1f} {theta:>8.2f} {s['atlama']:>8.2f} "
               f"{rejim:>12}")
-    print("\n  🔴 Bugunku ayar (10-30 m/s) YASAK bolgede: OLSR'in topoloji")
+    print("\n  Bugunku ayar (10-30 m/s) YASAK bolgede: OLSR'in topoloji")
     print("     bilgisi kullanilmadan bayatliyor ve taban cizgisi kurulum")
     print("     yuzunden zayiflatilmis oluyor.")
 
 
 def olcek_kontrolu() -> None:
-    """⚠️ Seçilen hızlar, ölçek uygulanınca gerçek İHA hızına düşüyor mu?"""
+    """Seçilen hızların, ölçek uygulanınca gerçek İHA hız aralığına düşüp
+    düşmediğine bakar."""
     _bolum("2 - OLCEK CAPRAZ KONTROLU  (dogrulanmis IHA hizi 30-400 km/h)")
     print(f"  {'sim m/s':>12} {'x50 → km/h':>14} {'x30 → km/h':>14} "
           f"{'A5a araliginda mi':>20}")
     for h in (0.06, 0.12, 0.25, 0.5, 1.0, 2.0, 6.0, 30.0):
         k50 = h * 50.0 * 3.6
         k30 = h * 30.0 * 3.6
-        icinde = "evet" if 30.0 <= k50 <= 400.0 else "🔴 HAYIR"
+        icinde = "evet" if 30.0 <= k50 <= 400.0 else "HAYIR"
         print(f"  {h:>12.2f} {k50:>14.0f} {k30:>14.0f} {icinde:>20}")
-    print("\n  🔒 Olcek bir RAPORLAMA parametresidir; fizigi degistirmez.")
+    print("\n  Olcek bir RAPORLAMA parametresidir; fizigi degistirmez.")
     print("     Ama secilen hiz, makul bir olcekte gercek IHA hizina")
     print("     denk DUSMELIDIR — dusmuyorsa ya Θ ya olcek yanlistir.")
 

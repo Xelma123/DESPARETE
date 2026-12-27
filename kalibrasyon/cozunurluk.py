@@ -1,37 +1,21 @@
-"""
-DENEYİN ÇÖZÜNÜRLÜĞÜ — n tohumlu bir hücre EN KÜÇÜK hangi farkı görebilir?
+"""Deneyin çözünürlüğü: n tohumlu bir hücrenin ayırt edebileceği en küçük fark.
 
 Üretici:
     PYTHONIOENCODING=utf-8 python -u kalibrasyon/cozunurluk.py
     PYTHONIOENCODING=utf-8 python -u kalibrasyon/cozunurluk.py --tohum 40
 
-🔴 NEDEN
-========
-Duyarlılık taraması bir parametreyi *"duyarsız"* ilan ederken iki şeye
-birden bakmak zorunda:
-
-  1. etki, kendi hata payından küçük mü *(istatistiksel)*
-  2. etki, DENEYİN GÖREBİLECEĞİ en küçük farktan küçük mü *(pratik)*
-
-🔴 İkincisi olmadan tarama büyük ama TUTARSIZ etkileri aklar. Ölçüldü:
-`irtifa_maks_m` PDR'yi iki yönde de **8 puan** oynatıyor ama tohumlar arası
-yayılımı büyük olduğu için band testini geçiyordu — yani 8 puanlık bir etki
-"duyarsız" diye etiketlenecekti. Bu, aklamanın en kötü hâlidir.
-
-🔒 ÇÖZÜM: eşik SEÇİLMEZ, TÜRETİLİR. Çekirdek hücre n tohumla koşacak;
-o hücrenin kol düzeyi 2 SE'si, deneyin iddia edebileceği EN KÜÇÜK farktır.
-Ondan küçük bir etki hiçbir sonucu değiştiremez — çünkü deney onu zaten
-göremez.
+Duyarlılık taraması bir parametreye "duyarsız" demeden önce iki koşula bakar:
+etki kendi hata payından küçük olmalı ve deneyin görebileceği en küçük farktan
+da küçük olmalı. İkinci koşul olmadan büyük ama tohumlar arasında değişken
+etkiler duyarsız sayılırdı (`irtifa_maks_m`, PDR'de iki yönde 8 puan).
 
     R = 2 · SD_tohum / √n
 
-⚠️ R bir "önemlilik eşiği" DEĞİL, bir GÖRÜNÜRLÜK eşiğidir. R'nin altındaki
-bir etki gerçek olabilir; sadece bu deneyle ayırt edilemez, ve bu beyan
-edilir.
+R bir önemlilik eşiği değil, görünürlük eşiğidir: altındaki bir etki gerçek
+olabilir ama bu deneyle ayırt edilemez.
 
-10 Eylül 2026 (K-113): öğrenci ana deneyin tohum sayısını 40'a çıkardı.
-Varsayılan 30 tohum olarak kaldı — K-107'nin kayıtlı sayısı argümansız
-komutla yeniden üretilir. 40 tohumluk çözünürlük `--tohum 40` ile ölçülür.
+Varsayılan 30 tohum K-107'nin sayısını yeniden üretir; ana deneyin 40 tohumu
+için `--tohum 40` kullanılır (K-113).
 """
 
 from __future__ import annotations
@@ -50,9 +34,9 @@ from kalibrasyon.duyarlilik import HUCRE_EKLERI, R_ESLESTIRILMIS, _is  # noqa: E
 
 TOHUMLAR = tuple(range(1000, 1030))
 SENARYO = "statik-surekli"
-# `--hucre birincil` (K-211 sonrası Faz 4.4): eski çekirdek hücre referans
-# dünyada tabana yapışık (kâhin PDR 0,029, K-206); R ve taramalar birincil
-# hücrede (`duyarlilik.py::HUCRE_EKLERI` ile aynı tanım).
+# `--hucre birincil`: eski çekirdek hücre referans dünyada tabana yapışıktır
+# (K-206); R ve taramalar birincil hücrede ölçülür
+# (`duyarlilik.py::HUCRE_EKLERI` ile aynı tanım).
 EK: dict = {}
 
 
@@ -88,40 +72,29 @@ def main(isci: int = 8) -> None:
     print(f"  {'olcut_bedeli':>14} {ist.mean(fark):>10.4f} {sd:>10.4f} "
           f"{r:>19.4f}")
     print()
-    print("  🔒 `olcut_bedeli` ESLESTIRILMIS oldugu icin cok daha keskin:")
+    print("  `olcut_bedeli` ESLESTIRILMIS oldugu icin cok daha keskin:")
     print("     iki kahin ayni tohumda ayni dunyayi gorur, tohumlar arasi")
     print("     varyans ortak-mod olarak duser. Deneyin asil ayirt edici")
     print("     ekseni de budur.")
     print()
-    # 🔴 BU ALET KENDİ KENDİSİYLE ÇELİŞİYORDU — 16 Eylül 2026 (denetim B5).
-    # Üstteki cümle *"deneyin asıl ayırt edici ekseni EŞLEŞTİRİLMİŞ olandır"*
-    # diyor, sonra alt satır EN GEVŞEK çıktıyı seçiyordu (`max`). İki sebeple
-    # yanlıştı:
-    #   1. Ön-kayıttaki BİRİNCİL TEST eşleştirilmiştir (Wilcoxon, `06` §7).
-    #   2. Duyarlılık aleti de eşleştirilmiş çalışır — tohum başına FARK
-    #      ölçer, ortalamaların farkını değil (`duyarlilik.py::_esli_fark`).
-    # Yani aklamalar, deneyin gerçekte kullanacağından GEVŞEK bir eşiğe karşı
-    # yazılıyordu. K-128 eşiği 0,036 → 0,0316'ya çekmişti; 0,0316 da TEK KOL
-    # çözünürlüğüdür ve aynı hatanın daha küçük hâliydi.
-    # 🔒 BAYATLIK KAPISI — 16 Eylül 2026 (K-132). `duyarlilik.py` kararını
-    # `R_ESLESTIRILMIS` sabitine göre veriyor. O sabit bu ölçümden geliyor;
-    # ölçüm değişip sabit kalırsa aklamalar sessizce BAYAT bir eşiğe karşı
-    # yapılır — K-128'in bulduğu hatanın ta kendisi, ama bu kez kodda.
-    # Burası onu her koşumda karşılaştırır.
+    # Karar eşiği eşleştirilmiş çözünürlüktür: birincil test eşleştirilmiştir
+    # (`06` §7) ve duyarlılık aleti de tohum başına fark ölçer
+    # (`duyarlilik.py::_esli_fark`). `duyarlilik.py` kararını `R_ESLESTIRILMIS`
+    # sabitine göre verir; sabit bu ölçümden ayrışırsa burada görünür (K-132).
     olculen = sonuc["olcut_bedeli"]
     sapma = abs(olculen - R_ESLESTIRILMIS)
     print(f"  {'saklanan R':>14} {R_ESLESTIRILMIS:>10.4f}  "
           f"(`duyarlilik.py::R_ESLESTIRILMIS`)")
     if sapma > 0.0005:
-        print(f"  🔴 BAYAT SABIT: olculen {olculen:.4f} ile saklanan "
+        print(f"  BAYAT SABIT: olculen {olculen:.4f} ile saklanan "
               f"{R_ESLESTIRILMIS:.4f} ayrismis (sapma {sapma:.4f}).")
         print("     `duyarlilik.py::R_ESLESTIRILMIS` guncellenmeli ve")
         print("     koken defterindeki `DUYARSIZ` aklamalari YENIDEN")
         print("     denetlenmeli — esik degisince siniflandirma degisebilir.")
     else:
-        print(f"  🟢 saklanan sabit TAZE (sapma {sapma:.4f} <= 0,0005)")
+        print(f"  saklanan sabit TAZE (sapma {sapma:.4f} <= 0,0005)")
     print()
-    print(f"  🟢 KULLANILACAK ESIK R = {olculen:.4f} "
+    print(f"  KULLANILACAK ESIK R = {olculen:.4f} "
           f"(ESLESTIRILMIS — KISA PENCERE kesiti; ana deneyin penceresi icin Faz 6, denetim D-03)")
     print(f"     Tek kol cozunurlukleri karsilastirma icin: "
           f"pdr_etx {sonuc['pdr_etx']:.4f} · "
@@ -129,7 +102,7 @@ def main(isci: int = 8) -> None:
     print("     Bir parametre, ETKISI R'DEN KUCUK **ve** kendi hata payi")
     print("     icindeyse `DUYARSIZ` olur. Ikisinden biri yetmez.")
     print()
-    print("  ⚠️ BU SAYI BUGUNUN EN IYI ESLESTIRILMIS KESTIRIMIDIR, nihai")
+    print("  BU SAYI BUGUNUN EN IYI ESLESTIRILMIS KESTIRIMIDIR, nihai")
     print("     degil: burada olculen kontrast IKI KAHIN arasindadir. Ana")
     print("     deneyin kontrasti PROTOKOL KOLLARI arasinda olacak ve onun")
     print("     gurultusu Asama 2'de taban protokollerle olculecek")
@@ -137,9 +110,8 @@ def main(isci: int = 8) -> None:
 
 
 if __name__ == "__main__":
-    # 30 Eylül 2026 (Faz 4 kapanışı B7): `--dunya` — ölçüm gövdesi
-    # (`duyarlilik._kos`) dünyayı seçimden kurar; seçim havuz işçilerine
-    # ortam değişkeniyle geçer ve başlıkta basılır.
+    # Ölçüm gövdesi (`duyarlilik._kos`) dünyayı seçimden kurar; seçim havuz
+    # işçilerine ortam değişkeniyle geçer.
     DS.secimi_oku()
     print(f"  DUNYA: {DS.secili()}")
     # `--tohum N`: çözünürlüğü N tohumla ölçer; ilk tohum aynı kalır.

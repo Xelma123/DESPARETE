@@ -1,68 +1,46 @@
-"""
-ÜST REFERANS — teslim olasılığı kâhini ve kâhin zarfı.
+"""Üst referans: teslim olasılığı kâhini ve kâhin zarfı (`v2/07` §07.2, §18 Y9;
+K-110, K-114).
 
 Üretici:
-    PYTHONIOENCODING=utf-8 python -u kalibrasyon/ust_referans.py --kapi [--tohum N]
-    PYTHONIOENCODING=utf-8 python -u kalibrasyon/ust_referans.py olc <etiket> [--tohum N] [--devam]
-    PYTHONIOENCODING=utf-8 python -u kalibrasyon/ust_referans.py analiz <etiket>
-    PYTHONIOENCODING=utf-8 python -u kalibrasyon/ust_referans.py teshis [--profil]
+    PYTHONIOENCODING=utf-8 python -u kalibrasyon/ust_referans.py --kapi
+    [--tohum N]
+    PYTHONIOENCODING=utf-8 python -u kalibrasyon/ust_referans.py olc <etiket>
+    [--tohum N] [--devam]
+    PYTHONIOENCODING=utf-8 python -u kalibrasyon/ust_referans.py analiz
+    <etiket>
+    PYTHONIOENCODING=utf-8 python -u kalibrasyon/ust_referans.py teshis
+    [--profil]
 
-Bağlam: `v2/07-SIMULATOR-TASARIMI.md` §07.2 · §18 Y9 · K-110 (tavan iddiası
-çürüdü) · K-114 — öğrenci: *"bu iddia önemli; istatistik sunulurken üst
-referans verilmesi güzel olur"* (öneri onaylandı).
+ETX kâhini beklenen iletim sayısını küçültür, teslim olasılığını değil. Yeniden
+deneme sınırı sonlu olduğu için toplam ETX'i düşük bir yol, beş denemede de
+geçemeyen bir bağ taşıyabilir (K-110).
 
-🔴 SORUN
-========
-ETX kâhini beklenen İLETİM sayısını küçültür, TESLİM olasılığını değil.
-Yeniden deneme sınırı sonlu olduğu için toplam ETX'i düşük bir yol, beş
-denemede de geçemeyen bir bağ taşıyabilir. K-110'da ölçüldü: atlama kâhini,
-bağ eşiği 0,99'da 15 tohumun 6'sında ETX kâhinini geçti.
+Teslim olasılığı kâhini: bir bağın deneme sınırı içinde geçme olasılığı `s = 1
+− (1 − p)^(sınır+1)`, bir yolun uçtan uca teslim olasılığı `Π s`dir. Kâhin `Σ
+−ln s`yi en küçük yapan yolu, eşitlikte daha az atlamalı olanı seçer. `p` kâhin
+grafiğinin ETX değerlerinden geri türetilir (`p = 1/ETX`), kanal ikinci kez
+hesaplanmaz.
 
-🔒 ÖNERİ — TESLİM OLASILIĞI KÂHİNİ
-=================================
-Bir bağın deneme sınırı içinde geçme olasılığı `s = 1 − (1 − p)^(sınır+1)`;
-bir yolun uçtan uca teslim olasılığı `Π s`. Kâhin `Σ −ln s`yi en küçük yapan
-yolu seçer; eşit olasılıklı yollar arasında daha az atlamalı olanı (sözlük
-sırası — serbest parametre yok). `p`, kâhin grafiğinin ETX değerlerinden geri
-türetilir (`p = 1/ETX`) — K-110'un bağ kümesi aletinde kullanılan yöntem.
-Kanal İKİNCİ KEZ hesaplanmaz.
+Kâhin zarfı: tohum başına üç kâhinin en yüksek PDR'si; raporlanan üst referans
+budur. Kesin bir sınır değildir, çünkü kâhin grafiği MAC çekişmesini, kuyruğu
+ve girişim dinamiğini görmez.
 
-🔒 KÂHİN ZARFI — raporlanacak üst referans
-==========================================
-Tohum başına üç kâhinin en yüksek PDR'si. Dürüst adı "üst referans (kâhin)":
-KESİN BİR SINIR DEĞİLDİR. Kâhin grafiği MAC çekişmesini, kuyruğu ve girişim
-dinamiğini görmez; bir protokolün referansı geçmesi bir kusur işareti
-değildir ve öyle raporlanır.
+Teslim olasılığı kâhini uzun yollar seçer, çünkü `−ln s` iyi bağda ~0'dır
+(`bagimsiz-surekli`, tek tohum: paket başına atlama 4,65, ETX 1,97; PDR +0,057,
+ortalama gecikme ~3,3 kat). Zarf PDR için üst referanstır, gecikme için değil.
 
-⚠️ ÖLÇÜLDÜ (11 Eylül 2026, `teshis`, tek tohum): teslim olasılığı kâhini iyi
-bağlı UZUN yolları seçer, çünkü `−ln s` iyi bağda ~0'dır. bagimsiz-surekli'de
-paket başına atlama isteği 4,65 (ETX 1,97), PDR +0,057, ortalama gecikme ~3,3
-kat. Zarf PDR İÇİN üst referanstır, gecikme için değil. Atlama cezası
-eklenmedi: serbest parametre olurdu.
+Karar ölçütü (ölçümden önce yazıldı): teslim olasılığı kâhini ETX kâhininin
+yerine ancak her kolda (a) zarfı veren tohum oranı ETX kâhininkinden düşük
+değilse ve (b) eşleştirilmiş ortalama fark (teslim − ETX) − 2·SE > −R ise
+geçer. R 40 tohumluk çözünürlüktür (`onay_semantigi.COZUNURLUK_R`).
 
-🔒 KARAR ÖLÇÜTÜ — ÖLÇÜMDEN ÖNCE YAZILDI (11 Eylül 2026)
-======================================================
-  · Her durumda raporlanan üst referans kâhin ZARFIDIR.
-  · Teslim olasılığı kâhini, TEK BAŞINA referans kâhin olarak ETX kâhininin
-    yerine geçer ⇔ her kolda (a) zarfı veren tohum oranı ETX kâhininkinden
-    düşük değil VE (b) eşleştirilmiş ortalama fark (teslim − ETX) − 2·SE
-    > −R. R = 40 tohumluk çözünürlük (`onay_semantigi.COZUNURLUK_R` ile aynı
-    kaynak; burada ayrıca kopyalanmaz).
+Aletin kendi denetimi (`--kapi`, kısa pencere, tek tohum):
 
-⚠️ GEÇİCİ YER — beyan edilir
-============================
-Sınıflar bugünkü kâhin modülüne ALT SINIF olarak burada yazıldı ki o modül bu
-ölçüm sırasında değişmesin. Üst referans benimsenirse `kalibrasyon/kahin.py`ye
-taşınır ve iki Dijkstra tek gövdeye indirilir. O zamana kadar ikinci Dijkstra
-bu dosyadadır.
-
-🔒 ALETİN KENDİ KAPISI (`--kapi`, kısa pencere, tek tohum)
-=========================================================
-  1. Alt sınıf grafiğinde ETX ve atlama kâhinlerinin parmak izi, bugünkü
-     grafikteki ile BİREBİR aynı — alt sınıf mevcut kâhinleri değiştirmiyor.
-  2. Teslim olasılığı kâhini en az bir senaryoda ETX kâhininden FARKLI bir
-     parmak izi veriyor — aynıysa yeni kâhin hiçbir şey ölçmüyor demektir.
-  3. Bütün koşularda korunum + mutabakat + iletim sonucu geçerli.
+  1. Alt sınıf grafiğinde ETX ve atlama kâhinlerinin parmak izi
+     `kalibrasyon/kahin.py`dekiyle birebir aynı.
+  2. Teslim olasılığı kâhini en az bir senaryoda ETX kâhininden farklı bir
+     parmak izi veriyor.
+  3. Bütün koşularda korunum, mutabakat ve iletim sonucu geçerli.
 """
 
 from __future__ import annotations
@@ -101,12 +79,11 @@ METRIKLER = ("pdr_pencere", "psr_pencere", "gecikme_ort_s_pencere",
              "gecikme_p95_s_pencere", "mac_deneme", "teslim_paket")
 
 
-# ==========================================================================
 class TeslimGrafigi(KanalGrafigi):
-    """Kâhin grafiği + bağ başına teslim olasılığı ağırlığı.
+    """Kâhin grafiği ve bağ başına teslim olasılığı ağırlığı.
 
-    🔒 Kanal yeniden hesaplanmaz: ağırlık, üst sınıfın ETX değerlerinden geri
-    türetilir (`p = 1/ETX`). ETX tavanındaki (p ≈ 0) bağlar dışarıda kalır.
+    Ağırlık, üst sınıfın ETX değerlerinden geri türetilir (`p = 1/ETX`). ETX
+    tavanındaki (p ≈ 0) bağlar dışarıda kalır.
     """
 
     __slots__ = ("_teslim_agirlik",)
@@ -165,7 +142,7 @@ class TeslimGrafigi(KanalGrafigi):
 
 
 class EnOlasiTeslimKahin(_KahinTabani):
-    """KÂHİN — mükemmel bağ bilgisi, EN YÜKSEK TESLİM OLASILIĞI ölçütü."""
+    """Kâhin: tam bağ bilgisi, en yüksek teslim olasılığı ölçütü."""
 
     ad = "en_olasi_teslim_kahin"
     __slots__ = ()
@@ -182,15 +159,15 @@ KAHINLER = {EnGuvenilirKahin.ad: EnGuvenilirKahin,
             EnOlasiTeslimKahin.ad: EnOlasiTeslimKahin}
 
 
-# ==========================================================================
 def _kisa_pencere() -> dict:
-    """Duyarlılık denetiminin penceresi — karıştırıcı ölçüm boyunca açık."""
+    """Kısa pencere; karıştırıcı ölçüm boyunca açık."""
     return dict(karistirici_baslangic_s=5.0, isinma_s=10.0,
                 olcum_bitis_s=40.0, kosu_bitis_s=50.0)
 
 
 def _kos(senaryo: str, tohum: int, kahin: str, grafik_turu: str) -> dict:
-    """Tek koşu. `grafik_turu`: `eski` (bugünkü grafik) · `yeni` (alt sınıf)."""
+    """Tek koşu. `grafik_turu`: `eski` (`KanalGrafigi`) ya da `yeni` (alt
+    sınıf)."""
     kfg = DS.konfig(kol="ust_referans", senaryo=senaryo, tohum=tohum,
                  **_kisa_pencere())
     kur = kurulum_yap(kfg)
@@ -217,7 +194,7 @@ def _kos(senaryo: str, tohum: int, kahin: str, grafik_turu: str) -> dict:
 
 
 def _is(gorev):
-    """Havuz işçisi. 🔒 Modül düzeyinde — Windows `spawn`."""
+    """Havuz işçisi; Windows `spawn` için modül düzeyinde."""
     try:
         return gorev, _kos(*gorev), None
     except Exception as hata:                       # noqa: BLE001
@@ -232,13 +209,12 @@ def _baslik(metin: str) -> None:
 
 
 def _gorevler(tohum_sayisi: int) -> list[tuple]:
-    """Mevcut iki kâhin BUGÜNKÜ grafikte, yeni kâhin alt sınıf grafiğinde."""
+    """Mevcut iki kâhin `KanalGrafigi`nde, yeni kâhin alt sınıf grafiğinde."""
     return [(s, t, k, "yeni" if k == EnOlasiTeslimKahin.ad else "eski")
             for t in range(1000, 1000 + tohum_sayisi)
             for s in SENARYOLAR for k in KAHINLER]
 
 
-# ==========================================================================
 def kapi(isci: int, tohum_sayisi: int) -> bool:
     _baslik("K - ALETIN KENDI KAPISI  (kisa pencere · tek tohum)")
     senaryolar = ("statik-surekli", "bagimsiz-surekli")
@@ -251,7 +227,7 @@ def kapi(isci: int, tohum_sayisi: int) -> bool:
         ham = havuz.map(_is, gorevler, chunksize=1)
     hatalar = [(g, h) for g, _, h in ham if h is not None]
     for g, h in hatalar:
-        print(f"  🔴 {g}: {h}")
+        print(f"  HATA {g}: {h}")
     if hatalar:
         return False
     sonuc = {(g[0], g[2], g[3]): c for g, c, _ in ham}
@@ -269,13 +245,11 @@ def kapi(isci: int, tohum_sayisi: int) -> bool:
     for ad, ok in (("1) alt sinif mevcut kahinleri degistirmiyor", g1),
                    ("2) yeni kahin farkli bir sey olcuyor", g2),
                    ("3) korunum + mutabakat + iletim sonucu", g3)):
-        print(f"  {ad:<46} {'OK' if ok else '🔴 KALDI'}")
+        print(f"  {ad:<46} {'OK' if ok else 'KALDI'}")
     en_uzun = max(c["sure_s"] for c in sonuc.values())
     n = len(_gorevler(tohum_sayisi))
-    # Bant katsayıları ölçümden: aynı dört kolda, aynı kısa pencerede, 10
-    # işçiyle veri onayı ölçümü `n · en_uzun / isci`nin 1,21 katı (80 koşu,
-    # 28,0 dk) ve 1,27 katı (48 koşu, 17,3 dk) sürdü (K-114 §4.2). Eski üst
-    # katsayı 1,3 ancak yetmişti.
+    # Bant katsayıları ölçümden: aynı pencerede 10 işçiyle ölçüm `n · en_uzun /
+    # isci`nin 1,21 ile 1,27 katı sürdü (K-114 §4.2).
     merkez = n * en_uzun / isci / 60
     print()
     print(f"  kisa pencerede en uzun kosu : {en_uzun:.1f} s")
@@ -284,14 +258,14 @@ def kapi(isci: int, tohum_sayisi: int) -> bool:
           f"(tum kosular; --devam'da yalniz kalanlar kosar)")
     hepsi = g1 and g2 and g3
     print()
-    print(f"  {'🟢 KAPI GECTI' if hepsi else '🔴 KAPI GECMEDI'}")
+    print(f"  {'KAPI GECTI' if hepsi else 'KAPI GECMEDI'}")
     return hepsi
 
 
 def olc(etiket: str, tohum_sayisi: int, isci: int, devam: bool) -> int:
     yol = DIZIN / f"{etiket}.jsonl"
     if yol.exists() and not devam:
-        print(f"  🔴 {yol} zaten var. Kaldigi yerden surdurmek icin --devam.")
+        print(f"  {yol} zaten var. Kaldigi yerden surdurmek icin --devam.")
         return 1
     yapilmis = set(_oku(etiket)) if yol.exists() else set()
     kalan = [g for g in _gorevler(tohum_sayisi)
@@ -303,7 +277,7 @@ def olc(etiket: str, tohum_sayisi: int, isci: int, devam: bool) -> int:
         for i, (g, c, h) in enumerate(
                 havuz.imap_unordered(_is, kalan, chunksize=1), start=1):
             if h is not None:
-                print(f"  🔴 HATA {g}: {h}")
+                print(f"  HATA {g}: {h}")
             else:
                 yazici.yaz({"senaryo": g[0], "tohum": g[1], "kahin": g[2],
                             "cikti": c})
@@ -370,13 +344,9 @@ def analiz(etiket: str) -> int:
     return 0
 
 
-# ==========================================================================
 def _teshis_is(gorev):
     """Teşhis işçisi: bir kâhin, `bagimsiz-surekli`, tohum 1000, kısa pencere.
-
-    🔒 Modül düzeyinde — Windows `spawn`. Profil istenirse süre profil altında
-    ölçülür ve şişer; kâhinler arası oranlar yine karşılaştırılabilir.
-    """
+    Windows `spawn` için modül düzeyindedir."""
     kahin, profilli = gorev
     kfg = DS.konfig(kol="ust_referans_teshis", senaryo="bagimsiz-surekli",
                  tohum=1000, **_kisa_pencere())
@@ -411,13 +381,12 @@ def _teshis_is(gorev):
 
 
 def teshis(profilli: bool) -> int:
-    """Teslim olasılığı kâhini neden yavaş? — K-114 §4.3.
+    """Teslim olasılığı kâhininin neden yavaş olduğunu ölçer (K-114 §4.3).
 
-    Hipotez: `−ln s` iyi bağda ~0 → uzun yol → paket başına daha çok çerçeve.
-    Paket başına atlama vekili `mac_gonderim_istegi / teslim_paket` (istek
-    sayacı paket-atlama başına bir kez artar); atlama başına deneme
-    `mac_deneme / mac_gonderim_istegi`. Atlama kâhini profilsiz koşar ve
-    süre referansıdır.
+    Beklenti: `−ln s` iyi bağda ~0 olduğu için yol uzar ve paket başına çerçeve
+    artar. Paket başına atlama vekili `mac_gonderim_istegi / teslim_paket`,
+    atlama başına deneme `mac_deneme / mac_gonderim_istegi`dir. Atlama kâhini
+    profilsiz koşar ve süre referansıdır.
     """
     _baslik(f"T - TESHIS  (bagimsiz-surekli · tohum 1000 · kisa pencere"
             f"{' · cProfile' if profilli else ''})")
@@ -441,7 +410,7 @@ def teshis(profilli: bool) -> int:
 
 
 if __name__ == "__main__":
-    # 🔒 Windows `spawn` korumasi — Pool bu blok disinda acilmaz.
+    # Windows `spawn` için: havuz bu blok dışında açılmaz.
     arguman = sys.argv[1:]
     if arguman and arguman[0] == "teshis":
         raise SystemExit(teshis(profilli="--profil" in arguman))
@@ -455,7 +424,7 @@ if __name__ == "__main__":
         raise SystemExit(analiz(arguman[1]))
     if len(arguman) >= 2 and arguman[0] == "olc":
         if not kapi(isci_sayisi, tohum):
-            print("  🔴 KAPI GECMEDI — olcum baslatilmadi")
+            print("  KAPI GECMEDI — olcum baslatilmadi")
             raise SystemExit(1)
         raise SystemExit(olc(arguman[1], tohum, isci_sayisi,
                              devam="--devam" in arguman))
