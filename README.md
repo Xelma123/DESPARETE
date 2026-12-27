@@ -1,194 +1,97 @@
 # DESPARETE
 
-**Karıştırma (jamming) altındaki taktik İHA mesh ağları için bir yönlendirme protokolü ve onu ölçmek için yazılmış bir simülatör.**
+Karıştırma (jamming) altındaki taktik İHA mesh ağları için bir yönlendirme protokolü ve onu ölçmek için yazılmış bir simülatör.
 
-DESPARETE bir kısaltmadır: *Distance-vector Evidence-based Swarm Protocol for Anti-jamming Routing in Electronic-warfare Tactical Environments* (elektronik harp altındaki taktik ortamlarda karıştırmaya karşı yönlendirme için kanıta dayalı uzaklık-vektörü sürü protokolü).
+DESPARETE: *Distance-vector Evidence-based Swarm Protocol for Anti-jamming Routing in Electronic-warfare Tactical Environments*. TÜBİTAK 2204-A Lise Öğrencileri Araştırma Projeleri (Yazılım / Havacılık ve Uzay) için hazırlandı.
 
-TÜBİTAK 2204-A Lise Öğrencileri Araştırma Projeleri · Yazılım / Havacılık ve Uzay
+**Durum: Proje tamamlandı (Aralık 2026).**
 
-> *In English:* DESPARETE (Distance-vector Evidence-based Swarm Protocol for Anti-jamming Routing in Electronic-warfare Tactical Environments) is a high-school research project (TÜBİTAK 2204-A) that designs a routing protocol for tactical UAV mesh networks under RF jamming. The repository contains a purpose-built discrete-event simulator with a 1:1 reference world (802.11b radio, realistic jammers), source-faithful implementations of the baseline protocols (AODV, OLSRv2, Babel), and the measurement tooling used to compare them. Documentation is in Turkish.
+*In English:* A routing protocol for tactical UAV mesh networks under RF jamming, and the discrete-event simulator used to compare it with AODV, OLSRv2 and Babel. Documentation is in Turkish.
 
----
+## Protokol ve simülatör
 
-## Proje ne yapıyor?
+DESPARETE her düğümün telemetrisini yer istasyonuna taşır, komutları telemetrinin geldiği yolun tersinden götürür. Bağın maliyeti ölçülen teslim oranından hesaplanır (ETX); döngüsüzlük, Babel'deki gibi bir uygulanabilirlik koşuluyla sağlanır. Düğüm karıştırıldığını kendi kanal ölçümünden anlar ve komşularına bildirir; karıştırılan bağ yalnız başka yol yoksa kullanılır. Tasarım [`v2/18`](v2/18-YENI-TASARIM.md) ve [`v2/bilesen/`](v2/bilesen) belgelerindedir.
 
-Bir İHA sürüsünde düğümler birbirinin paketini taşır: telemetri yer istasyonuna, komutlar ters yönde gider. Karıştırıcı devreye girdiğinde bağlar rastgele değil **yapılı** biçimde bozulur: karıştırıcı bir yerde durur ya da hareket eder, sürekli ya da aralıklı yayın yapar, alıcıyı sağırlaştırır ya da yakınındaki vericiyi susturur. Proje iki soruya cevap arar:
+Simülatör 33 km'lik bir alanda 40 İHA'yı 802.11b telsizi, MAC katmanı ve beş karıştırıcı sınıfıyla modeller. Protokoller yalnız gerçek bir telsizin ve otopilotun verebileceği bilgileri görür; aynı tohumda hepsi aynı dünyada, aynı kanalda çalışır. Ayrıntılar [`v2/07`](v2/07-SIMULATOR-TASARIMI.md) ve [`v2/14`](v2/14-REFERANS-DUNYA.md) belgelerindedir.
 
-1. Yaygın yönlendirme protokolleri bu koşullarda nasıl ve ne kadar bozuluyor? Kıyas tabanı reaktif AODV, bağ durumu standardı OLSRv2 ve bağ kalitesine bakan proaktif uzaklık-vektörü protokolü Babel'dir (`v2/04` §1).
-2. Bu çalışmada önerilen **DESPARETE** protokolü, karıştırmayı gerçek bir telsizin ölçebildikleriyle fark edip ondan kaçınarak daha yüksek teslim sağlayabilir mi?
+## Sonuç
 
-İkinci soru iki ayrı iddia olarak sınanır:
-- **karıştırma altında daha yüksek teslim** (birincil test: karıştırıcının açık dönemlerinde doğan telemetrinin yer istasyonuna teslim oranı);
-- bu kazancın **karıştırmaya özgü** olması (karıştırıcısız ikiz hücreyle fark-içinde-fark ve mekanizmaların ablasyonu, [`v2/06`](v2/06-ON-KAYIT.md) §0.4.5).
+Ana deney 560 koşudan oluştu (40 tohum) ve koşuların hepsi geçerli çıktı. Hipotezler, karar eşiği (0,0326) ve analiz planı deneyden önce yazıldı ([`v2/06`](v2/06-ON-KAYIT.md)). Ölçü, karıştırıcı açıkken üretilen telemetrinin yer istasyonuna teslim oranıdır.
 
-Çalışma bir tasarım projesidir: çözüm kurulur ve kontrollü bir ortamda ölçülür. Önceden ilan edilmiş bir yanlışlanma koşulu tetiklenirse sonuç negatif sonuç olarak raporlanır.
+| protokol | teslim oranı | DESPARETE'nin farkı [%95 GA] | hüküm |
+|---|---|---|---|
+| DESPARETE | 0,768 | | |
+| Babel | 0,738 | +0,030 [0,015; 0,046] | ayırt edilemedi |
+| OLSRv2 | 0,563 | +0,205 [0,188; 0,224] | fark eşiği geçti |
+| AODV | 0,456 | +0,311 [0,294; 0,328] | fark eşiği geçti |
 
-## Durum — 22 Aralık 2026
+DESPARETE'nin karıştırmaya karşı mekanizmaları kapatıldığında teslim oranı düşmedi (0,770). Bu yüzden AODV ve OLSRv2'ye karşı görülen fark bu mekanizmalara bağlanamaz. Bütün hükümler [`v2/12`](v2/12-YOL-HARITASI.md) §1.1'de, ayrıntılı sayılar [analiz raporundadır](arsiv/teshis/faz7_ana_deney_2026-12-14/analiz.md).
 
-- **Simülatör:** gerçek ölçekli referans dünyada kalibre edildi ve doğrulandı.
-- **Karşılaştırma protokolleri:** AODV, OLSRv2 ve Babel kaynaklarına kural kural sadık yazıldı, kabul denetiminden geçti ve donduruldu (`AODV-k` · `OLSRv2-b` · `Babel-a`).
-- **DESPARETE:** tasarımı 28 Kasım'da, ölçülen sürümü (DESPARETE 6) 1 Aralık'ta donduruldu.
-- **Ön-kayıt:** hipotezler, karar eşiği (0,0326) ve analiz planı 14 Aralık'ta, ana deney başlamadan mühürlendi ([`v2/06`](v2/06-ON-KAYIT.md)).
-- **Ana deney:** 15–19 Aralık'ta mühür commit'inin dondurulmuş kopyasından koşturuldu; 560 koşunun hepsi geçerli. Karıştırıcı açıkken telemetrinin teslim oranı DESPARETE'de 0,768, Babel'de 0,738, OLSRv2'de 0,563, AODV'de 0,456. DESPARETE'nin AODV ve OLSRv2'ye farkı eşiği geçti; Babel'e farkı (0,030) geçmedi ve önceden yazılan kurala göre "ayırt edilemedi" sayıldı. Karıştırmaya karşı mekanizmalar kapatıldığında teslim düşmedi; kazanç bu mekanizmalara bağlanamadı. Hükümlerin tamamı [`v2/12`](v2/12-YOL-HARITASI.md) §1.1'de.
-- **Şimdi:** rapor yazılıyor. Resmî son başvuru 4 Ocak 2027.
+Çalışma bir kavram kanıtıdır. Sonuçlar yalnız modellenen koşullarda göreli karşılaştırma olarak geçerlidir, saha performansı öngörüsü değildir. Gerçek RF, SDR ve uçuş testi yapılmadı.
 
-Güncel durum ve plan: [`v2/12-YOL-HARITASI.md`](v2/12-YOL-HARITASI.md).
-
----
-
-## Depoda ne var?
+## Depo yapısı
 
 | dizin | içerik |
 |---|---|
-| [`sim2/`](sim2) | kesikli-olay simülatörü |
-| [`protokoller/`](protokoller) | taban protokoller: AODV (RFC 3561) · OLSRv2 (RFC 7181) · Babel (RFC 8966) · DESPARETE (yeni tasarım `desparete6*.py`; önceki sürümler `desparete.py`, `desparete5*.py`) |
-| [`kalibrasyon/`](kalibrasyon) | ölçüm, kalibrasyon ve kabul kapısı araçları — belgelerdeki sayıların üreticileri |
-| [`analiz/`](analiz) | ön-kaydın istatistik planı (Wilcoxon, Holm, eşik, güç) |
-| [`tests2/`](tests2) | test takımı (pytest) |
-| [`v2/`](v2) | proje belgeleri |
-| [`protokol_kaynaklari/`](protokol_kaynaklari) | birincil kaynaklar, uygulama kaynakları, literatür taraması |
-| [`arsiv/`](arsiv) | ölçüm teşhisleri, eski belge sürümleri, DESPARETE'nin v0.1 tasarım taslağı |
-
-Betiklerin ürettiği sonuç dosyaları depoya dahil değildir; her makinede yerel olarak üretilir.
-
----
-
-## Simülatör
-
-Hazır bir ağ simülatörü yerine projenin kendi simülatörü yazıldı; amaç karşılaştırmanın her varsayımının görünür ve sınanabilir olmasıdır.
-
-- **Referans dünya (1:1):** 40 İHA, 33 km'lik alan, 50–300 m irtifa, 40–120 km/h (bağımsız ve görev kollarında; formasyonda sürü istasyon tutar, ortak transit modellenmez); dört hareketlilik kolu (statik · bağımsız · görev · formasyon). Her sayı kaynaklı ya da ölçülmüştür ([`v2/14`](v2/14-REFERANS-DUNYA.md)).
-- **Telsiz ve kanal:**
-  - 802.11b DSSS: işlem kazancı, 1–11 Mb/s hız uyarlaması, enerji sezmeli taşıyıcı dinleme; 20 dBm EIRP.
-  - Kanal: serbest uzay yol kaybı, gölgeleme, Rician hızlı sönümleme, yer–hava kanalı.
-  - Alıcı: parça başına SINR → paket hata olasılığı.
-- **MAC:** IEEE 802.11 DCF, onay ve yeniden deneme, yakalama etkisi.
-- **Tehdit:** beş karıştırıcı sınıfı (sürekli · darbeli · reaktif · aldatıcı · taramalı) ve beş tehdit ailesi (tek merkez · cephe hattı · derin sızma · hedef koruma · hava eşlik).
-- **Trafik:** yere toplama (telemetri + komut) ve eşler arası.
-
-Karşılaştırmanın geçerliliği için koda gömülü yapısal güvenceler:
-
-- **Kâhin bilgisi karara giremez.** Protokoller yalnız gerçek bir telsizin ve otopilotun verebileceği gözlem penceresini görür; sızıntı testle denetlenir ([`v2/05`](v2/05-GOZLEM-PENCERESI.md)).
-- **Hiçbir paket sessizce kaybolmaz.** Her koşuda `üretilen = teslim + düşen + kuyrukta + uçuşta` denetlenir.
-- **Aynı tohum, aynı dünya.** Kanal rastgeleliği protokolden bağımsızdır; aynı tohumda her protokol birebir aynı dünyayı, trafiği ve kanalı görür, karşılaştırmalar eşleştirilmiştir.
-- **Her parametrenin kökeni kayıtlıdır.** Kovalar: türetilmiş · ölçülmüş · kaynak · duyarsız · tedavi · kol tanımı · dünya tanımı · sınanmamış. Kapsamı daraltan kararlar ayrıca "kapsam ilanı" olarak kaydedilir; mimari denetimi sayar.
-
-Doğrulama dört seviyededir: analitik karşılaştırma, korunum kontrolleri, iç tutarlılık ve yayımlanmış bir sonucun (Li vd., çok atlamalı zincir kapasitesi) yeniden üretilmesi. Ayrıntı: [`v2/07`](v2/07-SIMULATOR-TASARIMI.md).
-
-## Taban protokoller
-
-Protokoller birincil kaynaklarına kural kural sadık yazıldı; parametreler kaynak varsayılanıdır ve hiçbiri senaryoya göre ayarlanmaz. Modellenmeyen özellikler ve belirsiz noktalardaki seçimler her protokolün beyan tablosunda gerekçesiyle durur: [`aodv_bicim.py`](protokoller/aodv_bicim.py) · [`olsrv2_bicim.py`](protokoller/olsrv2_bicim.py) · [`babel_bicim.py`](protokoller/babel_bicim.py).
-
-Kabul kapısı (U1): karıştırıcısız kollarda protokolün teslim oranı aynı dünyada koşan bir kâhine oranlanır ([`v2/04`](v2/04-KARARLAR.md) §5). Bağ kalitesine (ETX) bakan proaktif bir uzaklık-vektörü protokolü olan Babel, rakiplerin en güçlüsüdür.
-
-## DESPARETE
-
-> Bu bölüm donmuş tasarımı (28 Kasım) özetler. Bağlayıcı olan tasarım belgeleridir ([`v2/18`](v2/18-YENI-TASARIM.md), [`v2/bilesen/`](v2/bilesen)); kod bu belgelerden yazıldı: [`protokoller/desparete6.py`](protokoller/desparete6.py) (kabuk) ve bileşen modülleri (`desparete6_*.py`).
-
-Tek hedefe (geçide) yönelik bir yönlendirme protokolü: telemetriyi her düğümden geçide taşır, komutu telemetrinin geldiği yolun tersinden götürür. Yedi bileşenden kurulur. Karıştırmaya karşı mekanizmalar ayrı bir katmandır ve tek bayrak grubuyla kapatılabilir; böylece kazancın karıştırmaya özgü olup olmadığı ölçülebilir.
-
-- **Komşu ve bağın ölçüsü (B1):** selamın iki yönlü teslim oranı ve veri çerçevelerinin kendi deneme sayısı, ikisi ham ve aynı birimde (beklenen deneme sayısı, ETX).
-- **Karıştırma kanıtı (B2):** düğüm kendi kanal ölçümünden ve çözdüğü çerçevelerden karıştırıldığını anlar ve selamındaki bir bitle bildirir; gönderici de veri çerçevelerinin sonucundan bağ başına kanıt toplar. Kurallar ve eşikler önceden yazılı bir teşhis ölçümüyle seçildi. "Karıştırıcı tespiti" iddiası yoktur; protokol yalnız yerel olarak ölçebildiğine göre davranır.
-- **Bağın durumu (B3):** bağın maliyeti selamdan, eşikle düşürme yok; karıştırılan bağ son çare olur, kanıt kalkınca karıştırmadan önceki kalitesiyle hemen döner.
-- **Yol (B4):** Babel ailesinin uygulanabilirlik koşuluyla döngüsüz yol; olağan bağlar son çaredekilerden önce.
-- **İletim kararı (B5):** telemetri her an ardıla gider; tek yol, kopya ve sapma yok.
-- **Kontrol iletileri (B6):** selam aralığı uyarlanır (bir değişim olunca 0,5 s, sakin ağda 2 s'ye kadar); selam ilanı, karıştırma bitini ve komşulardan ölçülen teslim oranlarını taşır.
-- **Bekletme ve komut (B7):** yolu olmayan paket atlama başına en çok 1 s bekler; komut, telemetrinin geldiği yolun tersinden (geri iz) gider.
-
-Kodda ayrıca iki önceki sürüm karşılaştırma ve kayıt için durur: ilk taslak v0.4.1 (`protokoller/desparete.py`) ve 5-3'ün ilk tasarımı (`protokoller/desparete5*.py`; kararları [`v2/arsiv/17`](v2/arsiv/17-TASARIM-KARARLARI.md), 28 Kasım'da arşive taşındı). İlk tasarım taslağı (v0.1, 22 Eylül) arşivdedir: [`arsiv/DESPARETE_TASARIM_PAKETI_v0.1_2026-09-22/`](arsiv/DESPARETE_TASARIM_PAKETI_v0.1_2026-09-22).
-
-## Yöntem
-
-- **Ön-kayıt.** Hipotezler, eşiklerin türetme formülleri ve analiz planı sonuç görülmeden yazılır. Ana deney tohumlarıyla (2000–2039) mühürden önce hiçbir protokol koşulmadı ([`v2/06`](v2/06-ON-KAYIT.md)).
-- **İstatistik.** Ana deney 40 tohumdur; eşleştirilmiş, çift yönlü Wilcoxon testi ve aile içinde Holm düzeltmesi kullanılır. Sonuçlar etki büyüklüğü ve güven aralığıyla verilir.
-- **Metrikler** üçlü sunulur: teslim · gecikme · kontrol yükü. Ayrıca karıştırmaya tepki ölçülür: şok derinliği, toparlanma süresi, tespit gecikmesi.
-- **Ablasyon.** Önerilen protokolün mekanizmaları ayrı yapılandırma bayraklarıyla açılıp kapanır; bir kazancın hangi mekanizmadan geldiği ölçülür.
-- **Ölçüm disiplini.** Her sayı üretici komutuyla yazılır; sonucu ya da bir kararı etkileyen her ölçümün ölçütü ölçümden önce kayda girer.
-- **Kararlar** konu konu [`v2/04-KARARLAR.md`](v2/04-KARARLAR.md), tarihçesi [`v2/kayit/KARAR-GUNLUGU.md`](v2/kayit/KARAR-GUNLUGU.md).
-
----
+| [`sim2/`](sim2) | kesikli olay simülatörü |
+| [`protokoller/`](protokoller) | DESPARETE (`desparete6*.py`) ve önceki sürümleri; karşılaştırma protokolleri AODV, OLSRv2 ve Babel; ana deneyde kullanılmayan AOMDV, OLSR ve JarmRout |
+| [`kalibrasyon/`](kalibrasyon) | ölçüm, kalibrasyon ve denetim araçları, ana deneyin koşum betiği |
+| [`analiz/`](analiz) | ana deneyin istatistik analizi |
+| [`tests2/`](tests2) | testler (pytest) |
+| [`v2/`](v2) | proje belgeleri ([dizin](v2/README.md)) |
+| [`protokol_kaynaklari/`](protokol_kaynaklari) | RFC'ler, makaleler ve uygulama kaynakları |
+| [`arsiv/`](arsiv) | ölçüm kayıtları ve eski sürümler |
 
 ## Kurulum ve çalıştırma
 
-Gereksinimler: **Python 3.11** ve sürümleri [`requirements.txt`](requirements.txt)'te sabitlenmiş `numpy`, `scipy`, `pytest` (geliştirme: Python 3.11.8 · numpy 2.4.6 · scipy 1.17.1 · pytest 8.2.2).
+Python 3.11 gerekir. Komutlar depo kökünden çalıştırılır; Windows konsolunda `PYTHONIOENCODING=utf-8` ayarlanmalıdır.
 
 ```bash
 pip install -r requirements.txt
+python -m pytest tests2 -q     # yaklaşık 20 dakika
 ```
 
-Komutlar depo kökünden çalıştırılır; Windows konsolunda `PYTHONIOENCODING=utf-8` gerekir. Windows'ta birden çok Python kuruluysa `python` yerine `py -3.11` kullanın.
-
-```bash
-PYTHONIOENCODING=utf-8 python -m pytest tests2 -q            # test takımı, ~20 dk
-PYTHONIOENCODING=utf-8 python kalibrasyon/mimari_denetimi.py  # mimari ve parametre kökenleri
-```
-
-**Tek bir koşu** — referans dünyada, statik kolda, kısa pencerede AODV:
+Tek bir koşu (40 İHA, karıştırıcısız statik ağ, 50 s; yaklaşık 1 dakika sürer):
 
 ```python
 from sim2.kanal.dunya import referans_2026
-from sim2.kosum.kurulum import kurulum_yap
 from sim2.kosum.kosu import Kosu
+from sim2.kosum.kurulum import kurulum_yap
 from sim2.kosum.sonuc import sonuc_satiri
-from protokoller.aodv import AODV
+from protokoller.desparete6 import Desparete6
 
 kfg = referans_2026(kol="ornek", senaryo="statik-yok", tohum=1000,
                     trafik_deseni="yere_toplama",
                     karistirici_baslangic_s=5.0, isinma_s=10.0,
                     olcum_bitis_s=40.0, kosu_bitis_s=50.0)
 kur = kurulum_yap(kfg)
-kosu = Kosu(kur, lambda i: AODV(i))
+kosu = Kosu(kur, lambda i: Desparete6(i, kfg.gecit))
 kosu.kostur()
-satir = sonuc_satiri(kur, kosu.dugumler, "aodv")
+satir = sonuc_satiri(kur, kosu.dugumler, "desparete6")
 print(satir["korunum"]["gecerli"], satir["metrikler"]["pdr_pencere"])
 ```
 
-Senaryo adı `<hareketlilik kolu>-<karıştırıcı sınıfı>` biçimindedir (ör. `formasyon-surekli`). `Konfig()` doğrudan kullanılırsa eski 1:50 ölçekli geliştirme dünyası kurulur; deneyler referans dünyada koşar. Sekiz koşu birlikte sürerken tam uzunlukta (350 s) bir koşu protokole göre ortalama 45–160 dakika sürer ([`v2/12`](v2/12-YOL-HARITASI.md) §3).
+Senaryo adı `<hareketlilik>-<karıştırıcı>` biçimindedir, örneğin `formasyon-surekli`.
 
-### Ana deneyin yeniden üretimi
+## Ana deneyin yeniden üretimi
 
-Ana deney, ön-kaydın mühür commit'inden koşuldu: `cd173c1` (14 Aralık 2026; iletisi "MÜHÜR" ile başlar; [`v2/06`](v2/06-ON-KAYIT.md)). Aşağıdaki adımlar onu temiz bir kopyadan yeniden üretir. Simülasyon belirlenimcidir: aynı kod ve aynı tohum, kimlik ve zaman damgası dışında birebir aynı sonuç satırını verir (`tests2/test_ana_deney.py`).
+Ana deney `cd173c1` commit'indeki kodla koşuldu; güncel kod ondan yalnız yorumlarda ve mesaj metinlerinde ayrılır. Aynı kod ve aynı tohum, kimlik ve zaman damgası dışında aynı sonuç satırını verir.
 
 ```bash
-git clone https://github.com/Xelma123/DESPARETE.git && cd DESPARETE
 git checkout cd173c1
-pip install -r requirements.txt
-export PYTHONIOENCODING=utf-8 PYTHONDONTWRITEBYTECODE=1
-python -m pytest tests2 -q                  # isteğe bağlı doğrulama, ~20 dk
-python kalibrasyon/mimari_denetimi.py       # "Yapisal ihlal YOK." basmalı
-```
-
-Uzun koşu, sürerken değişmeyen bir kod kopyasından yapılır; kopyanın commit'le birebir olduğu gösterilir:
-
-```bash
-python arsiv/teshis/faz4_2026-09-26/dondur.py <klasör>/kopya
-python arsiv/teshis/faz4_2026-09-26/kopya_ozet.py <klasör>/kopya cd173c1 > <klasör>/kopya_ozet.txt
-cd <klasör>/kopya
-```
-
-Plan, 14 (senaryo, protokol) çifti × 40 tohum = 560 koşudur (`analiz/ana_deney.py::PLAN`). Koşum parça parça yapılabilir: senaryo, protokol ve tohum alt kümeleri ayrı komutlarla koşulur; biten koşu atlanır, kesilen koşu kaldığı yerden sürer. Ana deney tohumları (2000–2039) `--ana-deney` bayrağı olmadan reddedilir. Parçalar arasında yalnız geçerlik denetimi yapılır; analiz, plan tamamlanınca bir kez yapılır.
-
-```bash
-python -u kalibrasyon/ana_deney_kosum.py plan --tohumlar 2000-2039
-python -u kalibrasyon/ana_deney_kosum.py kos --tohumlar 2000-2039 --ana-deney [--hucreler …] [--kollar …]
+python arsiv/teshis/faz4_2026-09-26/dondur.py ../kopya     # kodun dondurulmuş kopyası
+cd ../kopya
+python -u kalibrasyon/ana_deney_kosum.py kos --tohumlar 2000-2039 --ana-deney
 python -u kalibrasyon/ana_deney_kosum.py denetim --tohumlar 2000-2039
 python -I analiz/ana_deney.py analiz --tohumlar 2000-2039 --cikti ../analiz.md
 ```
 
-Satırlar kopyanın `ciktilar2/ana_deney/<senaryo>/<protokol>/<tohum>.json.gz` dosyalarına yazılır; analiz, ön-kaydın bütün testlerini ve betimleyicilerini Markdown ve JSON olarak verir. Hata kaydı bırakan bir koşu varsa analiz, sebebi araştırıldıktan sonra `--hatalari-kabul` ile yapılır. Ana deney 8 işçiyle, tek bir kişisel bilgisayarda 94,6 saat sürdü ([`v2/12`](v2/12-YOL-HARITASI.md) §3).
-
-Ana deneyin sonuç dosyalarının SHA-256 listesi `arsiv/teshis/faz7_ana_deney_2026-12-14/sonuclar_sha256.txt`'tedir; dosyalar git dışında ayrıca saklanır. Arşivlenen dosyaların değişmediği bu listeyle gösterilir. Yeniden koşulan satırların kimlik ve zaman alanları farklı olduğu için dosya özetleri de farklıdır; ölçüler aynıdır, analizin sayıları da aynıdır (güven aralığı ve güç sabit tohumla hesaplanır).
-
----
-
-## Simülasyon ve gerçeklik
-
-Bu çalışma bir kavram kanıtıdır. Kullanılan yayılım ve karıştırma modelleri gerçek RF ortamının basitleştirilmiş temsilleridir. Sonuçlar saha performansı öngörüsü olarak yorumlanmamalıdır; bulgular yalnız modellenen koşullar altında **göreli** karşılaştırma olarak geçerlidir. Gerçek RF, SDR ve uçuş testi kapsam dışıdır.
+Koşum 8 işçiyle 94,6 saat sürdü; kesilirse aynı komut kaldığı yerden sürer. Özgün sonuç dosyaları depoda değildir, SHA-256 listeleri [`sonuclar_sha256.txt`](arsiv/teshis/faz7_ana_deney_2026-12-14/sonuclar_sha256.txt) dosyasındadır.
 
 ## Yapay zekâ kullanımı
 
-Proje fikri, kapsam ve gerçekçilik kararları ve DESPARETE'nin tasarımı bana aittir. Yazılımın büyük bölümünü yapay zekâ araçları yazdı; hata ayıklamada ve sonuçların derlenmesinde de yapay zekâ kullandım. Kararlar tarihli olarak kayıtlıdır ([`v2/kayit/KARAR-GUNLUGU.md`](v2/kayit/KARAR-GUNLUGU.md)) ve bir mekanizmanın katkısı ablasyonla ölçülür.
+Proje fikri, kapsam ve gerçekçilik kararları ve DESPARETE'nin tasarımı bana aittir. Yazılımın büyük bölümünü yapay zekâ araçları yazdı; hata ayıklamada ve sonuçların derlenmesinde de yapay zekâ kullandım. Kararlar tarihli olarak kayıtlıdır ([`v2/kayit/KARAR-GUNLUGU.md`](v2/kayit/KARAR-GUNLUGU.md)).
 
 ## Lisans
 
-Özgün kaynak kodu ve belgeler [Apache License 2.0](LICENSE) ile lisanslanmıştır — Copyright 2026 Xelma123. [`protokol_kaynaklari/`](protokol_kaynaklari) içindeki üçüncü taraf malzeme (ns-3, Linux ve olsrd2 kaynak dosyaları, RFC metinleri, makaleler) bu lisansın kapsamında değildir; her biri kendi lisansı ve telif hakkıyla dağıtılır ([`NOTICE`](NOTICE)).
+Özgün kaynak kodu ve belgeler [Apache License 2.0](LICENSE) ile lisanslanmıştır. Copyright 2026 Xelma123. [`protokol_kaynaklari/`](protokol_kaynaklari) içindeki üçüncü taraf malzeme bu lisansın kapsamında değildir ([`NOTICE`](NOTICE)).
